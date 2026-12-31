@@ -264,12 +264,13 @@ function exPickPlus(items) {
     const mu = [...new Set(x.prim.flatMap(m => [MUSCLES[m] && MUSCLES[m][1]].concat(EX_GROUPS.filter(k => k.muscles.includes(m)).map(k => k.label))).filter(Boolean))];
     x.mus = tr ? [...new Set(mu.concat(mu.map(tr)))] : mu;
     if (EX_BASE[x.id]) x.base = EX_BASE[x.id].split(", "); });
+  const cu = typeof customEx === "function" ? customEx() : {}; // une variante déjà ajoutée par la personne passe devant son double
   EX_MEME.forEach((g, i) => {
     const l = g.map(id => by[id]).filter(x => x && (!x.va || x.name === EX_NOM[x.id])); if (!l.length) return; // variante au nom changé par la personne : sa propre ligne
     const avec = l.find(x => typeof x.pop === "number"), fam = l.map(x => x.fam).find(Boolean) || null, base = l.map(x => x.base).find(Boolean);
     const mots = [...new Set(l.flatMap(x => [x.name].concat(x.anc || [], x.en, x.syn)))];
     if (avec) l.forEach(x => { if (typeof x.pop !== "number") { x.pop = avec.pop; x.popNiv = avec.popNiv; x.rub = x.rub || avec.rub; x.lieux = x.lieux || avec.lieux; } });
-    const prem = l.slice().sort((a, b) => (b.anim ? 2 : 0) + (b.img ? 1 : 0) - (a.anim ? 2 : 0) - (a.img ? 1 : 0) || g.indexOf(a.id) - g.indexOf(b.id))[0];
+    const pris = x => (cu[x.id] ? 4 : 0), prem = l.slice().sort((a, b) => pris(b) - pris(a) + (b.anim ? 2 : 0) + (b.img ? 1 : 0) - (a.anim ? 2 : 0) - (a.img ? 1 : 0) || g.indexOf(a.id) - g.indexOf(b.id))[0];
     l.forEach(x => { x.meme = i + 1; x.prem = x === prem; x.fam = x.fam || fam; if (base) x.base = base; x.mots = mots; });
   });
   items.forEach(x => { if (!x.mots && x.anc) x.mots = x.anc; });

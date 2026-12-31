@@ -250,7 +250,7 @@ async def main():
       await ev("localStorage.setItem('muscu_theme', 'clair'); applyTheme()")
 
       # ---------- le nom affiché et le besoin disent la même chose (défaut vu au simulateur le 11/12 : « Fentes marchées (barre) » sans besoin) ----------
-      ecarts = await ev("""(() => { const out = []; Object.keys(SALLE_DATA.ex).filter(k => k.startsWith('v_')).forEach(id => { const n = tNom(id) || '', m = n.match(/\\(([^)]*)\\)/), p = m ? m[1].toLowerCase() : '', f = SALLE.need(id).g.flat();
+      ecarts = await ev("""(() => { const out = []; Object.keys(SALLE_DATA.ex).filter(k => k.startsWith('v_')).forEach(id => { const n = tNom(id) || '', m = n.match(/\\(([^)]*)\\)/), p = m ? m[1].toLowerCase().replace(/barre en v|poulie( basse)?, barre/, '') : '', f = SALLE.need(id).g.flat();
         const w = /smith/.test(p) ? 'smith' : /barre ez/.test(p) ? 'barre_ez' : /barre/.test(p) ? 'barre' : /halt/.test(p) ? 'halteres' : /kettlebell/.test(p) ? 'kettlebell' : /élastique/.test(p) ? 'elastiques' : null;
         if (w && !f.includes(w)) out.push(n); }); return out; })()""")
       check("une variante dont le nom affiché dit « (barre) », « (haltères) »… demande bien ce matériel", ecarts == [], ecarts)

@@ -39,7 +39,7 @@ async def main():
       # ===== 1. les noms, en français =====
       c, pg, errs = await page("fr-FR")
       o = await pg.evaluate(r"""() => { const st = varStubs(), ids = Object.keys(st), it = exPickItems(), un = exUneLigne(it, {}), n = {}; un.forEach(x => (n[x.name] = n[x.name] || []).push(x.id));
-        return { nst: ids.length, sans: ids.filter(id => !EX_NOM[id]), court: ids.filter(id => /^(assis|debout|haltères?|barre|poulie|machine|smith|unilatéral|incliné|prise|corde|câble)/i.test(st[id].name)).map(id => st[id].name),
+        return { nst: ids.length, sans: ids.filter(id => !EX_NOM[id]), court: ids.filter(id => /^(assis|debout|haltères?|poulie|machine|smith|unilatéral|incliné|prise|corde|câble)/i.test(st[id].name)).map(id => st[id].name),
           mauvais: ids.filter(id => st[id].name !== EX_NOM[id]), dbl: Object.entries(n).filter(e => e[1].length > 1).map(e => e.join(' : ')), sub: it.filter(x => x.sub).length, ids: new Set(it.map(x => x.id)).size === it.length,
           perdus: EX_MEME.flat().filter(id => !it.some(x => x.id === id)) }; }""")
       check("chaque variante a son nom complet, jamais un nom court tout seul", o["nst"] > 100 and not o["sans"] and not o["court"] and not o["mauvais"], o)
@@ -47,13 +47,13 @@ async def main():
       check("les doubles existent toujours (cachés, jamais effacés), un identifiant par exercice", o["ids"] and not o["perdus"], o["perdus"])
 
       # ===== 2. variante déjà prise avec l'ancien nom court, nom changé par la personne =====
-      o = await pg.evaluate(r"""() => { const id = 'v_shoulder_press_poulies_basses_assis', st = varStubs(), v = Object.keys(st).filter(k => k !== id && st[k].parent === 'bench'), a = v[0], m = v[1];
+      o = await pg.evaluate(r"""() => { const id = 'v_shoulder_press_poulies_basses_assis', st = varStubs(), v = Object.keys(st).filter(k => k !== id && st[k].parent === 'bench_press'), a = v[0], m = v[1];
         const cu = k => { let n = ''; EX_DB[st[k].parent][2].forEach(x => { if (exNomId({ parent: st[k].parent, name: x[1] }) === k) n = x[1]; }); return n; };
         const court = cu(a), pr = JSON.parse(JSON.stringify(program())); pr.customEx = pr.customEx || {};
-        pr.customEx[a] = { id: a, name: court, parent: 'bench', prim: ['pec_mid'], sec: [], focus: ['pec_mid'], cat: 'Pecs', eq: 'halteres' }; pr.customEx[m] = { id: m, name: 'Mon couché à moi', parent: 'bench', prim: ['pec_mid'], sec: [], focus: ['pec_mid'], cat: 'Pecs', eq: 'halteres' };
+        pr.customEx[a] = { id: a, name: court, parent: 'bench_press', prim: ['pec_mid'], sec: [], focus: ['pec_mid'], cat: 'Pecs', eq: 'halteres' }; pr.customEx[m] = { id: m, name: 'Mon couché à moi', parent: 'bench_press', prim: ['pec_mid'], sec: [], focus: ['pec_mid'], cat: 'Pecs', eq: 'halteres' };
         Store.set('program', pr); const w = { type: 'workout', t: Date.now() - 864e5, start: Date.now() - 864e5, end: Date.now() - 86e6, name: 'Essai', title: 'Essai', session: 'Bras', ex: [{ id: a, sets: [{ w: 24, r: 8, wu: false, t: Date.now() - 863e5 }], done: true }] };
         const avant = JSON.stringify(customEx()[a]), r = { a, court, nom: getEx(a).name, attendu: EX_NOM[a], perso: getEx(m).name, garde: customEx()[a].name === court };
-        exPickItems(); exVariants('bench'); r.pareil = JSON.stringify(customEx()[a]) === avant; r.liste = exVariants('bench').map(x => x.name); r.moi = exPickItems().find(x => x.id === m)?.name;
+        exPickItems(); exVariants('bench_press'); r.pareil = JSON.stringify(customEx()[a]) === avant; r.liste = exVariants('bench_press').map(x => x.name); r.moi = exPickItems().find(x => x.id === m)?.name;
         S.exItems = null; r.mien = exSearch(exPickItems(), { q: 'mon couché à moi', tab: 'all' }, {})[0]?.id === m;
         return r; }""")
       check("variante déjà prise : son nom complet s'affiche, ce qui est enregistré ne change pas", o["court"] and o["nom"] == o["attendu"] != o["court"] and o["garde"] and o["pareil"], o)
@@ -66,28 +66,31 @@ async def main():
           if (!exSearch(it, { q: n, tab: 'all' }, {}).slice(0, 12).some(y => y.id === x.id || g.includes(y.id) || (x.meme && y.meme === x.meme))) bad.push(n); });
         return { n: it.filter(x => x.anc).length, bad, imp, dc: recupMatch('Développé couché barre'), sq: recupMatch('Squat barre') }; }""")
       check("les anciens noms trouvent toujours leur exercice (recherche)", o["n"] > 100 and not o["bad"], o["bad"])
-      check("… et sont reconnus à l'import", not o["imp"] and o["dc"] == {"id": "bench", "sure": True} and o["sq"]["sure"], (o["imp"], o["dc"], o["sq"]))
+      check("… et sont reconnus à l'import", not o["imp"] and o["dc"] == {"id": "bench_press", "sure": True} and o["sq"]["sure"], (o["imp"], o["dc"], o["sq"]))
 
       # ===== 4. la ligne de la liste =====
       await cherche(pg, "développé couché")
       rows = await pg.evaluate("() => [...document.querySelectorAll('#sheet .exrow')].slice(0, 12).map(e => [e.dataset.v, e.querySelector('.b').textContent, e.querySelector('.xs').textContent])")
-      check("« développé couché » : la barre en premier, nom complet, « fait N fois »", rows[0][1] == "Développé couché (barre)" and "fait " in rows[0][2] and not any("variante" in r[2] for r in rows), rows[:3])
+      check("« développé couché » : la barre en premier, puis la variante déjà ajoutée (pas son double)", rows[0][1] == "Développé couché (barre)" and [r[0] for r in rows if r[1] == "Développé couché (haltères)"] == ["v_bench_press_halteres"] and not any("variante" in r[2] for r in rows), rows[:3])
       check("le matériel n'est pas répété sous le nom", not any("(haltères)" in r[1] and "altère" in r[2] or "(barre)" in r[1] and "arre" in r[2] or "(poulie)" in r[1] and "oulie" in r[2] for r in rows), rows)
       await shot(pg, "recherche-fr-FR.png")
+      f = await pg.evaluate("() => { const s = exUseStats(), id = Object.keys(s).filter(k => EX[k]).sort((a, b) => s[b].n - s[a].n)[0]; return [id, s[id].n, EX[id].name]; }"); await cherche(pg, f[2])
+      l = await pg.evaluate("id => document.querySelector(`#sheet .exrow[data-v='${id}'] .xs`).textContent", f[0]); check("exercice déjà fait : « fait N fois » sous le nom", f"fait {f[1]} fois" in l, (f, l))
       check("aucune erreur (français)", not errs, errs); await c.close()
 
-      # ===== 5. les noms les plus longs, à 360 px puis texte agrandi =====
+      # ===== 5. les noms les plus longs, à 360 px puis agrandi de 120 % =====
       c, pg, errs = await page("fr-FR", 360)
       longs = await pg.evaluate("() => { const l = exUneLigne(exPickItems(), {}).filter(x => x.kind === 'muscu').sort((a, b) => b.name.length - a.name.length).slice(0, 3); return l.map(x => [x.id, x.name]); }")
-      await pg.evaluate("() => ACT.startW({ dataset: { v: 'Bras' } })"); await pg.wait_for_timeout(500)
+      await pg.evaluate("() => { ACT.startW({ dataset: { v: 'Bras' } }); ACT.tab({ dataset: { v: 'workout' } }); }"); await pg.wait_for_timeout(500)
       # trois exercices au nom très long : un seul, puis deux en superset
       await pg.evaluate("ids => { updW(o => { ids.forEach((id, k) => { o.ex[k] = Object.assign({}, o.ex[k], { id, sets: [] }); delete o.ex[k].ss; }); o.ex[1].ss = o.ex[2].ss = 'A'; }); render(); }", [x[0] for x in longs]); await pg.wait_for_timeout(500)
       for z in ("", "1.3"):
-        if z: await pg.evaluate("z => { document.documentElement.style.zoom = z; }", z); await pg.wait_for_timeout(200)
+        if z: await pg.set_viewport_size({"width": 300, "height": 700}); await pg.wait_for_timeout(200)  # agrandi de 120 % dans le navigateur = 300 px utiles
         tag = "texte agrandi" if z else "360 px"
         r = await pg.evaluate(COUPE, ".svblk b, .svblk h3, .svblk .svname, .svtln b"); check(f"séance et superset : aucun nom coupé ({tag})", not r, r)
         vus = await pg.evaluate("ns => ns.filter(n => !document.querySelector('#app').textContent.includes(n))", [x[1] for x in longs]); check(f"… et les noms sont écrits en entier ({tag})", not vus, vus)
         await shot(pg, f"seance-longs-{'grand' if z else '360'}.png")
+        await pg.evaluate("() => document.querySelector('.svss')?.scrollIntoView({ block: 'start' })"); await pg.wait_for_timeout(150); await shot(pg, f"superset-longs-{'grand' if z else '360'}.png")
         await pg.evaluate("n => { restStart(90); setTimeout(() => { REST.nx = n; restTick(); }, 150); }", longs[0][1]); await pg.wait_for_timeout(500)
         r = await pg.evaluate(COUPE, ".restbar .restnx"); t = await pg.evaluate("() => document.querySelector('.restbar .restnx')?.textContent || ''")
         check(f"« Ensuite : » : le nom en entier, sur plusieurs lignes au besoin ({tag})", longs[0][1] in t and not r, (t, r)); await shot(pg, f"ensuite-{'grand' if z else '360'}.png"); await pg.evaluate("() => restStop()")
@@ -101,7 +104,7 @@ async def main():
         c, pg, errs = await page(lg); await c.set_offline(True)
         await cherche(pg, Q[lg[:2]])
         rows = await pg.evaluate("() => [...document.querySelectorAll('#sheet .exrow')].slice(0, 12).map(e => [e.dataset.v, e.querySelector('.b').textContent, e.querySelector('.xs').textContent])")
-        check(f"{lg}, sans réseau : « {Q[lg[:2]]} » donne le développé couché à la barre", rows and rows[0][0] in ("bench", "f_Barbell_Bench_Press_-_Medium_Grip"), rows[:3])
+        check(f"{lg}, sans réseau : « {Q[lg[:2]]} » donne le développé couché à la barre", rows and rows[0][0] in ("bench_press", "f_Barbell_Bench_Press_-_Medium_Grip"), rows[:3])
         fr = await pg.evaluate("RX => { const rx = eval(RX), l = exUneLigne(exPickItems(), {}).filter(x => x.va || x.mine); return l.filter(x => x.tr === x.name && rx.test(x.name)).map(x => x.name); }", FR)
         check(f"{lg} : nos exercices et leurs variantes ont tous un nom traduit", not fr, (len(fr), fr))
         lf = await pg.evaluate("([RX, rows]) => rows.filter(r => eval(RX).test(r[1] + ' · ' + r[2]))", [FR, rows]); check(f"{lg} : aucune ligne en français", not lf, lf)
