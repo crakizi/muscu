@@ -38,6 +38,7 @@ async def main():
     # ---------- les autres comptes (inventés) ----------
     sql("insert into auth.users (id) values " + ",".join(f"('{u}')" for u in U.values()))
     sql("insert into fr_priv.ages (user_id) select id from auth.users on conflict do nothing")  # comptes d'essai : tous ont l'âge pour Amis (testé dans testcommunaute.py)
+    sql("insert into fr_priv.acces (user_id) select id from auth.users on conflict do nothing")  # et tous dans la liste d'accès de l'essai (testée dans testamis_sql.mjs et testessai.py)
     for n, ps, nm, ct in [("lucas", "lucas", "Lucas", "Lyon"), ("ines", "ines.fit", "Inès", "Lyon"), ("karim", "karim92", "Karim", None), ("zoe", "zoe_run", "Zoé", "Lille")]:
       rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": ct})
     rpc("lucas", "fr_request", {"p_user": U["ines"]}); rpc("ines", "fr_answer", {"p_from": U["lucas"], "p_ok": True})

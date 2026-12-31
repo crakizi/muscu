@@ -1,6 +1,6 @@
 -- ============================================================================
 -- AMIS : l'âge (questions O6 réglées le 31/12/2026). Amis s'ouvre dès 16 ans, ou à l'âge du pays s'il est plus haut.
--- PAS INSTALLÉ : à installer seulement avec l'accord du propriétaire du projet, EN DERNIER, après 2026-12-31-amis-copies.sql.
+-- PAS INSTALLÉ : à installer seulement avec l'accord du propriétaire du projet, après 2026-12-31-amis-copies.sql, juste avant 2026-12-31-amis-acces.sql (le dernier).
 -- À relancer aussi après tout autre fichier d'Amis relancé (il remet le contrôle de l'âge dans les portes recréées). Relançable.
 -- La même chose est à la fin de ../schema.sql. Testé : ../testamis_sql.mjs (partie « âge »).
 --
@@ -107,11 +107,12 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
--- chaque porte d'Amis (fonctions public.fr_…) commence par le contrôle de l'âge, sauf : donner son âge, savoir où on en est, quitter Amis.
+-- chaque porte d'Amis (fonctions public.fr_…) commence par le contrôle de l'âge, sauf : donner son âge, savoir où on en est, quitter Amis,
+-- et « suis-je dans la liste d'accès ? » (fichier 2026-12-31-amis-acces.sql).
 -- Relancer ce fichier après un autre fichier d'Amis remet le contrôle dans les portes que celui-ci a recréées.
 do $$ declare r record; d text; i integer; j integer; begin
   for r in select p.oid, l.lanname from pg_proc p join pg_namespace n on n.oid = p.pronamespace join pg_language l on l.oid = p.prolang
-           where n.nspname = 'public' and p.proname like 'fr\_%' and p.proname not in ('fr_age_set', 'fr_age_state', 'fr_leave') loop
+           where n.nspname = 'public' and p.proname like 'fr\_%' and p.proname not in ('fr_age_set', 'fr_age_state', 'fr_leave', 'fr_acces_state') loop
     d := pg_get_functiondef(r.oid);
     if position('fr_priv.age_gate()' in d) > 0 then continue; end if;
     i := position('$function$' in d); if i = 0 then raise exception 'porte sans corps lisible : %', r.oid::regprocedure; end if;

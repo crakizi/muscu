@@ -46,6 +46,7 @@ async def main():
     # ---------- les autres comptes (inventés) ----------
     sql("insert into auth.users (id) values " + ",".join(f"('{u}')" for u in U.values()))
     sql(f"insert into fr_priv.ages (user_id) select id from auth.users where id <> '{ME}' on conflict do nothing")  # les autres ont l'âge pour Amis ; moi, je le donne à l'activation
+    sql("insert into fr_priv.acces (user_id) select id from auth.users on conflict do nothing")  # tous dans la liste d'accès de l'essai (testée dans testamis_sql.mjs et testessai.py)
     for n, ps, nm in [("lucas", "lucas", "Lucas"), ("ines", "ines.fit", "Inès"), ("karim", "karim92", "Karim"), ("zoe", "zoe_run", "Zoé"), ("malik", "malik", "Malik"), ("tom", "tom.b", "Tom"), ("sam", "sam.x", "Sam"), ("lea", "lea.x", "Léa")]:
       rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": "Lyon"}); rpc(n, "fr_set_prefs", {"p_prefs": {"board": True}})  # ils participent au classement
     async with async_playwright() as p:

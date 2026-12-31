@@ -92,7 +92,7 @@ async def main():
         try:
           if "prêt" not in fs.stdout.readline(): check("faux serveur démarré", False)
           else:
-            fk("/__test/sql", f"insert into auth.users (id) values ('{ME}'); insert into fr_priv.ages (user_id) values ('{ME}')", "text/plain")
+            fk("/__test/sql", f"insert into auth.users (id) values ('{ME}'); insert into fr_priv.ages (user_id) values ('{ME}'); insert into fr_priv.acces (user_id) values ('{ME}')", "text/plain")
             fk("/rest/v1/rpc/fr_save_profile", {"p_pseudo": "testeur.un", "p_name": "Testeur", "p_city": ""}, user=ME)
             ctx = await b.new_context(bypass_csp=True, viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="fr-FR", service_workers="block"); BL = []
             async def block(route): BL.append(route.request.url); await route.abort()

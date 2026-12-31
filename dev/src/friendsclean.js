@@ -123,6 +123,9 @@ const FR_OUTS = { fr_groups_mine: ["glist", 50], fr_group_get: ["group"], fr_gro
 // l'âge pour Amis (O6) : seulement oui / non, l'âge calculé, l'âge demandé, le jour d'ouverture
 FR_ROW.age = x => ({ ok: x.ok === true, set: x.set === true, age: frNb(x.age, 0, 130, 0), min: frNb(x.min, 16, 21, 16) || 16, from: typeof x.from === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.from) ? x.from : null });
 Object.assign(FR_OUTS, { fr_age_set: ["age"], fr_age_state: ["age"] });
+// liste d'accès (essai du 31/12) : seulement oui / non
+FR_ROW.acces = x => ({ ok: x.ok === true });
+Object.assign(FR_OUTS, { fr_acces_state: ["acces"] });
 // « On a mangé pareil » : une invitation reçue (le plat, ses valeurs pour 100 g, ma quantité, le jour, le moment du repas)
 FR_ROW.mealinv = x => {
   const id = frU(x.id), from = frU(x.from), d = frObj(x.dish), p = frObj(d.per100), name = frTx(d.name, 80), g = frNb(x.g, 1, 3000, 0), meal = frNb(x.meal, 0, 4, 0);

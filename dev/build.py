@@ -37,8 +37,13 @@ if os.environ.get('AMIS_OPEN')=='1':
   if not _c or not re.fullmatch(r'[^@\s]+@[^@\s]+\.[a-z]{2,}',_c.group(1)) or re.search(r'@(.*\.)?example\.(com|org|net)$|\.(test|invalid|localhost)$',_c.group(1)):
     sys.exit("Amis ne peut pas s'ouvrir : l'adresse des signalements (FR_CONTACT, dev/src/friendsclean.js) est encore fictive.")
   AMIS=True
-AMIS1=['friendsclean.js','friends.js','friendsview.js'] if AMIS else []
-AMIS2=['communaute.js','mangepareil.js'] if AMIS else ['communautebientot.js']  # sans Amis : l'onglet Communauté dit « Bientôt » (31/12)
+# Essai d'Amis avec une liste de comptes (oui du propriétaire du projet, 31/12) : AMIS_ESSAI=1. Le code d'Amis est dans la page, mais Amis ne
+# s'ouvre que si le serveur répond « ouvert » pour le compte connecté (liste fr_priv.acces) ; sinon, la page « Bientôt » (amisessai.js).
+# L'adresse fictive ne bloque pas cet essai ; elle bloque toujours AMIS_OPEN. Jamais avec AMIS_TEST ni AMIS_OPEN.
+ESSAI=os.environ.get('AMIS_ESSAI')=='1'
+if ESSAI and AMIS: sys.exit("AMIS_ESSAI ne va ni avec AMIS_TEST ni avec AMIS_OPEN.")
+AMIS1=['friendsclean.js','friends.js','friendsview.js'] if AMIS or ESSAI else []
+AMIS2=['communaute.js','mangepareil.js'] if AMIS else ['communaute.js','mangepareil.js','amisessai.js','communautebientot.js'] if ESSAI else ['communautebientot.js']  # sans Amis : l'onglet Communauté dit « Bientôt » (31/12)
 js='\n'.join(open(src+f).read() for f in ['phone.js','i18n.js','unites.js','data.js','exlib.js','exfiches.js','exnoms.js','exbesoins.js','extips.js','exsearch.js','measure.js','exhist.js','seanceedit.js','seanceend.js','progrules.js','seancerules.js','coachdata.js','core.js','iactx.js','dishimg.js',*plat,'scene3d.js','body3d.js','anim.js','scanner.js','ui.js','conservation.js','prixpays.js','fridge.js','frigo.js','nutrition.js','nutri2.js','recipes.js','cuisine2.js','moteur.js','semaine.js','fiche.js','extras.js','energy.js','activite.js','program.js','salle.js','photos.js','bilan.js','fatigue.js','actions.js','theme.js','accueil.js','progs.js','seancec.js','reglmuscu.js','progres.js','douleurs.js','conseil.js','remplacer.js','salleimg.js','sallevue.js','salleens.js','sallemat.js','seancerows.js','seancetab.js','aliments.js','profilnut.js','huile.js','ecart.js','complements.js','donnees.js','recuperer.js','sons.js','unitesvue.js','recupvue.js','modifseance.js','cartes.js','cartetirage.js','cartedessin.js','cartedisque.js','cartecouverture.js','cartephoto.js','souvenirs.js','kettleimg.js','finvue.js','finseance.js','frigovue.js','frigogestes.js','monsport.js','langue.js','reglages.js',*AMIS1,'profilonglet.js','rangs.js','profilpage.js',*AMIS2,'pendant.js','rangement.js'])
 # langues (17/12, refait le 27/12) : dictionnaires « texte français → texte traduit », dev/i18n/<langue>.json (textes de l'app)
 # et <langue>.contenu.json (exercices, fiches, aliments). Fichiers à part, chargés seulement par qui choisit la langue.

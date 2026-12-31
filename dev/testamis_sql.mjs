@@ -12,7 +12,8 @@ const { pgcrypto } = await import(P ? pathToFileURL(P.replace(/index\.js$/, "con
 const here = (await import("node:url")).fileURLToPath(new URL(".", import.meta.url));
 const schema = readFileSync(here + "schema.sql", "utf8");
 // comptes d'essai : tous ont l'âge pour Amis (16 ans ou plus), sauf dans la partie « âge » qui les crée elle-même
-const AGES = ` do $$ begin if to_regclass('fr_priv.ages') is not null then insert into fr_priv.ages (user_id) select id from auth.users on conflict do nothing; end if; end $$;`;
+const AGES = ` do $$ begin if to_regclass('fr_priv.ages') is not null then insert into fr_priv.ages (user_id) select id from auth.users on conflict do nothing; end if;
+  if to_regclass('fr_priv.acces') is not null then insert into fr_priv.acces (user_id) select id from auth.users on conflict do nothing; end if; end $$;`; // et tous dans la liste d'accès
 
 let ok = 0, ko = 0;
 const check = (name, cond, extra) => { if (cond) ok++; else { ko++; console.log("ÉCHEC :", name, extra !== undefined ? JSON.stringify(extra) : ""); } };
@@ -61,7 +62,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   const def = await q("select p.proname n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace");
   check("aucune fonction aux pleins pouvoirs dans la partie exposée", def.length === 0, def);
   const FNS = await q("select p.oid, n.nspname s, p.proname n, p.prosecdef d, p.proconfig c, has_function_privilege('anon', p.oid, 'execute') a, has_function_privilege('authenticated', p.oid, 'execute') u from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'fr_priv' or (n.nspname = 'public' and p.proname like 'fr\\_%')");
-  check("Amis : 65 portes et 54 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 ; identifiants : +1 ; signaler passe par fr_priv : +1 ; empreinte du fil : +1 chacun ; copies : +1 chacun ; âge : +2 chacun)", FNS.filter(f => f.s === "public").length === 65 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 54, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
+  check("Amis : 66 portes et 54 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 ; identifiants : +1 ; signaler passe par fr_priv : +1 ; empreinte du fil : +1 chacun ; copies : +1 chacun ; âge : +2 chacun ; liste d'accès : +1 porte)", FNS.filter(f => f.s === "public").length === 66 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 54, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
   check("visiteur : aucune fonction Amis", !FNS.some(f => f.a), FNS.filter(f => f.a).map(f => f.n));
   check("toutes ont un search_path vide", FNS.every(f => (f.c || []).some(c => /^search_path=(""|'')?$/.test(c))), FNS.filter(f => !(f.c || []).length).map(f => f.n));
   const inter = ["friends", "status", "notify", "ask", "compter", "limite_jour", "limite_partages", "not_future", "on_link", "on_react", "on_comment", "on_nudge", "check_comment"];
@@ -867,7 +868,7 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
 // ===================== l'âge pour Amis (O6, 31/12) : dès 16 ans, ou l'âge du pays s'il est plus haut =====================
 {
   const L = await fresh(); await L.exec(schema);
-  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join("")); // sans âge : chacun le donne lui-même
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join("") + " insert into fr_priv.acces (user_id) select id from auth.users;"); // sans âge : chacun le donne lui-même (tous dans la liste d'accès)
   const as8 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
     try { const r = await L.query(sql); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
   const v8 = async (who, fn, args = "") => { const r = await as8(who, `select * from public.${fn}(${args})`); return r.err ? { err: r.err } : Object.values(r.rows[0] || {})[0] ?? {}; };
@@ -913,12 +914,71 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("âge : gardé : seulement le compte et, pour un plus jeune, le jour d'ouverture (ni date de naissance, ni âge, ni pays)", JSON.stringify(cols) === '["user_id","ok_from"]' && rowA.ok_from === null && rowZ.ok_from !== null, [cols, rowA, rowZ]);
   check("âge : personne ne lit la table des âges ni la table des pays", !!(await as8("lucas", "select * from fr_priv.ages")).err && !!(await as8("lucas", "select * from fr_priv.age_pays")).err);
   // chaque porte contrôle l'âge, même relancée par un autre fichier
-  const sans = async () => (await L.query("select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'fr\\_%' and p.proname not in ('fr_age_set', 'fr_age_state', 'fr_leave') and position('fr_priv.age_gate()' in p.prosrc) = 0")).rows.map(r => r.proname);
+  const sans = async () => (await L.query("select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'fr\\_%' and p.proname not in ('fr_age_set', 'fr_age_state', 'fr_leave', 'fr_acces_state') and position('fr_priv.age_gate()' in p.prosrc) = 0")).rows.map(r => r.proname);
   check("âge : toutes les portes d'Amis commencent par le contrôle de l'âge", (await sans()).length === 0, await sans());
   await L.exec(readFileSync(here + "migrations/2026-12-31-amis-copies.sql", "utf8"));
   const s1 = await sans(); await L.exec(readFileSync(here + "migrations/2026-12-31-amis-age.sql", "utf8"));
   check("âge : un autre fichier relancé recrée une porte sans contrôle ; relancer le fichier de l'âge le remet", s1.includes("fr_copied") && (await sans()).length === 0, s1);
   check("âge : relancé deux fois, le contrôle n'est pas mis en double", (await L.query("select prosrc from pg_proc where proname = 'fr_me' and pronamespace = 'public'::regnamespace")).rows[0].prosrc.split("age_gate").length === 2);
+}
+
+// ===================== la liste d'accès (essai d'Amis du 31/12) : Amis seulement pour les comptes de la liste, contrôlé par le serveur =====================
+{
+  const L = await fresh(); await L.exec("alter table auth.users add column email text;"); await L.exec(schema);
+  await L.exec(Object.values(U).map((id, i) => `insert into auth.users values ('${id}', 'essai${i + 1}@example.test');`).join("") + " insert into fr_priv.ages (user_id) select id from auth.users;");
+  const as9 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
+    try { const r = await L.query(sql); return { rows: r.rows, n: r.affectedRows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
+  const v9 = async (who, fn, args = "") => { const r = await as9(who, `select * from public.${fn}(${args})`); return r.err ? { err: r.err } : Object.values(r.rows[0] || {})[0] ?? {}; };
+  const st = async who => (await v9(who, "fr_acces_state")).ok;
+  const team = sql => L.query(sql).then(r => r.rows, x => ({ err: x.message }));
+  // liste vide : personne
+  check("liste vide : personne n'a Amis", (await team("select count(*)::int n from fr_priv.acces"))[0].n === 0 && (await st("alex")) === false && (await v9("alex", "fr_me")).err === "amis_ferme");
+  // ajouter : par e-mail (majuscules et espaces acceptés) ou par identifiant ; inconnu refusé
+  check("équipe : ajouter par e-mail", (await team("select fr_priv.acces_ajouter(' ESSAI1@example.test ', 'test') u"))[0].u === U.alex);
+  check("équipe : ajouter par identifiant de compte", (await team(`select fr_priv.acces_ajouter('${U.lucas}') u`))[0].u === U.lucas);
+  check("équipe : ajouter deux fois ne fait pas de doublon", !(await team(`select fr_priv.acces_ajouter('${U.lucas}', 'deux')`)).err && (await team("select count(*)::int n from fr_priv.acces"))[0].n === 2);
+  check("équipe : compte inconnu refusé", /introuvable/.test((await team("select fr_priv.acces_ajouter('personne@example.test')")).err || "") && /introuvable/.test((await team("select fr_priv.acces_ajouter('pas une adresse')")).err || ""));
+  // dans la liste : tout marche ; hors liste : tout est refusé
+  check("dans la liste : « ouvert », et les portes marchent", (await st("alex")) === true && !(await v9("alex", "fr_save_profile", "'alex.x', 'Alex', ''")).err && !(await v9("lucas", "fr_save_profile", "'lucas.x', 'Lucas', ''")).err);
+  check("hors liste : « fermé », rien d'autre n'est dit", JSON.stringify((await as9("karim", "select public.fr_acces_state() r")).rows[0].r) === '{"ok":false}');
+  const PUB = (await L.query("select p.oid::regprocedure::text f, p.proname n, p.pronargs a from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'fr\\_%' order by 1")).rows;
+  const nul = a => Array(a).fill("null").join(", ");
+  const refus = []; for (const f of PUB) { if (["fr_acces_state", "fr_leave"].includes(f.n)) continue; const r = await as9("karim", `select public.${f.n}(${nul(f.a)})`); if (r.err !== "amis_ferme") refus.push(f.f + " : " + (r.err || "passe")); }
+  check(`hors liste : chacune des ${PUB.length - 2} portes refuse en premier (appel direct du serveur)`, refus.length === 0 && PUB.length > 60, refus);
+  const src = (await L.query("select p.proname, p.prosrc from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'fr\\_%'")).rows;
+  check("le contrôle de la liste passe avant celui de l'âge, une seule fois", src.filter(x => !["fr_acces_state", "fr_leave"].includes(x.proname)).every(x => x.prosrc.split("fr_priv.acces_gate()").length === 2 && (x.prosrc.indexOf("fr_priv.age_gate()") < 0 || x.prosrc.indexOf("fr_priv.acces_gate()") < x.prosrc.indexOf("fr_priv.age_gate()"))));
+  // lecture et écriture directes des tables et des photos, hors liste
+  await v9("alex", "fr_request", `'${U.lucas}'`); await v9("lucas", "fr_answer", `'${U.alex}', true`);
+  await as9("alex", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.alex}/aaaaaaaa-0000-4000-8000-000000000001.jpg')`);
+  const pubR = await v9("alex", "fr_publish", `'${JSON.stringify({ id: "bbbbbbbb-0000-4000-8000-000000000001", section: "sport", kind: "record", title: "Jambes", payload: {}, photo: U.alex + "/aaaaaaaa-0000-4000-8000-000000000001.jpg" })}'::jsonb`);
+  check("dans la liste : l'ami lit le profil, la publication et la photo", (await as9("lucas", "select 1 from public.fr_profiles")).rows.length === 2 && (await as9("lucas", "select 1 from public.fr_shares")).rows.length === 1 && (await as9("lucas", "select 1 from storage.objects")).rows.length === 1, [pubR, (await as9("lucas", "select 1 from public.fr_shares")), (await as9("lucas", "select 1 from storage.objects"))]);
+  await team(`select fr_priv.acces_retirer('${U.lucas}')`);
+  check("retiré après coup : « fermé », et les portes refusent", (await st("lucas")) === false && (await v9("lucas", "fr_feed")).err === "amis_ferme" && (await v9("lucas", "fr_me")).err === "amis_ferme");
+  const T = (await L.query("select c.relname t from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname like 'fr\\_%' order by 1")).rows.map(x => x.t);
+  const vus = []; for (const t of T) { const r = await as9("lucas", `select 1 from public.${t}`); if (!r.err && r.rows.length) vus.push(t); }
+  check(`retiré : ne lit plus rien directement dans les ${T.length} tables d'Amis`, vus.length === 0 && T.length >= 23, vus);
+  check("retiré : ne voit plus la photo de son ami", (await as9("lucas", "select 1 from storage.objects")).rows.length === 0);
+  check("retiré : ne peut plus écrire directement (profil, publication, réaction, photo)", (await as9("lucas", `update public.fr_profiles set name = 'X' where user_id = '${U.lucas}'`)).n !== 1
+    && !!(await as9("lucas", `insert into public.fr_shares (owner, kind, payload, visibility) values ('${U.lucas}', 'workout', '{}', 'friends')`)).err
+    && !!(await as9("lucas", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.lucas}/aaaaaaaa-0000-4000-8000-000000000002.jpg')`)).err);
+  check("retiré : peut encore quitter Amis (tout est effacé)", !(await v9("lucas", "fr_leave")).err && (await team(`select count(*)::int n from public.fr_profiles where user_id = '${U.lucas}'`))[0].n === 0);
+  check("hors liste : peut effacer ses propres photos (suppression du compte)", (await as9("alex", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.alex}/aaaaaaaa-0000-4000-8000-000000000003.jpg')`)).n === 1
+    && !(await team(`select fr_priv.acces_retirer('${U.alex}')`)).err && (await as9("alex", `delete from storage.objects where name = '${U.alex}/aaaaaaaa-0000-4000-8000-000000000003.jpg'`)).n === 1);
+  check("les autres dossiers de photos ne changent pas", (await L.query("select count(*)::int n from pg_policies where tablename = 'objects' and policyname like 'fr photos acces%' and qual not like '%fr-photos%' and coalesce(with_check, '') not like '%fr-photos%'")).rows[0].n === 0);
+  // la liste elle-même : personne d'autre que l'équipe
+  await team(`select fr_priv.acces_ajouter('${U.alex}')`);
+  const fx = ["select * from fr_priv.acces", `insert into fr_priv.acces (user_id) values ('${U.karim}')`, `select fr_priv.acces_ajouter('${U.karim}')`, `select fr_priv.acces_retirer('${U.alex}')`, `select fr_priv.acces_qui('${U.alex}')`, "delete from fr_priv.acces"];
+  const pass = []; for (const w of ["alex", "karim", "anon"]) for (const q of fx) { const r = await as9(w, q); if (!r.err) pass.push(w + " : " + q); }
+  check("la liste : ni un compte dans la liste, ni un hors liste, ni un visiteur ne la lit ou ne l'écrit", pass.length === 0, pass);
+  check("visiteur sans compte : aucune porte, même « ouvert ? »", !!(await as9("anon", "select public.fr_acces_state()")).err && !!(await as9("anon", "select public.fr_me()")).err && (await as9("anon", "select 1 from public.fr_profiles")).rows?.length !== 1);
+  await team(`select fr_priv.acces_ajouter('${U.emma}')`); const avant = (await team(`select count(*)::int n from fr_priv.acces where user_id = '${U.emma}'`))[0].n; await team(`delete from auth.users where id = '${U.emma}'`);
+  check("compte effacé : sorti de la liste tout seul", avant === 1 && (await team(`select count(*)::int n from fr_priv.acces where user_id = '${U.emma}'`))[0].n === 0);
+  // relancer les autres fichiers puis celui-ci : le contrôle revient, jamais en double
+  const M = f => readFileSync(here + "migrations/" + f + ".sql", "utf8");
+  await L.exec(M("2026-12-31-amis-securite")); await L.exec(M("2026-12-31-amis-copies")); await L.exec(M("2026-12-31-amis-age"));
+  check("après un autre fichier relancé sans celui-ci : la porte recréée n'a plus le contrôle (d'où « à relancer en dernier »)", (await v9("karim", "fr_report", `null, null, null, 'x'`)).err !== "amis_ferme");
+  await L.exec(M("2026-12-31-amis-acces")); await L.exec(M("2026-12-31-amis-acces"));
+  check("relancé (deux fois) : le contrôle revient partout, une seule fois", (await v9("karim", "fr_report", `null, null, null, 'x'`)).err === "amis_ferme" && (await L.query("select prosrc from pg_proc where proname = 'fr_report' and pronamespace = 'public'::regnamespace")).rows[0].prosrc.split("fr_priv.acces_gate()").length === 2);
 }
 
 console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);
