@@ -26,6 +26,13 @@ test('jamais traduits : nom de la personne, programme du même nom, formulaire d
   assert.equal(w.out({ id: 'v_b_halteres', name: 'Développé couché (haltères)', like: null }).name, 'Développé couché (haltères)');
   assert.equal(w.out({ id: 'b', name: 'Développé couché (barre)', tr: 'Bankdrücken (Langhantel)' }).name, 'Développé couché (barre)');
 });
+test('pendant la séance (lot 4) : exercices reportés, « Après … », phrases', () => {
+  const w = monde([{ ...DE[0], 'Pompes passe après Bras': 'Liegestütze nach Arme', 'Pompes : gardé pour toujours': 'Liegestütze bleibt' }]);
+  assert.deepEqual(w.out({ live: { puts: ['Pompes', 'Développé couché (barre)'], autres: ['Pompes'] } }).live, { puts: ['Liegestütze', 'Bankdrücken (Langhantel)'], autres: ['Pompes'] });
+  assert.equal(w.out({ later: 'Pompes', db: null }).later, 'Liegestütze'); assert.equal(w.out({ later: 'Reporté' }).later, 'Reporté');
+  assert.equal(w.out({ t: 'Pompes passe après Bras', undo: true }).t, 'Liegestütze nach Arme');
+  const d = w.out({ from: 'p', a: { id: 'p', t: 'Pompes' }, keep: 'Pompes : gardé pour toujours' }); assert.equal(d.a.t, 'Liegestütze'); assert.equal(d.keep, 'Liegestütze bleibt');
+});
 test('en français, rien ne change', () => assert.equal(monde([], 'fr-FR').out({ id: 'b', name: 'Développé couché (barre)' }).name, 'Développé couché (barre)'));
 test('noms arrivés après la page : les écrans sont prévenus une seule fois', async () => {
   const w = monde(DE); w.attend(); w.attend(); assert.equal(w.sent.length, 0); w.fini(); await new Promise(r => setTimeout(r, 5)); assert.deepEqual(w.sent, [{ type: 'ready' }]);

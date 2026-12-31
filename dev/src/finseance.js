@@ -14,7 +14,7 @@ const FS = { undoMs: 10000, earlyMin: 5, forgotH: 3, askMs: 8000 };
 const fsImg = (k, cl) => (typeof KETTLE === "object" && KETTLE[k] ? `<img class="${cl}" src="${KETTLE[k].src}" width="${KETTLE[k].w}" height="${KETTLE[k].h}" alt="" aria-hidden="true">` : "");
 const fsPl = (n, un, des) => `${n} ${n > 1 ? des || un + "s" : un}`;
 const fsWork = e => (e.sets || []).filter(s => !s.wu).length;
-const fsVis = e => !e.hidden && !e.dropped && !e.swapped;
+const fsVis = e => !e.hidden && !e.dropped && !e.swapped && !e.put; // put : reporté aujourd'hui (pendant.js)
 
 // ---------- le journal : tout ce que la fin écrit, pour pouvoir le remettre (« Annuler », case décochée) ----------
 let fsJ = null; // { before: { clé: le document d'avant, ou null s'il n'existait pas }, draft, id }
@@ -28,7 +28,7 @@ function fsRestore(J) { const keep = fsJ; fsJ = null; try { Object.keys(J.before
 // ---------- ce qu'il reste ----------
 // exercices pas finis : des séries prévues pas cochées, ou aucune série
 function fsLeft(w) {
-  const U = uncheckedInfo(), L = new Set(U ? U.items.map(x => x.i) : []);
+  const U = uncheckedInfo(), L = new Set(U ? U.items.map(x => x.i).filter(i => !w.ex[i].put) : []); // reporté : déjà décidé, on ne le redemande pas
   (w.ex || []).forEach((e, i) => { if (fsVis(e) && !e.done && !(e.sets || []).length) L.add(i); }); return L.size;
 }
 // « Déjà fini ? » : moins de 5 minutes, ou une seule série faite (détail validé le 28/12)
@@ -44,7 +44,7 @@ function fsLines(w, U, r) {
   const L = [], seen = {}, key = (k, x) => { const id = `${k}:${x.id}`; seen[id] = (seen[id] || 0) + 1; return seen[id] > 1 ? `${id}#${x.i}` : id; }, nm = id => getEx(id).name;
   (U ? U.items : []).forEach(x => { const e = w.ex[x.i]; if (!e) return;
     if (fsWork(e) && x.ok) L.push({ key: key("done", x), k: "done", i: x.i, id: x.id, t: `${fsPl(x.vals.filter(q => q.ok).length, "série")} de ${nm(x.id)}`, s: "Je les ai faites", vals: x.vals.filter(q => q.ok) });
-    else { const m = x.miss - ((w.extra && w.extra[x.id]) || 0); if (m > 0) L.push({ key: key("keep", x), k: "keep", i: x.i, id: x.id, n: m, t: nm(x.id), s: "Garder pour la prochaine fois" }); } });
+    else { const m = x.miss - ((w.extra && w.extra[x.id]) || 0); if (m > 0) L.push({ key: key("keep", x), k: "keep", i: x.i, id: x.id, n: m, all: !fsWork(e), t: nm(x.id), s: "Garder pour la prochaine fois" }); } });
   (r ? r.changes : []).forEach((c, i) => { const l = (r.lines || [])[i] || {}, t = c.k === "add" ? `${nm(c.id)}, ajouté` : c.k === "rm" ? `${nm(c.id)}, retiré` : c.k === "swap" ? `${nm(c.from)} remplacé par ${nm(c.id)}` : c.k === "order" ? "Nouvel ordre des exercices" : l.text || "";
     if (t && l.key) L.push({ key: "ch:" + l.key, k: "ch", ch: l.key, id: c.k === "sets" ? c.to : c.k === "order" || c.k === "ss" ? null : c.id, t, s: "Garder pour les prochaines fois" }); });
   return L;
@@ -81,9 +81,9 @@ function fsReplay() {
     fsRestore(J); if (!liveWorkout() || liveWorkout()._id !== f.id) return;
     const D = L.filter(l => l.k === "done" && on[l.key]); // « je les ai faites » : comptées, avec les valeurs affichées
     if (D.length) updW(o => D.forEach(l => { const e = o.ex[l.i]; if (!e || e.id !== l.id) return; l.vals.forEach(q => e.sets.push(Object.assign({ w: q.w, r: q.r, sec: q.sec || undefined, km: q.km || undefined, rir: q.rir ?? null, wu: false, t: f.end, filled: true }, q.k ? { k: q.k } : {}))); }));
-    const K = L.filter(l => l.k === "ch" && on[l.key]).map(l => l.ch), C = {}; L.forEach(l => { if (l.k === "keep" && on[l.key]) C[l.id] = l.n; });
+    const K = L.filter(l => l.k === "ch" && on[l.key]).map(l => l.ch), C = {}, G = []; L.forEach(l => { if (l.k !== "keep" || !on[l.key]) return; if (l.all) G.push({ id: l.id, n: l.n }); else C[l.id] = l.n; }); // exercice entier : proposé le lendemain (pendant.js) ; quelques séries : elles s'ajoutent à la prochaine séance du même nom
     finishLive(K.length ? K : false, "rm");
-    const o = clone(Store.get(f.id)); if (o && !o.live) { o.end = f.end; (o.pauses || []).forEach(p => { if (p.b > f.end) p.b = Math.max(p.a, f.end); }); if (Object.keys(C).length) o.carryOut = C; else delete o.carryOut; Store.set(f.id, o); }
+    const o = clone(Store.get(f.id)); if (o && !o.live) { o.end = f.end; (o.pauses || []).forEach(p => { if (p.b > f.end) p.b = Math.max(p.a, f.end); }); if (Object.keys(C).length) o.carryOut = C; else delete o.carryOut; if (G.length) o.kept = { ex: G }; else delete o.kept; Store.set(f.id, o); }
   } finally { fsJ = null; }
   fsMark(J); ckOpen(f.id); S.fin = Object.assign(S.fin && S.fin.id === f.id ? S.fin : {}, f, { msg: (S.fin || f).msg || "" });
   if (f.x) { render(); return; } // appli iPhone : son propre écran (FSX), la page web ne bouge pas
@@ -94,7 +94,7 @@ function fsReplay() {
 function fsLeftSheet() {
   const w = liveWorkout(); if (!w) return ""; const n = fsLeft(w);
   return `<div class="fsq" data-u="muscu">${fsImg("content", "fsk")}<h2>On s'arrête là ?</h2><p>Il reste ${fsPl(n, "exercice")}.</p>
-    <button class="fsmain" data-act="fsGo">Terminer</button><button class="fslink" data-act="closeSheet">Continuer la séance</button></div>`;
+    <button class="fsmain" data-act="fsGo">Terminer</button>${w.ten ? "" : `<button class="fssec" data-act="pdTen">Finir en 10 minutes</button>`}<button class="fslink" data-act="closeSheet">Continuer la séance</button></div>`;
 }
 function fsEarlySheet() {
   const w = liveWorkout(); if (!w) return ""; const m = Math.floor(wDurMs(w) / 60000);

@@ -38,12 +38,13 @@ type Props = {
   onCell: (i: number, row: number, f: Field) => void; onCheck: (i: number, row: number) => void; onRemove: (i: number, row: number) => void;
   onNum: (i: number, row: number) => void; onRec: (at: At | null) => void; onAddTour: () => void;
   onChrono: (i: number, row: number) => void; onChronoStop: () => void; onDone: (i: number) => void; onRemoved?: (text: string) => void;
+  onPd?: (k: 'menu' | 'rest' | 'book', i: number) => void; // pendant la séance (lot 4) : le même menu « C'est pris ? » que les autres exercices
 };
 // les lignes de travail d'un exercice, dans l'ordre : la n° t est celle du tour t
 export const workRows = (rows: Row[]) => rows.map((r, k) => (r.kind !== 'w' ? k : -1)).filter(k => k >= 0);
 export const supersetTitle = (n: number) => (n === 2 ? tr('Superset, repos après les deux') : n === 3 ? tr('Superset, repos après les trois') : tr(`Superset, repos après les ${n}`));
 
-export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, onCheck, onRemove, onNum, onRec, onAddTour, onChrono, onChronoStop, onDone, onRemoved }: Props) {
+export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, onCheck, onRemove, onNum, onRec, onAddTour, onChrono, onChronoStop, onDone, onRemoved, onPd }: Props) {
   const [open, setOpen] = useState<number[]>([]); // tours finis dépliés
   const swipes = useRef<Record<string, SwipeableMethods | null>>({});
   const byI = new Map(members.map(m => [m.i, m])), exs: TourEx[] = [], noms: { name?: string | null; ss?: string | null }[] = []; members.forEach(m => { exs[m.i] = m.ex; noms[m.i] = m.ex; });
@@ -62,8 +63,8 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
     ActionSheetIOS.showActionSheetWithOptions({ title: m.ex.name, message: mt !== 'time' && mt !== 'dist' ? `${m.ex.rr[0]} à ${m.ex.rr[1]} reps visées${tag ? ` · ${tag}` : ''}` : undefined,
       options: [...items.map(x => x[0]), 'Annuler'], destructiveButtonIndex: items.length - 1, cancelButtonIndex: items.length }, k => { if (k < items.length) items[k][1](); }); };
   const menu = () => { Haptics.selectionAsync(); const A = exActions(last.ex, last.i);
-    const items: [string, () => void][] = [...members.map((m): [string, () => void] => [m.ex.name, () => setTimeout(() => exMenu(m), 350)]),
-      [`${tr('Repos du superset')} : ${restTxt(last.ex.rest)}`, () => setTimeout(() => A.setRest(tr('Repos du superset'), tr('Après chaque tour, à chaque séance')), 350)], ['Réorganiser', A.reorder]];
+    const items: [string, () => void][] = [...members.map((m): [string, () => void] => [m.ex.name, () => setTimeout(() => { if (onPd && !m.ex.done) onPd('menu', m.i); else exMenu(m); }, 350)]),
+      [`${tr('Repos du superset')} : ${restTxt(last.ex.rest)}`, () => setTimeout(() => onPd ? onPd('rest', last.i) : A.setRest(tr('Repos du superset'), tr('Après chaque tour, à chaque séance')), 350)], ['Réorganiser', A.reorder]];
     ActionSheetIOS.showActionSheetWithOptions({ title, options: [...items.map(x => x[0]), 'Annuler'], cancelButtonIndex: items.length }, k => { if (k < items.length) items[k][1](); }); };
 
   // une ligne : un exercice dans un tour (ou une série d'échauffement, au-dessus des tours)
@@ -107,7 +108,7 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
           <SymbolView name="ellipsis" size={18} tintColor={L.texte} fallback={<Text style={{ color: L.texte, fontSize: 18 }}>⋯</Text>} />
         </Pressable>
       </View>
-      {members.map(m => <ExInfo key={m.i} ex={m.ex} L={L} name={m.ex.name} onReplace={exActions(m.ex, m.i).replace} />)}
+      {members.map(m => <ExInfo key={m.i} ex={m.ex} L={L} name={m.ex.name} onReplace={exActions(m.ex, m.i).replace} onNote={onPd && (() => onPd('book', m.i))} />)}
       <View style={s.body}>
         <View style={[s.rail, { backgroundColor: L.accent }]} />
         <View style={s.tours}>

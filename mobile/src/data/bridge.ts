@@ -47,8 +47,22 @@ export type LiveEx = {
   // autre variante faite la dernière fois, meilleures séries d'avant (records : tous les temps / 12 derniers mois)
   prev?: { date: number; sets: LSet[] } | null; planK?: string[] | null; planN?: number; pend?: Pend[] | null; eq?: string | null;
   sib?: Sib | null; best?: { all: Bests | null; year: Bests | null } | null;
+  pd?: PdEx | null; // pendant la séance (lot 4, 30/12) : absent avec une app web publiée plus ancienne
   risk?: string | null; // 4c (09/12) : « ton épaule » si l'exercice peut charger une zone douloureuse déclarée
 };
+// Pendant la séance (lot 4, 30/12) : le moteur est dans l'app web (PDX, dev/src/pendant.js) ; l'appli dessine (screens/seance/pendant.tsx)
+export type PdEx = { put: boolean; tag: boolean; later: string; book: boolean; next: { txt: string; why: string } | null; sep: { name: string; min: number } | null };
+export type PdDone = { t: string; undo: boolean } | null; // ce qui vient d'être fait, et s'il y a un « Annuler » (gardé dans la page web)
+export type PdMenu = { later: string | null; db: { id: string; name: string; kg: number | null; t: string } | null };
+export type PdIdeas = { i: number; id: string; name: string; lieu: string; rows: { id: string; name: string; img: string | null; t: string }[] };
+export type PdDay = { i: number; id: string; from: string; a: PdPhoto; b: PdPhoto; back: string; keep: string };
+export type PdPhoto = { id: string; t: string; img: string | null };
+export type PdSet = { n: string; v: string };
+export type PdBook = { i: number; id: string; name: string; lieu: string; dans: string; sets: PdSet[]; note: string; base: string[]; more: string[]; grips: string[] };
+export type PdRest = { id: string; name: string; v: number; base: number; day: boolean; list: number[] };
+export type PdTimes = { name: string; min: number; times: number[] };
+export type PdFitEx = { id: string; name: string; img: string | null; n: number; was: number; rest: number; top: boolean };
+export type PdFit = { min: number; k: number; set: number; move: number; L: PdFitEx[] };
 export type BarKind = 'barre' | 'ez' | 'smith';
 export type Variant = { key: string; eq: 'libre' | 'machine' | 'poulie'; name: string; desc: string; id: string | null; img: string | null; current: boolean };
 export type Preview = { name: string; ex: { id: string; name: string; img: string | null; focus: string[]; rr: [number, number]; rest: number }[] };
@@ -68,7 +82,7 @@ export type SalleMats = { items: SalleMat[]; sel: string[] } | null;
 export type SalleMatFound = { connus: { id: string; nom: string; n: number }[]; deja: { id: string; nom: string; perso: boolean }[] } | null;
 export type SalleMatAdded = { id?: string; nom?: string; n?: number; lieu?: string; error?: string };
 export type CustomForm = { id?: string; name: string; like: string | null; likeName?: string; eq: string; prim: string[]; sec: string[]; mt: string; note: string };
-export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null } | null; sessions: { name: string; n: number }[] };
+export type ProgInfo = { id: string; name: string; days: number; week: number | null; deload: boolean; next: { name: string; ex: number; min: number | null; rest: number | null; dur?: number | null } | null; /* dur : la durée se touche (« Moins de temps ») */ sessions: { name: string; n: number }[] };
 // Remplacer (C6, 09/12) : une ligne (why : raison du conseil, « » = conseillé sans raison, null = pas conseillé ; risk : « ton épaule »)
 export type Alt = { id: string; name: string; img: string | null; line: string; why: string | null; risk: string | null };
 export type Replace = { i: number; id: string; name: string; img: string | null; sets: number; agreed: boolean; old?: boolean; inW?: string[];
@@ -80,10 +94,10 @@ export type Replace = { i: number; id: string; name: string; img: string | null;
   // (« Pas cette machine ici ? ») ; absents avec une app web publiée plus ancienne : les mots « dans ta salle », pas de ligne
   lieu?: string; txt?: { bar: string; seul: string; vide: string }; dec?: { id: string; nom: string; q: string; t: string } | null };
 export type SalleDec = { id: string; nom: string; lieu: string; lieuTxt: string; avant: unknown };
-export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; restAuto?: boolean; restWu?: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
+export type SeanceVM = { follow?: { zone: string; title: string; ago: string } | null; programs: { name: string; n: number }[]; prog?: ProgInfo | null; inc: number; restAuto?: boolean; restWu?: number; keepAwake?: boolean; restAlert?: 'son' | 'vibr' | null; caps?: { pause?: boolean; today?: boolean; ss?: boolean; unchecked?: boolean; day?: boolean; past?: boolean; gen?: boolean; salle?: boolean; lieu?: boolean; pd?: boolean }; deload?: { until?: string; weeks?: number; why?: string[] } | null; // décharge en cours (until) ou conseillée (lot 7, 17/12)
   lieuHab?: string | null; today?: string; plateMin?: number | null; uW?: 'kg' | 'lb'; uB?: 'kg' | 'lb'; /* livres : Profil › Unités (20/12) */ recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   creat?: { id: string; title: string; ok: string; later: string } | null; // compléments (19/12) : carte créatine après la séance
-  live: null | { id: string; name: string; start: number; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
+  live: null | { id: string; name: string; start: number; ten?: { end: number } | null; puts?: string[]; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
     lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; allDone?: { n: number; p: number } | null; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
@@ -311,7 +325,8 @@ export const INJECT = `(function(){
       out.uW = typeof uW === 'function' ? uW() : 'kg'; out.uB = typeof uB === 'function' ? uB() : 'kg';
       // ce que sait faire l'app web en ligne : pas de bouton qui ne ferait rien avec une version plus ancienne
       out.caps = { pause: typeof wPauseNow === 'function', today: typeof progRirOff === 'function', ss: typeof ssLinkLive === 'function', unchecked: typeof uncheckedInfo === 'function', day: typeof sxMoveDay === 'function', past: typeof pastGo === 'function' && typeof addDays === 'function',
-        gen: typeof ACT.genOpen === 'function', salle: typeof ACT.msOpen === 'function', lieu: typeof lieuJourSet === 'function' }; out.today = todayKey();
+        gen: typeof ACT.genOpen === 'function', salle: typeof ACT.msOpen === 'function', lieu: typeof lieuJourSet === 'function', pd: typeof PDX === 'object' }; out.today = todayKey();
+      if (out.caps.pd && out.prog && out.prog.next) out.prog = Object.assign({}, out.prog, { next: Object.assign({}, out.prog.next, { dur: PDX.dur(out.prog.next.name) }) }); // « Moins de temps » (lot 4)
       // décharge en cours ou conseillée (deloadCardHTML du web, onglet Séance)
       try { var da = !liveWorkout() && typeof deloadAdvice === 'function' && ACT.deloadStart ? deloadAdvice() : null; out.deload = !da ? null : da.active ? { until: da.until } : { weeks: da.weeks, why: da.why }; } catch (e) { out.deload = null; }
       out.lieuHab = typeof lieuHabituel === 'function' ? lieuHabituel() : null; // lieu proposé avant de commencer
@@ -374,7 +389,7 @@ export const INJECT = `(function(){
         if (st0 != null && sug.kind === 'first' && !ws.length) sug = Object.assign({}, sug, { start: st0 });
         var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : (st0 != null ? st0 : '')));
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
-        return { id: e.id, name: x.name, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
+        return { id: e.id, name: typeof pdName === 'function' ? pdName(e.id) : x.name, pd: typeof PDX === 'object' ? PDX.ex(lw, i) : null, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
           sug: sug, rr: rr, draft: { w: dw, r: drr }, start: st0, rest: restDefault(e.id), prior: prior, dayOther: dayOther, wuStats: wuS, bar: barInfo(e.id), mt: mt, bw: bw,
           hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
@@ -385,6 +400,7 @@ export const INJECT = `(function(){
           risk: typeof exRisk === 'function' ? (function(z){ return z ? painZone(z).ton : null; })(exRisk(e.id)) : null,
           nf: sctx && !exFaisable(e.id, sctx.lieu, sctx) ? lieuTxt(sctx.lieu).pas : null };
       }) };
+      if (out.caps.pd) Object.assign(out.live, PDX.live(lw)); // finir en 10 minutes, exercices reportés (lot 4)
       return out;
     },
     send: function(id){ nomAttend(); try { send({ type: 'vm', id: id, vm: this.vm() }); } catch(e) { send({ type: 'vm', id: id, error: String(e) }); } },
@@ -486,6 +502,8 @@ export const INJECT = `(function(){
         return { ok: !!ok, kcal: f && typeof workoutKcal === 'function' ? Math.round(workoutKcal(f)) : null, id: f && !f.live ? id : null, past: !!(w0 && w0.past) }; },
       // la fin de la séance (étape 2, 28/12) : le moteur est dans l'app web (FSX, dev/src/finseance.js). App web publiée plus ancienne : fsAsk rend
       // null et l'écran « Terminer la séance ? » d'avant reste. Une fenêtre au plus, enregistrée tout de suite, « Annuler », « Ce qu'il restait ».
+      // pendant la séance (lot 4, 30/12) : tout le moteur est dans l'app web (PDX, dev/src/pendant.js) ; null avec une app web plus ancienne
+      pd: function(name){ return typeof PDX === 'object' && typeof PDX[name] === 'function' ? PDX[name].apply(PDX, [].slice.call(arguments, 1)) : null; },
       fsOn: function(){ return typeof FSX === 'object'; },
       fsAsk: function(){ return typeof FSX === 'object' ? FSX.ask() : null; },
       fsGo: function(at){ return typeof FSX === 'object' ? FSX.go(at || 0) : null; },
@@ -854,6 +872,8 @@ export function reduceLive() { const r = reduceSeance(shell); setShell(r.sh); if
 export function useNavMark() { return navMark(useShell()); }
 // « Commencer » : la nouvelle séance s'affiche en grand (même si la précédente avait été réduite)
 export function showLive() { setShell({ open: true, rise: false }); }
+// « C'est bon » de « Moins de temps » (lot 4) : la séance part avec ce qui est gardé, le reste est reporté ; L null = tout
+export function startSeancePd(name: string, L: { id: string; n: number }[] | null) { showLive(); const lieu = StartLieu.take(vm?.today); call('pd', 'start', name, L).then(ok => { if (ok && lieu) return call('lieuSet', lieu); }).catch(() => {}); tripAsk(); }
 // « Commencer » une séance, avec le lieu choisi juste avant s'il y en a un
 export function startSeance(name: string) { showLive(); const lieu = StartLieu.take(vm?.today); act('start', lieu ? { name, lieu } : { name }); tripAsk(); }
 // livres (décision Séance 10 du 18/12) : en voyage, une seule proposition au début d'une séance (« Passer en lb ? », puis au retour

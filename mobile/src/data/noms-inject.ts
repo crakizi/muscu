@@ -10,9 +10,14 @@ export const nomsJs = `
     if (typeof EX_NOM === 'object') Object.keys(EX_NOM).forEach(function(k){ s.add(EX_NOM[k]); });
     Object.keys(cu).forEach(function(k){ if (cu[k] && /^c_/.test(k)) s.delete(cu[k].name); }); nomCle = cle; return (nomSet = s); };
   var nomTr1 = function(n){ try { return nomListe().has(n) ? i18nTr(n, I18N.chain, I18N.lang) || n : n; } catch(e) { return n; } };
+  var nomDansPuts = null; // exercices reportés : un tableau de noms
   var nomTr = function(k, v){
-    if (typeof v !== 'string' || (k !== 'name' && k !== 'short' && k !== 'ssNext' && k !== 'likeName') || typeof I18N !== 'object' || !I18N.chain || !I18N.chain.length) return v;
-    var p = this || {}; if (k === 'name' && ('tr' in p || 'like' in p || ('start' in p && !Array.isArray(p.sets)) /* une séance ; un exercice en cours a aussi « start », avec ses séries */ || 'entries' in p || (!p.id && program()[v]))) return v;
+    if (k === 'puts' && Array.isArray(v)) { nomDansPuts = v; return v; }
+    if (typeof v !== 'string' || typeof I18N !== 'object' || !I18N.chain || !I18N.chain.length) return v;
+    var p = this || {};
+    // phrases qui contiennent un nom (« … passe après … », « … : gardé pour toujours ») : la phrase entière, l'app iPhone ne saurait pas traduire le nom
+    if ((k === 't' && 'undo' in p) || (k === 'keep' && 'from' in p)) { try { return i18nTr(v, I18N.chain, I18N.lang) || v; } catch(e) { return v; } }
+    if (!/^(name|short|ssNext|likeName|later|t)$/.test(k) && !(Array.isArray(p) && nomDansPuts === p)) { return v; } if (k === 'name' && ('tr' in p || 'like' in p || ('start' in p && !Array.isArray(p.sets)) /* une séance ; un exercice en cours a aussi « start », avec ses séries */ || 'entries' in p || (!p.id && program()[v]))) return v;
     return nomTr1(v); };
   // les noms arrivent un peu après la page (et à chaque changement de langue) : les écrans natifs se redessinent alors
   var nomAttend = function(){ if (typeof I18N !== 'object' || !I18N.contentReady || I18N.contentReady === nomLu) return; var p = nomLu = I18N.contentReady;

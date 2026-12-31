@@ -58,7 +58,7 @@ function restTick() {
   if (typeof svChCur === "function" && svChCur()) { if (el) el.remove(); return; } // le chrono d'une série prend cette place : jamais deux chronos (17/12)
   if (!el) { el = document.createElement("div"); el.id = "restBar"; el.className = "restbar"; document.body.appendChild(el);
     el.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; const k = b.dataset.r;
-      if (k === "x") return restStop();
+      if (k === "x") return restStop(); if (k === "m") return ACT.pdBarMenu(); if (k === "u") return ACT.pdBarUndo();
       const d = +k; REST.end += d * 1000; REST.total = Math.max(15, REST.total + d); restTick(); }); } // ±15 s : seulement ce repos
   const left = Math.max(0, Math.round((REST.end - Date.now()) / 1000));
   if (left === 0 && !REST.done) { REST.done = true; restBeep(); const e0 = REST.end; setTimeout(() => { if (REST.end === e0) restStop(); }, 4000); } // un nouveau repos lancé entre-temps reste (19/12)
@@ -68,7 +68,7 @@ function restTick() {
   // barre du bas comme l'app iPhone (rest-pill.tsx, 17/12) : « Repos » + gros temps, −15 s / +15 s, « Passer » ; à la fin « C'est reparti ! » + « OK »
   // (avant : « ✕ » pour fermer ; même action, rien d'autre ne change)
   const html = `<div class="restfill"></div><div class="restin"><div class="svrl"><span>${left === 0 ? "C'est reparti !" : "Repos"}</span><b aria-label="Repos, ${left} secondes"${cd ? ` class="restcd" data-n="${left}"` : ""}>${cd ? left : fmtDur(left * 1000)}</b></div>
-    ${left === 0 ? "" : `<button data-r="-15" aria-label="Moins 15 secondes">−15 s</button><button data-r="15" aria-label="Plus 15 secondes">+15 s</button>`}<button class="main" data-r="x" aria-label="${left === 0 ? "Fermer" : "Passer le repos"}">${left === 0 ? "OK" : "Passer"}</button></div>${REST.nx && left > 0 ? `<div class="restnx">Ensuite : <b>${esc(REST.nx)}</b></div>` : ""}`;
+    ${left === 0 ? "" : `<button data-r="-15" aria-label="Moins 15 secondes">−15 s</button><button data-r="15" aria-label="Plus 15 secondes">+15 s</button>`}<button class="main" data-r="x" aria-label="${left === 0 ? "Fermer" : "Passer le repos"}">${left === 0 ? "OK" : "Passer"}</button></div>${REST.nx && left > 0 ? `<div class="restnx"><span class="grow">Ensuite : <b>${esc(REST.nx)}</b>${REST.pd ? `<small>${esc(REST.pd.t)} passe après</small>` : ""}</span>${REST.pd ? `<button data-r="u">Annuler</button>` : `<button data-r="m" aria-label="Options de ${esc(REST.nx)}">⋯</button>`}</div>` : ""}`;
   if (el._h !== html) { el.innerHTML = html; el._h = html; } // réécrit seulement quand le texte change (le chiffre du décompte garde son animation)
   el.firstChild.style.width = pct + "%"; el.style.setProperty("--rleft", (100 - pct) + "%"); // --rleft : ce qu'il reste (barre en grand de la séance : le fond se vide)
 }

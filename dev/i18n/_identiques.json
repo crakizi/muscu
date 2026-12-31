@@ -332,7 +332,8 @@
   "Public Health England. 2021. McCance and Widdowson's Composition of foods integrated dataset (CoFID).",
   "Contains public sector information licensed under the Open Government Licence v3.0.",
   "Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Deutsche Nährstoffdatenbank. Karlsruhe.",
-  "+{0} min"
+  "+{0} min",
+  "~{0} min"
  ],
  "en": ["machine", 
   "Bronze",
@@ -412,7 +413,8 @@
   "Version {s}",
   "+{0} rep",
   "+{0} reps",
-  "{0} reps ({1})"
+  "{0} reps ({1})",
+  "{s}, plus {0}"
  ],
  "es": [
   "Miel",
@@ -513,7 +515,8 @@
   "simple",
   "+{0} rep",
   "+{0} reps",
-  "{0} reps ({1})"
+  "{0} reps ({1})",
+  "{0} min, de {s}"
  ],
  "es-MX": ["Curl (kettlebell)", "Hip thrust (kettlebell)", "Pull-over (kettlebell)", "Turkish get-up (kettlebell)", 
   "Tortilla española",
@@ -666,7 +669,8 @@
   "Format",
   "Transparent",
   "Version {0}",
-  "Version {s}"
+  "Version {s}",
+  "{s}, plus {0}"
  ],
  "it": [
   "record",
@@ -894,6 +898,7 @@
   "Tempeh"
  ],
  "pt": [
+  "{0} min, de {s}",
   "SÉRIE",
   "KG",
   "kcal restantes",
