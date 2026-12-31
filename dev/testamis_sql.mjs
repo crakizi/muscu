@@ -59,7 +59,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   const def = await q("select p.proname n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace");
   check("aucune fonction aux pleins pouvoirs dans la partie exposée", def.length === 0, def);
   const FNS = await q("select p.oid, n.nspname s, p.proname n, p.prosecdef d, p.proconfig c, has_function_privilege('anon', p.oid, 'execute') a, has_function_privilege('authenticated', p.oid, 'execute') u from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'fr_priv' or (n.nspname = 'public' and p.proname like 'fr\\_%')");
-  check("Amis : 62 portes et 51 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 ; identifiants : +1 ; signaler passe par fr_priv : +1 ; empreinte du fil : +1 chacun)", FNS.filter(f => f.s === "public").length === 62 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 51, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
+  check("Amis : 63 portes et 52 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 ; identifiants : +1 ; signaler passe par fr_priv : +1 ; empreinte du fil : +1 chacun ; copies : +1 chacun)", FNS.filter(f => f.s === "public").length === 63 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 52, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
   check("visiteur : aucune fonction Amis", !FNS.some(f => f.a), FNS.filter(f => f.a).map(f => f.n));
   check("toutes ont un search_path vide", FNS.every(f => (f.c || []).some(c => /^search_path=(""|'')?$/.test(c))), FNS.filter(f => !(f.c || []).length).map(f => f.n));
   const inter = ["friends", "status", "notify", "ask", "compter", "limite_jour", "limite_partages", "not_future", "on_link", "on_react", "on_comment", "on_nudge", "check_comment"];
@@ -777,6 +777,24 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   // relecture : retirer quelqu'un périme le code du groupe
   await r8("lucas", "fr_group_kick", `'${GR}', '${U.karim}'`);
   check("relecture : retiré, Karim ne rentre plus avec l'ancien code", !!(await r8("karim", "fr_group_join", `'${CR}'`)).err && (await v8("lucas", "fr_group_code", `'${GR}', false`)).code !== CR);
+  // idée 25 : savoir qu'on t'a copié (Lucas et Inès sont amis ; Karim ne voit pas les publications de Lucas)
+  const SC = "fc000000-0000-4000-8000-00000000000c", SR = "fc000000-0000-4000-8000-00000000000d";
+  await as8("lucas", `select public.fr_publish('{"id":"${SC}","section":"sport","kind":"workout","ref":"wc","title":"Jambes","summary":"s","payload":{"ex":[]},"vis":"friends"}'::jsonb)`);
+  await as8("lucas", `select public.fr_publish('{"id":"${SR}","section":"food","kind":"recipe","ref":"rc","title":"Pâtes","summary":"s","payload":{"name":"Pâtes","ings":[]},"vis":"friends"}'::jsonb)`);
+  const ncp = k => n8("fr_notifs", `user_id = '${U.lucas}' and kind = '${k}' and share_id in ('${SC}', '${SR}')`);
+  check("copies : Inès fait la séance de Lucas : il est prévenu", !(await r8("ines", "fr_copied", `'${SC}', 'did'`)).err && await ncp("did") === 1);
+  await r8("ines", "fr_copied", `'${SC}', 'did'`);
+  check("copies : deux fois le même jour : une seule notification", await ncp("did") === 1);
+  check("copies : « cuisiné » seulement pour une recette, « fait » seulement pour une séance", !!(await r8("ines", "fr_copied", `'${SC}', 'cooked'`)).err && !!(await r8("ines", "fr_copied", `'${SR}', 'did'`)).err && !(await r8("ines", "fr_copied", `'${SR}', 'cooked'`)).err && await ncp("cooked") === 1);
+  check("copies : Karim (pas ami) et Lucas lui-même ne peuvent pas prévenir", !!(await r8("karim", "fr_copied", `'${SC}', 'did'`)).err && !!(await r8("lucas", "fr_copied", `'${SC}', 'did'`)).err && !!(await r8("anon", "fr_copied", `'${SC}', 'did'`)).err);
+  check("copies : autre mot refusé (« copy » aussi : pas de notification à la copie)", !!(await r8("ines", "fr_copied", `'${SC}', 'vu'`)).err && !!(await r8("ines", "fr_copied", `'${SC}', 'copy'`)).err);
+  const ib = (await r8("lucas", "fr_inbox")).rows.filter(r => ["copy", "did", "cooked"].includes(r.kind));
+  check("copies : dans les notifications de Lucas, avec le titre", ib.length === 2 && ib.every(r => r.actor === U.ines && r.title), ib);
+  await prefs("lucas", '{"board": true, "n_com": false}');
+  await L.exec(`delete from fr_priv.notif_vu where actor = '${U.ines}'`); await L.exec(`delete from public.fr_notifs where actor = '${U.ines}' and kind = 'cooked'`);
+  await r8("ines", "fr_copied", `'${SR}', 'cooked'`);
+  check("copies : Lucas a coupé « commentaires et autres » : rien", await ncp("cooked") === 0);
+  await prefs("lucas", '{"board": true}');
   // relecture : supprimer son compte passe par « quitter Amis » (groupe transmis, groupe vide effacé, traces effacées)
   await L.exec(`create or replace function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$; grant execute on function auth.jwt() to authenticated;`);
   await L.exec(readFileSync(here + "supprimer-compte.sql", "utf8")); // installé après schema.sql, comme sur une base neuve

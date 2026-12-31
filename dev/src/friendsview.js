@@ -208,12 +208,16 @@ function frListH() {
 }
 // Notifications (pastille dans l'app ; notification du téléphone : voir docs/domaines/amis.md)
 const FR_NTXT = { request: "veut t'ajouter en ami", accept: "a accepté ta demande", reaction: "a réagi", comment: "a commenté", reply: "a répondu à ton commentaire", nudge: "te motive : on y retourne ? 💪", defi: "te lance un défi 🏁", defi_ok: "a accepté ton défi 🏁",
-  g_inv: "t'invite dans un groupe", g_meet: "propose de se retrouver", g_defi: "lance un défi au groupe", g_say: "a écrit au groupe", meal: "a mangé la même chose que toi" };
+  g_inv: "t'invite dans un groupe", g_meet: "propose de se retrouver", g_defi: "lance un défi au groupe", g_say: "a écrit au groupe", meal: "a mangé la même chose que toi",
+  did: "a fait ta séance", cooked: "a cuisiné ta recette" };
+// séance faite, recette cuisinée : plusieurs amis pour la même publication = une seule ligne (« 3 amis ont fait ta séance »)
+const FR_NTXT_N = { did: "ont fait ta séance", cooked: "ont cuisiné ta recette" };
+function frInboxGroup(L0) { const seen = {}, L = []; (L0 || []).forEach(n => { if (FR_NTXT_N[n.kind] && n.share_id) { const k = n.kind + ":" + n.share_id; if (seen[k]) { seen[k].nb = (seen[k].nb || 1) + 1; return; } n = seen[k] = Object.assign({}, n); } L.push(n); }); return L; }
 function frInboxH() {
   if ((FR.inbox || []).some(n => !n.read)) { FR.inbox.forEach(n => { n.read = true; }); frQueue("fr_read", {}, "read", false); frCacheSave(); }
-  const L = FR.inbox || [];
+  const L = frInboxGroup(FR.inbox);
   return frHeadH(frBack("frGo", "Amis", ""), "Notifications") + frOffH() + `<div class="card">${L.map(n => {
-    const t = `<b>${esc(n.name || n.pseudo || "Un ami")}</b> ${esc(FR_NTXT[n.kind] || "")}${n.kind === "reaction" && n.emoji ? ` ${esc(n.emoji)}` : ""}${n.title && /reaction|comment|reply/.test(n.kind) ? ` · « ${esc(n.title)} »` : ""}`;
+    const t = `<b>${n.nb > 1 ? `${n.nb} amis` : esc(n.name || n.pseudo || "Un ami")}</b> ${esc((n.nb > 1 ? FR_NTXT_N[n.kind] : FR_NTXT[n.kind]) || "")}${n.kind === "reaction" && n.emoji ? ` ${esc(n.emoji)}` : ""}${n.title && /reaction|comment|reply|did|cooked/.test(n.kind) ? ` · « ${esc(n.title)} »` : ""}`;
     const act = n.kind === "meal" ? `data-act="mpInbox"` : /^g_/.test(n.kind) ? `data-act="cmGroupsGo"` : n.share_id ? `data-act="frComments" data-v="${n.share_id}"` : n.kind === "request" ? `data-act="frGo" data-v="req"` : `data-act="frUser" data-v="${n.actor}"`;
     return `<button class="fr-person2 fr-rowbtn" ${act}>${frAvH(n)}<span class="grow"><span class="sm">${t}</span><span class="xs mut">${esc(frAgo(n.created_at))}</span></span></button>`; }).join("") || `<p class="sm mut">Rien de nouveau.</p>`}</div>
     <p class="xs mut fr-never">Pas de pub ni de message marketing, jamais. Ce que tu reçois se règle dans ⚙️.</p>`;

@@ -921,3 +921,140 @@ function homeBellMore() {
 }
 // une feuille qui s'ouvre fait partir le message noir du bas : il cachait ses boutons (planche du lot E, Coordination)
 (function () { const o = openSheet; openSheet = function () { document.querySelectorAll(".toast").forEach(x => x.remove()); return o.apply(this, arguments); }; })();
+
+// ---------- idées 22 à 25 (3e tour, validées le 31/12) ----------
+// 22. Ma séance, en un lien : tout est dans le lien, après « # » (jamais envoyé au serveur ni gardé ailleurs). Mon ami l'ouvre,
+// voit la séance et la copie, même sans compte. Charges seulement si je les montre déjà à mes amis (frBuild). Avec mon code pour m'ajouter.
+const CM_LNK_MAX = 6000;
+function cmB64e(o) { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ""; b.forEach(x => { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function cmB64d(t) { try { const s = atob(String(t).replace(/-/g, "+").replace(/_/g, "/")); return JSON.parse(new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0)))); } catch (e) { return null; } }
+function cmLastW() { return workouts().find(w => !w.live && w.end && frBuild("workout", w._id)) || null; }
+function cmLnkOf(w) {
+  const b = w && frBuild("workout", w._id); if (!b) return "";
+  const P = b.payload, o = { v: 1, w: { name: P.name, dur: P.dur, loads: P.loads, ex: (P.ex || []).map(e => ({ id: e.id, name: e.name, eq: e.eq, mt: e.mt, n: e.n, best: e.best })) } };
+  const code = FR.me && FR.me.code; if (code) o.c = code;
+  const base = `${location.origin}${location.pathname}#seance=`;
+  let t = cmB64e(o); while (t.length > CM_LNK_MAX && o.w.ex.length > 1) { o.w.ex.pop(); t = cmB64e(o); }
+  return t.length > CM_LNK_MAX ? "" : base + t;
+}
+function cmLnkGet() {
+  const m = (location.hash || "").match(/seance=([A-Za-z0-9_-]{10,8000})/); if (!m) return null;
+  const o = cmB64d(m[1]); if (!o || typeof o !== "object") return null;
+  const P = frPay("workout", o.w); if (!P || !(P.ex || []).length) return null;
+  return { P, code: /^[A-Z0-9]{6}$/.test(String(o.c || "")) ? o.c : "" };
+}
+const cmSetTxt = (b, loads) => { b = b || {}; return loads !== false && +b.w ? `${r0(+b.w)} kg${+b.r ? ` × ${+b.r}` : ""}` : +b.r ? `${+b.r} rép.` : +b.sec ? `${Math.round(+b.sec)} s` : +b.km ? `${+b.km} km` : ""; };
+function cmLnkSheet() {
+  const L = S.cmLnk; if (!L) return "";
+  const P = L.P, on = typeof amisOn === "function" && amisOn();
+  return `<h2 style="margin:0 0 4px">${esc(P.name || "Séance")}</h2><p class="xs mut" style="margin:0 0 10px">Une séance envoyée par un ami${P.dur ? ` · ${P.dur} min` : ""}</p>
+    <div class="card cmings">${P.ex.map(e => `<div class="cmingr"><span class="grow">${esc(e.name || "")}</span><span class="xs mut">${e.n ? `${e.n} série${e.n > 1 ? "s" : ""}` : ""}</span><b>${esc(cmSetTxt(e.best, P.loads))}</b></div>`).join("")}</div>
+    ${L.done ? `<button class="cmcp on cmcpbig" disabled>✓ Copiée dans tes séances</button>` : `<button class="cmbig" data-act="cmLnkCopy">Copier dans mes séances</button>`}
+    ${L.code ? `<button class="sec cmbig2" data-act="cmLnkAdd">${on ? "Ajouter cet ami" : "Ajouter cet ami (Amis à activer)"}</button>` : ""}
+    <p class="xs mut cmnever">Tu la retrouves ensuite dans tes séances, avec tes charges à toi.</p>`;
+}
+function cmLnkHash() {
+  const L = cmLnkGet(); if (!L && !/seance=/.test(location.hash || "")) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  setTimeout(() => { if (!L) { toast("Ce lien de séance est abîmé"); return; } S.cmLnk = L; openSheet(cmLnkSheet); }, 600);
+}
+cmLnkHash(); window.addEventListener("hashchange", cmLnkHash); // l'app déjà ouverte reçoit aussi le lien
+Object.assign(ACT, {
+  cmLnkSend: async () => {
+    const w = cmLastW(), link = cmLnkOf(w); if (!link) { toast("Termine d'abord une séance pour l'envoyer"); return; }
+    const txt = `Ma séance « ${frBuild("workout", w._id).payload.name || "Séance"} » dans l'app Muscu : ${link}`;
+    try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast("Lien copié ✓"); } } catch (e) { if (!e || e.name !== "AbortError") toast("Impossible d'envoyer le lien"); }
+  },
+  cmLnkCopy: () => { const L = S.cmLnk; if (!L || L.done) return; toast(frApply({ kind: "workout", payload: L.P, owner: null })); L.done = true; renderSheet(); render(); },
+  cmLnkAdd: () => { const L = S.cmLnk; if (!L || !L.code) return; S.frPrefill = L.code; S.cmLnk = null; closeSheet();
+    if (typeof frOn === "function" && frOn()) { S.tab = "friends"; S.frV = "add"; render(); } else toast("Active Amis dans Profil pour ajouter ton ami"); }
+});
+// les deux boutons de la maquette 22 : « Envoyer ma séance » (s'il y en a une) et « Envoyer juste mon code »
+(function () {
+  const lnkH = () => cmLastW() ? `<p class="b cmht">Ta séance, en un lien</p><p class="xs mut">Ton ami l'ouvre, il voit ta séance et peut la copier. Même s'il n'a pas encore l'appli.</p>
+    <button class="cmbig" data-act="cmLnkSend">Envoyer ma séance</button><button class="sec cmbig2" data-act="frInvite">Envoyer juste mon code</button>` : "";
+  const h0 = cmHelloH; cmHelloH = function (off) { const l = !off && lnkH(); if (!l) return h0.apply(this, arguments);
+    return `<div class="card cmhello">${cmKet("big")}${l}<button class="ghost small" data-act="frQRShow">Mon QR code</button>${cmCodeH()}</div>`; };
+  const i0 = cmInviteH; cmInviteH = function () { const l = lnkH(); if (!l) return i0.apply(this, arguments);
+    return `<div class="card cminv">${l}<button class="ghost small" data-act="frQRShow">Mon QR code</button>${cmCodeH()}</div>`; };
+})();
+
+// 23. « Cuisiné par tes amis » : une rangée dans Explorer, sous les recettes (les recettes que mes amis ont partagées)
+function cmFrRecipes() {
+  if (typeof amisOn !== "function" || !amisOn() || !FR.me) return [];
+  const me = frMeId(), seen = new Set();
+  return (FR.feed || []).filter(s => s.kind === "recipe" && s.owner !== me && !s.mine && !s.del && !seen.has(s.id) && seen.add(s.id))
+    .sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0)).slice(0, 12);
+}
+if (typeof exploreBodyHTML === "function") {
+  const x0 = exploreBodyHTML;
+  exploreBodyHTML = function () {
+    const h = x0.apply(this, arguments), L = S.xq ? [] : cmFrRecipes(); if (!L.length) return h;
+    const row = `<div class="xrow cmxfr"><div class="xhd"><h3 class="hsec">Cuisiné par tes amis</h3></div><div class="xscroll">${L.map(s => {
+      const p = FR.people[s.owner] || s;
+      return `<button class="cmxcard" data-act="cmPostFrom" data-v="${esc(s.id)}"><span class="cmxph">${cmMediaH(s, false)}</span><b>${esc(s.title || (s.payload || {}).name || "Recette")}</b><span class="cmxwho">${cmAv(p, "cmavs")}<span class="xs">${esc(frName(p))}</span></span></button>`; }).join("")}</div></div>`;
+    const i = h.indexOf('<h3 class="hsec">Programmes</h3>'), j = i < 0 ? -1 : h.lastIndexOf('<div class="xrow">', i);
+    return j < 0 ? h + row : h.slice(0, j) + row + h.slice(j);
+  };
+}
+ACT.cmPostFrom = el => { S.tab = "amis"; S.cmT = ""; S.cmU = null; S.cmFeed = false; S.frV = ""; S.cmPost = el.dataset.v; render(); window.scrollTo(0, 0); };
+
+// 24. La même séance, côte à côte : j'ai copié la séance d'un ami et je l'ai faite → mes charges et les siennes, exercice par exercice
+function cmMyDone(c) { return c && c.kind === "workout" && c.name ? workouts().find(w => !w.live && w.end && w.name === c.name && w.start >= c.t) || null : null; }
+function cmSideSheet() {
+  const s = frFind(S.cmSide), c = s && cmCopied(s.id), w = cmMyDone(c); if (!s || !w) return `<p class="sm mut">Séance introuvable.</p>`;
+  const P = s.payload || {}, p = FR.people[s.owner] || s, loads = typeof frLoads === "function" ? frLoads() : true;
+  const myBest = id => { const e = (w.ex || []).find(x => x.id === id); if (!e) return null; const ss = workSets(e); return ss.length ? frSetOut(frBestSet(ss, mtOf(id)) || {}, loads) : null; };
+  const myDur = Math.round((typeof sxDurMs === "function" ? sxDurMs(w, w.end) : w.end - w.start) / 60000);
+  const fmt = m => m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`;
+  const bravo = s.my_reaction === "👏";
+  return `<h2 style="margin:0 0 10px">La même séance</h2>
+    <div class="card cmside"><div class="cmsidep">${cmAv({ me: true }, "cmavb")}<b>Toi</b><span class="xs">${fmt(myDur)}</span></div><div class="cmsidep">${cmAv(p, "cmavb")}<b>${esc(frName(p))}</b><span class="xs">${P.dur ? fmt(P.dur) : ""}</span></div></div>
+    <div class="card cmings">${(P.ex || []).map(e => { const m = myBest(e.id); return `<div class="cmsider"><b>${esc(m ? cmSetTxt(m, loads) || "—" : "—")}</b><span class="xs mut grow">${esc(e.name || "")}</span><b>${esc(cmSetTxt(e.best, P.loads) || "—")}</b></div>`; }).join("")}</div>
+    ${bravo ? `<button class="cmcp on cmcpbig" disabled>👏 Bravo envoyé</button>` : `<button class="cmbig" data-act="frReact" data-v="${esc(s.id)}" data-e="👏">Dire bravo à ${esc(frName(p))}</button>`}`;
+}
+ACT.cmSide = el => { S.cmSide = el.dataset.v; openSheet(cmSideSheet); };
+(function () {
+  const p0 = cmPostPageH; cmPostPageH = function (id) {
+    const h = p0.apply(this, arguments), s = h && frFind(id); if (!s || s.kind !== "workout" || !cmMyDone(cmCopied(s.id))) return h;
+    const i = h.indexOf('<div class="cmpbtm">'); const b = `<button class="sec cmsidebtn" data-act="cmSide" data-v="${esc(s.id)}">La même séance, côte à côte</button>`;
+    return i < 0 ? h + b : h.slice(0, i) + b + h.slice(i);
+  };
+})();
+
+// 25. Savoir qu'on t'a copié : l'auteur est prévenu quand je fais sa séance ou cuisine sa recette, pas au moment de la copie
+// (une seule fois par publication et par sorte ; le serveur vérifie que je vois la publication)
+(function () {
+  const c0 = ACT.frCopy;
+  ACT.frCopy = function (el) {
+    const s = frFind(el.dataset.v), was = s && cmCopied(s.id), rb = s && s.kind === "recipe" ? new Set(((Store.get("recipes", { items: [] }) || {}).items || []).map(r => r.id)) : null;
+    const r = c0.apply(this, arguments), c = s && !was && cmCopied(s.id);
+    if (c && !s.mine && rb) { const n = ((Store.get("recipes", { items: [] }) || {}).items || []).find(x => !rb.has(x.id)); if (n) { const all = cmCopiedAll(); all[s.id].rid = n.id; cmMineSet(CM_CP, all); } } // pour savoir quand je la cuisine
+    return r;
+  };
+})();
+function cmCopyCheck() {
+  if (typeof amisOn !== "function" || !amisOn()) return;
+  const all = cmCopiedAll(); let ch = false;
+  Object.entries(all).forEach(([id, c]) => {
+    if (!c || Date.now() - c.t > 30 * 864e5) return;
+    if (c.kind === "workout" && !c.did && cmMyDone(c)) { c.did = 1; ch = true; frQueue("fr_copied", { p_share: id, p_what: "did" }, "cp:did:" + id, false); }
+    if (c.kind === "recipe" && c.rid && !c.cook) {
+      let k = todayKey(), hit = false; for (let i = 0; i < 31 && !hit; i++, k = addDays(k, -1)) { if (Date.parse(k) < c.t - 864e5) break; hit = (day(k).entries || []).some(e => e.recipeId === c.rid); }
+      if (hit) { c.cook = 1; ch = true; frQueue("fr_copied", { p_share: id, p_what: "cooked" }, "cp:cook:" + id, false); }
+    }
+  });
+  if (ch) cmMineSet(CM_CP, all);
+}
+if (typeof frRefresh === "function") { const f0 = frRefresh; frRefresh = function () { try { cmCopyCheck(); } catch (e) {} return f0.apply(this, arguments); }; }
+(function () {
+  if (document.getElementById("cmcssI")) return; const st = document.createElement("style"); st.id = "cmcssI";
+  st.textContent = `
+.cmxcard{flex:0 0 72%;max-width:260px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:0 0 10px;border-radius:16px;overflow:hidden;background:var(--card);color:var(--txt);text-align:left;border:1px solid var(--line)}
+.cmxph{display:block;aspect-ratio:16/10;background:var(--u-hero,#1f2a44);overflow:hidden}.cmxph img{width:100%;height:100%;object-fit:cover;display:block}.cmxph .cmpic,.cmxph .cmpmus{display:grid;place-items:center;height:100%;font-size:34px;color:#fff}
+.cmxcard>b{padding:0 12px;font-size:16px;line-height:1.25}.cmxwho{display:flex;align-items:center;gap:8px;padding:0 12px}.cmavs{width:30px;height:30px;font-size:13px}
+.cmside{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--u-hero,#1f2a44)!important;color:#fff;padding:16px 8px}.cmsidep{display:flex;flex-direction:column;align-items:center;gap:4px}.cmsidep .xs{opacity:.8}.cmavb{width:64px;height:64px;font-size:26px}
+.cmsider{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.cmsider:last-child{border-bottom:0}.cmsider .grow{text-align:center}
+.cmsidebtn{width:100%;margin:10px 0 0}`;
+  document.head.appendChild(st);
+})();
