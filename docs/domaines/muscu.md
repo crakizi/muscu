@@ -979,7 +979,7 @@ _Décidé par Vuthy sur maquettes. Web et app iPhone pareils : un seul moteur (`
 - **Relu par un autre agent (31/12)**, défauts corrigés : une séance suit le jour où elle a **commencé** (`slOnDay`), donc finie après minuit ou fermée toute seule elle reste légère, et une séance d'un jour passé ne le devient pas ; semaine du programme finie plus tôt : plus annoncée ; deux semaines légères en même temps finies d'un coup ; reps seules et échauffement baissent aussi ; poids de départ d'un remplaçant et « stagnation » sans les séances légères ; l'iPhone prend le même repère que le web ; matériel décoché suivi tout de suite ; photo du mouvement suivant dans le minuteur.
 - **À valider** : V577 à V589.
 
-## 51. La séance et les réglages, lot 6 : le mode expert (31/12/2026, branche `claude/seance-reglages`, pas publié)
+## 51. La séance et les réglages, lot 6 : le mode expert (31/12/2026, en ligne, version `1798742329`)
 _Décidé par Vuthy sur maquettes. Éteint au départ : pour les autres, rien ne change. Web et app iPhone pareils ; les réglages de l'iPhone sont la page web._
 
 **Réglages** › Séance › Mode expert (`dev/src/expert.js`) : allumé, « Effort par série (RIR) », « Montée en charge » et « Tous les réglages expert » s'ouvrent dessous. Le petit i ouvre une page qui explique.

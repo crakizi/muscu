@@ -277,7 +277,8 @@ async def main():
       rec = await ev("(()=>{const h=exerciseHistory('squat').flatMap(x=>x.sets);const b=h.reduce((b,s)=>!b||e1rm(s)>e1rm(b)?s:b,null);return [b.w,b.r,Math.round(e1rm(b))]})()")
       check("records : squat cohérent", f"{rec[0]} kg × {rec[1]}" in pt and f"1RM estimé ≈ {rec[2]}" in pt, rec)
       check("record du jour (10 kg × 8)", "10 kg × 8" in pt)
-      vol = await ev("weeklyVolume(7)"); check("volume des 7 jours (Coach, IA) : Quadriceps > 0", vol["Quadriceps"] > 0, vol["Quadriceps"])
+      vol = await ev("weeklyVolume(8)")  # 8 : le jeudi après 18 h 30, les jambes d'exemple (jeudi d'avant, 18 h 30) ont plus de 7 jours
+      check("volume des 7 jours (Coach, IA) : Quadriceps > 0", vol["Quadriceps"] > 0, vol["Quadriceps"])
       # tableau de volume derrière « Détail › » : la semaine de lundi à aujourd'hui (décidé avec Vuthy le 03/12)
       await pg.evaluate("S.progSub = 'semaine'; render()"); await pg.wait_for_timeout(400)
       # livraison D (03/12) : une ligne par grand groupe travaillé, « N séries » ; Quadriceps n'est pas réuni à un autre groupe → = volumeOf

@@ -287,7 +287,7 @@ function frSetH() {
       ${typeof cmBoardOn === "function" ? frSw("frBoard", cmBoardOn(), "Participer au classement et aux défis", CM_JOIN_TXT, "") : ""}
       ${frSw("frPref", on("nudge"), "Mes amis peuvent me relancer", "Une fois par jour au plus, quand tu ne t'es pas entraîné depuis 2 jours.", ' data-k="nudge"')}
       <p class="xs mut fr-never">Jamais partagés : poids, mensurations, photos du corps, calories de la journée, pas, santé, notes perso. Pas de profil public.</p></div>
-    <div class="card"><h2>Notifications</h2><p class="xs mut">Une pastille dans l'app. Jamais de pub ni de message marketing.</p>
+    <div class="card"><h2>Notifications</h2><p class="xs mut">Une pastille dans l'app.</p>
       ${frSw("frPref", on("n_req"), "Demandes d'amis", "", ' data-k="n_req"')}${frSw("frPref", on("n_react"), "Réactions", "", ' data-k="n_react"')}
       ${frSw("frPref", on("n_com"), "Commentaires et réponses", "", ' data-k="n_com"')}${frSw("frPref", on("n_nudge"), "Relances", "", ' data-k="n_nudge"')}${frSw("frPref", on("n_defi"), "Défis", "", ' data-k="n_defi"')}${frSw("frPref", on("n_group"), "Groupes", "", ' data-k="n_group"')}</div>
     ${FR_CONTACTS_OPEN || st.frContacts ? `<div class="card"><h2>Contacts</h2><div class="row between"><span class="sm">${st.frContacts ? "✓ Activés" : "Désactivés"}</span><button class="ghost small" data-act="frGo" data-v="add">${st.frContacts ? "Gérer" : "Activer"}</button></div></div>` : ""}

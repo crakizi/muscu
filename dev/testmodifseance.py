@@ -198,7 +198,13 @@ async def main():
 
       print("\n===== 6. types de série, RIR, séries à retirer, notes d'exercice =====")
       await edit("c"); await click(".svrw[data-i='0'][data-r='0'] [data-f=rir]", 250); check("la case RIR ouvre 0 à 4+", await pg.locator(".mfrir button").count() == 5 and await pg.locator(".svkey[data-act=svKey]").count() == 0); await shot("09-rir")
-      await pg.keyboard.press("7"); await click(".mfrir [data-v='3']"); await click(".mfok"); check("RIR changé", await J("S.mf.w.ex[0].sets[0].rir") == 3)
+      await pg.keyboard.press("7"); await click(".mfrir [data-v='3']")
+      coul = []
+      for th in ("clair", "sombre"): # le bouton choisi garde sa couleur d'effort (31/12 : fond transparent, il avait l'air effacé)
+        await A(f"localStorage.setItem('muscu_theme', '{th}'); applyTheme(); render()"); await pg.wait_for_timeout(260)
+        coul.append(await J("getComputedStyle(document.querySelector('.mfrir button.on')).backgroundColor"))
+      await A("localStorage.setItem('muscu_theme', 'clair'); applyTheme(); render()"); await pg.wait_for_timeout(80)
+      check("RIR choisi : vert de l'effort, en clair et en sombre", coul == ["rgb(46, 125, 79)", "rgb(76, 203, 126)"], coul); await click(".mfok"); check("RIR changé", await J("S.mf.w.ex[0].sets[0].rir") == 3)
       await click(".svrw[data-i='0'][data-r='1'] [data-act=svNum]"); check("le numéro ouvre « Type de série »", "Type de série" in await sheet() and "Retirer la série" in await sheet() and "record" not in (await sheet()).split("Techniques")[0].replace("records", "")); await shot("10-type-serie")
       await click("[data-act=svType][data-v=rp]"); await cell(0, 1, "r", "6"); await click(".svpad [data-act=svKey][data-v='+']", 40); await keys("3"); await click(".svpad [data-act=svPadClose]"); s = await J("S.mf.w.ex[0].sets[1]")
       check("rest-pause « 6+3 » : 9 reps, mini-séries gardées", s["k"] == "rp" and s["r"] == 9 and s["rp"] == [6, 3], s)

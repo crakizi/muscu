@@ -24,7 +24,7 @@ if os.path.exists(src+'theme.css'): css+='\n'+open(src+'theme.css').read()  # de
 # look de la séance (28/12) : la liste unique des couleurs (look-seance.json) devient des variables --sk-…, puis les reliefs (seancelook.css)
 if os.path.exists(src+'look-seance.json'):
   _lk=json.load(open(src+'look-seance.json',encoding='utf-8')); _v=lambda m:''.join(f'--sk-{k}:{v};' for k,v in _lk[m].items())
-  css+='\nbody.svlook,#sheet:has(.pdm),.xrlook{'+_v('clair')+'}html.dark body.svlook,html.dark #sheet:has(.pdm),html.dark .xrlook{'+_v('sombre')+'}\n'+open(src+'seancelook.css',encoding='utf-8').read()
+  css+='\nbody.svlook,#sheet:has(.pdm),.xrlook,.mfrir{'+_v('clair')+'}html.dark body.svlook,html.dark #sheet:has(.pdm),html.dark .xrlook,html.dark .mfrir{'+_v('sombre')+'}\n'+open(src+'seancelook.css',encoding='utf-8').read()
 css+='\n'+open(src+'reglages.css',encoding='utf-8').read()  # Réglages et Profil en lignes (lot 3, 28/12)
 css+='\n'+open(src+'profilpage.css',encoding='utf-8').read()  # profil sur une page et Mes progrès (lot B du rangement, 31/12)
 plat=['comptes.js','moncompte.js','platform_pwa.js','spotify.js'] if target=='pwa' else ['platform_claude.js']
