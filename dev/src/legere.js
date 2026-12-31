@@ -78,12 +78,12 @@ function slHomeHTML(k) {
   const E = slEnd(); return E ? `<div class="cfait sle" data-u="muscu">${im}<div class="grow"><b>Semaine légère terminée</b><span>${slEndTxt(E)}</span><button class="cfgo" data-act="slBye" data-v="go">C'est parti</button></div>${slX("slBye", "Fermer")}</div>` : "";
 }
 const slEndTxt = E => `<span>${slHow() === "kg" ? "Tes kilos reviennent." : "Tes séries reviennent."}</span>${E.kg ? ` <span>On repart à ${esc(E.kg)}.</span>` : ""}`;
-const slTiles = () => (slHow() === "kg" ? [["🏋️", "−40 %", "de kilos"], ["=", "mêmes", "séries"], ["🔋", "sans", "forcer"]] : [["🏋️", "mêmes", "kilos"], ["½", "moitié", "des séries"], ["⏱", "plus", "court"]]);
+const slTiles = () => (slHow() === "kg" ? [["🏋️", "−40 % de kilos"], ["=", "mêmes séries"], ["🔋", "sans forcer"]] : [["🏋️", "mêmes kilos"], ["½", "moitié des séries"], ["⏱", "plus court"]]);
 // l'onglet Séance : la grande carte pour proposer, la petite pendant
 function slCardHTML(A) {
   if (A.active) return slHomeHTML(true);
   return `<div class="cfait slb" data-u="muscu"><div class="slbt">${fsImg("content", "cfk")}<div class="grow"><b>On se repose un peu ?</b>${slI("Pourquoi une semaine légère")}</div>${slX("deloadSnooze", "Pas maintenant")}</div>
-    <div class="slt">${slTiles().map(([i, a, b]) => `<span><i aria-hidden="true">${i}</i><b>${a}</b><em>${b}</em></span>`).join("")}</div><button class="cfgo" data-act="deloadStart">Semaine légère</button></div>`;
+    <div class="slt">${slTiles().map(([i, a]) => `<span><i aria-hidden="true">${i}</i><b>${a}</b></span>`).join("")}</div><button class="cfgo" data-act="deloadStart">Semaine légère</button></div>`;
 }
 function slInfoSheet() {
   const X = slShow(), A = deloadAdvice(), kg = slHow() === "kg", row = (i, a, b) => `<div class="pdr"><i class="slic" aria-hidden="true">${i}</i><span class="grow"><b>${a}</b><span>${b}</span></span></div>`, why = A && A.why && A.why.length ? A.why : null;
@@ -139,7 +139,7 @@ const SLX = {
 // ---------- réglages : Séance › Semaine légère (reglages.js) ----------
 RG_PAGES.legere = { t: "Semaine légère", up: "seance", s: () => [{ h: "Comment alléger", r: [{ id: "slhow", nu: true, l: "Comment alléger", seg: true, opts: [["sets", "Séries"], ["kg", "Kilos"]], cur: slHow(), kw: "décharge deload séries kilos", set: v => { if (v !== slHow()) rgSave(v === "kg" ? "40 % de kilos en moins" : "moitié moins de séries", { slHow: v }); } }], f: slHow() === "kg" ? "40 % de kilos en moins, mêmes séries." : "Moitié moins de séries, mêmes kilos." }],
   html: s => { const N = slNow(), w = slWhen(), d = w === "date" && !N ? slDue() : null; return `<div role="radiogroup" aria-label="Quand te la proposer">${rgCard("slWhen", "fat", w === "fat", "bolt", "Si je fatigue", "Kettle le voit et me demande")}${rgCard("slWhen", "date", w === "date", "cal", "À date fixe", "Toutes les 6 semaines, Kettle me demande")}${rgCard("slWhen", "never", w === "never", "minus", "Jamais", "Je la lance moi-même")}</div>
-    ${d ? rgFoot(d > todayKey() ? `La prochaine : ${fmtDay(d)}.` : "Elle t'est proposée sur l'accueil.") : ""}${s}<button class="rgbtn wuaddr" data-act="${N ? "slOpen" : "slInfo"}">${N ? `${slLeftTxt(N)} ›` : "En faire une maintenant ›"}</button>`; } };
+    ${d ? rgFoot(d > todayKey() ? `La prochaine : ${fmtDay(d)}` : "Elle t'est proposée sur l'accueil.") : ""}${s}<button class="rgbtn wuaddr" data-act="${N ? "slOpen" : "slInfo"}">${N ? `${slLeftTxt(N)} ›` : "En faire une maintenant ›"}</button>`; } };
 { // les deux lignes dans Séance › Pendant la séance
   const s0 = RG_PAGES.seance.s; RG_PAGES.seance.s = () => { const L = s0(); L[0] = Object.assign({}, L[0], { r: L[0].r.concat([
     { id: "echauf", ic: "bolt", l: "Échauffement", v: wuOn() ? pdMinTxt(wuDur()) : "Caché", to: "echauf", kw: "warm up mouvements" },

@@ -31,7 +31,7 @@ export function SemaineLegere({ L, card, onSaid }: { L: Look; card: SlCard; onSa
             <Pressable onPress={() => { Haptics.selectionAsync(); sl<SlInfo>('info').then(setInfo); }} style={s.i} accessibilityRole="button" accessibilityLabel={tr('Pourquoi une semaine légère')}><View style={[s.iR, { borderColor: L.texte }]}><Text style={[s.iT, { color: L.texte }]}>i</Text></View></Pressable></View>
           <View style={{ alignSelf: 'flex-start' }}><Croix L={L} label="Pas maintenant" onPress={() => go('snooze')} /></View>
         </View>
-        <View style={s.trois}>{card.ask.map(([i, a, b]) => <View key={b} style={[s.mot, { backgroundColor: L.panneauPlein }]}><Text style={[s.ico, { color: L.texte }]}>{i}</Text><Text style={[s.motA, { color: L.texte }]}>{tr(a)}</Text><Text style={[s.motB, { color: L.texte }]}>{tr(b)}</Text></View>)}</View>
+        <View style={s.trois}>{card.ask.map(([i, a]) => <View key={a} style={[s.mot, { backgroundColor: L.panneauPlein }]}><Text style={[s.ico, { color: L.texte }]}>{i}</Text><Text style={[s.motA, { color: L.texte }]}>{tr(a)}</Text></View>)}</View>
         <Grand L={L} t="Semaine légère" onPress={() => go('start')} />
       </View>
     ) : null}

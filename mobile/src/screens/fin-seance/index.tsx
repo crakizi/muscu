@@ -83,7 +83,7 @@ export function FinSeanceEcran() {
   if (!cur) return <View style={[s.page, { backgroundColor: L.page, justifyContent: 'flex-end', padding: 16, paddingBottom: ins.bottom + 16 }]}><Pressable onPress={end} style={[s.btn, relief.bouton(L)]} accessibilityRole="button"><Text style={[s.btnT, { color: L.surBouton }]}>{tt('Terminé')}</Text></Pressable></View>;
 
   const F = crFin(cur.d), won = cur.d.won, card = won ? crGagne(cur.d, won, { hide: o.hide }) : null;
-  const cw = Math.max(Math.min(210, Math.max(176, (W.height - ins.top - ins.bottom - 230) * 9 / 16)), Math.min(W.width * 0.66, (W.height - ins.top - ins.bottom - 356) * 9 / 16, 330)), g = card ? cdCard(card, { m: o.m, sq: o.sq, bw: o.bw, who: o.show ? o.who.trim() : '', photo: null, ill: kettleIll() }) : null, ta = !F.empty && !carte, T = crTotals(cur.d.ex), min = cur.d.durMs ? Math.round(cur.d.durMs / 60000) : 0;
+  const cw = Math.max(Math.min(210, Math.max(176, (W.height - ins.top - ins.bottom - 244) * 9 / 16)), Math.min(W.width * 0.66, (W.height - ins.top - ins.bottom - 356) * 9 / 16, 330)), g = card ? cdCard(card, { m: o.m, sq: o.sq, bw: o.bw, who: o.show ? o.who.trim() : '', photo: null, ill: kettleIll() }) : null, ta = !F.empty && !carte, T = crTotals(cur.d.ex), min = cur.d.durMs ? Math.round(cur.d.durMs / 60000) : 0;
   const share = async () => { // la feuille de partage du téléphone, directement
     if (busy || !g || !big.current) return; if (undo) lock(); setBusy(true);
     shareCard(big.current, g, 'couv').catch(() => Alert.alert(tt('Image impossible à créer'), tt('Réessaie dans un instant.'))).finally(() => setBusy(false));

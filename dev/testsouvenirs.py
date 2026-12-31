@@ -178,6 +178,12 @@ async def main():
       await fresh(); await fin(); await pg.locator(".snmot textarea").focus(); await A("ACT.finNext()"); await pg.wait_for_timeout(300); a = await pg.locator(".fincard").count(); await fresh(); await fin(); await pg.locator(".snmot textarea").focus(); await A("ACT.finUndo()"); await pg.wait_for_timeout(300); check("M6 : en train d'écrire, Continuer et Annuler marchent tout de suite", a == 1 and await J("S.tab") == "workout" and await pg.locator(".finta").count() == 0, a); await fresh(); await fin()
       await pg.evaluate("() => { window.MUSCU_EXPO = true; IDBObjectStore.prototype.put = () => { throw new DOMException('plein', 'QuotaExceededError'); }; const s = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'muscu_snmot') throw new DOMException('plein', 'QuotaExceededError'); return s.call(this, k, v); }; }"); await A("svnMot(L, 'Perdu')"); await pg.wait_for_timeout(700); check("M7 : dans l'app aussi, un mot impossible à garder est dit", "Ton mot" in await toast(), await toast()); await pg.reload(); await ready()
 
+      print("\n===== 9 ter. import annulé : les photos partent aussi (31/12) =====")
+      IMP = "(() => { const w = clone(Store.get(L)); w.live = false; w.end = w.end || Date.now(); w.imp = 'lotx'; Store.set(L, w); const d = clone(recupDoc()) || {}; d.lots = [{ id: 'lotx', at: Date.now(), n: 1, src: 'x', ids: [L], cx: [] }]; Store.set('imports', d); })()"
+      await fresh(); await fin(); await add(0); await pg.fill(".snmot textarea", "Importé"); await click("[data-act=finNext]", 700); await click("[data-act=finEnd]", 300); await A(IMP); await A("window.GARDE = recupUndoGo('lotx')")
+      check("import annulé : la séance part, ses photos sont notées à effacer", await J("[GARDE, !!Store.get(L), L in svnSupGet()]") == [1, False, True], await J("[GARDE, !!Store.get(L), svnSupGet()]"))
+      await A("const o = svnSupGet(); o[L] = Date.now() - 1; svnSupPut(o); svnPurge()"); await pg.wait_for_timeout(700); r = await J("svnLoad(L).then(r => [r.note || '', (r.ph || []).length, L in svnSupGet()])"); check("quelques secondes plus tard : plus de photo ni de mot sur l'appareil", r == ["", 0, False], r)
+
       print("\n===== 10. petits écrans et langues =====")
       for lg in ("fr-FR", "en-US", "es-ES", "de-DE", "it-IT", "pt-BR"):
         await fresh(); await A(f"localStorage.setItem('muscu_lang', '{lg}')"); await pg.reload(); await ready(); await pg.evaluate(SEED); await fin(PART); await add(0, 1); await pg.fill(".snmot textarea", "OK")

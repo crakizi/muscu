@@ -1,7 +1,7 @@
 # L'échauffement et la semaine légère (lot 5 du cahier « la séance et les réglages », 31/12/2026) : src/echauf.js et src/legere.js.
 # Chaque bouton des nouveaux écrans est touché pour de vrai ; aucune erreur JavaScript n'est acceptée.
 # Lancer : cd dev && python3 build.py --local && PORT=8951 python3 testechauf.py   (captures : SHOTS=<dossier>, DARK=1, PWA=1)
-import asyncio, json, os, socket, subprocess, sys, time
+import asyncio, json, os, re, socket, subprocess, sys, time
 from testmodifseance import CHROME, D
 PWA = bool(os.environ.get("PWA")); PAGE = "dist/index.html" if PWA else "index.local.html"
 PORT = int(os.environ.get("PORT", "8950")); SHOTS = os.environ.get("SHOTS", ""); DARK = bool(os.environ.get("DARK"))
@@ -149,6 +149,20 @@ async def main():
       await pg.set_viewport_size({"width": 390, "height": 844}); await A(reset + "go('Pecs / Dos')")
       check("pont : ligne, liste, minuteur", await J("WUX.line(L()).min") == 5 and len(await J("WUX.list().L")) >= 3 and (await J("WUX.go()"))["i"] == 0 and (await J("WUX.hold(true)"))["paused"] and (await J("WUX.next()"))["i"] == 1); await A("while (WUX.next()) {}"); check("pont : fini", await J("WUX.line(L()).done") is True); check("pont : cacher, annuler, ajouter", await J("WUX.hide() && !WUX.line(L()) && WUX.undo() && !!WUX.line(L())") is True and len(await J("WUX.rows('cardio', '').L")) >= 3 and len(await J("WUX.near(wuL(L())[0])")) == 4)
       check("pont : séance légère, bandeau, annuler", (await J("SLX.today()"))["undo"] and await J("SLX.live(L()).band") == "Séance légère" and await J("SLX.undo()") is True and await J("SLX.live(L()).band") is None); await A("go('x', 0); FAT.sig = ''; FAT.cache = null"); check("pont : carte", await J("SLX.card()") is None and (await J("SLX.start()"))["undo"] and (await J("SLX.card()"))["now"]["days"] == 7 and (await J("SLX.stop()"))["undo"])
+      # ---- 6. les langues : plus un mot de français sur ces écrans ----
+      VU = "[...document.querySelectorAll('#sheet .pdm, .wuline, .cfait, .svundo, .rgpage, .slband')].map(e => [e.innerText].concat([...e.querySelectorAll('[aria-label]')].map(x => x.getAttribute('aria-label'))).join(' | ')).join(' | ')"
+      FR = re.compile(r"\b(échauffement|semaine|séance|séries|kilos?|légère|léger|aujourd|mouvements?|moitié|jours?|poulie|élastique|bras|jambe|voir|passer|ensuite|garde|toutes?|une|les|des|externe|interne|pour|avec|sans|proposer|changer|ajouter)\b", re.I)
+      for lg in ("en-US", "es-ES", "es-MX", "de-DE", "it-IT", "pt-BR"):
+        await pg.evaluate(f"() => localStorage.setItem('muscu_lang', '{lg}')"); await pg.reload(); await pg.wait_for_timeout(1800); await pg.evaluate(SEED); await A(reset + "go('Pecs / Dos')"); await pg.wait_for_timeout(250); out = []
+        await pg.set_viewport_size({"width": 320, "height": 640})
+        STEPS = [("ligne", "0"), ("liste", "ACT.wuOpen()"), ("changer", "ACT.wuMix()"), ("place", "S.wuA = wuL(L())[0]; openSheet(wuAltSheet)"), ("ajouter", "ACT.wuAddOpen()"), ("poulie", "ACT.wuTab({ dataset: { v: 'poulie' } })"), ("choisi", "ACT.wuPickT({ dataset: { v: S.wuP.tab && wuAddRows('poulie', '')[0] } })"), ("mob", "ACT.wuTab({ dataset: { v: 'mob' } })"), ("minuteur", "ACT.wuGo()"), ("fermer", "ACT.wuStop(); ACT.wuHide()"), ("menu", "S.svUndo = null; ACT.wuMenu(); ACT.wuDoneNow()"),
+          ("bandeau", "slToday(true); render()"), ("propose", "go('x', 0);" + tired + "S.tab = 'workout'; render(); scrollTo(0, 0)"), ("info", "ACT.slInfo()"), ("kilos", "setProfileKeys({ slHow: 'kg' }); render(); ACT.slInfo()"), ("accueil", "fold(); setProfileKeys({ slHow: null }); S.tab = 'home'; render()"), ("pendant", "slStart(); render()"), ("ouvre", "ACT.slOpen()"), ("regl", "fold(); rgGo('legere')"), ("reglkg", "slStop(); setProfileKeys({ slHow: 'kg', slWhen: 'date', slFrom: todayKey() }); render()"), ("regle", "rgGo('echauf')")]
+        for (n, x) in STEPS:
+          await A(x); await pg.wait_for_timeout(220); t = re.sub("Pecs / Dos|[Ss]éries" if lg == "pt-BR" else "Pecs / Dos", "", await J(VU) or ""); w = await pg.evaluate(WIDE)
+          if isinstance(t, str) and (t.startswith("ERREUR") or FR.search(t)): out.append((n, [m.group(0) for m in FR.finditer(t)][:6], t[:260]))
+          if w: out.append((n, "dépasse", w))
+          if SHOTS and lg in ("de-DE", "en-US"): await pg.screenshot(path=os.path.join(SHOTS, f"L-{lg}-{n}.png"))
+        check(f"{lg} : tout est traduit et rien ne dépasse à 320 points", not out, out[:6]); await pg.set_viewport_size({"width": 390, "height": 844})
       check("aucune erreur JavaScript", not errs, errs); await b.close()
   finally: srv.terminate()
   print(f"\n{RES['ok']} OK, {len(RES['bad'])} en échec"); [print("  -", x) for x in RES["bad"]]

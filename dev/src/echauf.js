@@ -143,7 +143,7 @@ function wuLineHTML(w) {
 function wuSheet() {
   const w = liveWorkout(); if (!w) return ""; const L = wuL(w), U = w.wu || {}, nw = U.nw || [];
   return `<div class="pdm pdlow wum" data-u="muscu"><div class="wuh"><h2>Ton échauffement</h2><span>${pdMinTxt(wuMin(L))}</span></div>
-    <div class="wul">${L.map(id => `<button class="pdr" data-act="wuAlt" data-v="${esc(id)}" aria-label="${esc(wuName(id))}, ${wuDose(wuIt(id))}. Remplacer">${wuPic(id)}<span class="grow"><b>${esc(wuName(id))}</b><span>${wuDose(wuIt(id))}</span></span>${nw.includes(id) ? `<em class="wunew">nouveau</em>` : ""}</button>`).join("")}
+    <div class="wul">${L.map(id => `<button class="pdr" data-act="wuAlt" data-v="${esc(id)}">${wuPic(id)}<span class="grow"><b>${esc(wuName(id))}</b><span>${wuDose(wuIt(id))}</span></span>${nw.includes(id) ? `<em class="wunew">nouveau</em>` : ""}</button>`).join("")}
     <button class="wuadd" data-act="wuAddOpen">+ Ajouter</button></div>
     <button class="pdgo" data-act="wuGo">${wuRunNow() ? "Reprendre" : "Lancer"}</button>
     <div class="wutwo"><button class="pdlink" data-act="wuMix">${nw.length ? "Changer encore" : "Changer un peu"}</button>${U.was ? `<button class="pdlink" data-act="wuBefore">Remettre comme avant</button>` : `<button class="pdlink" data-act="${w.warmDone ? "wuRedo" : "wuDoneNow"}">${w.warmDone ? "Pas encore fait" : "C'est déjà fait"}</button>`}</div></div>`;
