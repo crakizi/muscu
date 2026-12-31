@@ -424,6 +424,22 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("lot 3 : refus jamais annoncé (toujours « en attente » chez celui qui l'a lancé)", (await r3("lucas", "fr_defis")).rows.find(x => x.id === D2).status === "pending"
     && !(await r3("alex", "fr_defis")).rows.some(x => x.id === D2) && !(await r3("lucas", "fr_inbox", "50")).rows.some(n => n.kind === "defi_ok" && n.actor === U.alex && false));
   check("lot 3 : arrêter un défi", !(await r3("alex", "fr_defi_stop", `'${D1}'`)).err && !(await r3("lucas", "fr_defis")).rows.some(x => x.id === D1));
+  // lot D (31/12) : le défi commence le jour de celui qui accepte (heure locale), borné à la veille, aujourd'hui ou demain
+  const today3 = (await L.query("select current_date::text d, (current_date + 1)::text t")).rows[0];
+  const D3 = (await r3("lucas", "fr_defi_new", `'${U.alex}', 'seances', 5`)).rows[0].fr_defi_new;
+  check("lot D : accepter avec son jour (demain en UTC, entre minuit et 1 h à Madrid) → le défi commence ce jour-là", !(await r3("alex", "fr_defi_answer", `'${D3}', true, '${today3.t}'`)).err
+    && (await L.query(`select starts::text s from public.fr_defis where id = '${D3}'`)).rows[0].s === today3.t);
+  const D4 = (await r3("lucas", "fr_defi_new", `'${U.alex}', 'seances', 5`)).rows[0].fr_defi_new;
+  await r3("alex", "fr_defi_answer", `'${D4}', true, '2000-01-01'`);
+  check("lot D : un jour trop loin est ignoré (le défi commence aujourd'hui)", (await L.query(`select starts::text s from public.fr_defis where id = '${D4}'`)).rows[0].s === today3.d);
+  await r3("alex", "fr_defi_stop", `'${D3}'`); await r3("alex", "fr_defi_stop", `'${D4}'`);
+  // lot D : « qui peut voir » à trois valeurs ; « tout le monde » refusé par le serveur
+  const W9 = "cccccccc-0000-4000-8000-000000000009";
+  await r3("alex", "fr_publish", `'{"id":"${W9}","section":"sport","kind":"record","title":"S","vis":"all","payload":{}}'::jsonb`);
+  check("lot D : une publication arrive toujours « mes amis » (vis envoyé par l'app ignoré)", ((await L.query(`select vis from public.fr_shares where id = '${W9}'`)).rows[0] || {}).vis === "friends");
+  let visErr = ""; try { await L.exec(`update public.fr_shares set vis = 'all' where id = '${W9}'`); } catch (e) { visErr = String(e.message || e); }
+  check("lot D : « tout le monde » refusé par la base, même par une écriture directe", /fr_shares_vis_ok/.test(visErr), visErr);
+  check("lot D : ni un compte ni un visiteur ne peut changer la visibilité", !!(await as3("alex", `update public.fr_shares set vis = 'all' where id = '${W9}'`)).err || (await L.query(`select vis from public.fr_shares where id = '${W9}'`)).rows[0].vis === "friends");
   await r3("ines", "fr_block", `'${U.alex}'`);
   check("lot 3 : après un blocage, plus de classement ni de défi entre eux", !(await r3("alex", "fr_board", `'${mon}'`)).rows.some(x => x.pseudo === "inesx")
     && !!(await r3("alex", "fr_defi_new", `'${U.ines}', 'seances', 5`)).err);

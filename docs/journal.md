@@ -2,6 +2,13 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 31/12/2026 — Rangement, lot D : la Communauté adaptée (branche `claude/profil-communaute`, **pas en ligne**, Amis reste fermé)
+- **Onglet Amis = le fil** : une grande carte par publication d'un ami (grande photo, ou ses muscles travaillés s'il n'y a pas de photo), le titre, « Copier » et 👏. Mes amis en une rangée au-dessus ; la semaine de chacun en images est gardée sur la page de l'ami.
+- **Copier** : un seul bouton, « Ajuster » (Pro) ne s'affiche pas. Un appui : on reste dans la Communauté, « ✓ Copiée », une pastille sur l'onglet Séance (ou Nutrition pour un repas, une recette, une diète), et la séance attend sous « Prochaine séance ». Une publication ouverte montre son détail et « Copier » en bas.
+- **Qui peut voir** : Moi seul, Amis, Tout le monde (grisé, « plus tard »). La base refuse « tout le monde » (`fr_shares_vis_ok`).
+- **Défis** : une séance compte à partir de 10 minutes. Le défi commence le jour de celui qui accepte (heure du téléphone) : plus de « encore 6 jours » entre minuit et 1 h.
+- **SQL** : `dev/migrations/2026-12-30-amis-communaute.sql` et `dev/schema.sql` mis à jour (jamais appliqué sur le vrai serveur). Tests sur une base d'essai seulement.
+
 ## 31/12/2026 — Muscu et Langues : noms complets des exercices et ordre des résultats, lot 1 (branche `claude/noms-exercices`, **en ligne**, version `1798683427`)
 - **Contrôle de la Coordination** : les 1 673 exercices comparés entre la version en ligne et la nouvelle : aucun identifiant perdu, aucune catégorie ni aucun muscle changés, seulement les noms.
 - **Noms** : « Développé couché (haltères) » partout, le matériel entre parenthèses, dans les 8 langues. Plus de nom court seul (« Assis », « Haltères ») ni de « variante de … ». Noms changés : français 293, anglais 576, espagnol 571 (Mexique 575), allemand 352, italien 289, portugais 286.

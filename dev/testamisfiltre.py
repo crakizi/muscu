@@ -5,7 +5,7 @@
 #     puis tous les écrans de l'app : aucun code ne part, aucune balise n'apparaît, rien d'inconnu ni d'irréaliste n'entre dans mes données.
 # Faux serveur dans le test, aucun vrai réseau. Lancer : cd dev && python3 build.py --pwa && PORT=8875 python3 testamisfiltre.py   (DIST=<dossier> : autre version)
 import asyncio, json, os, re, socket, subprocess, sys, time
-D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8875")); DIST = os.environ.get("DIST", D + "/dist"); CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8875")); DIST = os.environ.get("DIST", D + "/dist"); CHROME = os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:900]})" if info != "" and not cond else ""), flush=True)
@@ -71,7 +71,7 @@ async def main():
       print("\n===== 1. les vraies publications ne perdent rien ====="); await sync([post(i, k, v) for i, (k, v) in enumerate(VRAI.items())])
       got = {x["kind"]: x["payload"] for x in await J("FR.feed")}
       for k, v in VRAI.items(): check(f"{k} : reçu tel quel", got.get(k) == v, {"reçu": got.get(k), "envoyé": v})
-      await pg.evaluate("S.tab = 'amis'; render()"); check("les 6 publications s'affichent", await J("document.querySelectorAll('#app .fr-post').length") >= 5, await J("document.querySelectorAll('#app .fr-post').length"))
+      await pg.evaluate("S.tab = 'amis'; S.cmFeed = true; render()"); check("les 6 publications s'affichent", await J("document.querySelectorAll('#app .fr-post').length") >= 5, await J("document.querySelectorAll('#app .fr-post').length"))
       for k in ("program", "recipe", "diet", "workout"): await pg.evaluate("k => frApply(FR.feed.find(x => x.kind === k))", k)
       t = await J("Object.values(Store.get('program').progs || {}).find(p => /Son programme/.test(p.name))"); check("programme copié : séances, séries, superset, plan gardés", t and t["sessions"]["A"]["sets"] == {"bench_press": 4} and t["sessions"]["A"]["ss"]["c_ami"] == "A" and len(t["sessions"]["A"]["plan"]["bench_press"]) == 2, t)
 

@@ -82,7 +82,7 @@ async def main():
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()")
       await pg.reload(); await pg.wait_for_timeout(900)
       # une séance terminée aujourd'hui (Moi seul par défaut : jamais publiée) et des repas notés aujourd'hui
-      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 120e3, end: t - 60e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] });
+      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 660e3, end: t - 30e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] });
         const k = todayKey(), d = day(k); d.entries = (d.entries || []).concat([{ name: 'Riz', g: 100, kcal: 130 }]); Store.set('d-' + k, d); })()""")
 
       # ===================== premier jour : rien d'activé =====================
@@ -156,23 +156,51 @@ async def main():
       rpc("ines", "fr_publish", {"p": {"id": IR, "section": "food", "kind": "recipe", "ref": "r1", "title": "Bowl poulet", "summary": "2 parts",
           "payload": {"name": "Bowl poulet", "portions": 2, "ings": [{"name": "Blanc de poulet", "g": 300, "per100": {"kcal": 110, "p": 23, "c": 0, "f": 1.5}}]}, "photo": f"{U['ines']}/{IR}.jpg", "created_at": iso(2)}})
       await flush(); await pg.evaluate("render()"); await pg.wait_for_timeout(900); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
-      rows = await ev("[...document.querySelectorAll('.cmfr')].map(r => ({ n: r.querySelector('.cmfrh .b').innerText, w: r.querySelectorAll('.cmtw').length, m: r.querySelectorAll('.cmtm').length, e: r.querySelectorAll('.cmt0').length, mus: r.querySelectorAll('.cmtw ellipse.prim').length, img: r.querySelectorAll('.cmtm img').length }))")
-      lu = next((r for r in rows if r["n"] == "Lucas"), {}); ine = next((r for r in rows if r["n"] == "Inès"), {})
-      check("2 amis, 4 cases chacun", len(rows) == 2 and all(r["w"] + r["m"] + r["e"] == 4 for r in rows), rows)
-      check("séance de Lucas : une case avec ses muscles (quadriceps, fessiers) en couleur", lu.get("w") == 1 and lu.get("mus", 0) >= 2, lu)
-      check("recette d'Inès : une case avec la photo du plat", ine.get("m") == 1 and ine.get("img") == 1, ine)
-      check("lettre du jour dans le coin", len(await pg.locator(".cmtw i").first.inner_text()) == 1)
+      # lot D (rangement du 31/12, maquettes 12, 17, 18) : l'onglet Amis est le fil, une grande carte par publication
+      posts = await ev("[...document.querySelectorAll('.cmpost')].map(c => ({ t: c.querySelector('.cmpt').innerText, mus: c.querySelectorAll('.cmpmus ellipse.prim, .cmpmus path.prim').length, img: c.querySelectorAll('.cmpm img').length, cp: c.querySelectorAll('[data-act=frCopy]').length, clap: c.querySelectorAll('.cmclapn').length }))")
+      check("le fil : 2 publications, la plus récente d'abord (Jambes, Bowl poulet)", [x["t"] for x in posts] == ["Jambes", "Bowl poulet"], posts)
+      check("séance de Lucas sans photo : ses muscles (quadriceps, fessiers) en grand", posts and posts[0]["mus"] >= 2, posts[:1])
+      check("recette d'Inès : la grande photo du plat", len(posts) > 1 and posts[1]["img"] == 1, posts[1:])
+      check("chaque carte : un seul « Copier » et 👏 (pas d'« Ajuster » : le Pro n'existe pas)", all(x["cp"] == 1 and x["clap"] == 1 for x in posts) and "Ajuster" not in await app(), posts)
       await shot("05-amis.png", full=True)
-      await click(f".cmfr:has-text('Lucas') [data-act=frReact]"); await flush()
+      await click(".cmpost:has-text('Jambes') [data-act=frReact]"); await flush()
       check("👏 → réaction enregistrée sur la séance de Lucas", sql(f"select emoji from public.fr_reactions where share_id = '{LW}' and user_id = '{ME}'") == [{"emoji": "👏"}])
-      check("👏 allumé", await pg.locator(".cmfr:has-text('Lucas') .cmclap.on").count() == 1)
-      await click(f".cmfr:has-text('Lucas') [data-act=frReact]"); await flush()
+      check("👏 allumé, avec le nombre", await pg.locator(".cmpost:has-text('Jambes') .cmclapn.on").count() == 1 and "1" in await pg.locator(".cmpost:has-text('Jambes') .cmclapn").inner_text())
+      await click(".cmpost:has-text('Jambes') [data-act=frReact]"); await flush()
       check("👏 à nouveau → réaction retirée", sql(f"select count(*)::int n from public.fr_reactions where share_id = '{LW}' and user_id = '{ME}'") == [{"n": 0}])
-      await click(".cmfr:has-text('Lucas') .cmtw[data-act=frComments]"); check("toucher une case → la publication et ses commentaires", await pg.locator("#sheet .sheet").count() == 1); await pg.evaluate("closeSheet()")
+      # Copier : un appui, on reste où on est, « ✓ Copiée », pastille sur Séance, la séance attend sous « Prochaine séance »
+      nt0 = await ev("Object.keys(program()).length")
+      await click(".cmpost:has-text('Jambes') [data-act=frCopy]")
+      check("Copier : on reste dans la Communauté", await ev("S.tab") == "amis")
+      check("Copier : « ✓ Copiée » à la place du bouton", await pg.locator(".cmpost:has-text('Jambes') .cmcp.on").inner_text() == "✓ Copiée")
+      check("Copier : la séance est dans mes séances", await ev("Object.keys(program()).length") == nt0 + 1)
+      check("Copier : une pastille « 1 » sur l'onglet Séance", await ev("(document.querySelector('#nav [data-v=workout] .cmbadge') || {}).textContent || ''") == "1")
+      await shot("05b-copiee.png")
+      await pg.evaluate("ACT.tab({dataset:{v:'workout'}})"); await pg.wait_for_timeout(400)
+      nx = await ev("(document.querySelector('#app .cmnext') || {}).innerText || ''")
+      check("onglet Séance : « Jambes, de Lucas · Copiée à l'instant »", "Jambes, de Lucas" in nx and "Copiée" in nx, nx)
+      check("la pastille s'efface quand on ouvre Séance", await ev("!document.querySelector('#nav [data-v=workout] .cmbadge')"))
+      await shot("05c-seance-copiee.png")
+      await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(400)
+      check("toujours « ✓ Copiée » en revenant (pas de seconde copie)", await pg.locator(".cmpost:has-text('Jambes') .cmcp.on").count() == 1)
+      # la publication ouverte : le détail, puis Copier en bas (recette)
+      await click(".cmpost:has-text('Bowl poulet') .cmpm")
+      check("toucher la photo → la publication ouverte, Copier en bas (« Dans mes recettes »)", "Blanc de poulet" in await app() and "Dans mes recettes" in await pg.locator(".cmpbtm").inner_text())
+      await shot("05d-recette-ouverte.png")
+      await click(".cmpbtm [data-act=frCopy]")
+      check("Copier la recette : « ✓ Copiée », pastille sur Nutrition", await pg.locator(".cmpbtm .cmcp.on").count() == 1 and await ev("(document.querySelector('#nav [data-v=nutrition] .cmbadge') || {}).textContent || ''") == "1")
+      await click("[data-act=cmPostX]"); check("‹ → retour au fil", await pg.locator(".cmpost").count() == 2)
+      await click(".cmpost:has-text('Bowl poulet') [data-act=frMenu]"); check("⋯ → Signaler (sécurité avant toute ouverture)", "Signaler" in await pg.inner_text("#sheet")); await pg.evaluate("closeSheet()")
+      # la semaine de chacun en images (lot 3) : gardée sur la page de l'ami
+      await click(".cmpost:has-text('Jambes') [data-act=cmUser]")
+      check("page de Lucas : sa semaine en images, sa séance avec ses muscles", await pg.locator(".cmtw").count() == 1 and await pg.locator(".cmtw ellipse.prim, .cmtw path.prim").count() >= 2)
+      check("lettre du jour dans le coin", len(await pg.locator(".cmtw i").first.inner_text()) == 1)
+      await click(".cmtw[data-act=frComments]"); check("toucher une case → la publication et ses commentaires", await pg.locator("#sheet .sheet").count() == 1); await pg.evaluate("closeSheet()")
+      await click("[data-act=cmUserBack]")
       await click("[data-act=cmFeed]"); check("Toutes leurs publications › → le fil complet (Jambes, Bowl poulet)", "Jambes" in await app() and "Bowl poulet" in await app())
       await click(".fr-head [data-act=frGo][data-v=add]"); check("👤＋ du fil → « Ajouter des amis »", "Ajouter des amis" in await app())
       await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
-      await click("[data-act=cmFeedX]"); check("‹ → retour aux amis", await pg.locator(".cmfr").count() == 2)
+      await click("[data-act=cmFeedX]"); check("‹ → retour au fil des amis", await pg.locator(".cmpost").count() == 2)
       await click("[data-act=cmInv]"); check("＋ Inviter un ami → la carte du code", await pg.locator(".cminv .cmcode").count() == 1)
 
       # ===================== mes jours (pour le classement et les défis) =====================
@@ -188,8 +216,14 @@ async def main():
       await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
       n0 = (srv.get(today(), {}).get("seances", 0)); n1 = (sql(f"select seances from public.fr_days where user_id = '{ME}' and day = current_date") or [{"seances": 0}])[0]["seances"]
       check("séance supprimée → le jour est renvoyé avec une séance de moins", n1 == n0 - 1, (n0, n1))
-      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 120e3, end: t - 60e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] }); })()""")
+      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 660e3, end: t - 30e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] }); })()""")
       await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
+      # lot D : une séance compte à partir de 10 minutes (avant : 15) ; une séance de 5 minutes ne compte pas
+      nA = await ev("cmDays().find(d => d.day === todayKey()).seances")
+      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmshort', { name: 'Court', start: t - 300e3, end: t - 20e3, ex: [{ id: 'bench', sets: [{ w: 60, r: 8, done: true }] }] }); })()""")
+      nB = await ev("cmDays().find(d => d.day === todayKey()).seances")
+      await pg.evaluate("Store.del('w-cmshort')")
+      check("séance de 5 minutes : ne compte pas ; séance de 10 min 30 : compte", nB == nA and nA >= 1, (nA, nB))
 
       # ===================== classement =====================
       SEC[0] = "Classement"

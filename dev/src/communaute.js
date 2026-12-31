@@ -315,6 +315,140 @@ document.addEventListener("toggle", e => { if (e.target && e.target.classList &&
 // la page Communauté du Profil (S.tab « amis ») : remplace celle d'avant
 (function () { const v0 = viewAmis; viewAmis = function () { return S.tab === "amis" ? cmView() : v0.apply(this, arguments); }; })();
 
+// ===================== LOT D (rangement du 31/12, maquettes 12, 17, 18) =====================
+// Onglet Amis = le fil : grande photo (ou les muscles travaillés s'il n'y a pas de photo), le titre, « Copier » et 👏.
+// « Copier » : un seul bouton. « Ajuster » (Pro) ne s'affiche pas tant que le Pro n'existe pas : un appui copie tout de suite,
+// on reste où on est, le bouton devient « ✓ Copiée », une pastille apparaît sur l'onglet concerné (Séance ou Nutrition),
+// et une séance copiée attend sous « Prochaine séance » dans l'onglet Séance.
+// La semaine de chacun en images (lot 3) est gardée sur la page de l'ami.
+const CM_CP = "muscu_cm_copied", CM_BADGE = "muscu_cm_badge", CM_CP_DAYS = 3;
+const cmCopiedAll = () => frLS.get(CM_CP, {}) || {};
+const cmCopied = id => cmCopiedAll()[id] || null;
+const cmTabOf = kind => (["workout", "program"].includes(kind) ? "workout" : "nutrition");
+function cmPostList() {
+  const sp = cmSport(), fo = cmFood(), me = frMeId();
+  return (FR.feed || []).filter(s => s.owner !== me && !s.mine && s.kind !== "record" && ((sp && ["workout", "program"].includes(s.kind)) || (fo && ["meal", "recipe", "diet"].includes(s.kind))))
+    .sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0));
+}
+function cmMediaH(s) {
+  const P = s.payload || {}, img = s.photo ? frPhotoURL(s.photo) : "";
+  if (img) return `<img src="${esc(img)}" alt="">`;
+  const m = s.kind === "workout" ? cmMuscKeys(P.muscles) : [];
+  if (m.length && typeof muscleSVG === "function") return `<span class="cmpmus">${muscleSVG(m, [], [], true)}</span>`;
+  return `<span class="cmpic">${s.kind === "workout" || s.kind === "program" ? `<svg viewBox="0 0 24 24">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg>` : typeof PF_FORK !== "undefined" ? PF_FORK : "🍽"}</span>`;
+}
+function cmCopyBtnH(s, big) {
+  if (s.cut || !FR_COPY[s.kind]) return "";
+  if (cmCopied(s.id)) return `<button class="cmcp on${big ? " cmcpbig" : ""}" disabled>✓ Copiée</button>`;
+  const lab = S.frConfirm === "copy" + s.id ? "Remplacer ma diète ?" : "Copier";
+  const sub = s.kind === "workout" ? "Dans mes séances" : s.kind === "program" ? "Dans mes programmes" : s.kind === "diet" ? "Dans mes diètes" : s.kind === "meal" ? "Dans mon journal" : "Dans mes recettes";
+  return big ? `<button class="sec cmcp cmcpbig" data-act="frCopy" data-v="${s.id}"><b>${lab}</b><span class="xs">${sub}</span></button>` : `<button class="sec small cmcp" data-act="frCopy" data-v="${s.id}">${lab}</button>`;
+}
+function cmClapNH(s) {
+  const n = +((s.reactions || {})["👏"] || 0), on = s.my_reaction === "👏";
+  return `<button class="cmclapn${on ? " on" : ""}" data-act="frReact" data-v="${s.id}" data-e="👏" aria-pressed="${on}" aria-label="Bravo${n ? `, ${n}` : ""}">👏${n ? ` ${n}` : ""}</button>`;
+}
+function cmPostH(s) {
+  const p = FR.people[s.owner] || { user_id: s.owner }, nm = frName(p) || frName(s);
+  return `<article class="card cmpost"><div class="cmph"><button class="cmfrh" data-act="cmUser" data-v="${esc(s.owner)}">${cmAv(p)}<span class="grow"><span class="sm b">${esc(nm)}</span><span class="xs mut">${esc(frAgo(s.created_at))}</span></span></button>
+    <button class="ghost fr-more" data-act="frMenu" data-v="${s.id}" aria-label="Plus d'options : signaler, voir le profil">⋯</button></div>
+    <button class="cmpm" data-act="cmPost" data-v="${s.id}" aria-label="Ouvrir : ${esc(s.title || "")}">${cmMediaH(s)}</button>
+    <div class="cmpf"><span class="b grow cmpt">${esc(s.title || "")}</span>${cmCopyBtnH(s)}${cmClapNH(s)}</div></article>`;
+}
+// la publication ouverte [10] : le détail (exercices ou ingrédients), puis « Copier » en bas
+function cmPostPageH(id) {
+  const s = frFind(id); if (!s) { S.cmPost = null; return ""; }
+  const P = s.payload || {}, L = s.kind === "recipe" ? P.ings || [] : s.kind === "meal" ? P.items || [] : [];
+  const det = L.length ? `<div class="card cmings">${L.map(x => `<div class="cmingr"><span class="grow">${esc(x.name || "")}</span><b>${x.g ? `${r0(+x.g)} g` : ""}</b></div>`).join("")}</div>` : "";
+  return frHeadH(frBack("cmPostX", ""), "") + `<div class="cmpopen">${cmMediaH(s)}</div>` + frCardH(s, { noActs: true }) + det
+    + `<div class="cmpbtm">${cmCopyBtnH(s, true)}</div>
+    <button class="ghost small" style="width:100%" data-act="frComments" data-v="${s.id}">💬 Commentaires</button>`;
+}
+function cmFeedTabH() {
+  const L = cmPostList(), fr = frFriends();
+  if (!FR.loaded) frKick();
+  if (!fr.length) return cmReqH() + cmHelloH(false);
+  const shown = L.slice(0, 20);
+  // mes amis en une rangée (la liste du lot 3, gardée) : on touche un ami pour voir sa page, sa semaine et le défier
+  const strip = `<div class="cmstrip" role="list" aria-label="Mes amis">${fr.slice().sort((x, y) => frName(x).localeCompare(frName(y), "fr")).map(p => `<div class="cmfr cmfrs" role="listitem"><button class="cmfrh" data-act="cmUser" data-v="${p.user_id}">${cmAv(p)}<span class="xs">${esc(frName(p))}</span></button></div>`).join("")}</div>`;
+  return cmReqH() + strip + (shown.length ? shown.map(cmPostH).join("") : `<div class="card"><p class="sm mut">Tes amis n'ont encore rien publié.</p></div>`)
+    + `<button class="ghost small cmall" data-act="cmFeed">Toutes leurs publications ›</button>
+    ${S.cmInv ? cmInviteH() : `<button class="sec cmaddbtn" data-act="cmInv">＋ Inviter un ami</button>`}
+    <p class="xs mut cmnever">Jamais partagés : poids, mensurations, photos du corps, calories, macros, santé. Ton profil reste privé : seulement tes amis acceptés.</p>`;
+}
+// la semaine de l'ami en images (lot 3), sur sa page
+function cmWeekTilesH(u) {
+  const w = cmWeekOf(u).slice(0, 4); if (!w.length) return "";
+  return `<div class="card cmlist"><div class="sm b" style="margin-bottom:6px">Sa semaine</div><div class="cmtiles">${w.map(cmTileH).join("")}${`<span class="cmtile cmt0"></span>`.repeat(4 - w.length)}</div></div>`;
+}
+(function () {
+  const u0 = cmUserH; cmUserH = function (u) { const h = u0.apply(this, arguments), i = h.indexOf('<div class="card cmcmpc">'); return i < 0 ? h : h.slice(0, i) + cmWeekTilesH(u) + h.slice(i); };
+  cmAmisH = cmFeedTabH;
+  const v0 = cmView; cmView = function () { if (S.cmPost && frOn() && FR.me) { const h = cmPostPageH(S.cmPost); if (h) return pfHeadHTML("amis") + h; } return v0.apply(this, arguments); };
+  // Copier : on reste où on est, « ✓ Copiée », pastille sur l'onglet, séance en attente sous « Prochaine séance »
+  const cp0 = ACT.frCopy;
+  ACT.frCopy = function (el) {
+    const s = frFind(el.dataset.v); if (!s || s.cut || cmCopied(s.id)) return cp0.apply(this, arguments);
+    const before = new Set(Object.keys(typeof program === "function" ? program() : {}));
+    const r = cp0.apply(this, arguments);
+    if (S.frConfirm === "copy" + s.id) return r; // diète : on attend « Remplacer ma diète ? »
+    const added = Object.keys(typeof program === "function" ? program() : {}).find(n => !before.has(n));
+    const all = cmCopiedAll(); all[s.id] = { t: Date.now(), kind: s.kind, name: added || s.title || "", from: frName(FR.people[s.owner]) || frName(s) || "" }; frLS.set(CM_CP, all);
+    const b = frLS.get(CM_BADGE, {}) || {}, tb = cmTabOf(s.kind); b[tb] = (b[tb] || 0) + 1; frLS.set(CM_BADGE, b);
+    render(); return r;
+  };
+  // la pastille : sur le bouton de la barre, effacée quand on ouvre l'onglet (la barre elle-même ne change pas)
+  const NUT = ["nutrition", "today", "fridge", "recipes", "cuisine"];
+  const r0 = render; render = function () {
+    const b = frLS.get(CM_BADGE, {}) || {}; let ch = false;
+    if (S.tab === "workout" && b.workout) { b.workout = 0; ch = true; } if (NUT.includes(S.tab) && b.nutrition) { b.nutrition = 0; ch = true; }
+    if (ch) frLS.set(CM_BADGE, b);
+    const out = r0.apply(this, arguments);
+    try { ["workout", "nutrition"].forEach(k => { const btn = document.querySelector(`#nav [data-v="${k}"]`); if (!btn) return; let i = btn.querySelector(".cmbadge");
+      if (b[k] > 0) { if (!i) { i = document.createElement("i"); i.className = "cmbadge"; btn.appendChild(i); } i.textContent = b[k] > 9 ? "9+" : String(b[k]); i.setAttribute("aria-label", `${b[k]} nouveau${b[k] > 1 ? "x" : ""}`); } else if (i) i.remove(); }); } catch (e) {}
+    return out;
+  };
+  // onglet Séance : la séance copiée attend sous « Prochaine séance » (3 jours, tant qu'elle n'est pas faite)
+  if (typeof svChooseHTML === "function") {
+    const sv0 = svChooseHTML;
+    svChooseHTML = function () {
+      const h = sv0.apply(this, arguments), P = program(), now = Date.now();
+      const W = Object.values(cmCopiedAll()).filter(c => c.kind === "workout" && c.name && P[c.name] && now - c.t < CM_CP_DAYS * 864e5
+        && !workouts().some(w => w.name === c.name && w.start >= c.t)).sort((a, b) => b.t - a.t);
+      if (!W.length) return h;
+      const ago = t => { const m = Math.round((now - t) / 60e3); return m < 2 ? "à l'instant" : typeof frAgo === "function" ? frAgo(new Date(t).toISOString()) : ""; };
+      const cards = W.slice(0, 2).map(c => `<button class="svline cmnext" data-act="svPreview" data-v="${esc(c.name)}"><span class="cmnexti" aria-hidden="true"><svg viewBox="0 0 24 24">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg></span><span class="grow"><b>${esc(c.name.replace(/ \(.*\)$/, ""))}${c.from ? `, de ${esc(c.from)}` : ""}</b><span class="xs mut">Copiée ${esc(ago(c.t))}</span></span><b>›</b></button>`).join("");
+      const i = h.indexOf('<button class="svline"');
+      return i < 0 ? h + cards : h.slice(0, i) + cards + h.slice(i);
+    };
+  }
+})();
+Object.assign(ACT, {
+  cmPost: el => { S.cmPost = el.dataset.v; render(); window.scrollTo(0, 0); },
+  cmPostX: () => { S.cmPost = null; render(); window.scrollTo(0, 0); }
+});
+(function () {
+  if (document.getElementById("cmcssD")) return; const st = document.createElement("style"); st.id = "cmcssD";
+  st.textContent = `
+.cmpost{padding:0;overflow:hidden}.cmph{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 12px}.cmph .cmfrh{flex:1;min-width:0}
+.cmpm{display:block;width:100%;padding:0;border:0;border-radius:0;background:var(--u-hero,#1f2a44);aspect-ratio:16/9;overflow:hidden;cursor:pointer;min-height:0}
+.cmpm img,.cmpopen img{width:100%;height:100%;object-fit:cover;display:block}
+.cmpmus{display:flex;height:100%;align-items:center;justify-content:center;padding:8px}.cmpmus svg{height:100%;width:auto;max-width:100%}
+.cmpic{display:flex;height:100%;align-items:center;justify-content:center;color:rgba(255,255,255,.85)}.cmpic svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.5}
+.cmpf{display:flex;align-items:center;gap:8px;padding:10px 12px 12px}.cmpt{font-size:17px;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:auto}
+.cmcp{min-height:44px;border-radius:22px;padding:0 16px;white-space:nowrap}.cmcp.on{background:var(--u-hero,#1f2a44);color:#fff;opacity:1}
+.cmclapn{min-height:44px;min-width:44px;border-radius:22px;padding:0 12px;background:var(--chip,rgba(0,0,0,.06));color:var(--txt);white-space:nowrap}.cmclapn.on{box-shadow:inset 0 0 0 2px var(--acc)}
+.cmpopen{border-radius:16px;overflow:hidden;aspect-ratio:16/10;background:var(--u-hero,#1f2a44);margin:0 0 10px}
+.cmstrip{display:flex;gap:6px;overflow-x:auto;margin:0 -4px 10px;padding:0 4px 2px;scrollbar-width:none}.cmstrip::-webkit-scrollbar{display:none}
+.cmfrs{flex:none}.cmfrs .cmfrh{display:flex;flex-direction:column;align-items:center;gap:3px;width:68px;min-height:44px;padding:2px;background:none;border:0;color:var(--txt)}.cmfrs .cmfrh .xs{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmings{padding:4px 12px}.cmingr{display:flex;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.cmingr:last-child{border-bottom:0}
+.cmpbtm{margin:10px 0}.cmcpbig{width:100%;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#nav button{position:relative}.cmbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c0263b;color:#fff;font:700 11px/18px system-ui;font-style:normal;text-align:center}
+.cmnext{display:flex;align-items:center;gap:10px;text-align:left}.cmnexti{width:48px;height:48px;border-radius:12px;background:var(--u-hero,#1f2a44);display:flex;align-items:center;justify-content:center;flex:none}
+.cmnexti svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.6}.cmnext .grow{display:flex;flex-direction:column;min-width:0}
+`; document.head.appendChild(st);
+})();
+
 // styles (seulement dans les essais : ce fichier n'est pas dans l'app publiée)
 (function () {
   if (document.getElementById("cmcss")) return; const st = document.createElement("style"); st.id = "cmcss";
