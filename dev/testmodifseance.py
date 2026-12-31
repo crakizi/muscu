@@ -125,7 +125,7 @@ async def main():
       await click("[data-act=mfMenu]"); check("⋯ : « Supprimer la séance »", "Supprimer la séance" in await sheet()); await shot("02-menu"); await A("closeSheet()")
       await click("[data-act=mfBack]"); check("‹ Historique ramène à la liste", await pg.locator("#app .entry[data-act=openHist]").count() == 5)
       await A("S.progCal = true; S.calMonth = monthOf(Store.get(ID.d).start); render(); ACT.calDay({ dataset: { v: dateKey(new Date(Store.get(ID.d).start)) } })"); check("le calendrier ouvre la même page", await J("S.tab === 'histw' && S.hw.id === ID.d"))
-      await A("S.progCal = false; ACT.tab({ dataset: { v: 'home' } }); ACT.homeDay({ dataset: { v: dateKey(new Date(Store.get(ID.d).start)) } })"); check("l'Accueil aussi, et le retour dit « Accueil »", "‹ Accueil" in await app())
+      await A("S.progCal = false; ACT.tab({ dataset: { v: 'home' } }); ACT.homeDay({ dataset: { v: dateKey(new Date(Store.get(ID.d).start)) } }); ACT.homeDayW({ dataset: { v: ID.d } })"); check("l'Accueil aussi (la ligne de la bulle du jour, accueil lot 3), et le retour dit « Accueil »", "‹ Accueil" in await app())
       await click("[data-act=mfBack]"); check("retour à l'Accueil", await J("S.tab") == "home")
 
       print("\n===== 2. toucher une série, corriger 800 en 80 =====")
