@@ -953,3 +953,27 @@ _Lot C du rangement décidé par Vuthy. Lot A (barre, titres) : Accueil. Lot B (
 - **Tests** : `dev/testsouvenirs.py` (à lancer aussi avec `PWA=1` : mise à jour et compte) ; adaptés : `testfinseance.py`, `testcartes.py`, `testdoubletoucher.py`.
 - **Limites connues** : pas de retour à « Ta séance » après « Continuer » (les photos se changent depuis ⋯).
 - **À valider** : V570 à V574.
+
+## 50. La séance et les réglages, lot 5 : l'échauffement et la semaine légère (31/12/2026, branche `claude/seance-reglages`, pas publié)
+_Décidé par Vuthy sur maquettes. Web et app iPhone pareils : un seul moteur (`WUX`, `SLX`), appelé par `mobile/src/data/bridge.ts`._
+
+**Échauffement** (`dev/src/echauf.js`, `mobile/src/screens/seance/echauffement.tsx`)
+- **La ligne** « Échauffement, 5 min », en haut de la séance : Voir, et une croix (caché aujourd'hui, avec « Annuler » et « Ne plus le montrer »). Elle remplace la case « Échauffement fait ». On le retrouve en touchant le nom de la séance.
+- **La liste** : mouvements choisis pour les muscles du jour et le matériel du lieu. Toucher un mouvement le remplace ; « Changer un peu » en change deux ; « + Ajouter » (Pour toi, Mobilité, Poulie, Cardio, recherche). Ce qu'on ajoute revient à chaque échauffement ; le reste ne vaut que pour aujourd'hui.
+- **Le minuteur** : un mouvement à la fois, le suivant, Passer, Pause. Une série cochée ou un chrono le met en pause : jamais deux chronos. Fini : une ligne verte.
+- **Réglages** › Séance › Échauffement : le proposer, durée (3, 5, 8, 10 min), changer les mouvements, enchaîner tout seul, mes mouvements.
+- **Où c'est gardé** : document `echauf` (mouvements ajoutés), `wuOff`, `wuDur`, `wuMix`, `wuManu` (profil), `w.wu` pendant la séance seulement (retiré à la fin), `w.warmDone` comme avant.
+- Rien n'est écrit dans les exercices : ni volume, ni record. Ces mouvements n'ont pas de kilos : « Compter l'échauffement » continue de ne concerner que les **séries** d'échauffement (V578).
+
+**Semaine légère** (`dev/src/legere.js`, `mobile/src/screens/seance/legere.tsx`) ; on ne dit plus « décharge »
+- **Proposée** par une petite carte sur l'Accueil et une grande carte dans l'onglet Séance ; « i » : les vrais chiffres de la prochaine séance (18 séries deviennent 9, 55 min passent à environ 30). « Pas maintenant » : plus rien pendant une semaine.
+- **Pendant** : 7 jours, mêmes kilos, moitié moins de séries. Un trait par jour, « Finir plus tôt », « Ajouter 3 jours ». Dans la séance, un bandeau « Garde 3 reps en réserve ». **À la fin** : « Tes séries reviennent. On repart à … ».
+- **Un seul jour** : nom de la séance › « Séance légère ». Une série déjà faite ou choisie à la main ne bouge pas.
+- **Réglages** : Si je fatigue (départ), À date fixe (toutes les 6 semaines), Jamais ; alléger par les séries (départ) ou par les kilos (40 % en moins).
+- **Calcul** : `slSets` donne 2 puis 1 séries, en alternance, pour 3 prévues : la séance entière fait vraiment la moitié. Une séance légère ne sert plus de « dernière fois », sauf s'il n'y a rien d'autre.
+- **Données** : document `deload` comme avant ; `slWhen`, `slHow`, `slFrom` (profil) ; `w.light`, `w.slX`. Les anciennes semaines en cours sont lues.
+
+**Deux petits ajouts** : un import annulé efface aussi les photos et le mot des séances retirées (10 secondes après, comme une séance supprimée) ; sur un écran de 320 points, « Annuler » ne cache plus la carte de fin (la carte est un peu plus petite).
+- **Tests** : `dev/testechauf.py` (clair, sombre, 320 points, 6 langues) ; ajouts dans `testsouvenirs.py`, `testfinseance.py`, `mobile/src/data/sug.test.ts` et `seance-rows.test.ts`.
+- **Limites** : pas vu sur un vrai iPhone ni sur Android. Les 8 mouvements à la poulie n'ont pas de photo.
+- **À valider** : V577 à V587.

@@ -3,6 +3,12 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 31/12/2026 — Muscu : l'échauffement et la semaine légère, lot 5 (branche `claude/seance-reglages`, **pas publié**)
+- **Échauffement** : une ligne en haut de la séance à la place de la case, une liste adaptée aux muscles et au lieu du jour, un minuteur qui passe d'un mouvement à l'autre. Une croix le cache pour aujourd'hui.
+- **Semaine légère** (on ne dit plus « décharge ») : une petite carte sur l'Accueil, une grande dans l'onglet Séance, avec les vrais chiffres ; 7 jours, mêmes kilos, moitié moins de séries ; possible pour un seul jour ; réglable.
+- **Aussi** : un import annulé efface les photos de ses séances ; « Annuler » ne cache plus la carte de fin sur les petits écrans.
+- **Pour les autres domaines** : `isDeload()` et le document `deload` n'ont pas changé ; les mouvements d'échauffement ne sont pas dans les exercices de la séance ; `RG_PAGES.echauf` et `RG_PAGES.legere` sont deux nouvelles pages des Réglages. Dans toutes les langues. Détails : `docs/domaines/muscu.md` § 50.
+
 ## 31/12/2026 — Rangement, lot A : la barre du bas et le haut des onglets (branche `claude/rangement-a`, **en ligne**, version `1798699262`)
 - **Contrôle de la Coordination (lots A et B)** : relu par un autre agent (1 défaut bloquant et 10 défauts, tous corrigés), corrections relues. Tests : scénarios 83/83, rangement 91, profil 105, réglages 99, mode 52, accueil 57 + 62 + 114 + 96, pendant 123, fin de séance 117, modifier une séance 133, progrès 48 + 37, historique 28, statistiques 102, frigo 281, recherche 849, import 131, livres 107, cartes 100, langues 48, hors ligne. Tests anciens mis au nouveau rangement (plus d'onglet Profil). Connu, déjà en ligne avant : en allemand à 320 px, le troisième anneau du Journal dépasse à droite.
 - **Barre du bas** : Accueil · Nutrition · Séance · Explorer ; Communauté s'ajoute quand Amis est ouvert. Plus d'onglet Profil.
