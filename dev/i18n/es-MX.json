@@ -893,5 +893,15 @@
 "kettlebell": "kettlebell",
 "Photos et mot restent sur cet appareil, pas dans la sauvegarde.": "Las fotos y la nota se quedan en este dispositivo. No se incluyen en el respaldo.",
 "Tractions, corde, gainage…": "Dominadas, cuerda, plancha…",
-"D'accord, on en reparle dans une semaine": "De acuerdo, lo vemos en una semana"
+"D'accord, on en reparle dans une semaine": "De acuerdo, lo vemos en una semana",
+"Moyenne de la semaine": "Promedio de la semana",
+"repas déjà prévu": "comida ya planeada",
+"prévue, environ {0} min": "planeada, unos {0} min",
+"prévue": "planeada",
+"Séance prévue": "Sesión planeada",
+"Rien de prévu ce jour-là.": "Nada planeado ese día.",
+"Prévu {s}": "Planeado {s}",
+"prévu la veille de {0}": "planeado el día anterior a {0}",
+"Aucune série prévue": "Sin series planeadas",
+", repas prévus": ", comidas planeadas"
 }
