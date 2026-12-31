@@ -5,7 +5,7 @@
 # Aussi : sous l'âge (« Amis s'ouvre à N ans »), et Amis ouvert contre le faux serveur (dev/tools/fakesupa.mjs, vrai SQL sur une base jetable ;
 # lancé seulement si PGLITE est donné ; tout appel à *.supabase.co est bloqué et compté).
 # Les textes d'Amis ne sont pas encore traduits (Amis reste caché) : seul le français est contrôlé ici.
-# Lancer depuis dev/ après AMIS_TEST=1 build.py --local : PORT=9048 python3 testongletamis.py   (captures dans SHOTS si donné)
+# Lancer depuis dev/ après AMIS_TEST=1 build.py --local et AMIS_TEST=1 AMIS_TEST_PWA=1 build.py --pwa : PGLITE=… PORT=9048 python3 testongletamis.py   (captures dans SHOTS si donné)
 import asyncio, json, os, re, subprocess, sys, time, urllib.request
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "9048")); SHOTS = os.environ.get("SHOTS")
 CHROME = os.environ.get("CHROME") or None
@@ -50,7 +50,7 @@ async def main():
       # adresse des signalements : fictive (31/12), écrite à un seul endroit, montrée sous « Signaler » ; build.py refuse d'ouvrir Amis avec elle
       check("adresse des signalements : contact@example.com, montrée sous « Signaler »", await pg.evaluate("FR_CONTACT === 'contact@example.com' && (FR.people['00000000-0000-4000-8000-0000000000aa'] = { user_id: '00000000-0000-4000-8000-0000000000aa', name: 'Essai', status: 'friends' }, S.frMenuU = '00000000-0000-4000-8000-0000000000aa', frUserMenuSheet().includes('écris-nous à contact@example.com'))"))
       src = "".join(open(f"{D}/src/{f}", encoding="utf-8").read() for f in os.listdir(f"{D}/src") if f.endswith(".js"))
-      check("adresse écrite à un seul endroit du code", src.count("contact@example.com") == 1 and src.count("const FR_CONTACT") == 1)
+      check("adresse écrite à un seul endroit du code", src.count("contact@example.com") == 1 and src.count("const FR_CONTACT =") == 1)
       st = os.stat(f"{D}/index.local.html").st_mtime; r = subprocess.run([sys.executable, "-X", "utf8", "build.py", "--local"], cwd=D, env=dict(os.environ, AMIS_OPEN="1", AMIS_TEST=""), capture_output=True, text=True, encoding="utf-8")
       check("build.py refuse d'ouvrir Amis tant que l'adresse est fictive, sans rien réécrire", r.returncode != 0 and "encore fictive" in (r.stdout + r.stderr) and os.stat(f"{D}/index.local.html").st_mtime == st, (r.returncode, r.stdout[-200:], r.stderr[-200:]))
       reqs.clear(); await pg.click("#nav [data-v=amis]"); await pg.wait_for_timeout(400); t = await T(pg)
@@ -86,13 +86,16 @@ async def main():
       await c.close()
       # Amis ouvert, contre le faux serveur
       pgl = os.environ.get("PGLITE")
+      try: vj = json.load(open(f"{D}/dist/version.json", encoding="utf-8")).get("amis")
+      except Exception: vj = None
       if not pgl: check("Amis ouvert : PGLITE manquant, partie non lancée", False, "donner PGLITE")
+      elif vj != "test": check("Amis ouvert : il faut aussi dist/ fait avec AMIS_TEST=1 AMIS_TEST_PWA=1 build.py --pwa (les comptes n'existent pas dans la page locale)", False, vj)
       else:
         fs = subprocess.Popen(["node", "tools/fakesupa.mjs", str(FAKE)], cwd=D, env=dict(os.environ, PGLITE=pgl), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
         try:
           if "prêt" not in fs.stdout.readline(): check("faux serveur démarré", False)
           else:
-            fk("/__test/sql", f"insert into auth.users (id) values ('{ME}'); insert into fr_priv.ages (user_id) values ('{ME}'); insert into fr_priv.acces (user_id) values ('{ME}')", "text/plain")
+            [fk("/__test/sql", q, "text/plain") for q in (f"insert into auth.users (id) values ('{ME}')", f"insert into fr_priv.ages (user_id) values ('{ME}')", f"insert into fr_priv.acces (user_id) values ('{ME}')")]  # une requête par appel
             fk("/rest/v1/rpc/fr_save_profile", {"p_pseudo": "testeur.un", "p_name": "Testeur", "p_city": ""}, user=ME)
             ctx = await b.new_context(bypass_csp=True, viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="fr-FR", service_workers="block"); BL = []
             async def block(route): BL.append(route.request.url); await route.abort()
@@ -101,7 +104,7 @@ async def main():
               localStorage.setItem('muscu_cfg', JSON.stringify({{ url: 'http://127.0.0.1:{FAKE}', anon: 'anon' }}));
               localStorage.setItem('muscu_sess', JSON.stringify({{ access_token: '{ME}', refresh_token: '{ME}', expires_at: 4102444800000, user: {{ id: '{ME}', email: 'testeur@example.test' }} }})); }}""")
             pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-            await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html", timeout=90000); await pg.wait_for_function(PRET)
+            await pg.goto(f"http://127.0.0.1:{PORT}/dist/index.html", timeout=90000); await pg.wait_for_function(PRET)
             await pg.evaluate("closeSheet(); frSetSave({ friendsOn: true, frAge: { ok: true } }); S.tab = 'amis'; S.cmT = 'amis'; render(); 0")
             await pg.wait_for_function("document.querySelector('#app').innerText.includes('Invite ton premier ami')", timeout=20000); t = await T(pg)
             check("Amis ouvert : frOn, le profil vient du serveur, « Invite ton premier ami »", await pg.evaluate("frOn() && !!FR.me && FR.me.pseudo === 'testeur.un'") and "Invite ton premier ami" in t, t[:200])

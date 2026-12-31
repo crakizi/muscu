@@ -41,7 +41,7 @@ async def main():
         init = "localStorage.setItem('muscu_lang', 'fr-FR');"
         if who: init += f"""if (!localStorage.getItem('muscu_cfg')) {{ localStorage.setItem('muscu_cfg', JSON.stringify({{ url: 'http://127.0.0.1:{FAKE}', anon: 'anon' }}));
           localStorage.setItem('muscu_sess', JSON.stringify({{ access_token: '{U[who]}', refresh_token: '{U[who]}', expires_at: 4102444800000, user: {{ id: '{U[who]}', email: '{who}@example.test' }} }}));}}"""
-        init += "window.__toasts = []; new MutationObserver(() => document.querySelectorAll('.toast').forEach(t => { if (!t.__vu) { t.__vu = 1; window.__toasts.push(t.textContent); } })).observe(document.documentElement, { childList: true, subtree: true });"
+        init += "window.__toasts = []; new MutationObserver(() => document.querySelectorAll('.toast').forEach(t => { if (!t.__vu) { t.__vu = 1; window.__toasts.push(t.textContent); } })).observe(document, { childList: true, subtree: true });"
         await ctx.add_init_script(init)
         if lent or panne:  # la réponse « ouvert ? » arrive tard (lent, en ms), ou le serveur est en panne les « panne » premières fois
           n = {"k": 0}

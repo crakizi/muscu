@@ -160,7 +160,7 @@ async def main():
       check("profil créé → retour à la Communauté, onglet Amis ouvert", await pg.evaluate("S.tab") == "amis" and await pg.locator(".cmtab.on").inner_text() == "Amis")
       check("… puis le lien touché au départ part tout seul, avec mon code", "#ami=" in ((await ev("window.__shared")) or {}).get("text", ""), await ev("window.__shared"))
       # le serveur ne connaît pas (plus) mon âge : chaque porte refuse ; l'app demande la date, puis tout repart
-      sql(f"delete from fr_priv.ages where user_id = '{ME}'"); await pg.evaluate("frQueue('fr_set_prefs', { p_prefs: { board: true } }, 'test:garde'); 0")
+      sql(f"delete from fr_priv.ages where user_id = '{ME}'"); await pg.evaluate("frQueue('fr_set_prefs', { p_prefs: { board: false } }, 'test:garde'); 0")
       await pg.evaluate("(async()=>{ FR._kick = false; await frFlush(); render(); })()"); await pg.wait_for_timeout(600)
       check("âge refusé par le serveur : la file d'attente est gardée pour plus tard, sans message d'erreur", await ev("frQueued('test:garde') && !FR.err"), await ev("[frQueued('test:garde'), FR.err]"))
       check("âge : le serveur refuse (âge inconnu) → « Ta date de naissance », « Donner ma date », onglets visibles", "Donner ma date" in await app() and await pg.locator(".cmtab").count() == 4, (await app())[:200].replace("\n", " "))
