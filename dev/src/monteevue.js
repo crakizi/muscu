@@ -78,7 +78,7 @@ function mtEx(w, i, xr) {
   const L = mtList(b), top = svWTxt(b.top), eq = b.X.eq, B = b.X.wb > 0 ? mtShow(b.X.wb) : 0, st = eq === "halteres" ? (svLb() ? 5 : 2) : mtShow(b.X.step);
   if (!L.length) return { none: `${top}, ${B ? "c'est presque la barre vide" : "c'est léger"}. Commence directement.` };
   // chaque ligne a ses bornes : un cran après la précédente, un cran avant la suivante. Elle garde ainsi son rang, et « modifier » change toujours la bonne
-  const lo = B || st, hi = mt2(mtShow(b.top) - st), N = L.map(x => mtLine(b, x)); N.forEach((x, k) => { x.lo = k ? Math.max(lo, mt2(N[k - 1].v + st)) : lo; x.hi = k < N.length - 1 ? Math.min(hi, mt2(N[k + 1].v - st)) : hi; });
+  const lo = B || st, hi = mt2(mtShow(b.top) - st), N = L.map(x => mtLine(b, x)); N.forEach((x, k) => { x.lo = k ? Math.max(lo, mt2(N[k - 1].v + st)) : lo; const h = x.on ? 999 : hi; /* déjà faite : la charge du jour ne la borne pas */ x.hi = k < N.length - 1 ? Math.min(h, mt2(N[k + 1].v - st)) : h; });
   return { open: !!R.open, vu: profile().xRampVu === true, top, txt: L.map(x => mtNum(x.w)).join(" · "), u: svLb() ? "lb" : "kg", kept: !!mtGard(b), st, lo, hi, // un cran avant la charge du jour
     say: mtSay(L.length, top), L: N };
 }
@@ -96,9 +96,10 @@ const mtUp = (i, f) => updW(o => { const e = o.ex[i]; if (e) { e.ru = Object.ass
 const mtBackTo = (i, ru0) => updW(o => { const e = o.ex[i]; if (!e) return; if (ru0) e.ru = ru0; else delete e.ru; });
 const mtOld = i => { const e = (liveWorkout() || { ex: [] }).ex[i]; return e && e.ru ? clone(e.ru) : null; };
 // changer la ligne affichée n° k : f(R, ligne, exercice). « main » : changée à la main, gardée tant que la charge du jour reste proche
+// (une ligne cochée en cache d'autres, plus légères : si on la change ou la retire, elles restent cachées au lieu de réapparaître sous le doigt)
 function mtFix(i, k, main, f) {
-  const w = liveWorkout(), b = mtBase(w, i), l = b && mtList(b)[k]; if (!l) return false;
-  mtUp(i, (R, e) => { R.D = R.D || {}; if (main) { if (!mtNear(R.et, b.top)) R.E = {}; R.E = R.E || {}; R.et = b.top; } f(R, l, e, b); }); return true;
+  const w = liveWorkout(), b = mtBase(w, i), V = b ? mtList(b) : [], l = V[k]; if (!l) return false;
+  mtUp(i, (R, e) => { R.D = R.D || {}; if (main) { if (!mtNear(R.et, b.top)) R.E = {}; R.E = R.E || {}; R.et = b.top; if (l.on) (mtGard(b) || mtApp(b)).forEach((x, j) => { if (!R.D[j] && !V.some(y => y.j === j)) R.E[j] = null; }); } f(R, l, e, b); }); return true;
 }
 const MTX = {
   ex(w, i) { return mtEx(w, i); },

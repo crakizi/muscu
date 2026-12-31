@@ -111,3 +111,11 @@ test('modifier une ligne : elle garde son rang, s\'arrête un cran avant ses voi
     if (r) { assert.equal(r[1].length, r[0]); assert.equal(r[2], 7); assert.ok(r[3], 'les voisines ne bougent pas'); r[1].forEach((w: number, i: number) => assert.ok(!i || w > r[1][i - 1], `${u} ${top} ${k} ${v} : ${r[1]}`)); }
   }
 });
+test('ligne cochée puis charge du jour changée : la modifier ou la retirer ne fait rien réapparaître', () => {
+  const f = (a: number, k: number, b: number, act: string) => j(`T(['bench_press'], P()); C(0, ${a}); MTX.tick(0, ${k}); C(0, ${b}); S.mtI = 0; S.mtK = 0; var pas = (d, n) => { for (let z = 0; z < n; z++) ACT.mtStep({ dataset: { f: 'w', v: String(d) } }); }; ${act}; ((X(0) || {}).L || []).map(l => (l.on ? '✓' : '') + l.n)`);
+  assert.deepEqual(f(60, 1, 90, ''), ['✓45', '75']); assert.deepEqual(f(60, 1, 90, 'pas(1, 1)'), ['✓47,5', '75']); assert.deepEqual(f(60, 1, 90, 'pas(1, 2)'), ['✓50', '75']);
+  assert.deepEqual(f(60, 1, 90, 'MTX.set(0, 0, 47.5, 5); MTX.set(0, 0, 50, 5)'), ['✓50', '75'], 'iPhone'); assert.deepEqual(f(60, 1, 90, 'MTX.rm(0, 0)'), ['75']);
+  assert.deepEqual(f(60, 1, 90, 'MTX.rm(0, 0); MTX.undo()'), ['✓45', '75'], 'Annuler');
+  assert.deepEqual(f(82.5, 0, 45, 'pas(-1, 5)'), ['✓27,5']);
+  assert.deepEqual(f(82.5, 0, 35, 'pas(-1, 1)'), ['✓37,5']); assert.deepEqual(f(82.5, 0, 35, 'pas(-1, 1); pas(1, 1)'), ['✓40'], 'déjà faite : pas bornée par la charge du jour');
+});
