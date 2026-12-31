@@ -137,6 +137,8 @@ nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs but
 .dimg-thumb{width:84px;height:84px;border-radius:12px}
 .dimg-mini{width:46px;height:46px;border-radius:10px;align-self:center}
 .dimg-wide{width:100%;aspect-ratio:16/9;max-height:200px;margin:4px 0 8px;border-radius:12px}
+.recph{max-height:220px;margin:6px 0 10px}.recph img{width:100%;height:100%;object-fit:cover}.recph-vide{border:1.5px dashed var(--line,rgba(127,127,127,.35))}
+.recph-in{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--acc);font-size:15px;text-align:center;padding:8px}.recph-ic{font-size:26px;line-height:1}
 .dimg-big{width:100%;aspect-ratio:4/3;margin:8px 0;border-radius:14px}
 .dimg-wait{background:linear-gradient(90deg,var(--bg),var(--line),var(--bg));background-size:200% 100%;animation:dimgShim 1.4s linear infinite}
 .dimg-ph{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:20px;opacity:.7;white-space:normal}

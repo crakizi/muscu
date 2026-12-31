@@ -126,10 +126,10 @@ function dishSheet() {
   const k = S.dishSheet; const m = DI.meta[k] || { name: k };
   return `<div class="row between"><h2>${esc(m.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <div class="dimg dimg-big${DI.urls[k] ? "" : " dimg-wait"}" data-dish="${k}">${diInner(k)}</div>
-    <p class="xs mut">Photo générée par IA pour illustrer le plat : l'aspect réel peut varier.</p>`;
+    <p class="xs mut">${DI.src[k] === "Moi" ? "Ta photo." : "Photo générée par IA pour illustrer le plat : l'aspect réel peut varier."}</p>`;
 }
 const DISH_ACT = {
   dishView: (el, ev) => { ev?.stopPropagation?.(); const k = el.dataset.v; if (DI.state[k] === "err") { if (DI.why === "noaccord" && !ACCORD.ok()) { toast(ACCORD.NON); return; } if (["nokey", "badkey"].includes(DI.why)) { toast("Ajoute ta clé Pollinations dans Réglages › Compte et données"); return; } if (DI.why === "nobalance") { toast("Solde Pollinations vide : fais une Quête sur enter.pollinations.ai"); return; } delete DI.state[k]; diEnsure(k); diShow(k); return; } if (!DI.urls[k]) return; S.dishSheet = k; openSheet(dishSheet); },
-  dishRegen: async el => { const k = el.dataset.v; DI.state[k] = "loading"; renderSheet();
+  dishRegen: async el => { const k = el.dataset.v; if (DI.src[k] === "Moi") return; /* jamais effacer la photo prise par la personne */ DI.state[k] = "loading"; renderSheet();
     await diDel(k).catch(() => {}); diRevoke(k); delete DI.urls[k]; diShow(k); DI.queue.unshift({ k, fresh: true }); diPump(); },
 };
