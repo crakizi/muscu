@@ -29,7 +29,7 @@ function cbView() {
   return pfHeadHTML("amis") + `<div class="cbw">` + tabs + `<div class="cmpage" role="tabpanel" aria-labelledby="cmt-${t}"><div class="card cmhello">${pfKettle("big")}<h2 class="b cmht">${T[t][0]}</h2><p class="sm mut">${T[t][1]}</p></div>${list}</div></div>`;
 }
 // sans Amis dans la page : toujours ; pendant l'essai : tant que le serveur n'a pas dit « ouvert » pour ce compte
-function cbShow() { return typeof cmView !== "function" || (typeof FR_ACC !== "undefined" && FR_ACC.ok !== true); }
+function cbShow() { return typeof FR_ACC !== "undefined" ? FR_ACC.ok !== true : !amisOn(); }
 (function () { const v0 = viewAmis; viewAmis = function () { if (S.tab === "amis" && typeof frAccCheck === "function") frAccCheck(); return S.tab === "amis" && cbShow() ? cbView() : v0.apply(this, arguments); }; })();
 // même geste partout (page en ligne et page d'essai) : on reste sur l'onglet choisi, en haut de la page
 ACT.cbTab = el => { S.cmT = el.dataset.v; render(); window.scrollTo(0, 0); const b = document.getElementById("cmt-" + S.cmT); if (b) b.focus({ preventScroll: true }); }; // le clavier et le lecteur d'écran restent sur l'onglet choisi
