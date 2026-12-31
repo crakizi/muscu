@@ -188,7 +188,7 @@ async def main():
       # ===== Task 3 : l'écran =====
       async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""
       async def click(sel, wait=300): await pg.click(sel); await pg.wait_for_timeout(wait)
-      async def home(): await A("closeSheet && closeSheet(); S.tab = 'home'; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(150)
+      async def home(): await A("closeSheet && closeSheet(); S.homeDayOpen = null; S.homeMove = null; S.hstSheet = null; S.tab = 'home'; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(150)
       async def shot(n, both=True, w=390):
         for dark in ([False, True] if both else [False]):
           await A(f"localStorage.setItem('muscu_theme', '{'sombre' if dark else 'clair'}'); applyTheme()"); await home()
@@ -250,7 +250,7 @@ async def main():
       check("records : exercice sans photo → la lettre « M », pas d'image, toujours la médaille", await J(UNK) == [False, True, True], await J(UNK))
       NW = "(() => { const e = [...document.querySelectorAll('.hrw .hrec-t span span')].find(x => x.textContent.startsWith('avant')); return e ? [e.textContent, getComputedStyle(e).whiteSpace] : null; })()"
       check("records : « avant : 100 kg » d'un seul morceau (pas coupé en fin de ligne)", await J(NW) == ["avant : 100 kg", "nowrap"], await J(NW))
-      await click(".hrw"); check("records : toucher une ligne → la fiche de l'exercice", await J("[!!S.sheet, S.bodyEx]") == [True, "bench_press"], await J("[!!S.sheet, S.bodyEx]"))
+      await click(".hrw"); check("records : toucher une ligne → la page de l'exercice (lot B, 31/12)", await J("[S.progSub, S.ppExId]") == ["ex", "bench_press"], await J("[S.progSub, S.ppExId]"))
       await home(); await click(".hrecsec [data-act=homeRecs]"); check("records : « Tout voir › » → écran Records", await J("[S.tab, S.progSub]") == ["progress", "records"])
       # Communauté et Explorer l'app (sans amis)
       await home()
@@ -280,10 +280,16 @@ async def main():
       check("pas de débordement en grand texte (×1,3) à 375 px", await J(OVER) == [False, []], await J(OVER))
       await A("document.body.style.zoom = ''"); await pg.set_viewport_size({"width": 390, "height": 844}); await home()
       # toucher un jour
-      await click(f".hday[data-v='{MON}']"); check("toucher lundi (1 séance) → sa page", await J("S.tab") == "histw")
-      await home(); await click(f".hday[data-v='{TUE}']"); check("toucher mardi (pas de séance) → le Journal à ce jour", await J("[S.tab, S.day]") == ["today", TUE])
+      # lot 3 (§ 8) : une bulle sous le jour ; sa ligne de séance ouvre la séance, sa ligne de repas le Journal de ce jour
+      await click(f".hday[data-v='{MON}']"); check("toucher lundi : la bulle, une ligne de séance", await J("[S.tab, document.querySelectorAll('.hdb [data-act=homeDayW]').length]") == ["home", 1])
+      await click(".hdb [data-act=homeDayW]"); check("la ligne de séance de lundi → sa page", await J("S.tab") == "histw")
+      await home(); await click(f".hday[data-v='{TUE}']")
+      if await J("!!document.querySelector('.hdb [data-act=homeDayJ]')"):
+        await click(".hdb [data-act=homeDayJ]"); check("mardi : la ligne des repas → le Journal à ce jour", await J("[S.tab, S.day]") == ["today", TUE])
+      elif await J("/Foot/.test(document.querySelector('.hdb').textContent)"): check("mardi (foot noté) : une ligne pour le sport, pas de ligne de séance", await J("!document.querySelector('.hdb [data-act=homeDayW]')"))
+      else: check("mardi (rien de noté) : « Rien de noté ce jour-là »", await J("/Rien de noté/.test(document.querySelector('.hdb').textContent)"), await J("document.querySelector('.hdb')?.textContent"))
       await A(f"T_w('{THU}', 8); T_w('{THU}', 18)"); await home()
-      await click(f".hday[data-v='{THU}']"); check("toucher jeudi (2 séances) → Progrès › Séances, calendrier sur ce jour", await J("[S.tab, S.progTab, S.calDay]") == ["progress", "seances", THU])
+      await click(f".hday[data-v='{THU}']"); check("toucher jeudi (2 séances) : une ligne par séance", await J("document.querySelectorAll('.hdb [data-act=homeDayW]').length") == 2)
       # sans record cette semaine
       await A(f"T_reset(); T_w(addDays('{FRI}', -10)); T_plan({PLAN_MW})"); await home()
       await shot("c-sans-record.png")

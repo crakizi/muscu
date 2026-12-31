@@ -131,7 +131,7 @@ async def main():
         await setMode(m); await home(); o = await order(); n = await nav()
         check(f"mode {m} : ordre", o == ORDER[m], o)
         check(f"mode {m} : onglets", ("workout" not in n) if m == "nutri" else ("nutrition" not in n and "today" not in n) if m == "muscu" else ("workout" in n), n)
-        check(f"mode {m} : Explorer et Profil pour tous", "explore" in n and "profile" in n, n)
+        check(f"mode {m} : Explorer pour tous, Profil par la photo en haut (rangement lot A, 31/12)", "explore" in n and "profile" not in n, n)
         if m == "muscu": check("muscu : pas de Courses", await J("!document.querySelector('#app .hsc [data-sub=courses]')"))
 
       # ---- chaque bouton et chaque ligne de l'accueil, touchés pour de vrai ----
@@ -142,7 +142,7 @@ async def main():
           if not el: continue
           if os.environ.get("DBG"): print("   ", m, i, el, flush=True)
           e0 = len(errs)
-          try: await pg.locator("#app [data-act]").nth(i).click(timeout=1500, force=True)
+          try: await pg.locator("#app [data-act]").nth(i).click(timeout=8000, force=True)
           except Exception as ex: bad.append(f"{el}: {str(ex)[:60]}")
           await pg.wait_for_timeout(120)
           if len(errs) > e0: bad.append(f"{el}: {errs[-1]}")

@@ -600,8 +600,8 @@ async def main():
       bg = await ev("getComputedStyle(document.querySelector('.cmpage')).backgroundColor")
       check("en sombre, la page n'est pas blanche", bg not in ("rgb(255, 255, 255)",), bg)
       await pg.evaluate("document.documentElement.classList.remove('dark')")
-      await click("[data-act=tab][data-v=progress]"); await click("[data-act=tab][data-v=amis]"); await click("[data-act=tab][data-v=profile]")
-      check("Moi · Progrès · Communauté : on passe de l'une à l'autre", await pg.evaluate("S.tab") == "profile")
+      await click("[data-act=tab][data-v=home]"); await click("#nav [data-act=tab][data-v=amis]")
+      check("barre du bas (lot A) : l'onglet Communauté, là quand Amis est ouvert", await pg.evaluate("S.tab") == "amis" and await pg.locator("#nav [data-act=tab][data-v=amis]").count() == 1)
 
       # ===================== retirer un ami =====================
       SEC[0] = "Retirer"
@@ -610,7 +610,7 @@ async def main():
       await click("#sheet [data-act=frUnfriend]"); await flush(); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
       check("retiré → Lucas n'est plus dans la liste", "Lucas" not in await app() and await pg.locator(".cmfr").count() == 2)
       check("Lucas ne voit plus Alex dans son classement", "Alex" not in [r["name"] for r in rpc("lucas", "fr_board", {"p_monday": mon})[1]])
-      await click("[data-act=tab][data-v=profile]")
+      await pg.evaluate("openProfil()"); await pg.wait_for_timeout(300)
 
       # ===================== tous les boutons touchés, aucune erreur =====================
       SEC[0] = "Fin"

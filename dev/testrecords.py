@@ -81,9 +81,9 @@ async def main():
       async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""
       async def click(sel, wait=350): await pg.click(sel); await pg.wait_for_timeout(wait)
       async def shot(n, full=False): await pg.screenshot(path=SH + n, full_page=full)
-      async def recs(): await pg.evaluate("S.tab = 'progress'; S.progTab = 'exos'; S.progSub = null; render()"); await pg.wait_for_timeout(250); await click("#app [data-act=pgSub][data-v=records]", 400)
+      async def recs(): await pg.evaluate("S.tab = 'progress'; S.progTab = 'exos'; S.progSub = null; render()"); await pg.wait_for_timeout(250); await (click("#app [data-act=pgSub][data-v=records]", 400) if await pg.locator("#app [data-act=pgSub][data-v=records]").count() else pg.evaluate("S.progSub = 'records'; render()"))  # 31/12 : sans séance, « Mes records » n'est pas montré ; la page doit quand même tenir
       base = f"http://localhost:{PORT}/index.local.html"
-      await pg.goto(base); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
+      await pg.goto(base); await pg.evaluate("localStorage.clear(); localStorage.setItem('muscu_lang', 'fr-FR')"); await pg.reload(); await pg.wait_for_timeout(500) # la langue choisie d'avance : sinon « Choisis ta langue » (premier lancement) couvre l'écran
 
       # ===== 1) calcul des types de records (sans Store) =====
       ev = await J(PURE)
@@ -149,10 +149,11 @@ async def main():
       await click("#app .pgold summary", 400)
       check("re-tap : repliée", await pg.locator("#app details.pgold[open]").count() == 0)
       await click("#app .pgrecs .pgrow[data-v=bench_press]", 600)
-      check("tap sur un record → fiche de l'exercice sur Historique", await J("[S.exTab, S.bodyEx]") == ["hist", "bench_press"] and await pg.locator(".sheet .extp[data-p=hist].on").count() == 1)
+      check("tap sur un record → la page de l'exercice (lot B, 31/12)", await J("S.progSub") == "ex" and "Développé couché" in await txt(), await J("S.progSub"))
+      await click("[data-act=ppExBack]", 400); check("‹ de l'exercice revient à la liste des records", await J("S.progSub") == "records", await J("S.progSub"))
       await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
       await pg.focus("#app .pgrecs .pgrow"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(500)
-      check("clavier : Entrée sur une ligne ouvre la fiche", await J("!!S.sheet"))
+      check("clavier : Entrée sur une ligne ouvre la page de l'exercice", await J("S.progSub") == "ex")
       await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
       # écran étroit : rien ne déborde, le type et la valeur restent dans la ligne
       await pg.set_viewport_size({"width": 375, "height": 812}); await recs()
@@ -179,8 +180,8 @@ async def main():
       await pg.evaluate("S.progSub = null; render()"); await pg.wait_for_timeout(300)
       rr = await J("recentRecords().map(r => [r.exId, r.label, r.isNew, pgRecVal(r.set, r.mt)])")
       check("Records récents : bench 110 kg × 6 (charge max, nouveau), un seul par exercice", rr == [["bench_press", "charge max", True, "110 kg × 6"]], rr)
-      ct = await J("[...document.querySelectorAll('#app .pgrec .pgrow')].map(r => [r.querySelector('.pgn').textContent, r.querySelector('.pgkind').textContent, r.querySelector('.pgval').textContent])")
-      check("Records récents : sous le nom « charge max · nouveau », « 110 kg × 6 » à droite, sans pastille", ct == [["Développé couché (barre)", "charge max · nouveau", "110 kg × 6"]] and await pg.locator("#app .pgrec .pgtag, #app .pgrec .pgnew").count() == 0, ct)
+      ct = await J("document.querySelector('#app .pprec').innerText")
+      check("« Mes records » (lot B, 31/12) : le bouton nomme l'exercice du record récent ; type et valeur sont dans la liste", "Mes records" in ct and "Développé couché (barre)" in ct, ct)
       cnt = await J("(() => { const R = workoutRecords(), mon = weekKey(new Date()); return workouts().filter(w => !w.live && dateKey(new Date(w.start)) >= mon).reduce((t, w) => t + (R[w._id] || 0), 0); })()")
       check("records de la semaine (tuile Accueil) = groupe « Cette semaine » (1)", cnt == 1, cnt)
       # une seule séance : pas encore de record
@@ -244,7 +245,7 @@ async def main():
       await J(NOFR); await pg.wait_for_timeout(250)
       check("Amis retirés pendant l'onglet Amis : retour à Moi, plus d'onglets", await pg.locator("#app .segtabs").count() == 0 and await pg.locator("#app .pgrecs").count() >= 1)
       await click("#app [data-act=pgBack]")
-      check("‹ → retour aux 3 cartes", await pg.locator("#app .pgcard").count() == 3 and await J("S.progSub") is None)
+      check("‹ → retour à Mes progrès › Force", await pg.locator("#app .pptabs").count() == 1 and await pg.locator("#app .pprec").count() == 1 and await J("S.progSub") is None)
 
       check("aucune erreur JavaScript", not errs, errs[:3])
       await b.close()

@@ -84,7 +84,7 @@ function dsNavHTML() { return navTabsHTML(); }
   const _render = render, _nav = navHTML;
   navHTML = function () { return DS.on ? dsNavHTML() : _nav.apply(this, arguments); };
   render = function () {
-    if (DS.on && S.tab === "home") { if (isEditing()) { pendingRender = true; return; } document.getElementById("app").innerHTML = homeHTML(); document.getElementById("nav").innerHTML = navHTML(); renderSheet(); }
+    if (DS.on && S.tab === "home") { if (isEditing() || S.dragging) { pendingRender = true; return; } document.getElementById("app").innerHTML = homeHTML(); document.getElementById("nav").innerHTML = navHTML(); renderSheet(); }
     else _render.apply(this, arguments);
     dsAfter();
   };

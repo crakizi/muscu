@@ -932,5 +932,24 @@ _Demande et décisions de Vuthy : `docs/questions-tranchees.md`, bloc Muscu, 31/
 - **Défauts anciens corrigés** : la fiche « Vélo à air » était collée au crunch bicyclette (nouvel exercice `f_cat_velo_a_air_assault_echo_bike`) ; « Élévations latérales assis (haltères) » ne demandait qu'un banc dans Ma salle.
 - **Tests** : `dev/testnoms.py` (8 langues, sans réseau, 360 px, agrandi), `testexsearch.py`. Les tests qui passaient leur code à Node par la ligne de commande passent maintenant par l'entrée (Windows).
 - **Reste** : lot 2, autres noms en espagnol, allemand et italien, et les 77 groupes de noms identiques ; lot 3, noms où le matériel est encore hors des parenthèses.
-- **À valider** : V552 à V556.
+- **À valider** : V554 à V556, V575 et V576.
 - **App iPhone, noms dans la langue choisie (31/12)** : la séance, les supersets et « Ensuite : » montraient les noms en français dans les autres langues (ancien défaut). Ils sont traduits au seul point de sortie de la page web (`mobile/src/data/noms-inject.ts`) : rien d'enregistré ne change, le nom donné par la personne et les programmes ne sont jamais traduits.
+
+## 49. Fin de séance : « Ta séance », puis la carte seule (31/12/2026, branche `claude/rangement-c`, pas publié)
+_Lot C du rangement décidé par Vuthy. Lot A (barre, titres) : Accueil. Lot B (Profil, Progrès) : Amis. « Qui peut voir » : lot D, quand Amis sera ouvert._
+- **Parcours** : « Terminer » enregistre la séance tout de suite, avec « Annuler » 10 secondes, y compris sur la carte ; « Annuler » fait aussi repartir le repos en cours. Écran 1, « Ta séance » : trois photos au plus, un petit mot, « Tes records », « Ce qu'il restait », « Continuer ». Écran 2, « Bien joué ! » : la carte seule, Partager et Terminé. Rien n'est obligatoire.
+- **Code web** : `dev/src/souvenirs.js` (photos et mot), `finvue.js` (`S.fin.step`), `finseance.js`. **App** : `mobile/src/data/souvenirs.ts` et `screens/fin-seance` ; un seul moteur, `SVX`, appelé par `souvGet`, `souvAdd`, `souvDel`, `souvUndo`, `souvMot`.
+- **Où c'est gardé** : sur le téléphone seulement (IndexedDB `muscu_souv`, un document par séance). Ni synchro, ni sauvegarde, ni envoi : un téléphone perdu ou changé, et les photos sont perdues. C'est écrit sous le petit mot et dans le texte de « Sauvegarder ».
+- **Lieu caché** : chaque photo est redessinée (1 600 points au plus) ; le lieu, la date et l'appareil disparaissent.
+- **Le mot** : brouillon écrit à chaque lettre (`muscu_snmot`), puis rangé avec les photos. Appli fermée d'un coup : il est encore là.
+- **Plus de place** : seule la photo n'est pas gardée, un message le dit. La séance est rangée ailleurs, elle ne bouge pas ; si elle n'a pas pu être écrite non plus, le message ne dit pas qu'elle est là.
+- **Anciennes photos de la carte** (`muscu_couv`, et `Documents/couv` dans l'app) : elles ne partent qu'avec leur séance ou le compte. Elles sont montrées avec leur séance ; la carte garde toujours le personnage.
+- **Plus tard** : la page d'une séance montre ses photos et son mot ; ⋯ › « Photos et petit mot » pour les changer.
+- **« Supprimer mon compte »** en effaçant l'appareil efface toutes les photos et tous les mots, même ceux de séances supprimées avant, et les anciennes photos de carte de l'app (message `couvWipe`). Ceux d'un autre compte du même appareil restent.
+- **Séance supprimée** : son identifiant est noté (`muscu_sndel`) ; ses photos partent 10 secondes après, ou à l'ouverture suivante. Juste avant, on relit les séances de tous les comptes de l'appareil : si elle existe encore, ou si la lecture rate, rien n'est effacé. Supprimée depuis un autre appareil : un jour après.
+- **Menu photo** : le champ de fichier (`#svnFile`) est hors de `#app`, un écran redessiné ne perd plus la photo choisie.
+- **Mise à jour de l'app** : elle attend pendant la fin de séance, le partage et l'ajout de photos (`updAttend`).
+- **Retiré de l'écran de fin** : les ronds photo et couleur. Couleur, Noir et blanc et Transparent restent dans Partager, depuis ⋯ d'une séance.
+- **Tests** : `dev/testsouvenirs.py` (à lancer aussi avec `PWA=1` : mise à jour et compte) ; adaptés : `testfinseance.py`, `testcartes.py`, `testdoubletoucher.py`.
+- **Limites connues** : pas de retour à « Ta séance » après « Continuer » (les photos se changent depuis ⋯).
+- **À valider** : V570 à V574.

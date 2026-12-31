@@ -74,7 +74,7 @@ const MC = {
     if (typeof frForget === "function") try { await frForget(wipe); } catch (e) {} // Amis : photos en attente, file, mémoire de ce compte
     Store.leaving = true; const k = Store.keys, ids = Object.keys(Store.docs);
     if (wipe) {
-      const cx = Object.keys((Store.get("program", {}) || {}).customEx || {}); Store.closed = true; k.forEach(x => localStorage.removeItem(x)); ids.forEach(mfDrop);
+      const cx = Object.keys((Store.get("program", {}) || {}).customEx || {}); Store.closed = true; k.forEach(x => localStorage.removeItem(x)); ids.forEach(mfDrop); await svnOublie(ids.filter(x => x.startsWith("w-"))); // même celles des séances déjà supprimées
       try { await phLoad(); for (const p of PH.list.slice()) await phDel(p.id); for (const id of cx) await exMediaSet(id, null); } catch (e) {}
       const a = ACC.anon(); if (LS_raw(ACC.keys(a.s)[1]) === null) LS.set(ACC.keys(a.s)[1], { upd: {}, dirty: {}, lastPull: null }); LS.set(ACC.CUR, { s: a.s });
     } else { // tout sera à envoyer si la personne crée un autre compte

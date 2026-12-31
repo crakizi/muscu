@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { type ExSheet, showWebTab } from '@/data/bridge';
+import { type ExSheet, showWebTab, topInfo } from '@/data/bridge';
 import { navOnce } from '@/data/once';
 import { font, radius, space, type Tokens } from '@/theme';
 
@@ -18,6 +19,9 @@ export function ClassementView({ x, t }: { x: ExSheet; t: Tokens }) {
     : mt !== 'wr' && mt !== 'lest' ? 'Cet exercice ne se mesure pas en charge : il n’est pas classé.'
     : null;
   const addFriends = () => { if (!navOnce()) return; showWebTab('amis'); router.back(); };
+  // « Ajouter des amis » seulement quand la partie Amis est ouverte (rangement lot A, 31/12) : sinon il menait à l'ancien Profil
+  const [amis, setAmis] = useState(false);
+  useEffect(() => { let on = true; topInfo().then(x => { if (on) setAmis(!!x.amis); }, () => {}); return () => { on = false; }; }, []);
   return (
     <View style={[s.block, { backgroundColor: t.page }]}>
       <SymbolView name="trophy" size={34} tintColor={t.accent} fallback={<Text style={s.emoji}>🏆</Text>} />
@@ -27,9 +31,9 @@ export function ClassementView({ x, t }: { x: ExSheet; t: Tokens }) {
         : (
           <>
             <Text style={[s.txt, { color: t.muted }]}>Compare ta charge max et ton 1RM estimé avec tes amis. Disponible quand tu auras ajouté des amis.</Text>
-            <Pressable onPress={addFriends} style={[s.btn, { backgroundColor: t.action }]} accessibilityRole="button" accessibilityLabel="Ajouter des amis : ouvre la page Amis">
+            {amis && <Pressable onPress={addFriends} style={[s.btn, { backgroundColor: t.action }]} accessibilityRole="button" accessibilityLabel="Ajouter des amis : ouvre la page Amis">
               <Text style={[s.btnTxt, { color: t.onAction }]}>Ajouter des amis</Text>
-            </Pressable>
+            </Pressable>}
           </>
         )}
     </View>

@@ -46,10 +46,10 @@ async def main():
       n = await J("notifCfg()")
       check("notifications : Normal au départ (fin du repos + relance), rappel éteint, rien de coupé", [n["prof"], n["sel"], n["off"]] == ["normal", {"rest": True, "relance": True, "rappel": False}, False], n)
 
-      # ---- Profil › Réglages ----
-      await A("ACT.tab({ dataset: { v: 'profile' } })")
+      # ---- la roue › Réglages (rangement lot A, 31/12 : la roue est en haut à droite de chaque onglet, plus dans le Profil) ----
+      await A("ACT.tab({ dataset: { v: 'home' } })")
       t = await pg.inner_text("#app")
-      check("Profil : la roue ouvre Réglages", await pg.locator("[data-act=rglOpen]").count() == 1)
+      check("Accueil : la roue ouvre Réglages", await pg.locator("#app [data-act=rglOpen]").count() == 1)
       await click("[data-act=rglOpen]"); t = await pg.inner_text("#app")
       check("Réglages : « Notifications » (Normal) puis « Sons et vibrations » juste dessous", 0 <= t.find("Notifications") < t.find("Sons et vibrations") and "Normal" in t)
       await click(".rglrow[data-id=sons]"); await click("[data-act=rgMoment]")
@@ -164,7 +164,7 @@ async def main():
       await A("setProfileKeys({ voice: false, voiceAsked: false })")
       check("voix jamais proposée + une séance finie → à proposer", await J("voiceDue()") is True)
       await A("S.tab = 'workout'; render(); ACT.startW({ dataset: { v: Object.keys(program())[0] } })"); await pg.wait_for_timeout(300)
-      await A("ACT.finishW()"); await pg.wait_for_timeout(300); await click("[data-act=finEnd]"); await pg.wait_for_timeout(3200) # la question vient après « Terminé » (24/12)
+      await A("ACT.finishW(); ACT.finNext()"); await pg.wait_for_timeout(700); await click("[data-act=finEnd]"); await pg.wait_for_timeout(3200) # la question vient après « Terminé » (24/12)
       st = await pg.inner_text("#sheet")
       check("fin de séance : « Tu veux que l'appli te parle pendant le repos ? » Oui, essayer / Non merci", all(x in st for x in ["Tu veux que l'appli te parle pendant le repos ?", "Oui, essayer", "Non merci"]), st[:200])
       await shot("web_6_voix_clair")

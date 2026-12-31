@@ -410,7 +410,7 @@
 "Noisette de beurre (portion)": "Cuadrito",
 "Noisette": "Avellana",
 "Sauvegarder": "Respaldar",
-"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi.": "«Respaldar» crea un archivo con toda tu cuenta para recuperarla con «Restaurar». Contiene tus datos de salud: guárdalo solo para ti.",
+"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. Les photos et les mots de tes séances n’y sont pas : ils restent sur cet appareil.": "«Respaldar» crea un archivo con toda tu cuenta para recuperarla con «Restaurar». Contiene tus datos de salud: guárdalo solo para ti. Las fotos y las notas de tus sesiones no se incluyen: se quedan en este dispositivo.",
 "tes réglages": "tu configuración",
 "Trop gros : ce n'est pas une sauvegarde de l'app": "Demasiado grande: no es un respaldo de la app",
 "Ce n'est pas une sauvegarde de l'app": "No es un respaldo de la app",
@@ -890,5 +890,6 @@
 "{0} ingrédient retiré du frigo": "{0} {0|one:ingrediente sacado|other:ingredientes sacados} del refri",
 "{0} ingrédients retirés du frigo": "{0} {0|one:ingrediente sacado|other:ingredientes sacados} del refri",
 "{0} ingrédient(s) retiré(s) du frigo": "{0} {0|one:ingrediente sacado|other:ingredientes sacados} del refri",
-"kettlebell": "kettlebell"
+"kettlebell": "kettlebell",
+"Photos et mot restent sur cet appareil, pas dans la sauvegarde.": "Las fotos y la nota se quedan en este dispositivo, no en el respaldo."
 }

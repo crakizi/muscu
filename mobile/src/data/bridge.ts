@@ -537,6 +537,12 @@ export const INJECT = `(function(){
       cardWin: function(id, c){ var k = 'card-' + id, w = Store.get(id); if (!Store.get(k) && c && w && !w.live) Store.set(k, Object.assign({}, c, { at: Date.now() })); return Store.get(k) || null; },
       cardOpen: function(id){ var k = 'card-' + id, c = Store.get(k); if (c && !c.o) Store.set(k, Object.assign({}, c, { o: Date.now() })); return Store.get(k) || null; },
       // copie réduite de la photo de couverture pour « Mes cartes » (page web, même téléphone, rien n'est envoyé) ; null = retirée
+      // photos et petit mot d'une séance (lot C, 31/12, dev/src/souvenirs.js) : gardés par la page web, sur ce téléphone ; null avec une page plus ancienne
+      souvGet: function(id){ return typeof SVX === 'object' ? SVX.get(id) : null; },
+      souvAdd: function(id, src){ return typeof SVX === 'object' ? SVX.add(id, src) : null; },
+      souvDel: function(id, k){ return typeof SVX === 'object' ? SVX.del(id, k) : null; },
+      souvUndo: function(id){ return typeof SVX === 'object' ? SVX.undo(id) : null; },
+      souvMot: function(id, v){ return typeof SVX === 'object' ? SVX.mot(id, v) : false; },
       cardPhoto: function(id, p){ if (typeof cpRecu !== 'function') return false; cpRecu(id, p); return true; },
       // choix des cartes (fond, format, charges, nom) : gardés dans le profil, comme sur le web
       cardOpts: function(o){ var p = JSON.parse(JSON.stringify(Store.get('profile', {}) || {})); p.card = Object.assign({}, p.card || {}, o || {}); Store.set('profile', p); return true; },
@@ -689,6 +695,16 @@ export const INJECT = `(function(){
       uTrip: function(){ return typeof uTripAsk === 'function' ? uTripAsk() : null; },
       uTripAnswer: function(yes, to, back){ return typeof uTripAnswer === 'function' ? uTripAnswer(!!yes, to, !!back) : false; },
       // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
+      // haut des onglets (rangement lot A, 31/12) : cloche (nombre de choses à voir), et les pages ouvertes par la cloche, la roue,
+      // la photo et « Progrès » ; le ‹ de ces pages ramène à l'onglet d'où l'on vient (S.tab de l'app web : workout ou today)
+      // bell : choses dans la cloche (elle n'est là que s'il y en a) ; n : celles pas encore vues (le chiffre rouge) ; amis : partie Amis ouverte
+      topInfo: function(){ var b = 0, n = 0, a = false; try { b = typeof homeBellItems === 'function' ? homeBellItems().length : 0; n = typeof homeBellNew === 'function' ? homeBellNew() : b; a = typeof amisOn === 'function' && !!amisOn(); } catch (e) {} return { bell: b, n: n, amis: a }; },
+      go: function(w, sec){ S.sheet = null;
+        if (w === 'profil' && typeof openProfil === 'function') { openProfil(); return true; }
+        if (w === 'progres' && typeof openProgres === 'function') { openProgres(sec || undefined); return true; }
+        if (w === 'reglages' && ACT.rglOpen) { ACT.rglOpen(); return true; }
+        if (w === 'bell') { S.tab = 'home'; render(); if (ACT.homeBell) ACT.homeBell(); return true; }
+        S.tab = w === 'progres' ? 'progress' : 'profile'; render(); return true; },
       tab: function(v, k, sub){ if (k) S.day = k; S.tab = v; S.sheet = null; if (sub && typeof czGoTab === 'function') { czGoTab(sub); return true; } render(); return true; },
       // pastille « séance en cours » de l'app iPhone (06/12) : place en bas de la page pour ne pas cacher la fin
       pill: function(on){ document.documentElement.style.setProperty('--mb-pill', on ? '72px' : '0px'); return true; },
@@ -795,7 +811,11 @@ export const INJECT = `(function(){
   // dépasse de 4 points ; sur Android la page grandissait alors de 9 points et la barre d'onglets descendait d'autant : une bande de
   // la page web se voyait entre l'écran natif et la barre (28/12).
   var natif = function(){ var v = cur(); document.documentElement.classList.toggle('mb-natif', v === 'workout' || v === 'today'); };
-  var sendTab = function(via){ natif(); var v = cur(), m = { type: 'tab', v: v, nav: navH(), via: via, live: lite() };
+  // ‹ d'une page ouverte depuis un onglet (profil, Mes progrès, Réglages ; rangement lot A) : « back », la séance réduite le reste (shell.ts)
+  var BACKP = ['profile', 'progress', 'reglages', 'sons', 'notifs', 'rappel', 'unites'], sentV = cur(), backV = null;
+  var sendTab = function(via){ natif(); var v = cur();
+    if (via === 'act' && (v === backV || (v !== sentV && BACKP.indexOf(sentV) >= 0 && BACKP.indexOf(v) < 0))) { via = 'back'; backV = v; } else if (v !== backV) backV = null;
+    sentV = v; var m = { type: 'tab', v: v, nav: navH(), via: via, live: lite() };
     if (v === 'workout' || v === 'today') send(m); else requestAnimationFrame(function(){ setTimeout(function(){ send(m); if (md) pillOff(); /* après « tab », qui remet la pastille */ }, 90); }); };
   document.addEventListener('click', function(e){
     var t = e.target && e.target.closest;
@@ -862,6 +882,10 @@ export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
 // « Version complète » : montrer l'onglet web tel quel (jusqu'au prochain toucher dans la barre)
 export function showWebTab(v: string, k?: string | null, sub?: string) { setShell({ tab: null }); call('tab', v, k, sub).catch(() => {}); } // sub : partie à ouvrir (« besoins » dans le Journal, 25/12)
 // la page web telle qu'elle est (une feuille de l'app web va s'ouvrir dessus : la question du lieu de « Ma salle »)
+// haut des onglets natifs (rangement lot A) : cloche, roue, photo, « Progrès » → la page web ; son ‹ rouvre l'onglet natif
+export type TopInfo = { bell: number; n?: number; amis?: boolean };
+export function topInfo() { return call<TopInfo>('topInfo'); }
+export function goWeb(w: 'profil' | 'progres' | 'reglages' | 'bell', sec?: string) { call('go', w, sec ?? null).catch(() => {}); }
 export function showWeb() { setPillOff(true); setShell({ tab: null }); }
 // générateur de programme ou Ma salle, ouverts depuis l'onglet Séance : l'écran web ; le fermer ramène à l'onglet Séance
 export function openSeanceWeb(v: 'gen' | 'salle') { if (v === 'gen') showWeb(); call<boolean>('seanceWeb', v).then(ok => { if (!ok && v === 'gen') setShell({ tab: 'seance' }); }, () => setShell({ tab: 'seance' })); }
