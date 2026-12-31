@@ -316,7 +316,7 @@ function homeSeaHTML(s, M) {
   if (nx && s.kind !== "live" && s.kind !== "fait") { // séance pas faite (version simple) : la carte entière, « Passer » puis Annuler 5 s
     return card("miss", `${head(`Séance de ${M.jour} pas faite`, [nx.name, nx.min ? `${nx.min} min` : ""])}<div class="hs2-b"><button class="hs2-go" data-act="tab" data-v="workout" data-start="${esc(nx.name)}">La faire maintenant</button><button class="hs2-sec" data-act="homeSkip">Passer</button></div>`);
   }
-  if (s.kind === "live") return card("live", `<div class="hs2-top">${head(s.title, s.sub)}${go("Reprendre")}</div>`);
+  if (s.kind === "live") { const L = homeLiveHTML(card, head); if (L) return L; return card("live", `<div class="hs2-top">${head(s.title, s.sub)}${go("Reprendre")}</div>`); }
   if (s.kind === "fait") {
     const w = workouts().find(x => !x.live && x._id === s.id);
     try { if (typeof cfW === "function" && w && cfW() && cfW()._id === w._id) return ""; } catch (e) {} // la carte « c'est fait ! » est déjà là
@@ -336,9 +336,106 @@ function homeSeaHTML(s, M) {
     const fold = n ? `<button class="hs2-fold${open ? " on" : ""}" data-act="homeSeaFold" data-v="${esc(n.name)}" aria-expanded="${!!open}" aria-controls="hs2-list" aria-label="${open ? "Cacher les exercices" : "Voir les exercices"}">${HS_CHEV}</button>` : "";
     return card("repos", `<div class="hs2-top">${head(s.title, sub)}${fold}${bouger}</div>${open ? homeSeaList(n.name) : ""}`);
   }
-  // prévue
+  // prévue ; les trois points : « Changer de séance » (« Déjà faite ? » et « Reporter à demain » n'existent pas encore côté Muscu : pas de bouton)
   const open = S.homeSeaOpen === s.start, sub = (s.sub || "").replace(/~/g, "").split(" · ");
-  return card("next", `<div class="hs2-top">${head(s.start, sub)}<button class="hs2-fold${open ? " on" : ""}" data-act="homeSeaFold" data-v="${esc(s.start)}" aria-expanded="${open}" aria-controls="hs2-list" aria-label="${open ? "Cacher les exercices" : "Voir les exercices"}">${HS_CHEV}</button>${go("Commencer", ` data-start="${esc(s.start)}"`)}</div>${open ? homeSeaList(s.start) : ""}`);
+  const dots = `<button class="hs2-dots" data-act="homeSeaMenu" aria-label="Plus d'options">⋯</button>`;
+  return card("next", `<div class="hs2-top">${head(s.start, sub)}${dots}<button class="hs2-fold${open ? " on" : ""}" data-act="homeSeaFold" data-v="${esc(s.start)}" aria-expanded="${open}" aria-controls="hs2-list" aria-label="${open ? "Cacher les exercices" : "Voir les exercices"}">${HS_CHEV}</button>${go("Commencer", ` data-start="${esc(s.start)}"`)}</div>${open ? homeSeaList(s.start) : ""}`);
+}
+// ---------- lot 2 (cahier du 29/12, § 4) : la série à cocher depuis l'Accueil ----------
+// Une seule séance partout : la case de l'Accueil lit la ligne « en cours » de l'onglet Séance (svCur, seancetab.js) et le ✓ appelle
+// le même svLog (record, repos, son, synchro : rien de recopié). Le repos : la barre de base du bas (−15 s, +15 s, ✕) et, dans la carte,
+// « Repos 1:24 · ensuite : 35 kg × 10 » avec « Passer ». Exercice fini : « Curl barre ✓ · ensuite : Dips, 4 × 8 » et « Continuer ».
+// Ce que la case ne sait pas faire (chrono, distance, exercice mis de côté) : la carte d'avant, « Reprendre » ouvre l'onglet Séance.
+const HL_MT = { wr: 1, lest: 1, assist: 1, r: 1 };
+const homeExName = id => (typeof pdName === "function" ? pdName(id) : getEx(id).name); // pendant.js (lot 4 de Muscu) : nom dans la langue
+const homeSetTxt = (v, mt) => (mt === "wr" && !(+v.w > 0) ? `— ${typeof svLb === "function" && svLb() ? "lb" : "kg"} × ${v.r || "—"}` // pas encore de charge : « — kg × 8 », le ✓ ouvre − et +
+  : typeof fmtSet === "function" ? fmtSet({ w: v.w, r: v.r, wu: false }, mt) : `${v.w} kg × ${v.r}`);
+function homeLive(w) {
+  if (!w || typeof svCur !== "function" || typeof svRows !== "function") return null;
+  let cur = null; try { cur = svCur(w); } catch (e) { return null; }
+  if (!cur) return (w.ex || []).length ? { all: true } : null; // séance libre encore vide : « Reprendre »
+  const e = w.ex[cur.i]; if (!e) return null; // svCur saute déjà les exercices mis de côté, reportés ou finis
+  const mt = mtOf(e.id); if (!HL_MT[mt]) return null;
+  const rows = svRows(cur.i), row = rows[cur.row]; if (!row) return null;
+  const work = rows.filter(r => r.kind !== "w");
+  return { i: cur.i, at: cur.row, e, mt, rows, row, work, n: row.kind === "w" ? 0 : work.indexOf(row) + 1, N: work.length, name: homeExName(e.id) };
+}
+const homeRestLeft = () => (typeof REST === "object" && REST.end && !REST.done ? Math.max(0, Math.round((REST.end - Date.now()) / 1000)) : 0);
+const homeMmSs = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+function homeLiveHTML(card, head) {
+  const w = liveWorkout(), L = homeLive(w); if (!L) return "";
+  const sea = `data-act="tab" data-v="workout"`;
+  if (L.all) return card("live", `<div class="hs2-top">${head(w.name, "Toutes les séries sont faites", sea)}<button class="hs2-go" data-act="finishAsk">Terminer</button></div>`);
+  const pg = `<div class="hs2-pg" aria-hidden="true">${L.work.map(r => `<i${r.logged ? ' class="on"' : ""}></i>`).join("")}</div>`;
+  const nextTxt = () => { const r = L.work.find(x => !x.logged) || L.row; return homeSetTxt(r.vals, L.mt); };
+  const F = S.homeFin && S.homeFin.w === w._id ? S.homeFin : null;
+  if (F) { // exercice fini : le suivant
+    const r0 = L.work[0], ens = r0 && r0.vals.r ? `${L.N} × ${r0.vals.r}` : "";
+    return card("fin", `<div class="hs2-top">${head(F.name, Object.assign(["ensuite", L.name, ens], { lead: true }), sea, true)}<button class="hs2-go" data-act="homeCont">Continuer</button></div>`);
+  }
+  const left = homeRestLeft();
+  if (left > 0) return card("rest", `<div class="hs2-top">${head("", "", sea).replace('<div class="hs2-t"><span></span></div>', `<div class="hs2-t"><span>Repos</span> <span class="hs2-rt">${homeMmSs(left)}</span></div><div class="hs2-s"><span>ensuite</span> : <span>${esc(nextTxt())}</span></div>`)}<button class="hs2-sec" data-act="homeRestSkip">Passer</button></div>${pg}`);
+  const sub = Object.assign([w.name, L.n ? `série ${L.n} sur ${L.N}` : "échauffement"], {});
+  const E = S.homeEd && S.homeEd.w === w._id && S.homeEd.i === L.i && S.homeEd.at === L.at ? S.homeEd : null;
+  if (E) { // toucher le poids : − et + sur la charge et les répétitions, « Valider »
+    const lb = typeof svLb === "function" && svLb(), wTxt = lb && typeof uWNum === "function" ? uWNum(E.v.w) : String(Math.round(E.v.w * 100) / 100).replace(".", ",");
+    const st = (f, val, lab, show) => `<div class="hs2-st" data-f="${f}"><button data-act="homeStep" data-f="${f}" data-d="-1" aria-label="Moins">−</button><span><b>${show}</b><small>${lab}</small></span><button data-act="homeStep" data-f="${f}" data-d="1" aria-label="Plus">+</button></div>`;
+    const kg = L.mt === "r" ? "" : st("w", E.v.w, lb ? "lb" : "kg", esc(wTxt));
+    return card("edit", `${head(L.name, sub, sea)}<div class="hs2-ed">${kg}${st("r", E.v.r, "reps", E.v.r)}</div><button class="hs2-go hs2-val" data-act="homeEdOk">Valider</button>`);
+  }
+  const big = homeSetTxt(L.row.vals, L.mt);
+  return card("set", `${head(L.name, sub, sea)}<div class="hs2-row"><button class="hs2-big" data-act="homeEd" aria-label="${esc(big)} : changer">${esc(big)}</button><button class="hs2-ck" data-act="homeTick" aria-label="Série faite">✓</button></div>${pg}`);
+}
+// le compte à rebours de la carte « Repos » (la barre du bas a le sien) ; à la fin du repos, la carte revient à la série
+setInterval(() => {
+  if (typeof S !== "object" || S.tab !== "home" || S.homeSub) return; const el = document.querySelector("#app .hs2-rt"); if (!el) return;
+  const left = homeRestLeft(); if (left > 0) el.textContent = homeMmSs(left); else if (!S.sheet) render();
+}, 1000);
+// ---------- lot 2 (§ 5) : Kettle et sa bulle ----------
+// Kettle est à l'écran une seule fois, sur la carte dont il parle (la séance ou la nutrition). Ce n'est pas de l'IA : une liste par ordre
+// d'utilité, avec seulement les phrases des maquettes. Le message se choisit à l'ouverture, au retour sur l'Accueil et après une action
+// (S.homeKDirty), jamais pendant qu'on regarde. Toucher Kettle ouvre le coach ; tant qu'il est là, l'icône du coach du haut disparaît.
+function homeTopSet(id) { // la meilleure série de la dernière fois (charge puis répétitions)
+  const w = workouts().find(x => !x.live && (x.ex || []).some(e => e.id === id && workSets(e).length)); if (!w) return null;
+  return workSets(w.ex.find(e => e.id === id && workSets(e).length)).reduce((b, x) => (!b || (+x.w || 0) > (+b.w || 0) || ((+x.w || 0) === (+b.w || 0) && (+x.r || 0) > (+b.r || 0)) ? x : b), null);
+}
+function homeKCands(H, M) {
+  const out = [], s = H.sea, w = liveWorkout();
+  if (M !== "nutri" && w) {
+    const L = homeLive(w);
+    if (S.homeKSet && S.homeKSet.w === w._id) out.push({ k: "set", at: "sea", img: "seance", txt: [`${S.homeKSet.r} reps, propre !`] });
+    if (L && !L.all && L.n) out.push({ k: "live", at: "sea", img: "seance", txt: [`Je te suis. Série ${L.n} !`] });
+  }
+  if (M !== "nutri" && s.kind === "fait" && !(typeof cfW === "function" && cfW())) {
+    const fw = workouts().find(x => !x.live && x._id === s.id); let rec = 0; try { rec = recordLog(pgDone()).ev.filter(e => e.wid === s.id).length; } catch (e) {}
+    const min = fw && fw.end > fw.start ? Math.round(sxDurMs(fw, fw.end) / 60000) : 0;
+    if (min > 0) out.push({ k: "fait", at: "sea", img: "content", txt: [rec ? `${min} minutes et ${rec} record${rec > 1 ? "s" : ""}. Bien joué !` : `${min} minutes. Bien joué !`] });
+  }
+  if (M !== "nutri" && s.kind === "next" && !H.miss && !homeNoProg(s)) {
+    const P = program()[s.start], id0 = P && (P.ex || []).map(x => (typeof x === "string" ? x : x && x.id)).find(Boolean);
+    const top = id0 && mtOf(id0) === "wr" ? homeTopSet(id0) : null;
+    if (top && +top.w > 0 && +top.r > 0) {
+      let v = { w: +top.w, r: +top.r + 1 }; // la même série que celle proposée dans la séance (hausse gagnée, objectif) : Kettle ne la contredit jamais
+      try { const r = svRowsOf(svEx({ name: s.start, start: Date.now(), live: true, ex: [{ id: id0, sets: [] }] }, 0)).find(x => x.kind !== "w"); if (r && +r.vals.w > 0 && +r.vals.r > 0) v = r.vals; } catch (e) {}
+      out.push({ k: "next", at: "sea", img: "content", txt: [`Jour de ${s.start}.`, `${homeSetTxt(v, "wr")}, tu l'as ?`] });
+    }
+  }
+  if (M !== "muscu" && new Date().getHours() >= 12) {
+    const p = H.mac.find(m => m.k === "p"), miss = p && p.goal ? Math.round(p.goal - p.v) : 0;
+    if (miss >= 25 && H.kcal.eaten > 0) out.push({ k: "prot", at: "nut", img: "content", txt: [`Il te manque ${miss} g de protéines.`], btn: ["Idée de repas", 'data-act="tab" data-v="fridge" data-sub="recettes"'] });
+  }
+  return out;
+}
+function homeKettle(H, M) {
+  if (homeHelloHTML(M)) return null; // le tout premier jour, Kettle est dans la carte de bienvenue
+  const C = homeKCands(H, M), cur = S.homeK && C.find(c => c.k === S.homeK);
+  if (cur && !S.homeKDirty && S.homeKM === M) return cur; // un autre mode (Les deux, Nutrition, Muscu) : on rechoisit
+  S.homeKDirty = false; S.homeKM = M; const c = C[0] || null; S.homeK = c ? c.k : null; return c;
+}
+function homeKettleHTML(c, at) {
+  if (!c || c.at !== at) return "";
+  const img = typeof fsImg === "function" ? fsImg(c.img, "hk-img") : "";
+  return `<div class="hk" data-k="${c.k}"><div class="hk-b" role="status"><p>${c.txt.map(x => `<span>${esc(x)}</span>`).join(" ")}</p>${c.btn ? `<button class="hs2-go" ${c.btn[1]}>${c.btn[0]}</button>` : ""}</div><button class="hk-k" data-act="tab" data-v="coach" aria-label="Kettle : ouvrir le coach">${img}</button></div>`;
 }
 // selon le mode : Les deux = Séances · Records · Poids moy. ; Nutrition = Jours notés · Kcal moy. · Poids moy. ;
 // Muscu = Séances · Records · Séries (de la semaine)
@@ -414,7 +511,7 @@ function homeHelloHTML(M) {
   if (M === "muscu" || !homeFirstDay()) return "";
   let later = ""; try { later = localStorage.getItem("muscu_hello") || ""; } catch (e) {}
   if (later === todayKey()) return "";
-  const img = typeof fsImg === "function" ? fsImg("content", "hhk") : "";
+  const img = typeof fsImg === "function" ? `<button class="hk-k" data-act="tab" data-v="coach" aria-label="Kettle : ouvrir le coach">${fsImg("content", "hhk")}</button>` : "";
   return `<div class="hhello"><div class="grow"><p>Bienvenue ! On commence par ton premier repas ?</p><div class="hhello-b"><button class="hs2-go" data-act="openAdd" data-home="1">Ajouter</button><button class="hs2-sec" data-act="homeHello">Plus tard</button></div></div>${img}</div>`;
 }
 // ---------- Stats du jour (05/12, maquette S2 + écran « Voir plus », choix A de Vuthy : 3 cases même sans pas) ----------
@@ -567,8 +664,9 @@ function homeHTML() {
   const H = homeData(), M = H.mode, nu = M !== "muscu", mu = M !== "nutri";
   const ib = (tab, lab) => `<button class="ghost dsh-ib" data-act="tab" data-v="${tab}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24">${ICONS[tab]}</svg></button>`;
   const date = new Date().toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
-  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ICONS.coach ? ib("coach", "Coach") : ""}</div></div>
-    ${homeWeekHTML(H.week, M)}${homeHelloHTML(M)}${nu ? homeNutHTML(H) : ""}${mu ? homeSeaHTML(H.sea, H.miss) : ""}${homeShortcutsHTML(M)}${homeStatsHTML(H.sea, M)}${homeFinFrHTML(nu ? H.fin : null, H.amis[0])}${homeForYouHTML(M)}${homeWkHTML(H.wnum, M)}${mu ? homeRecsHTML(H.recs) : ""}`;
+  const K = homeKettle(H, M), kOn = !!K || !!homeHelloHTML(M); // Kettle à l'écran : on ouvre le coach en le touchant, plus d'icône en haut
+  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ICONS.coach && !kOn ? ib("coach", "Coach") : ""}</div></div>
+    ${homeWeekHTML(H.week, M)}${homeHelloHTML(M)}${nu ? homeKettleHTML(K, "nut") + homeNutHTML(H) : ""}${mu ? homeKettleHTML(K, "sea") + homeSeaHTML(H.sea, H.miss) : ""}${homeShortcutsHTML(M)}${homeStatsHTML(H.sea, M)}${homeFinFrHTML(nu ? H.fin : null, H.amis[0])}${homeForYouHTML(M)}${homeWkHTML(H.wnum, M)}${mu ? homeRecsHTML(H.recs) : ""}`;
 }
 // « Passer » : un petit message « Annuler » pendant 5 s, un seul à la fois
 let homeToastT = 0;
@@ -592,6 +690,36 @@ Object.assign(ACT, {
   homeMacs: () => { S.homeMacs = !S.homeMacs; render(); }, // les barres P, G, L : le détail en grammes
   homePhoto: () => { S.sheet = null; resetAdd(defaultMeal()); S.add.tab = "photo"; openSheet(addSheet); }, // icône photo : « Photo du plat »
   homeHello: () => { try { localStorage.setItem("muscu_hello", todayKey()); } catch (e) {} render(); }, // tout premier jour : « Plus tard »
+  // lot 2 : la série à cocher. ✓ = le même svLog que l'onglet Séance ; sans charge connue, il ouvre d'abord le − et +
+  homeTick: () => {
+    const w = liveWorkout(), L = homeLive(w); if (!L || L.all) return;
+    if (!(L.row.vals.r > 0) || (L.mt === "wr" && !(L.row.vals.w > 0))) return ACT.homeEd();
+    const n0 = (w.ex[L.i].sets || []).length; S.homeEd = null; S.homeFin = null;
+    svLog(L.i, L.at);
+    const w2 = liveWorkout(); if (!w2 || (w2.ex[L.i].sets || []).length <= n0) return; // pas noté (« C'est bon ? » ouvert) : rien d'autre
+    S.homeKSet = { w: w2._id, r: L.row.vals.r }; S.homeK = "set"; S.homeKDirty = false;
+    if (!svRows(L.i).some(r => !r.logged && r.kind !== "w")) { S.homeFin = { w: w2._id, i: L.i, name: L.name }; S.homeKSet = null; S.homeKDirty = true; }
+    render();
+  },
+  homeEd: () => { const w = liveWorkout(), L = homeLive(w); if (!L || L.all) return; const v = L.row.vals; S.homeEd = { w: w._id, i: L.i, at: L.at, v: { w: +v.w || 0, r: +v.r || 0 } }; render(); },
+  homeStep: el => {
+    const E = S.homeEd, w = liveWorkout(); if (!E || !w || !w.ex[E.i]) return; const d = +el.dataset.d;
+    if (el.dataset.f === "r") E.v.r = Math.max(1, E.v.r + d);
+    else { let st = 2.5; try { st = svEx(w, E.i).step || 2.5; } catch (e) {} E.v.w = Math.max(0, Math.round((E.v.w + d * st) * 100) / 100); }
+    render();
+  },
+  homeEdOk: () => { // les nouvelles valeurs vont dans la ligne à faire, comme si on les tapait dans l'onglet Séance (svPend)
+    const E = S.homeEd, w = liveWorkout(); S.homeEd = null; if (!E || !w || !w.ex[E.i]) return render();
+    const X = svEx(w, E.i); let rows = svRowsOf(X); if (!rows[E.at] || rows[E.at].logged) return render();
+    let pend = rows[E.at].vals.w !== E.v.w && X.mt !== "r" ? SVR.typePending(rows, E.at, "w", E.v.w) : undefined;
+    if (pend) rows = svRowsOf(X, undefined, pend);
+    if (rows[E.at].vals.r !== E.v.r) pend = SVR.typePending(rows, E.at, "r", E.v.r);
+    if (pend) svPend(E.i, pend); else render();
+  },
+  homeCont: () => { S.homeFin = null; S.homeKDirty = true; render(); }, // exercice fini : « Continuer »
+  homeRestSkip: () => { try { restStop(); } catch (e) {} S.homeKDirty = true; render(); }, // repos : « Passer »
+  homeSeaMenu: () => openSheet(() => `<div data-u="muscu"><h2 style="margin:0 0 12px">Séance du jour</h2><button class="row hsm-r" data-act="homeSeaChg">⇄&nbsp; Changer de séance</button></div>`),
+  homeSeaChg: () => { closeSheet(); S.pChg = true; ACT.tab({ dataset: { v: "workout" } }); },
   homeSkip: () => { let r = null; try { r = progSkipNext(); } catch (e) {} render(); if (r) homeUndoToast(`${r.name} passée`); },
   homeUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(homeToastT); try { progUnskip(); } catch (e) {} render(); },
   homeRecs: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "records"; S.recTab = "moi"; render(); },
@@ -704,3 +832,5 @@ Object.assign(ACT, {
   amisF: el => { S.amisF = el.dataset.v; render(); },
   amisCopy: el => { if (!ACT.frCopy) return; S.frView = el.dataset.uid; ACT.frCopy(el); }
 });
+// Kettle : un nouveau message au retour sur l'Accueil (jamais pendant qu'on le regarde)
+if (ACT.tab && !ACT.__homeK) { const t0 = ACT.tab; ACT.__homeK = 1; ACT.tab = function (el) { if (el && el.dataset && el.dataset.v === "home") S.homeKDirty = true; return t0.apply(this, arguments); }; }

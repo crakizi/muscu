@@ -2,6 +2,11 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 31/12/2026 — Accueil : nouvel accueil, lot 2 (branche `claude/accueil-2`, à vérifier par la Coordination)
+- **La série à cocher depuis l'Accueil** : pendant une séance, la carte montre la série à faire et ✓ ; elle passe par `svCur` et `svLog` de l'onglet Séance (une seule séance, rien de recopié). Repos avec « Passer », − et + puis « Valider », exercice fini et « Continuer », tout fait et « Terminer », séance libre. Trois points : « Changer de séance ».
+- **Kettle** sur la carte dont il parle, phrases des maquettes, le toucher ouvre le coach ; l'icône du coach part seulement quand il est là. Textes en anglais, espagnol, allemand, italien et portugais.
+- **Tests** : testaccueil3 59/59 (dont fermer et rouvrir, hors ligne, la même séance dans l'onglet Séance, et par-dessus la branche `claude/seance-reglages` de Muscu), testaccueil2 57, testaccueil 88, testaccueilc 95, testprofilonglet 101, testcouleurs 38. Changé pour les autres : rien hors de `accueil.js`, `theme.css`, les dictionnaires et les tests de l'Accueil.
+
 ## 31/12/2026 — Muscu : la séance et les réglages, lot 4 sur 8, pendant la séance (branche `claude/seance-reglages`, **en ligne**, version `1798678145`)
 - **Contrôle de la Coordination** : code relu, séance faite en entier (30 minutes, plus tard, carnet, 10 minutes, page rechargée, fin sans internet : rien de perdu), aussi en portugais et en allemand sur un petit écran. Corrigé avant la publication : « Moins de temps » ne s'ouvrait plus depuis le nouvel accueil ; la bulle « Nouveau record » restait en français dans les autres langues ; 107 textes portugais ajoutés et 12 traductions corrigées.
 - **Tests** : pendant 123, fin de séance 117, séance 63, look 81, modifier 133, accueil 57 + 88 + 95, réglages 99, profil 101, programmes 85, recherche 45, clavier 42, langues 48, scénarios 83/83. Sur un PC chargé, `testscenarios` et `testaccueilc` échouent parce que la 3D est dessinée par le processeur : les lancer seuls, ou avec la carte graphique (`--use-angle=d3d11`).

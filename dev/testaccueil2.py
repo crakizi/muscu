@@ -55,7 +55,7 @@ async def main():
       o = await order(); check("Les deux : ordre du cahier", o == ORDER["both"], o)
       check("plus de légende de la semaine, plus de « AUJ. »", await J("!document.querySelector('#app .hleg') && !/AUJ\\./.test(document.querySelector('#app .hweek').textContent)"))
       check("« Explorer l'app » et Communauté retirées", await J("!document.querySelector('#app .hexp, #app .hexx, #app .hcom, #app .hcom0') && !/Explorer l.app/.test(document.querySelector('#app').textContent)"))
-      check("en haut : plus d'icône Profil, l'icône du coach reste (lot 2 : Kettle)", await J("[!document.querySelector('#app .hhead [data-v=profile]'), !!document.querySelector('#app .hhead [data-v=coach]')]") == [True, True])
+      check("en haut : plus d'icône Profil ; le coach : l'icône ou Kettle (lot 2), jamais les deux", await J("[!document.querySelector('#app .hhead [data-v=profile]'), !!document.querySelector('#app .hhead [data-v=coach]') !== !!document.querySelector('#app .hk-k')]") == [True, True])
       check("la semaine : 7 jours, aujourd'hui marqué", await J("[document.querySelectorAll('#app .hw2 [data-act=homeDay]').length, document.querySelectorAll('#app .hw2 [aria-current]').length]") == [7, 1])
 
       # ---- § 3 : la carte nutrition ----
@@ -94,7 +94,7 @@ async def main():
         await A("const w = liveWorkout(); if (w) Store.del(w._id)")
       # en cours
       await home(); await A("ACT.startW({ dataset: { v: Object.keys(program())[0] } })"); await home()
-      check("en cours : « Reprendre »", await J("[document.querySelector('#app .hs2').dataset.st, /Reprendre/.test(document.querySelector('#app .hs2').textContent)]") == ["live", True])
+      check("en cours : la série à cocher (lot 2)", await J("[document.querySelector('#app .hs2').dataset.st, !!document.querySelector('#app .hs2 .hs2-ck')]") == ["set", True])
       await A("const w = liveWorkout(); if (w) Store.del(w._id)")
       # faite (fiche déjà vue) : Partager, Corriger ; tant que « c'est fait ! » est là : pas de doublon
       await A("const w = workouts().find(x => !x.live); const o = Store.get(w._id); const t = Date.now() - 3600e3; Store.set('w-' + t, Object.assign({}, o, { start: t, end: Date.now() - 600e3, fixSeen: true }))")
