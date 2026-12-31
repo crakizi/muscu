@@ -10,7 +10,7 @@ import { Fenetre, Grand, Lien, pdS, Titre } from '@/screens/seance/pendant';
 // L'EFFORT EN COULEUR (mode expert, lot 6, 31/12/2026) : une pastille à droite de la série. Vide = le but ; pleine = ce qui est noté ; « ? » =
 // série faite, pas notée. On la touche, elle ne se demande jamais toute seule. Mêmes mots et mêmes règles que le web (dev/src/expert.js) ;
 // le but : rirGoal (seance-rows.ts). Couleurs : effort0 à effort4 de la liste unique. Les réglages sont la page web « Réglages ».
-const XR = [['Aucune', 'Tu as tout donné', 'zéro'], ['Une de plus', 'Très dur', 'une'], ['Deux de plus', 'Dur, mais propre', 'deux'], ['Trois de plus', 'Tu en gardes', 'trois'], ['Quatre ou plus', 'Facile', 'plus']] as const;
+const XR = [['Aucune', 'Tu as tout donné', 'aucune'], ['Une de plus', 'Très dur', 'une'], ['Deux de plus', 'Dur, mais propre', 'deux'], ['Trois de plus', 'Tu en gardes', 'trois'], ['Quatre ou plus', 'Facile', 'plus']] as const;
 const cran = (v: number) => Math.max(0, Math.min(4, Math.round(v))) as 0 | 1 | 2 | 3 | 4;
 const fondDe = (L: Look, v: 0 | 1 | 2 | 3 | 4) => [L.effort0, L.effort1, L.effort2, L.effort3, L.effort4][v];
 const surDe = (L: Look, v: 0 | 1 | 2 | 3 | 4) => [L.surEffort0, L.surEffort1, L.surEffort2, L.surEffort3, L.surEffort4][v];

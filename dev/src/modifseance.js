@@ -51,7 +51,7 @@ const mfSS = w => { const n = {}; w.ex.forEach(e => { if (e.ss) n[e.ss] = (n[e.s
 // ce dont le tableau et le pavé ont besoin (svEx, sans conseil de charge ni « La dernière fois » : la séance est finie)
 function mfEx(w, i) {
   const e = w.ex[i], x = getEx(e.id), eq = svEqOf(e.id), bk = typeof barOf === "function" ? barOf(e.id) : null, pr = profile();
-  return { e, i, id: e.id, name: x.name, mt: mtOf(e.id), rr: repRange(e.id), sug: {}, prev: null, eq, sib: null, bw: bwNow(), bar: bk ? { kind: bk, kg: barKg(bk) } : null, wb: mtBarKg(e.id), start: null, planK: null, planN: 0,
+  return { e, i, id: e.id, name: x.name, mt: mtOf(e.id), rr: repRange(e.id), sug: {}, prev: null, eq, sib: null, bw: bwNow(), bar: bk ? { kind: bk, kg: barKg(bk) } : null, wb: mtBarKg(e.id), barSup: mtBarSup(e.id), start: null, planK: null, planN: 0,
     step: svLb() ? UNI.STEP * U_LB : SVR.stepFor(eq, pr.increment || 2.5, +pr.plateMin || null), rest: 0, img: exImgOf(e.id), hint: "" };
 }
 

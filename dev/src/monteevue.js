@@ -19,6 +19,7 @@ function mtBarKg(id) {
   const k = barOf(id); if (k) return barKg(k); if (svEqOf(id) !== "barre") return null;
   const x = getEx(id) || {}, t = exNorm(`${String(id).replace(/_/g, " ")} ${exNomCalc(x)} ${x.name || ""}`); return MT_SPEC.test(t) ? null : barKg(/\bez\b/.test(t) ? "ez" : "barre");
 }
+const mtBarSup = id => !barOf(id); // barre supposée (20 kg par défaut) : si la charge du jour ne la dépasse pas, c'est une barre plus légère, on l'ignore
 const mtVis = e => fsVis(e) && !e.done;
 
 // l'exercice peut-il avoir une montée ? En séance, avec une charge, avant la première série de travail, sans échauffement (W) déjà prévu
@@ -26,14 +27,14 @@ function mtBase(w, i, xr) {
   const e = w && w.ex[i]; if (!xpOn("xRamp") || !e || !w.live || w.past || w.ten || svEdit() || !mtVis(e) || mtOf(e.id) !== "wr" || (e.sets || []).length) return null;
   if (e.ss && w.ex.filter(x => x.ss === e.ss && mtVis(x)).length > 1) return null; // superset : pas de panneau dans les tours
   const { X, rows } = xr || (() => { const x = svEx(w, i); return { X: x, rows: svRowsOf(x) }; })(); if (X.eq === "corps" || rows.some(r => r.kind === "w")) return null;
-  const r = rows[0], top = r && r.vals.w; return top > 0 ? { e, X, top } : null;
+  const r = rows[0], top = r && r.vals.w; return top > 0 ? { e, X: X.barSup && top <= X.wb ? Object.assign({}, X, { wb: null }) : X, top } : null;
 }
 // « Tous les gros » : ceux dont le repos est long (restClass), et tous les grands mouvements chargés, d'après leur nom de catalogue. Liste propre à la
 // montée : les repos ne bougent pas. Liste complète des noms : docs/domaines/muscu.md § 51.
-const MT_OUI = /^(souleve de terre|squat|front squat|hack squat|v squat|presse a cuisses|hip thrust|good morning|developpe|chest press|floor press|spoto press|push press|rowing (penche|barre|yates|pendlay|seal|t bar|poitrine|sur banc|assis|kroc|deux)|tirage (vertical|horizontal)|fentes? (barre|avant|arriere|bulgare|marchees)|split squat|epaule|arrache|jete|thruster)/;
+const MT_OUI = /^(souleve de terre|squat|front squat|hack squat|v squat|presse a cuisses|hip thrust|good morning|developpe|chest press|floor press|spoto press|push press|rowing (penche|barre|yates|pendlay|seal|t bar|poitrine|sur banc|assis|kroc|deux)|tirage (vertical|horizontal)|fentes? (barre|avant|arriere|bulgare|marchees)|split squat|epaule|arrache|jete|thruster|glute drive|rowing (machine iso|haut))/;
 const MT_NON = /saute|goblet|cosaque|pistol|une jambe|sur une|unilat|un bras|une main|alterne|landmine|bosu|trx|rebond|chaise|disques? tenu|deplacement|rapide|kettlebell|sac leste|arriere d epaule|corde|a genoux|anti gravite|prise serree puis|viking|\bjm\b|elastique couche|vers le cou|equilibre/;
 function mtGros(id) {
-  if (restClass(id) === "gros") return true; const eq = svEqOf(id), n = exNorm((getEx(id) || {}).name);
+  if (restClass(id) === "gros") return true; const eq = svEqOf(id), n = exNorm((getEx(id) || {}).name); if (/^(souleve de terre (trap bar|barre epaisse)|rowing t bar landmine|developpe log)/.test(n)) return true;
   return (["barre", "machine", "halteres"].includes(eq) || (eq === "poulie" && /^(tirage|rowing|developpe)/.test(n))) && MT_OUI.test(n) && !MT_NON.test(n);
 }
 // proposée d'elle-même : le premier exercice avec une charge (même déjà fait : elle ne saute pas au suivant), ou tous les gros
@@ -56,7 +57,8 @@ function mtList(b) {
     else if (j in E) { if (mtSous(E[j], b.top)) out.push({ w: E[j][0], r: E[j][1], on: false, j }); }
     else if (mtSous(B[j], b.top) && B[j][0] > haut + 1e-6) out.push({ w: B[j][0], r: B[j][1], on: false, j }); // plus légère que ce qui est fait : inutile
   }
-  return out;
+  const fait = out.filter(x => x.on).map(x => x.w); // toujours de la plus légère à la plus lourde, jamais deux fois la même
+  return out.filter(x => x.on || !fait.some(w => Math.abs(w - x.w) < 1e-6)).sort((a, b) => a.w - b.w);
 }
 // « un dans chaque main » : seulement si le nom dit « haltères », au pluriel
 const mtDeux = id => { const n = exNorm((getEx(id) || {}).name); return /halteres/.test(n) && !/un bras|une main|unilat/.test(n); };

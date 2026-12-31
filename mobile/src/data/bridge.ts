@@ -41,6 +41,7 @@ export type LiveEx = {
   mt: Mt; bw: number; // type de mesure (livraison 3b) et poids du corps (pour comparer lesté / assisté)
   note?: string; lastNote?: string; // note de cette séance, sinon la dernière note de l'exercice
   bar?: { kind: BarKind; kg: number | null } | null; // exercice à la barre : type et poids de la barre (null = pas réglé)
+  barSup?: boolean; // cette barre est supposée (monteevue.js mtBarSup)
   wb?: number | null; // barre qui sert à la montée en charge et aux séries d'échauffement, en kg (monteevue.js mtBarKg)
   dropped?: boolean; swapped?: boolean; hint?: string; rirOff?: boolean; ss?: string | null; ssRest?: boolean; ssNext?: string | null; // supersets (livraison C)
   // bloc 2 : « /4 · dégressive 10-12 » (séance du programme), RIR non noté (réglage du programme)
@@ -404,7 +405,7 @@ export const INJECT = `(function(){
         var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
         return { id: e.id, name: typeof pdName === 'function' ? pdName(e.id) : x.name, pd: typeof PDX === 'object' ? PDX.ex(lw, i) : null, ru: typeof MTX === 'object' ? MTX.ex(lw, i) : null, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
-          sug: sug, rr: rr, draft: { w: dw, r: drr }, start: st0, rest: restDefault(e.id), prior: prior, dayOther: dayOther, wuStats: wuS, bar: barInfo(e.id), wb: typeof mtBarKg === 'function' ? mtBarKg(e.id) : undefined, mt: mt, bw: bw,
+          sug: sug, rr: rr, draft: { w: dw, r: drr }, start: st0, rest: restDefault(e.id), prior: prior, dayOther: dayOther, wuStats: wuS, bar: barInfo(e.id), wb: typeof mtBarKg === 'function' ? mtBarKg(e.id) : undefined, barSup: typeof mtBarSup === 'function' ? mtBarSup(e.id) : false, mt: mt, bw: bw,
           hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
           dropped: !!e.dropped, swapped: !!e.swapped, ss: e.ss || null, ssRest: typeof sxRestAfter === 'function' ? sxRestAfter(lw.ex, i) : true,
           ssNext: (function(){ var k = typeof sxNextInGroup === 'function' ? sxNextInGroup(lw.ex, i) : null; return k != null ? getEx(lw.ex[k].id).name : null; })(),

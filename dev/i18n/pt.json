@@ -4960,7 +4960,7 @@
 "Série {0}, RIR : vide. Toucher pour changer": "Série {0}, RIR: vazio. Toque para mudar",
 "Indique ton sexe pour qu'ils soient calculés pour toi.": "Informe seu sexo para que sejam calculados para você.",
 "{0} repas": "{0} {0|one:refeição|other:refeições}",
-"aucune": "nenhum",
+"aucune": "nenhuma",
 "Décompte {0}-{1}-{2}-{3}-{4}": "Contagem {0}-{1}-{2}-{3}-{4}",
 "Bœuf haché {0}% (cuit)": "Carne moída {0}% de gordura (cozida)",
 "{0} : sport": "{0}: esporte",
@@ -6765,6 +6765,5 @@
 "Ce que l'appli propose": "O que o app sugere",
 "Environ la moitié de ta charge, puis les trois quarts. Toujours avec des disques qui existent.": "Cerca da metade da sua carga, depois três quartos. Sempre com anilhas que existem.",
 "Environ la moitié de ta charge, puis les trois quarts, puis {0} %. Toujours avec des disques qui existent.": "Cerca da metade da sua carga, depois três quartos, depois {0}%. Sempre com anilhas que existem.",
-"Environ la moitié de ta charge. Toujours avec des disques qui existent.": "Cerca da metade da sua carga. Sempre com anilhas que existem.",
-"zéro": "nenhuma"
+"Environ la moitié de ta charge. Toujours avec des disques qui existent.": "Cerca da metade da sua carga. Sempre com anilhas que existem."
 }

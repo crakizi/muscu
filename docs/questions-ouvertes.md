@@ -528,7 +528,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V600 | 31/12 | Modifier une montée vaut pour aujourd'hui. Cocher une ligne garde seulement cette ligne ; les autres suivent la charge du jour et restent toujours dessous. « Garder pour les prochaines fois » garde les chiffres et la charge du jour : la liste ne sert que si la charge est à 10 % près, sinon l'appli calcule, sans l'effacer. Un lien reprend le calcul de l'appli | `domaines/muscu.md` § 51 |
 | V601 | 31/12 | « un dans chaque main » s'affiche seulement si le nom de l'exercice dit « haltères », au pluriel | `domaines/muscu.md` § 51 |
 | V602 | 31/12 | Menu ⋯ : la montée peut aussi s'ajouter à un autre exercice (« Ajouter une montée »), seulement si elle est allumée dans les réglages | `domaines/muscu.md` § 51 |
-| V603 | 31/12 | « Pas besoin de montée » : la phrase parle de la barre vide seulement si le poids de la barre est connu ; sinon elle dit « c'est léger » | `domaines/muscu.md` § 51 |
+| V603 | 31/12 | « Pas besoin de montée » : la phrase parle de la barre vide seulement si le poids de la barre est connu ; sinon elle dit « c'est léger ». Une charge de 20 kg ou moins sur un exercice dont la barre n'est pas connue : l'app pense à une barre plus légère | `domaines/muscu.md` § 51 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |

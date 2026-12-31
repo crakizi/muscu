@@ -81,5 +81,20 @@ test('« Faire plus tard » : la montée commencée reste avec son exercice', ()
 test('10 minutes et superset : rien ; semaine légère : sur la charge allégée', () => {
   assert.equal(j(`T(['bench_press', 'squat'], P()); C(0, 82.5); C(1, 100); updW(o => o.ex.forEach(e => { e.ss = 'A'; })); V(0) || V(1)`), null);
   assert.equal(j(`T(['bench_press', 'squat'], P()); C(0, 82.5); updW(o => { o.ten = { id: 'bench_press' }; }); V(0)`), null);
-  assert.equal(j(`(() => { T(['bench_press'], P(), { w: 100, n: 0 }); updW(o => { o.light = true; }); const t = svRows(0)[0].vals.w, x = X(0); return !!x && x.top === svWTxt(t) && x.L.every(l => l.w < t); })()`), true);
+  // allégée par les kilos : 100 → 60, et la montée suit
+  assert.deepEqual(j(`(() => { T(['bench_press'], P({ slHow: 'kg' }), { w: 100, n: 0 }); updW(o => { o.light = true; }); return [svRows(0)[0].vals.w, X(0).L.map(l => l.w)]; })()`), [60, [30, 45, 50]]);
 });
+test('barre supposée : une charge qui ne la dépasse pas se fait avec une barre plus légère (relecture du 31/12)', () => {
+  const noms = ['Curl poignets (barre)', 'Développé militaire debout (barre)'].filter(n => j(`!!Object.keys(EX).find(i => EX[i].name === ${JSON.stringify(n)})`)); assert.ok(noms.length);
+  for (const n of noms) for (const kg of [12.5, 15, 17.5, 20]) for (const w of W(n, kg)) assert.ok(parseFloat(w) < kg, `${n} ${kg} : ${w}`);
+  // tout le catalogue à la barre supposée
+  assert.deepEqual(j(`(() => { const out = []; Object.keys(EX).filter(i => mtOf(i) === 'wr' && svEqOf(i) === 'barre' && mtBarSup(i)).forEach(i => [10, 15, 20, 22.5].forEach(kg => {
+    const r = SVR.buildRows({ sets: [], pend: [{ k: 'w' }, { k: 'n' }], prev: null, rr: [6, 8], mt: 'wr', step: 2.5, eq: 'barre', sug: { w: kg }, bar: mtBarKg(i), barSup: true })[0].vals.w; if (!(r < kg)) out.push([i, kg, r]); })); return out; })()`), []);
+  assert.equal(vue('Développé militaire debout (barre)', 15), '15 kg, c\'est léger. Commence directement.');
+});
+test('coches dans le désordre puis charge changée : toujours en montant, sans doublon', () => {
+  const f = (a: number, k: number, b: number) => j(`T(['bench_press'], P()); C(0, ${a}); MTX.tick(0, ${k}); C(0, ${b}); X(0).L.map(l => (l.on ? '✓' : '') + l.n)`);
+  assert.deepEqual(f(82.5, 1, 140), ['✓60', '70', '115']); assert.deepEqual(f(60, 1, 90), ['✓45', '75']); assert.deepEqual(f(82.5, 1, 82.5), ['40', '✓60', '70']);
+  for (const a of [40, 60, 82.5, 100, 140]) for (const k of [0, 1, 2]) for (const b of [40, 60, 90, 120, 200]) { const L = (j(`T(['bench_press'], P()); C(0, ${a}); MTX.tick(0, ${k}); C(0, ${b}); (X(0).L || []).map(l => l.w)`) as number[]); L.forEach((w, i) => assert.ok(!i || w > L[i - 1], `${a} ${k} ${b} : ${L}`)); }
+});
+test('« Tous les gros » : trap bar, T-bar, barre épaisse, log', () => { for (const n of ['Soulevé de terre (trap bar)', 'Rowing T-bar (landmine)', 'Glute drive (machine)', 'Rowing machine iso-latéral', 'Rowing haut, coudes ouverts (machine)', 'Soulevé de terre barre épaisse (axle)', 'Développé log (rondin)']) assert.equal(j(`mtGros(N(${JSON.stringify(n)}))`), true, n); });

@@ -7,7 +7,7 @@
 // Jumeau iPhone : mobile/src/screens/seance/effort.tsx ; règle du but : SVR.rirGoal (seancerows.js, seance-rows.ts).
 const xpAll = () => profile().expert === true;
 const xpOn = k => xpAll() && profile()[k] === true; // lu aussi par progAdv (progs.js) : « Effort par série » vaut pour tous les programmes
-const XR = [["Aucune", "Tu as tout donné", "zéro"], ["Une de plus", "Très dur", "une"], ["Deux de plus", "Dur, mais propre", "deux"], ["Trois de plus", "Tu en gardes", "trois"], ["Quatre ou plus", "Facile", "plus"]];
+const XR = [["Aucune", "Tu as tout donné", "aucune"], ["Une de plus", "Très dur", "une"], ["Deux de plus", "Dur, mais propre", "deux"], ["Trois de plus", "Tu en gardes", "trois"], ["Quatre ou plus", "Facile", "plus"]];
 const xrTxt = v => (v >= 4 ? "4+" : String(v)), xrC = v => Math.max(0, Math.min(4, Math.round(v)));
 // la pastille se montre-t-elle ? (séance en cours seulement ; « juste aujourd'hui », puis le programme, puis le mode expert : progRirOff)
 const xrShow = mt => !svEdit() && !progRirOff() && mt !== "time" && mt !== "dist";

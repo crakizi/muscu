@@ -124,7 +124,7 @@ async def main():
       await A("pdLater(0); render()"); check("« Faire plus tard » : la montée commencée suit son exercice", await J("(i => [i > 0, mtEx(L(), i).L[0].on])(ids().indexOf('bench_press'))") == [True, True])
       await A("go('Pecs / Dos'); top_(0, 82.5); updW(w => { w.ex[0].ss = 'A'; w.ex[1].ss = 'A'; }); render()"); check("superset : pas de montée", await J("$$('.xmp, .xmb').length") == 0)
       await A("go('Pecs / Dos'); top_(0, 82.5); updW(w => { w.ten = { id: 'bench_press' }; }); render()"); check("« Finir en 10 minutes » : pas de montée", await J("$$('.xmp, .xmb').length") == 0)
-      await A("go('Pecs / Dos', w => { w.light = true; })"); check("semaine légère : la montée reste sous la charge du jour", await J("(x => !x || !!x.none || x.L.every(l => l.w < svRows(0)[0].vals.w))(mtEx(L(), 0))") is True)
+      await A("go('Pecs / Dos', w => { w.light = true; })"); check("semaine légère : la montée reste sous la charge du jour", await J("(x => !!x && !!x.L && x.L.length > 0 && x.L.every(l => l.w < svRows(0)[0].vals.w))(mtEx(L(), 0))") is True)
       await A("""go('Pecs / Dos'); top_(0, 82.5); MTX.tick(0, 0); restStop(); const t = Date.now() - 9 * 36e5; updW(w => { w.ex[0].sets.push({ w: 82.5, r: 6, t }); w.start = t - 36e5; });
         window.lid = L()._id; const o = clone(L()); o.touch = t; delete o._id; Store.docs[lid] = o; autoCloseCheck()""")
       check("fermée toute seule : aucune marque de montée", await J("[!!Store.get(lid).live, Store.get(lid).ex.some(e => 'ru' in e)]") == [False, False]); await A("autoReopen(lid); render()"); check("rouverte : la coche est revenue", await J("Object.keys(L().ex[0].ru.D)") == ["0"])

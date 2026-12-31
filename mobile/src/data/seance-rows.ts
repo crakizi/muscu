@@ -37,6 +37,7 @@ export type RowsIn = {
   sug?: { w: number | null; up?: boolean; kind?: string; kg?: boolean } | null; light?: boolean; rr: [number, number]; mt: Mt; step: number;
   eq?: string | null; sib?: Sib | null; bw?: number; // poids du corps (lesté / assisté)
   bar?: number | null; // poids de la barre réglé : l'échauffement proposé ne descend jamais dessous (17/12)
+  barSup?: boolean; // barre supposée, pas nommée par le catalogue : ignorée si la charge du jour ne la dépasse pas (curl à 15 kg)
   lb?: boolean; // appli en livres : le calcul se fait en livres rondes, rendu en kg
   start?: number | null; // remplaçant jamais fait pris par « Prendre » : son poids de départ « environ » (app web, conseil.js liveStart)
 };
@@ -152,7 +153,7 @@ export function buildRows(x: RowsIn): Row[] {
     const repsNext = (r0: number | null | undefined) => (r0 ? (x.light ? Math.min(r0, Math.max(r0 - 3, lo)) : mt === 'r' ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
     if (h.cls === 'w') {
       if (pv && !kgL) return { w: pv.w, r: pv.r };
-      const top = x.sug?.w ?? byCls(x.prev).work[0]?.w ?? st ?? null, nW = Math.min(3, sets.filter(z => clsOf(kindOf(z)) === 'w').length + pend.filter(z => clsOf(z.k) === 'w').length), M = wSet({ top: mt === 'r' ? 0 : sh(top), eq: x.eq, bar: sh(x.bar), step: sh(step), n: nW, lb: !!x.lb }, h.rank); // même calcul que la montée en charge (montee.ts), en livres si l'appli est en livres
+      const top = x.sug?.w ?? byCls(x.prev).work[0]?.w ?? st ?? null, nW = Math.min(3, sets.filter(z => clsOf(kindOf(z)) === 'w').length + pend.filter(z => clsOf(z.k) === 'w').length), M = wSet({ top: mt === 'r' ? 0 : sh(top), eq: x.eq, bar: x.barSup && nz(top) <= nz(x.bar) ? 0 : sh(x.bar), step: sh(step), n: nW, lb: !!x.lb }, h.rank); // même calcul que la montée en charge (montee.ts), en livres si l'appli est en livres
       return { w: mt === 'r' ? 0 : top ? (x.lb ? M.w * LB_KG : M.w) : null, r: top && mt !== 'r' ? M.r : [10, 6, 3][Math.min(h.rank, 2)] };
     }
     if (h.cls === 'd') {
