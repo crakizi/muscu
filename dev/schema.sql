@@ -733,6 +733,7 @@ language sql stable security invoker set search_path = '' as $$
 $$;
 
 -- Le fil : mes publications et celles de mes amis (règles de lecture appliquées), avec réactions et nombre de commentaires.
+drop function if exists public.fr_feed(timestamptz, integer, uuid); -- recréée plus bas avec « photos » (lot D du rangement) : ce fichier reste relançable
 create or replace function public.fr_feed(p_before timestamptz default null, p_limit integer default 30, p_owner uuid default null)
 returns table (id uuid, owner uuid, pseudo text, name text, kind text, section text, ref text, title text, summary text, payload jsonb, photo text,
   created_at timestamptz, updated_at timestamptz, reactions jsonb, my_reaction text, comments integer)
@@ -1160,6 +1161,64 @@ language sql security invoker set search_path = '' as $$ select fr_priv.fr_defi_
 alter table public.fr_shares add column if not exists vis text not null default 'friends';
 alter table public.fr_shares drop constraint if exists fr_shares_vis_ok;
 alter table public.fr_shares add constraint fr_shares_vis_ok check (vis = 'friends');
+
+-- Trois photos au plus par publication (rangement du 31/12, lot D) : <mon id>/<publication>.jpg, puis -2.jpg et -3.jpg.
+-- « photo » reste la première (anciennes versions de l'app) ; « photos » les donne toutes. Une photo n'est lisible que par moi
+-- et par ceux qui peuvent voir la publication qui l'utilise (règle « fr photos lecture » plus bas). Les photos sont redessinées
+-- sur le téléphone avant l'envoi : aucune position ni autre information cachée du fichier d'origine ne part.
+alter table public.fr_shares add column if not exists photos text[];
+create or replace function fr_priv.photos_ok(p text[], o uuid, i uuid, first text) returns boolean
+language sql immutable set search_path = '' as $$
+  select p is null or (cardinality(p) between 1 and 3 and p[1] = first
+    and (select count(distinct x) = cardinality(p) and bool_and(x in (o::text || '/' || i::text || '.jpg', o::text || '/' || i::text || '-2.jpg', o::text || '/' || i::text || '-3.jpg')) from unnest(p) x));
+$$;
+grant execute on function fr_priv.photos_ok(text[], uuid, uuid, text) to authenticated;
+alter table public.fr_shares drop constraint if exists fr_shares_photos_ok;
+alter table public.fr_shares add constraint fr_shares_photos_ok check (fr_priv.photos_ok(photos, owner, id, photo));
+-- envoyer une photo : id.jpg, et maintenant id-2.jpg et id-3.jpg (3 photos au plus par publication) ; même plafond de 300 par compte
+create or replace function fr_priv.photo_ok(p_name text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select auth.uid() is not null and p_name ~ ('^' || auth.uid()::text || '/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-[23])?\.jpg$')
+    and (exists (select 1 from storage.objects o where o.bucket_id = 'fr-photos' and o.name = p_name)
+      or (select count(*) from storage.objects o where o.bucket_id = 'fr-photos' and o.name like auth.uid()::text || '/%') < 300);
+$$;
+revoke all on function fr_priv.photo_ok(text) from public, anon;
+grant execute on function fr_priv.photo_ok(text) to authenticated;
+-- publier : les photos (une liste) ; « qui peut voir » autre que « mes amis » est refusé
+create or replace function public.fr_publish(p jsonb) returns void
+language plpgsql security invoker set search_path = '' as $$
+declare ph text[] := case when jsonb_typeof(p -> 'photos') = 'array' and jsonb_array_length(p -> 'photos') > 0 then array(select jsonb_array_elements_text(p -> 'photos')) end;
+begin
+  if coalesce(p ->> 'vis', 'friends') <> 'friends' then raise exception 'visibilité refusée'; end if;
+  insert into public.fr_shares (id, section, kind, ref, title, summary, payload, photo, photos, created_at, updated_at)
+  values ((p ->> 'id')::uuid, p ->> 'section', p ->> 'kind', p ->> 'ref', p ->> 'title', p ->> 'summary', coalesce(p -> 'payload', '{}'::jsonb), coalesce(ph[1], p ->> 'photo'), ph,
+    least(coalesce((p ->> 'created_at')::timestamptz, now()), now()), now())
+  on conflict (id) do update set section = excluded.section, kind = excluded.kind, ref = excluded.ref, title = excluded.title, summary = excluded.summary,
+    payload = excluded.payload, photo = excluded.photo, photos = excluded.photos, updated_at = now();
+end $$;
+-- le fil donne aussi « photos » (le type de retour change : la fonction est recréée, avec les mêmes droits)
+drop function if exists public.fr_feed(timestamptz, integer, uuid);
+create function public.fr_feed(p_before timestamptz default null, p_limit integer default 30, p_owner uuid default null)
+returns table (id uuid, owner uuid, pseudo text, name text, kind text, section text, ref text, title text, summary text, payload jsonb, photo text,
+  created_at timestamptz, updated_at timestamptz, reactions jsonb, my_reaction text, comments integer, photos text[])
+language sql stable security invoker set search_path = '' as $$
+  select s.id, s.owner, p.pseudo, p.name, s.kind, s.section, s.ref, s.title, s.summary, s.payload, s.photo, s.created_at, s.updated_at,
+    coalesce((select jsonb_object_agg(x.emoji, x.n) from (select r.emoji, count(*) n from public.fr_reactions r where r.share_id = s.id group by r.emoji) x), '{}'::jsonb),
+    (select r.emoji from public.fr_reactions r where r.share_id = s.id and r.user_id = auth.uid()),
+    (select count(*)::int from public.fr_comments c where c.share_id = s.id),
+    s.photos
+  from public.fr_shares s left join public.fr_profiles p on p.user_id = s.owner
+  where (p_owner is null or s.owner = p_owner) and (p_before is null or s.created_at < p_before)
+  order by s.created_at desc
+  limit least(greatest(coalesce(p_limit, 30), 1), 100);
+$$;
+revoke all on function public.fr_feed(timestamptz, integer, uuid) from public, anon;
+grant execute on function public.fr_feed(timestamptz, integer, uuid) to authenticated;
+drop policy if exists "fr photos lecture" on storage.objects;
+create policy "fr photos lecture" on storage.objects for select to authenticated using (
+  bucket_id = 'fr-photos' and ((storage.foldername(name))[1] = (select auth.uid())::text
+    or exists (select 1 from public.fr_shares s where (s.photo = storage.objects.name or storage.objects.name = any(s.photos)) and fr_priv.can_see(s.owner))));
+create index if not exists fr_shares_photos_idx on public.fr_shares using gin (photos) where photos is not null;
 
 -- p_day : le jour de la personne qui accepte (son heure locale). Entre minuit et 1 h en France, le serveur (heure UTC) est encore la veille :
 -- sans ce jour, le défi commençait la veille et l'app affichait « encore 6 jours » au lieu de 7. Borné à la veille, aujourd'hui ou demain.

@@ -37,7 +37,7 @@ function frFind(id) {
 function frMineItem(p) {
   const srv = (FR.feed || []).find(x => x.id === p.id) || {};
   return { id: p.id, owner: frMeId(), name: FR.me && FR.me.name, pseudo: FR.me && FR.me.pseudo, kind: p.kind, section: p.section, ref: p.ref, title: p.title, summary: p.summary,
-    payload: frPay(p.kind, p.payload) || {}, photo: p.photo && p.photo.path, created_at: new Date(frMs(p.created) || Date.now()).toISOString(), reactions: srv.reactions || {}, my_reaction: srv.my_reaction || null,
+    payload: frPay(p.kind, p.payload) || {}, photo: p.photo && p.photo.path, photos: p.photo && p.photo.path ? [p.photo.path].concat((p.more || []).map(m => m.path)) : [], more: p.more || [], created_at: new Date(frMs(p.created) || Date.now()).toISOString(), reactions: srv.reactions || {}, my_reaction: srv.my_reaction || null,
     comments: srv.comments || 0, mine: true, state: frPostState(p) };
 }
 function frTouch(id, fn) { // même publication dans toutes les listes en mémoire (réaction, commentaire ajouté…)
@@ -327,8 +327,8 @@ function frBravoSheet() {
     ${recs.map(r => `<div class="fr-brec"><div class="sm">🏆 <b>Nouveau record</b> · ${esc(r.name)} ${esc(frRecVal(r))}${frPrevTxt(r) ? ` <span class="mut">(avant ${esc(frPrevTxt(r))})</span>` : ""}</div>
       <div class="xs ${auto ? "fr-ok" : "mut"}">${auto ? "✓ Partagé automatiquement avec tes amis" : "Gardé pour toi (réglable dans Amis › ⚙️)"}</div></div>`).join("")}
     <div class="fr-share2"><div class="sm b" style="margin-bottom:8px">Partager ta séance</div>
-      ${B.photo ? `<div class="fr-phprev"><img src="${esc(B.photo)}" alt="Ta photo"><button class="ghost small" data-act="frBravoPhX" aria-label="Retirer la photo">✕</button></div>`
-        : `<label class="fr-phbtn" role="button" tabindex="0">📷 Ajouter une photo <span class="xs mut">facultatif</span><input type="file" accept="image/*" data-frfile="bravo" hidden></label>`}
+      ${(B.photos || []).length ? `<div class="fr-phrow">${B.photos.map((d, i) => `<div class="fr-phprev"><img src="${esc(d)}" alt="Ta photo ${i + 1}"><button class="ghost small" data-act="frBravoPhX" data-v="${i}" aria-label="Retirer la photo ${i + 1}">✕</button></div>`).join("")}</div>` : ""}
+      ${(B.photos || []).length < 3 ? `<label class="fr-phbtn" role="button" tabindex="0">📷 ${(B.photos || []).length ? `Ajouter une photo <span class="xs mut">${B.photos.length} sur 3</span>` : `Ajouter une photo <span class="xs mut">facultatif, 3 au plus</span>`}<input type="file" accept="image/*" data-frfile="bravo" hidden></label>` : ""}
       <div class="row between fr-visrow"><span class="sm">Visible par</span><select data-frsel="bravoVis" aria-label="Visible par"><option value="me"${B.vis === "me" ? " selected" : ""}>🔒 Moi seul</option><option value="friends"${B.vis !== "me" ? " selected" : ""}>👥 Amis</option><option value="all" disabled>🌍 Tout le monde · plus tard</option></select></div>
       <button style="width:100%" data-act="frBravoPub"${B.busy ? " disabled" : ""}>Publier</button><button class="ghost" style="width:100%" data-act="frBravoLater">Plus tard</button>
       <p class="xs mut c" style="margin:6px 0 0">${navigator.onLine ? "Elle va dans ton profil, puis chez tes amis." : "Pas de connexion : elle partira toute seule dès que tu as internet."}</p></div></div>`;
@@ -362,7 +362,8 @@ function frMenuSheet() {
     const vis = p.vis === "me" ? "me" : "friends";
     return `<h2 style="margin-bottom:4px">${esc(p.title)}</h2><div class="xs mut" style="margin-bottom:10px">${frStateH(frPostState(p))}</div>
       <div class="sm" style="margin-bottom:6px">Visible par</div><div class="chips"><button class="chip ${vis === "me" ? "on" : ""}" data-act="frVis" data-v="me">🔒 Moi seul</button><button class="chip ${vis === "friends" ? "on" : ""}" data-act="frVis" data-v="friends">👥 Amis</button><button class="chip fr-visall" disabled aria-disabled="true" title="Pas encore ouvert">🌍 Tout le monde · plus tard</button></div>
-      ${p.kind === "workout" ? `<label class="sec fr-phbtn" role="button" tabindex="0">📷 ${p.photo ? "Changer la photo" : "Ajouter une photo"}<input type="file" accept="image/*" data-frfile="post" hidden></label>` : ""}
+      ${p.kind === "workout" ? `<label class="sec fr-phbtn" role="button" tabindex="0">📷 ${p.photo ? "Changer la photo" : "Ajouter une photo"}<input type="file" accept="image/*" data-frfile="post" hidden></label>
+        ${p.photo && (p.more || []).length < 2 ? `<label class="sec fr-phbtn" role="button" tabindex="0">＋ Ajouter une autre photo <span class="xs mut">${1 + (p.more || []).length} sur 3</span><input type="file" accept="image/*" data-frfile="postmore" hidden></label>` : ""}` : ""}
       ${p.kind === "workout" || p.kind === "record" ? `<button class="sec" style="width:100%;margin-top:8px" data-act="frStory" data-v="${id}">📤 Partager en image</button>` : ""}
       <button class="danger" style="width:100%;margin-top:8px" data-act="frDelPost" data-v="${id}">${S.frConfirm === "del" + id ? "Confirmer : la retirer de chez mes amis" : "Supprimer la publication"}</button>
       ${p.kind === "workout" ? `<p class="xs mut c">La séance reste dans ton historique.</p>` : ""}`;
@@ -509,9 +510,9 @@ var FR_ACT2 = {
   frCopy: el => { const s = frFind(el.dataset.v); if (!s) return; if (s.cut) { toast(FR_CUT); return; }
     if (s.kind === "diet" && Store.get("mealplan", null) && S.frConfirm !== "copy" + s.id) { S.frConfirm = "copy" + s.id; render(); if (S.sheet) renderSheet(); return; }
     S.frConfirm = null; toast(frApply(s)); if (S.sheet === frMenuSheet) closeSheet(); render(); },
-  frBravo: el => { S.frB = { wid: el.dataset.v, vis: frDefVis(), photo: null }; openSheet(frBravoSheet); },
-  frBravoPhX: () => { if (S.frB) S.frB.photo = null; renderSheet(); },
-  frBravoPub: () => { const B = S.frB; if (!B) return; const p = frPublish("workout", B.wid, { vis: B.vis, photo: B.photo || null }); S.frB = null; closeSheet();
+  frBravo: el => { S.frB = { wid: el.dataset.v, vis: frDefVis(), photos: [] }; openSheet(frBravoSheet); },
+  frBravoPhX: el => { if (S.frB) S.frB.photos.splice(+(el && el.dataset.v) || 0, 1); renderSheet(); },
+  frBravoPub: () => { const B = S.frB; if (!B) return; const p = frPublish("workout", B.wid, { vis: B.vis, photos: B.photos || [] }); S.frB = null; closeSheet();
     toast(!p ? "Rien à partager" : B.vis === "me" ? "Gardée dans ton profil 🔒" : navigator.onLine ? "Publiée ✓" : "En attente d'internet ⏳ : elle partira toute seule"); render(); },
   frBravoLater: () => { S.frB = null; closeSheet(); },
   frSkipLast: el => { const L = (frSet().frSkip || []).concat(el.dataset.v).slice(-20); frSetSave({ frSkip: L }); render(); },
@@ -536,7 +537,7 @@ var FR_ACT2 = {
   // Désactiver Amis : mon profil et tout ce que j'ai envoyé partent du serveur ; mes publications restent dans l'app, en « Moi seul »
   frDisable: async () => {
     if (S.frConfirm !== "off") { S.frConfirm = "off"; render(); return; } S.frConfirm = null;
-    const mine = frPosts(), ph = mine.filter(p => p.photo && p.photo.path).map(p => p.photo.path); // photos retirées du serveur avec le reste (au retour d'internet si besoin)
+    const mine = frPosts(), ph = mine.filter(p => p.photo && p.photo.path).flatMap(p => [p.photo.path].concat((p.more || []).map(m => m.path).filter(Boolean))); // photos retirées du serveur avec le reste (au retour d'internet si besoin)
     frPostsHome();
     frLS.set(FR_OUT, []); frLS.del("muscu_fr_cache"); frSetSave({ friendsOn: false, frLeave: true, frLeavePh: [...new Set((frSet().frLeavePh || []).concat(ph))] });
     Object.assign(FR, { me: undefined, list: [], feed: [], inbox: [], shares: {}, people: {}, own: {}, threads: {}, loaded: false, err: "" });
@@ -572,7 +573,9 @@ document.addEventListener("change", async ev => {
   if (el.dataset.frsel === "bravoVis" && S.frB) { S.frB.vis = el.value; frBlur(); return; }
   if (el.dataset.frfile) { const f = el.files && el.files[0]; el.value = ""; frBlur(); if (!f) return;
     try { const d = await frCompress(f);
-      if (el.dataset.frfile === "bravo" && S.frB) { S.frB.photo = d; renderSheet(); }
+      if (el.dataset.frfile === "bravo" && S.frB) { S.frB.photos = (S.frB.photos || []).concat([d]).slice(0, 3); renderSheet(); }
+      if (el.dataset.frfile === "postmore" && S.frMenu) { const p = frPost(S.frMenu); if (p && p.photo && (p.more || []).length < 2) { const k = `${p.id}-${(p.more || []).length + 2}`; frPhSet(k, d);
+        p.more = (p.more || []).concat([{ path: `${frMeId()}/${k}.jpg`, local: true, k }]); frPostPut(p); toast("Photo ajoutée"); renderSheet(); render(); } }
       if (el.dataset.frfile === "post" && S.frMenu) { const p = frPost(S.frMenu); if (p) { frPhSet(p.id, d); p.photo = { path: `${frMeId()}/${p.id}.jpg`, local: true }; frPostPut(p); toast("Photo ajoutée"); renderSheet(); render(); } }
     } catch (e) { toast("Cette photo ne peut pas être lue"); } }
 });

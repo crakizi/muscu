@@ -66,7 +66,7 @@ function frErr(e) {
 }
 // photos : dossier privé « fr-photos/<mon id>/<publication>.jpg », lisible seulement par moi et mes amis (règles du serveur)
 async function frStorage(method, path, body) {
-  const [u, n] = String(path).split("/"), propre = typeof path === "string" && FR_UUID.test(u) && path === `${u}/${n}` && /\.jpg$/.test(n) && FR_UUID.test(n.slice(0, -4));
+  const [u, n] = String(path).split("/"), propre = typeof path === "string" && FR_UUID.test(u) && path === `${u}/${n}` && /^[^.]+?(-[23])?\.jpg$/.test(n) && FR_UUID.test(n.replace(/(-[23])?\.jpg$/, "")); // 3 photos au plus : id.jpg, id-2.jpg, id-3.jpg
   if (!propre || (method !== "GET" && u !== frMeId())) throw Object.assign(new Error("photo"), { st: 400 }); // jamais un autre chemin du serveur ; écrire et effacer : seulement les miennes
   const c = CFG(), s = await Sync.token(); if (!s) throw Object.assign(new Error("reconnecte-toi"), { st: 401 });
   const url = `${c.url}/storage/v1/object/${method === "GET" ? "authenticated/" : ""}fr-photos/${path}`;
@@ -118,7 +118,8 @@ function frPublish(kind, ref, opt) {
   const old0 = frPost(id), old = old0 && !old0.gone ? old0 : null;
   const p = Object.assign({}, old || {}, { id, kind, section: FR_KIND[kind][1], ref: String(ref), title: b.title, summary: b.summary, payload: b.payload,
     vis: opt.vis || (old && old.vis) || frDefVis(), created: (old && old.created) || opt.created || b.created || Date.now(), del: false, gone: false });
-  if (opt.photo) { frPhSet(id, opt.photo); p.photo = { path: `${me}/${id}.jpg`, local: true }; }
+  const phs = (opt.photos || (opt.photo ? [opt.photo] : [])).filter(Boolean).slice(0, 3); // trois photos au plus (lot D du rangement)
+  if (phs.length) { frPhSet(id, phs[0]); p.photo = { path: `${me}/${id}.jpg`, local: true }; p.more = phs.slice(1).map((d, i) => { const k = `${id}-${i + 2}`; frPhSet(k, d); return { path: `${me}/${k}.jpg`, local: true, k }; }); }
   return frPostPut(p);
 }
 function frPostVis(id, vis) { const p = frPost(id); if (!p || p.gone) return; p.vis = vis === "me" ? "me" : "friends"; frPostPut(p); }
@@ -135,7 +136,8 @@ async function frSendPost(p) {
   const u = p.upd || 0;
   if (p.del || p.vis === "me") { // « Moi seul » et « Supprimer » : plus rien chez les amis (une photo sans publication visible n'est plus lisible, règle du SQL)
     if (p.srv) await frCall("fr_unpublish", { p_id: p.id });
-    if (p.del) { if (p.photo && p.photo.path) await frStorage("DELETE", p.photo.path).catch(() => {}); frPhDel(p.id); } // « Moi seul » garde la photo pour la remettre plus tard
+    if (p.del) { if (p.photo && p.photo.path) await frStorage("DELETE", p.photo.path).catch(() => {}); frPhDel(p.id);
+      for (const m of p.more || []) { if (m.path) await frStorage("DELETE", m.path).catch(() => {}); frPhDel(m.k || ""); } } // « Moi seul » garde les photos pour les remettre plus tard
     frPostMark(p.id, u, { srv: false }, !!p.del); return;
   }
   let photo = p.photo && p.photo.local ? { path: `${frMeId()}/${p.id}.jpg`, local: true } : p.photo || null; // photo pas encore partie : dans le dossier du compte d'aujourd'hui
@@ -144,12 +146,19 @@ async function frSendPost(p) {
     if (d) { const blob = await (await fetch(d)).blob(); await frStorage("POST", photo.path, blob); FR.ph[photo.path] = d; photo = { path: photo.path }; }
     else photo = null; // photo perdue avant l'envoi (app fermée trop tôt) : la séance part sans
   }
+  const more = []; // la 2e et la 3e photo : <moi>/<publication>-2.jpg et -3.jpg
+  if (photo) for (const [i, m] of (p.more || []).slice(0, 2).entries()) {
+    const k = `${p.id}-${i + 2}`, path = `${frMeId()}/${k}.jpg`;
+    if (m.local) { const d = FR.ph["L:" + k] || await frPhGet(k); if (!d) continue; await frStorage("POST", path, await (await fetch(d)).blob()); FR.ph[path] = d; }
+    more.push({ path, k });
+  }
   const net = frPay(p.kind, p.payload); if (!net) throw Object.assign(new Error("Publication illisible"), { st: 400 }); p = Object.assign({}, p, { payload: net });
   const c = frLoads() ? { summary: p.summary, payload: p.payload } : frNoLoads(p); // « Montrer mes charges » coupé : aucun kilo ne part, même pour une publication faite avant
   await frCall("fr_publish", { p: { id: p.id, section: p.section, kind: p.kind, ref: p.ref, title: frCut(p.title, 120) || "Publication", summary: frCut(c.summary, 200), payload: c.payload,
-    photo: photo ? photo.path : null, created_at: new Date(frMs(p.created) || Date.now()).toISOString() } });
+    photo: photo ? photo.path : null, photos: photo ? [photo.path].concat(more.map(m => m.path)) : null, created_at: new Date(frMs(p.created) || Date.now()).toISOString() } });
   if (p.photo && p.photo.local) frPhDel(p.id);
-  frPostMark(p.id, u, { srv: true, photo });
+  (p.more || []).forEach(m => { if (m.local && m.k) frPhDel(m.k); });
+  frPostMark(p.id, u, { srv: true, photo, more });
 }
 
 // ---------- photos en attente d'envoi : IndexedDB (localStorage, limité à ~5 Mo, garde toutes les données de l'app) ----------

@@ -151,12 +151,12 @@ async def main():
       LW, IR = "b1000000-0000-4000-8000-000000000001", "b1000000-0000-4000-8000-000000000002"
       dish = os.environ.get("DISH_PHOTO")  # une vraie photo de plat pour les captures (facultatif ; sinon un petit carré gris)
       png = open(dish, "rb").read() if dish and os.path.exists(dish) else base64.b64decode("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAAQABABAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AJ//2Q==")
-      http("POST", f"/storage/v1/object/fr-photos/{U['ines']}/{IR}.jpg", png, "ines", ctype="image/jpeg")
+      for n in ["", "-2", "-3"]: http("POST", f"/storage/v1/object/fr-photos/{U['ines']}/{IR}{n}.jpg", png, "ines", ctype="image/jpeg")  # trois photos au plus (lot D)
       wp = {"name": "Jambes", "start": int((time.time() - 7200) * 1000), "end": int((time.time() - 3600) * 1000), "dur": 60, "sets": 14, "vol": 9000, "loads": True, "streak": 2,
             "ex": [{"id": "squat", "name": "Squat", "eq": "barre", "mt": "wr", "n": 4, "best": {"w": 120, "r": 5}, "e1": 140}], "recs": [], "muscles": ["Quadriceps", "Fessiers"]}
       rpc("lucas", "fr_publish", {"p": {"id": LW, "section": "sport", "kind": "workout", "ref": "w-l1", "title": "Jambes", "summary": "1 h", "payload": wp, "photo": None, "created_at": iso(1)}})
       rpc("ines", "fr_publish", {"p": {"id": IR, "section": "food", "kind": "recipe", "ref": "r1", "title": "Bowl poulet", "summary": "2 parts",
-          "payload": {"name": "Bowl poulet", "portions": 2, "ings": [{"name": "Blanc de poulet", "g": 300, "per100": {"kcal": 110, "p": 23, "c": 0, "f": 1.5}}]}, "photo": f"{U['ines']}/{IR}.jpg", "created_at": iso(2)}})
+          "payload": {"name": "Bowl poulet", "portions": 2, "ings": [{"name": "Blanc de poulet", "g": 300, "per100": {"kcal": 110, "p": 23, "c": 0, "f": 1.5}}]}, "photo": f"{U['ines']}/{IR}.jpg", "photos": [f"{U['ines']}/{IR}{n}.jpg" for n in ["", "-2", "-3"]], "created_at": iso(2)}})
       await flush(); await pg.evaluate("render()"); await pg.wait_for_timeout(900); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
       # lot D (rangement du 31/12, maquettes 12, 17, 18) : l'onglet Amis est le fil, une grande carte par publication
       posts = await ev("[...document.querySelectorAll('.cmpost')].map(c => ({ t: c.querySelector('.cmpt').innerText, mus: c.querySelectorAll('.cmpmus ellipse.prim, .cmpmus path.prim').length, img: c.querySelectorAll('.cmpm img').length, cp: c.querySelectorAll('[data-act=frCopy]').length, clap: c.querySelectorAll('.cmclapn').length }))")
@@ -186,7 +186,13 @@ async def main():
       await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(400)
       check("toujours « ✓ Copiée » en revenant (pas de seconde copie)", await pg.locator(".cmpost:has-text('Jambes') .cmcp.on").count() == 1)
       # la publication ouverte : le détail, puis Copier en bas (recette)
+      n13 = await pg.locator(".cmpost:has-text('Bowl poulet') .cmphn").inner_text() if await pg.locator(".cmpost:has-text('Bowl poulet') .cmphn").count() else ""
       await click(".cmpost:has-text('Bowl poulet') .cmpm")
+      try: await pg.wait_for_function("document.querySelectorAll('.cmpopen .cmphs img').length === 3", timeout=5000)
+      except Exception: pass
+      check("trois photos : « 1/3 » sur la carte, les trois dans la publication ouverte", n13 == "1/3" and await pg.locator(".cmpopen .cmphs img").count() == 3, (n13, await pg.locator(".cmpopen img").count()))
+      st3 = [http("GET", f"/storage/v1/object/authenticated/fr-photos/{U['ines']}/{IR}-3.jpg", None, u, ctype="image/jpeg")[0] for u in ["alex", "zoe"]]
+      check("la 3e photo d'Inès : lisible par Alex (ami), pas par Zoé", st3[0] == 200 and st3[1] != 200, st3)
       check("toucher la photo → la publication ouverte, Copier en bas (« Dans mes recettes »)", "Blanc de poulet" in await app() and "Dans mes recettes" in await pg.locator(".cmpbtm").inner_text())
       await shot("05d-recette-ouverte.png")
       await click(".cmpbtm [data-act=frCopy]")

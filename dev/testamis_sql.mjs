@@ -435,8 +435,19 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   await r3("alex", "fr_defi_stop", `'${D3}'`); await r3("alex", "fr_defi_stop", `'${D4}'`);
   // lot D : « qui peut voir » à trois valeurs ; « tout le monde » refusé par le serveur
   const W9 = "cccccccc-0000-4000-8000-000000000009";
-  await r3("alex", "fr_publish", `'{"id":"${W9}","section":"sport","kind":"record","title":"S","vis":"all","payload":{}}'::jsonb`);
-  check("lot D : une publication arrive toujours « mes amis » (vis envoyé par l'app ignoré)", ((await L.query(`select vis from public.fr_shares where id = '${W9}'`)).rows[0] || {}).vis === "friends");
+  check("lot D : publier avec « tout le monde » ou « moi » est refusé (rien n'est changé sans le dire)", /visibilité refusée/.test((await r3("alex", "fr_publish", `'{"id":"${W9}","section":"sport","kind":"record","title":"S","vis":"all","payload":{}}'::jsonb`)).err || "")
+    && /visibilité refusée/.test((await r3("alex", "fr_publish", `'{"id":"${W9}","section":"sport","kind":"record","title":"S","vis":"me","payload":{}}'::jsonb`)).err || ""));
+  await r3("alex", "fr_publish", `'{"id":"${W9}","section":"sport","kind":"record","title":"S","vis":"friends","payload":{}}'::jsonb`);
+  check("lot D : une publication arrive « mes amis »", ((await L.query(`select vis from public.fr_shares where id = '${W9}'`)).rows[0] || {}).vis === "friends");
+  // trois photos au plus, rangées <moi>/<publication>.jpg, -2.jpg, -3.jpg
+  const ph = n => `${U.alex}/${W9}${n}.jpg`, pub = (arr, id = W9) => r3("alex", "fr_publish", `'${JSON.stringify({ id, section: "sport", kind: "record", title: "S", payload: {}, photos: arr })}'::jsonb`);
+  check("lot D : trois photos acceptées, la première sert aussi de « photo »", !(await pub([ph(""), ph("-2"), ph("-3")])).err
+    && JSON.stringify((await L.query(`select photo, photos from public.fr_shares where id = '${W9}'`)).rows[0]) === JSON.stringify({ photo: ph(""), photos: [ph(""), ph("-2"), ph("-3")] }));
+  check("lot D : une 4e photo, un doublon, un autre nom ou le dossier d'un autre sont refusés", !!(await pub([ph(""), ph("-2"), ph("-3"), ph("-4")])).err && !!(await pub([ph(""), ph("")])).err
+    && !!(await pub([ph(""), `${U.alex}/autre.jpg`])).err && !!(await pub([`${U.lucas}/${W9}.jpg`])).err && !!(await pub([ph("-2")])).err);
+  const fd = (await r3("lucas", "fr_feed", "null, 50, null")).rows.find(x => x.id === W9);
+  check("lot D : le fil donne les trois photos à un ami", fd && fd.photos && fd.photos.length === 3, fd && fd.photos);
+  check("lot D : une seule photo (ancienne app) : toujours acceptée", !(await r3("alex", "fr_publish", `'${JSON.stringify({ id: W9, section: "sport", kind: "record", title: "S", payload: {}, photo: ph("") })}'::jsonb`)).err);
   let visErr = ""; try { await L.exec(`update public.fr_shares set vis = 'all' where id = '${W9}'`); } catch (e) { visErr = String(e.message || e); }
   check("lot D : « tout le monde » refusé par la base, même par une écriture directe", /fr_shares_vis_ok/.test(visErr), visErr);
   check("lot D : ni un compte ni un visiteur ne peut changer la visibilité", !!(await as3("alex", `update public.fr_shares set vis = 'all' where id = '${W9}'`)).err || (await L.query(`select vis from public.fr_shares where id = '${W9}'`)).rows[0].vis === "friends");

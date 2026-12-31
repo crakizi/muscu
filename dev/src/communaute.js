@@ -327,9 +327,15 @@ function cmPostList() {
   return (FR.feed || []).filter(s => s.owner !== me && !s.mine && s.kind !== "record" && ((sp && ["workout", "program"].includes(s.kind)) || (fo && ["meal", "recipe", "diet"].includes(s.kind))))
     .sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0));
 }
-function cmMediaH(s) {
-  const P = s.payload || {}, img = s.photo ? frPhotoURL(s.photo) : "";
-  if (img) return `<img src="${esc(img)}" alt="">`;
+// les photos d'une publication (3 au plus) : sur la carte, la première et « 1/3 » ; ouverte, toutes, l'une après l'autre
+function cmPhotos(s) {
+  const L = (s.photos && s.photos.length ? s.photos : s.photo ? [s.photo] : []).slice(0, 3);
+  return L.map((path, i) => frPhotoURL(path, s.mine ? (i ? ((s.more || [])[i - 1] || {}).k : s.id) : null)).filter(Boolean);
+}
+function cmMediaH(s, all) {
+  const P = s.payload || {}, ph = cmPhotos(s), n = (s.photos || []).length || (s.photo ? 1 : 0);
+  if (ph.length && all && ph.length > 1) return `<span class="cmphs">${ph.map((u, i) => `<img src="${esc(u)}" alt="Photo ${i + 1} sur ${ph.length}">`).join("")}</span>`;
+  if (ph.length) return `<img src="${esc(ph[0])}" alt="">${n > 1 ? `<i class="cmphn">1/${n}</i>` : ""}`;
   const m = s.kind === "workout" ? cmMuscKeys(P.muscles) : [];
   if (m.length && typeof muscleSVG === "function") return `<span class="cmpmus">${muscleSVG(m, [], [], true)}</span>`;
   return `<span class="cmpic">${s.kind === "workout" || s.kind === "program" ? `<svg viewBox="0 0 24 24">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg>` : typeof PF_FORK !== "undefined" ? PF_FORK : "🍽"}</span>`;
@@ -357,7 +363,7 @@ function cmPostPageH(id) {
   const s = frFind(id); if (!s) { S.cmPost = null; return ""; }
   const P = s.payload || {}, L = s.kind === "recipe" ? P.ings || [] : s.kind === "meal" ? P.items || [] : [];
   const det = L.length ? `<div class="card cmings">${L.map(x => `<div class="cmingr"><span class="grow">${esc(x.name || "")}</span><b>${x.g ? `${r0(+x.g)} g` : ""}</b></div>`).join("")}</div>` : "";
-  return frHeadH(frBack("cmPostX", ""), "") + `<div class="cmpopen">${cmMediaH(s)}</div>` + (L.length ? `<h1 class="cmptitle">${esc(s.title || "")}</h1><p class="sm mut cmpsub">De ${esc(frName(FR.people[s.owner]) || frName(s))}${s.summary ? ` · ${esc(s.summary)}` : ""}</p>` : frCardH(s, { noActs: true })) + det
+  return frHeadH(frBack("cmPostX", ""), "") + `<div class="cmpopen">${cmMediaH(s, true)}</div>` + (L.length ? `<h1 class="cmptitle">${esc(s.title || "")}</h1><p class="sm mut cmpsub">De ${esc(frName(FR.people[s.owner]) || frName(s))}${s.summary ? ` · ${esc(s.summary)}` : ""}</p>` : frCardH(s, { noActs: true })) + det
     + `<div class="cmpbtm">${cmCopyBtnH(s, true)}</div>
     <button class="ghost small" style="width:100%" data-act="frComments" data-v="${s.id}">💬 Commentaires</button>`;
 }
@@ -436,6 +442,9 @@ Object.assign(ACT, {
 .cmpf{display:flex;align-items:center;gap:8px;padding:10px 12px 12px}.cmpt{font-size:17px;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:auto}
 .cmcp{min-height:44px;border-radius:22px;padding:0 16px;white-space:nowrap}.cmcp.on{background:var(--u-hero,#1f2a44);color:#fff;opacity:1}
 .cmclapn{min-height:44px;min-width:44px;border-radius:22px;padding:0 12px;background:var(--chip,rgba(0,0,0,.06));color:var(--txt);white-space:nowrap}.cmclapn.on{box-shadow:inset 0 0 0 2px var(--acc)}
+.cmpm,.cmpopen{position:relative}.cmphn{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font:600 12px/1 system-ui;font-style:normal;padding:5px 8px;border-radius:10px}
+.cmphs{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.cmphs img{flex:0 0 100%;scroll-snap-align:center}
+.fr-phrow{display:flex;gap:6px;overflow-x:auto}.fr-phrow .fr-phprev{flex:0 0 31%}
 .cmpopen{border-radius:16px;overflow:hidden;aspect-ratio:16/10;background:var(--u-hero,#1f2a44);margin:0 0 10px}
 .cmstrip{display:flex;gap:6px;overflow-x:auto;margin:0 -4px 10px;padding:0 4px 2px;scrollbar-width:none}.cmstrip::-webkit-scrollbar{display:none}
 .cmfrs{flex:none}.cmfrs .cmfrh{display:flex;flex-direction:column;align-items:center;gap:3px;width:68px;min-height:44px;padding:2px;background:none;border:0;color:var(--txt)}.cmfrs .cmfrh .xs{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
