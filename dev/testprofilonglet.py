@@ -142,9 +142,11 @@ async def main():
       if await J("S.tab") == "masalle":
         await A("document.querySelector('#app [data-act=tab][data-v=profile]').click()")
         check("‹ d'une page du Profil (Ma salle) revient au profil", await J("S.tab") == "profile" and await J("!!document.querySelector('.ppid')"))
-      for t2 in ["histw", "modif", "recup", "masalle", "douleurs", "sons", "unites", "profilnut"]:
-        if await J(f"NAV_OF['{t2}']") != "profile": check(f"{t2} allume Profil", False)
-      check("pages du Profil : Profil allumé", True)
+      # rangement du 31/12 : plus d'onglet Profil. Les pages de séance allument Séance ; les réglages, l'onglet d'où l'on vient
+      for t2 in ["histw", "modif", "recup", "masalle", "douleurs"]:
+        check(f"{t2} allume Séance", await J(f"NAV_OF['{t2}']") == "workout", await J(f"NAV_OF['{t2}']"))
+      for t2 in ["sons", "unites", "profilnut"]:
+        check(f"{t2} n'allume jamais un onglet absent de la barre", await J(f"!NAV_OF['{t2}'] || NAV_TABS.some(x => x[0] === NAV_OF['{t2}'])"), await J(f"NAV_OF['{t2}'] || ''"))
 
       # ---------- « Mon app sert à » ----------
       setm = lambda m: f"Store.set('profile', Object.assign({{}}, profile(), {{ appMode: '{m}' }})); S.tab = 'profile'; render()"
@@ -215,6 +217,7 @@ async def main():
       check("muscu seule : les repas ne comptent pas pour le mois le plus ancien", await J("pfOldestMonth() !== window.__old.slice(0, 7) || monthOf(Math.min(...workouts().filter(w => !w.live).map(w => w.start))) === window.__old.slice(0, 7)"))
       await A("Store.del('d-' + window.__old)")
       # 2. muscu seule : « Mon profil nutrition » s'ouvre depuis l'onglet Nutrition, et ‹ y ramène
+      await A("ACT.tab({ dataset: { v: 'home' } })")  # depuis le profil, le Journal ramène à l'Accueil (rangement du 31/12)
       await A("ACT.tab({ dataset: { v: 'today' } })", 400)
       check("muscu seule : accès discret au profil nutrition en bas du Journal", await J("!!document.querySelector('#app .pfpnut')"))
       await A("document.querySelector('#app .pfpnut').scrollIntoView({ block: 'center' })", 300); await shot("10-muscu-acces-allergies.png")

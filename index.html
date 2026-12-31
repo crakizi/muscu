@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qFYAKhSYjQKHSmOjH0Pp8r2/41f7kXYjcK0Yj6IXfvc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EZaubyy62CLiCBBHW7PxYTDJtJ2lKYaFFblSux7vJ9c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -1534,6 +1534,21 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 .hsr.drag{z-index:5;box-shadow:0 8px 24px rgba(20,10,15,.18);border-radius:14px}
 .hsr-i{font-size:22px;flex:none}.hsr .grow{display:flex;flex-direction:column;min-width:0}.hsr b{font-size:16px}.hsr .grow span{font-size:13px;color:var(--mut)}
 .hsr-h{width:44px;height:44px;display:grid;place-items:center;background:none;color:var(--mut);box-shadow:none;padding:0;touch-action:none;cursor:grab;flex:none}
+/* ---------- rangement, lot A (31/12) : la ligne du titre de chaque onglet, et en haut à droite cloche, roue, photo ---------- */
+.tth{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 10px;min-height:48px}
+.tth-h{margin:0;flex:1;min-width:0;white-space:nowrap}
+.tth-w{display:flex;align-items:baseline;gap:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.tth-b{background:none;box-shadow:none;border:0;padding:4px 0 8px;margin:0;min-height:44px;font:inherit;font-size:var(--tth-fs,30px);font-weight:800;letter-spacing:-.02em;color:var(--mut);opacity:1;position:relative;flex:none;width:auto;border-radius:0}
+.tth-b.on{color:var(--title,var(--txt));opacity:1}
+.tth-b.on::after{content:"";position:absolute;left:0;bottom:2px;width:34px;height:4px;border-radius:2px;background:var(--acc,currentColor)}
+.tpi-row{display:flex;align-items:center;gap:0;flex:none}
+.tpi-row>button{min-width:44px;min-height:44px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:none;box-shadow:none;border:0;color:var(--txt);border-radius:50%}
+.tpi-row>button svg{width:24px;height:24px;display:block}
+.tpi-me .tpk{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:var(--card);border:2px solid var(--acc,currentColor);box-sizing:border-box}
+.tpi-me .pfk0{display:grid;place-items:center;font-size:20px}
+.tpi-row{margin-right:-6px} /* même bord droit sur tous les onglets */
+.tth .nseg{margin:0}
+.tth-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0} /* titre lu par VoiceOver */
 
 body.svlook,#sheet:has(.pdm){--sk-page:#E9D7DE;--sk-lueur1:#FFFFFF;--sk-lueur2:#E3B9CA;--sk-texte:#241219;--sk-doux:#6F6068;--sk-accent:#722D45;--sk-bulleHaut:#FFFFFF;--sk-bulleBas:rgba(255,255,255,.6);--sk-bulleTrait:#FFFFFF;--sk-bulleReflet:rgba(255,255,255,0);--sk-bulleOmbre:rgba(90,30,52,.16);--sk-panneauHaut:#FFFFFF;--sk-panneauBas:#FFFFFF;--sk-panneauTrait:#FFFFFF;--sk-panneauOmbre:rgba(90,30,52,.13);--sk-creux:#F1E3E9;--sk-creuxTrait:rgba(255,255,255,0);--sk-creuxOmbre:rgba(90,30,52,.16);--sk-creuxTexte:#241219;--sk-creuxTexteDoux:#6F5A63;--sk-enCoursFond:#FBE9EF;--sk-enCoursTrait:#722D45;--sk-enCoursLueur:rgba(114,45,69,.18);--sk-fait:#2E7D4F;--sk-surFait:#FFFFFF;--sk-faitTexte:#1F6B41;--sk-faitFond:#DCEFE3;--sk-faitLueur:rgba(46,125,79,0);--sk-boutonHaut:#7A3049;--sk-boutonBas:#5E2237;--sk-surBouton:#FFFFFF;--sk-boutonLueur:rgba(114,45,69,.35);--sk-pastille:#E7C9D4;--sk-pastilleTexte:#4A1A2B;--sk-rondFond:#F1E3E9;--sk-rondTrait:rgba(255,255,255,0);--sk-rondTexte:#8A7680;--sk-clavierHaut:#E7D2DA;--sk-clavierBas:#E3CBD4;--sk-clavierTrait:#FFFFFF;--sk-toucheHaut:#FFFFFF;--sk-toucheBas:#FFFFFF;--sk-toucheFoncee:#F2E6EA;--sk-toucheReflet:rgba(255,255,255,0);--sk-toucheTexte:#241219;--sk-toucheOmbre:rgba(90,30,52,.22);--sk-choisiTrait:#722D45;--sk-choisiLueur:rgba(114,45,69,.18);--sk-reposHaut:#5E2237;--sk-reposBas:#3A1423;--sk-reposTrait:rgba(255,255,255,.18);--sk-reposTexte:#FFFFFF;--sk-reposPlein:rgba(255,255,255,.13);--sk-reposTouche:rgba(255,255,255,.16);--sk-reposLueur:rgba(90,30,52,.3);--sk-reposOmbre:rgba(90,30,52,.3);--sk-reposBoutonHaut:#FFFFFF;--sk-reposBoutonBas:#FFFFFF;--sk-surReposBouton:#3A1423;--sk-panneauPlein:#FFFFFF;--sk-voile:rgba(36,18,25,.38);--sk-alerte:#9A5B00;--sk-alerteFond:rgba(233,162,59,.18);--sk-info:#2F5FB3;--sk-danger:#C8372D;--sk-surDanger:#FFFFFF;--sk-record:#A0710A;--sk-surRecord:#FFFFFF;--sk-heroHaut:#5E2237;--sk-heroBas:#3A1423;--sk-heroLueur:rgba(176,72,106,.45);--sk-heroTrait:rgba(255,255,255,.5);--sk-heroTexte:#FFFFFF;--sk-heroDoux:#EBD9E0;--sk-heroBoutonHaut:#FFC3D4;--sk-heroBoutonBas:#F08FAE;--sk-surHeroBouton:#2A0A15;--sk-heroRond:rgba(255,255,255,.14);--sk-heroRondTrait:rgba(255,255,255,.12);--sk-heroRondTexte:#FFFFFF;--sk-plusFond:#E7C9D4;--sk-plusTexte:#4A1A2B;--sk-chronoLueur:rgba(255,255,255,0);--sk-feuilleHaut:#FFFFFF;--sk-feuilleBas:#F6ECF0;--sk-feuilleTrait:#FFFFFF;--sk-feuillePoignee:rgba(90,30,52,.25);--sk-feuilleLigne:#F1E3E9;--sk-feuilleChoisie:#FBE9EF;--sk-rondCarte:#FBF3F0;--sk-surRondCarte:#2A0A15;}html.dark body.svlook,html.dark #sheet:has(.pdm){--sk-page:#0D0508;--sk-lueur1:rgba(150,42,82,.85);--sk-lueur2:rgba(104,28,58,.55);--sk-texte:#FFFFFF;--sk-doux:#BDB8C2;--sk-accent:#FF9DBB;--sk-bulleHaut:rgba(255,255,255,.17);--sk-bulleBas:rgba(255,255,255,.05);--sk-bulleTrait:rgba(255,255,255,.14);--sk-bulleReflet:rgba(255,255,255,.2);--sk-bulleOmbre:rgba(0,0,0,.42);--sk-panneauHaut:rgba(255,255,255,.17);--sk-panneauBas:rgba(255,255,255,.09);--sk-panneauTrait:rgba(255,255,255,.1);--sk-panneauOmbre:rgba(0,0,0,.34);--sk-creux:rgba(0,0,0,.46);--sk-creuxTrait:rgba(255,255,255,.06);--sk-creuxOmbre:rgba(0,0,0,.55);--sk-creuxTexte:#FFFFFF;--sk-creuxTexteDoux:#CFC9D3;--sk-enCoursFond:rgba(255,157,187,.15);--sk-enCoursTrait:#FF9DBB;--sk-enCoursLueur:rgba(255,157,187,.38);--sk-fait:#34C46B;--sk-surFait:#08210F;--sk-faitTexte:#A9E9BF;--sk-faitFond:rgba(255,255,255,.08);--sk-faitLueur:rgba(52,196,107,.55);--sk-boutonHaut:#FFC3D4;--sk-boutonBas:#F08FAE;--sk-surBouton:#2A0A15;--sk-boutonLueur:rgba(255,157,187,.4);--sk-pastille:rgba(0,0,0,.34);--sk-pastilleTexte:#FF9DBB;--sk-rondFond:rgba(0,0,0,.3);--sk-rondTrait:rgba(255,255,255,.2);--sk-rondTexte:#8E8994;--sk-clavierHaut:#1B0B12;--sk-clavierBas:#160810;--sk-clavierTrait:rgba(255,255,255,.14);--sk-toucheHaut:#4F3945;--sk-toucheBas:#47313D;--sk-toucheFoncee:#2C1B23;--sk-toucheReflet:rgba(255,255,255,.10);--sk-toucheTexte:#FFFFFF;--sk-toucheOmbre:rgba(0,0,0,.45);--sk-choisiTrait:#FFFFFF;--sk-choisiLueur:rgba(255,255,255,.22);--sk-reposHaut:rgba(104,62,80,.98);--sk-reposBas:rgba(44,22,31,.99);--sk-reposTrait:rgba(255,255,255,.22);--sk-reposTexte:#FFFFFF;--sk-reposPlein:rgba(255,157,187,.26);--sk-reposTouche:rgba(255,255,255,.14);--sk-reposLueur:rgba(255,157,187,.34);--sk-reposOmbre:rgba(0,0,0,.6);--sk-reposBoutonHaut:#FFC3D4;--sk-reposBoutonBas:#F08FAE;--sk-surReposBouton:#2A0A15;--sk-panneauPlein:#2E2629;--sk-voile:rgba(0,0,0,.55);--sk-alerte:#F0B44C;--sk-alerteFond:rgba(240,180,76,.16);--sk-info:#8DB2F0;--sk-danger:#F2867C;--sk-surDanger:#1F0A08;--sk-record:#E8C15A;--sk-surRecord:#1F1400;--sk-heroHaut:#371923;--sk-heroBas:#341720;--sk-heroLueur:rgba(150,42,82,.04);--sk-heroTrait:rgba(255,255,255,.05);--sk-heroTexte:#FFFFFF;--sk-heroDoux:#F8E6EC;--sk-heroBoutonHaut:#FFC3D4;--sk-heroBoutonBas:#F08FAE;--sk-surHeroBouton:#2A0A15;--sk-heroRond:rgba(255,255,255,.14);--sk-heroRondTrait:rgba(255,255,255,.12);--sk-heroRondTexte:#FFFFFF;--sk-plusFond:#722D45;--sk-plusTexte:#FFFFFF;--sk-chronoLueur:#FF9DBB;--sk-feuilleHaut:#55313F;--sk-feuilleBas:#2A161F;--sk-feuilleTrait:rgba(255,255,255,.14);--sk-feuillePoignee:rgba(255,255,255,.38);--sk-feuilleLigne:rgba(255,255,255,.10);--sk-feuilleChoisie:rgba(255,157,187,.20);--sk-rondCarte:#FBF3F0;--sk-surRondCarte:#2A0A15;}
 /* =====================================================================
@@ -1911,13 +1926,126 @@ body:has(.pdm) .restbar .restnx{display:none!important}body.svlook:has(#restBar)
 .rgundo span{min-width:0;overflow-wrap:anywhere}.rgundo button{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;box-shadow:none;min-height:44px;padding:0 12px;flex:none;font-weight:700}
 .rgpage .ntfold{margin:0 0 12px;min-height:54px}
 
+/* ===== Profil sur une page et « Mes progrès » (lot B du rangement, 31/12/2026, profilpage.js) ===== */
+/* Le style viendra avec le design général : ici l'ordre, les tailles et les jetons du thème (clair et sombre). */
+.pppage{display:flex;flex-direction:column;gap:12px}
+.pppage .card{margin:0}
+.pphd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.pphd h1{margin:0;flex:1;min-width:0;font-size:24px;line-height:1.2;overflow-wrap:normal;hyphens:none}
+.pphd .amback{min-width:44px;min-height:44px}
+.ppedit{min-height:44px;border-radius:22px;padding:0 18px;background:transparent;color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--line)}
+.ppid{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-28px;text-align:center}
+.ppav{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--chip);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--accent)}
+.ppav .pfk{width:86px;height:auto}
+.ppname{font-size:28px;line-height:1.3;max-width:100%;white-space:nowrap;overflow:hidden;margin-top:8px}
+.ppat{font-size:15px}
+.ppcells{display:flex;padding:14px 4px}
+.ppcell{border-radius:0;box-shadow:none;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:0;border-left:1px solid var(--line);color:var(--txt);padding:4px 6px;min-height:56px;cursor:pointer;font:inherit}
+.ppcell:first-child{border-left:0}
+.ppcell b{font-size:20px;max-width:100%;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:28px}
+.ppcell b .rgb{width:30px;height:auto}
+.ppcell span{font-size:13px;color:var(--mut)}
+.ppbig{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.ppbig b{font-size:30px;line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden}
+.ppwbars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:14px 0 10px;border-bottom:1px solid var(--line)}
+.ppwb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.ppwb i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--chart-3,var(--chip))}
+.ppwb i.on{background:var(--u-deep,var(--accent))}
+.ppwb span{line-height:1;padding-bottom:4px}
+.ppchips{display:flex;gap:8px;flex-wrap:wrap}
+.ppchips button{flex:1 1 auto;min-height:44px;border-radius:22px;border:0;background:var(--chip);color:var(--txt);font-weight:600;padding:0 14px;cursor:pointer;font:inherit;font-weight:600}
+.ppchips button.on{background:var(--u-deep,var(--accent));color:var(--u-on,var(--on-action,#fff))}
+html.dark .ppchips button.on{background:var(--u-accent,var(--accent));color:#fff}
+.pptab h2{margin:0}
+.ppper{position:relative;color:var(--mut);font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.ppper select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.pptr{border-radius:0;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) 52px 52px 52px;align-items:center;gap:6px;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--txt);text-align:right;font:inherit;padding:0;cursor:pointer}
+.pptr .ppn{text-align:left;font-weight:700;overflow-wrap:normal;padding:6px 0;overflow:hidden}
+.pptrh{min-height:32px;cursor:default;border-top:0}
+.ppgap{color:var(--fn-up,#1f7a6f);font-weight:700;font-size:14px;margin-left:6px;white-space:nowrap}
+.ppgap.dn{color:var(--fn-down,var(--mut))}
+.pptr .ppgap{margin-left:0}
+.ppall{width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:700}
+.pph2{margin:8px 4px 0;font-size:20px}
+.ppinfos{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding-top:4px;padding-bottom:4px}
+.ppinfo{border-radius:0;box-shadow:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--txt);padding:12px 0;min-height:60px;font:inherit;cursor:pointer;min-width:0}
+.ppinfo span{font-size:14px}
+.ppinfo b,.ppinfo span{max-width:100%;overflow:hidden}.ppinfo b{font-size:16px;overflow-wrap:normal}
+.ppinfos .ppinfo:nth-last-child(-n+2){border-bottom:0}
+.ppmode{margin-top:0}
+/* Mes progrès */
+.pptabs{display:flex;gap:16px;align-items:flex-end;overflow:hidden}
+.pptabs button{background:transparent;border:0;padding:0 0 8px;font:inherit;font-size:30px;font-weight:800;color:var(--mut);position:relative;min-height:44px;white-space:nowrap;cursor:pointer;flex:none}
+.pptabs button.on{color:var(--title,var(--txt));opacity:1}
+.pptabs button.on::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:4px;border-radius:2px;background:var(--title,var(--txt))}
+.pptitle{margin:0}
+.pprec{color:inherit;display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;font:inherit;cursor:pointer;min-height:56px}
+.pptwo{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.pprec .pptwo .xs{opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppq{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:0 14px;min-height:52px;border:1px solid var(--line)}
+.ppq input{flex:1;border:0;background:transparent;font:inherit;font-size:17px;color:var(--txt);min-width:0;padding:12px 0}
+.ppq input:focus{outline:none}
+.ppq svg{width:22px;height:22px;flex:none;color:var(--mut)}
+.ppsort button{flex:0 1 auto}
+.ppxrow,.ppdet{display:flex;align-items:center;gap:10px;width:100%;border:0;text-align:left;font:inherit;color:var(--txt);cursor:pointer;min-height:76px}
+div.ppdet{cursor:default}
+.ppxrow + .ppxrow{margin-top:-2px}
+.ppn{font-weight:700;overflow-wrap:normal;max-width:100%;overflow:hidden}
+.ppv{display:flex;align-items:baseline;flex-wrap:wrap}
+.ppv b{font-size:26px;line-height:1.15}
+.ppspark,.ppbars{width:110px;height:40px;flex:none}
+.ppspark.big{width:100%;height:140px;margin:10px 0}
+.ppline{fill:none;stroke:var(--pp-curve);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ppfill{fill:var(--pp-curve);opacity:.14}
+.ppbars rect{fill:var(--chart-3,var(--chip))}.ppbars rect.on{fill:var(--pp-curve)}
+.ppchev{flex:none;font-size:20px}
+.ppmore{width:100%;min-height:44px}
+.ppempty{margin:8px 4px}
+.ppnoted{margin:-4px 4px 0}
+.ppmonth{text-align:center;margin-bottom:6px}
+.ppsem h2{margin:0}
+.ppweek{border-top:0;margin-top:8px;padding-top:4px;cursor:default}
+/* un exercice, plus de détails */
+.pplast .ppsets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ppsets span{flex:1 1 30%;min-height:52px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-weight:700;font-size:18px;padding:0 6px;white-space:nowrap}
+.ppsets span.on{background:var(--u-deep,var(--accent));color:var(--u-on,var(--on-action,#fff))}
+html.dark .ppsets span.on{background:var(--u-accent,var(--accent));color:#fff}
+.ppcurve .ppbig b{font-size:40px}
+.pplinks{padding-top:4px;padding-bottom:4px}
+.pplink{border-radius:0;box-shadow:none;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--txt);font:inherit;font-size:17px;text-align:left;cursor:pointer;padding:0}
+.pplink:last-child{border-bottom:0}
+.pplink b{flex:1}
+.pplink svg{width:22px;height:22px;color:var(--mut);flex:none}
+.ppsub{margin:-8px 4px 0}
+.ppreps h2,.ppradar h2{margin:0 0 6px}
+.pprep{min-height:44px;border-top:1px solid var(--line)}
+.ppradar svg{width:100%;max-width:300px;display:block;margin:6px auto 0}
+.pprg{fill:none;stroke:var(--line);stroke-width:1}
+.pprs{fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:2}
+.ppradar text{font-size:10px;fill:var(--mut)}
+@media (max-width:340px){.pptabs{gap:10px}.pptabs button{font-size:24px}.pptr{grid-template-columns:minmax(0,1fr) 44px 44px 44px}.ppspark,.ppbars{width:80px}.ppv b{font-size:22px}}
+.ppback{justify-content:flex-start}.ppback .amback{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--mut);padding-left:0}.ppback .amback span{font-size:17px}
+/* courbes à la couleur de la muscu (maquettes 6 à 8) ; claires sur la carte foncée, où l'écart se lisait mal */
+.pppage{--pp-curve:var(--mus-accent,var(--accent))}
+html.dark .pppage{--pp-curve:var(--mus-accent-dk,var(--accent))}
+html[data-ds][data-ds-style=c] .pppage .ds-hero{--pp-curve:var(--u-pastel);--fn-up:#9BE3C8;--fn-down:var(--mut)}
+html[data-ds][data-ds-style=c] .pppage .ds-hero .ppfill{opacity:.25}
+/* relecture du 31/12 : la roue à côté de « Modifier », « À compléter », « Force estimée » */
+.pphd.gear + .ppid{margin-top:0} /* deux boutons à droite : la photo passe dessous */
+.pphr{display:flex;align-items:center;gap:8px}
+.ppinfo .ppmiss{font-size:13px;font-weight:700;color:var(--fn-warn,var(--txt))}
+.ppcurve .ppest{display:block;margin-top:2px}
+.ppsets span{min-width:max-content} /* « 80 × 6+3+2 » : jamais coupé */
+/* sur la carte foncée, la meilleure série ressort en clair (elle avait la couleur du fond) */
+html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(--u-pastel);color:var(--u-hero)}
+
 #app{padding-top:calc(12px + env(safe-area-inset-top))}</style>
 <script src="vendor/chart.umd.min.js"></script><script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script>
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798694040";
-const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "0b00a63739", "de": "e7969a7a6c", "en-GB.contenu": "784d4a71a5", "en-GB": "36031f44b6", "en.contenu": "9369466031", "en": "1ac3d5b72f", "es-MX.contenu": "8dbf547827", "es-MX": "118b773e6c", "es.contenu": "9a00d5dcf6", "es": "6293771f8e", "it.contenu": "ff7ee7adc3", "it": "12d0456dd1", "pt.contenu": "1a47716940", "pt": "8e50fbaf56"};
+const BUILD_VERSION = "1798699262";
+const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "0b00a63739", "de": "e8840fd18f", "en-GB.contenu": "784d4a71a5", "en-GB": "36031f44b6", "en.contenu": "9369466031", "en": "e4a537a856", "es-MX.contenu": "8dbf547827", "es-MX": "118b773e6c", "es.contenu": "9a00d5dcf6", "es": "3096537959", "it.contenu": "ff7ee7adc3", "it": "6bb33140b2", "pt.contenu": "1a47716940", "pt": "e609bbbd62"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -11422,8 +11550,9 @@ function nutSegHTML(cur) {
 }
 (function () {
   const vT = viewTodayN, vK = viewKitchen, r0_ = render;
-  viewTodayN = function () { return nutSegHTML("today") + vT.apply(this, arguments); };
-  viewKitchen = function () { return nutSegHTML("fridge") + vK.apply(this, arguments); };
+  const top = (h, cur) => { const sb = statusBanner(); return sb && h.startsWith(sb) ? sb + nutSegHTML(cur) + h.slice(sb.length) : nutSegHTML(cur) + h; }; // le bandeau d'état reste au-dessus, comme sur les autres onglets
+  viewTodayN = function () { return top(vT.apply(this, arguments), "today"); };
+  viewKitchen = function () { return top(vK.apply(this, arguments), "fridge"); };
   // un repas ajouté à un autre jour depuis l'Accueil emprunte S.day (homeDayAdd) : dès qu'on quitte l'Accueil, tout repart sur aujourd'hui
   render = function () { if (S.homeAddDay && S.tab !== "home") { if (S.day === S.homeAddDay) S.day = todayKey(); S.homeAddDay = null; } if (S.tab === "today" || S.tab === "fridge") nutSideSave(S.tab); czRedirige(); if (!["fridge", "recettes", "recette"].includes(S.tab)) S.czUrgent = false; return r0_.apply(this, arguments); };
 })();
@@ -12043,7 +12172,7 @@ function homeHTML() {
   const date = new Date().toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
   const sea = mu ? homeSeaHTML(H.sea, H.miss) : ""; // « c'est fait ! » (finseance.js) et les exercices gardés (pendant.js) ont déjà leur Kettle : pas un deuxième
   const K = /class="cfk"/.test(sea) ? null : homeKettle(H, M), kOn = !!K || !!homeHelloHTML(M); // Kettle à l'écran : on ouvre le coach en le touchant, plus d'icône en haut
-  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ICONS.coach && !kOn ? ib("coach", "Coach") : ""}${homeBellHTML(M)}</div></div>
+  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ICONS.coach && !kOn ? ib("coach", "Coach") : ""}${typeof topIconsHTML === "function" ? topIconsHTML() : homeBellHTML(M)}</div></div>
     ${homeWeekHTML(H.week, M)}${homeHelloHTML(M)}${nu ? homeKettleHTML(K, "nut") + homeNutHTML(H) : ""}${mu ? homeKettleHTML(K, "sea") + sea : ""}${homeShortcutsHTML(M)}${homeStatsHTML(H.sea, M)}${homeFinFrHTML(nu ? H.fin : null, H.amis[0])}${homeForYouHTML(M)}${homeWkHTML(H.wnum, M)}${mu ? homeRecsHTML(H.recs) : ""}`;
 }
 // « Passer » : un petit message « Annuler » pendant 5 s, un seul à la fois
@@ -12162,10 +12291,9 @@ function exploreBodyHTML() {
     + `<button class="xfav" data-act="rcAll"><span class="grow"><b>⭐ Mes favoris et mes recettes</b><span>${n ? (n === 1 ? "1 recette" : `${n} recettes`) : "Crée ta première recette"}</span></span><span aria-hidden="true">›</span></button>`;
 }
 function viewExplore() {
-  return `${statusBanner()}<h1>Explorer</h1>
+  return `${statusBanner()}${typeof tabHeadHTML === "function" ? tabHeadHTML("Explorer") : "<h1>Explorer</h1>"}
     <div class="xsearch"><input id="xq" type="search" placeholder="Programmes, diètes, recettes…" value="${esc(S.xq || "")}" autocomplete="off" enterkeyhint="search"></div>
-    <div id="xres">${exploreBodyHTML()}</div>
-    <button class="xamis" data-act="tab" data-v="amis">👥 Amis ›</button>`;
+    <div id="xres">${exploreBodyHTML()}</div>`; // plus de lien « Amis » (rangement lot A, 31/12) : l'onglet Communauté arrive quand Amis est ouvert
 }
 document.addEventListener("input", e => { if (e.target && e.target.id === "xq") { S.xq = e.target.value; const r = document.getElementById("xres"); if (r) r.innerHTML = exploreBodyHTML(); } });
 
@@ -20524,7 +20652,7 @@ function pfGoodNews(now = new Date()) {
     const liveIds = new Set(workouts().filter(w => w.live).map(w => w._id)); // la séance en cours ne compte pas avant « Terminer »
     const ids = [...new Set(wk.flatMap(w => (w.ex || []).map(e => e.id)))].filter(id => mtOf(id) === "wr");
     ids.forEach(id => {
-      const top = (ss, f) => ss.filter(f).reduce((b, s) => (!b || +s.w > +b.w || (+s.w === +b.w && +s.r > +b.r) ? s : b), null);
+      const top = (ss, f) => ss.filter(f).map(s => (typeof mRecView === "function" ? mRecView(s) : s)).filter(s => s && +s.w > 0 && +s.r > 0).reduce((b, s) => (!b || +s.w > +b.w || (+s.w === +b.w && +s.r > +b.r) ? s : b), null);
       const h = exerciseHistory(id).filter(x => !liveIds.has(x.wid)), cur = top(h.filter(x => x.date >= lun).flatMap(x => x.sets), s => +s.w > 0 && +s.r > 0 && !s.wu);
       const old = top(h.filter(x => x.date < lun).flatMap(x => x.sets), s => +s.w > 0 && +s.r > 0 && !s.wu);
       if (cur && old && +cur.w > +old.w) { const d = Math.round((cur.w - old.w) * 100) / 100; if (!best || d > best.d) best = { kind: "gain", id, d, w: +cur.w, r: +cur.r }; }
@@ -20646,9 +20774,11 @@ Object.assign(ACT, {
   ACT.openHist = function (el) { const pf = S.tab === "profile"; const r = o.apply(this, arguments); if (pf && S.hw && S.tab === "histw") { S.hw.from = "profile"; } return r; }; })();
 // le mois se referme dès qu'on quitte Profil (sauf vers une séance ouverte depuis lui, sa modification ou son partage) : l'app iPhone change S.tab sans tabResolve
 (function () { const r0 = render; render = function () { if (S.pfSub && !["profile", "histw", "modif", "partage"].includes(S.tab)) S.pfSub = null; return r0.apply(this, arguments); }; })();
+// l'écran suivait le doigt : il se remet en place (comme les pages du frigo, frigovue.js) ; sinon la page restait décalée
+const pfSnap = () => { const a = $("#app"); a.style.transition = "transform .2s ease-out"; a.style.transform = ""; };
 // geste retour (glisser vers la droite) dans une sous-page de Moi : comme « ‹ », pas l'onglet Explorer (même règle que Progrès)
 if (typeof swipeGo === "function") (function () { const sg = swipeGo;
-  swipeGo = function (dir) { if (dir < 0 && S.tab === "profile" && S.pfSub) { (S.pfSub === "rangs" ? ACT.rgBack : ACT.pfBack)(); return; } return sg.apply(this, arguments); }; })();
+  swipeGo = function (dir) { if (dir < 0 && S.tab === "profile" && S.pfSub) { pfSnap(); (S.pfSub === "rangs" ? ACT.rgBack : ACT.pfBack)(); return; } return sg.apply(this, arguments); }; })();
 // « Muscu » seule : la carte Nutrition n'est plus dans Moi, alors « Mon profil nutrition » (régime, allergies) s'ouvre depuis
 // l'onglet Nutrition, en bas du Journal et de la Cuisine (accès discret), et son « ‹ » y ramène
 const pfPnutHTML = () => `<button class="ghost small pfpnut" data-act="pfPnut">Mon profil nutrition : régime, allergies ›</button>`;
@@ -20760,6 +20890,402 @@ function rgFallback(img) {
   el.innerHTML = `<b>${secret ? "?" : esc(R[1])}</b>`; img.replaceWith(el); if (typeof i18nTree === "function") try { i18nTree(el); } catch (e) {}
 }
 if (typeof document !== "undefined") document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.classList.contains("rgb")) rgFallback(t); }, true);
+
+// ===================== PROFIL SUR UNE PAGE ET « MES PROGRÈS » (lot B du rangement, 31/12/2026) =====================
+// Cahier privé « rangement, profil, progrès et communauté » (31/12), maquettes 4 à 8 et 13. Remplace Profil › Moi et Profil › Progrès.
+// Clés d'écran inchangées : S.tab "profile" (le profil) et "progress" (Mes progrès) ; tous les anciens liens arrivent au même endroit.
+// Contrat avec le lot A (barre du bas, haut des onglets) : openProfil() et openProgres(section), section = force, corps ou seances ;
+// le « ‹ » revient à l'onglet d'où l'on vient. Rien n'est écrit dans le stockage : les écrans relisent les mêmes données.
+// Chaque page est une liste de blocs (PP_PROFIL, PP_FORCE…) : pour déplacer ou retirer un bloc, on change une ligne.
+// Un bloc sans données renvoie "" : pas de carte vide.
+
+// ---------- ouvrir et revenir ----------
+const PP_SECS = [["force", "Force"], ["corps", "Corps"], ["seances", "Séances"]];
+const ppSecsOn = () => (pfMode() === "nutri" ? PP_SECS.filter(s => s[0] === "corps") : PP_SECS);
+// anciennes clés de Progrès : « exos » devient « force »
+const ppSec = () => { const s = S.progTab === "exos" ? "force" : S.progTab, L = ppSecsOn(); return L.some(x => x[0] === s) ? s : L[0][0]; };
+const PP_SELF = ["profile", "progress"];
+// d'où l'on vient, retenu au moment du dessin (donc pour tous les liens, même ceux qui changent S.tab sans ACT.tab) : seulement un vrai
+// onglet, ou le profil pour Mes progrès. Au retour d'une sous-page (douleurs, salle, réglages, une séance…), l'origine déjà connue reste ;
+// arrivé sur un vrai onglet, on repart de zéro. Relecture du 31/12 : sinon « ‹ » rouvrait la sous-page, en boucle.
+const ppReal = k => ["home", "today", "fridge", "workout", "explore"].includes(k) || (!!k && !PP_SELF.includes(k) && NAV_TABS.some(t => t[0] === k));
+let PP_LAST = S.tab;
+function ppOrig() {
+  const k = S.tab, p = PP_LAST, nav = S.ppNav; PP_LAST = k; S.ppNav = false; if (k === p) return;
+  if (ppReal(k)) { S.ppTab = k; S.pfOrig = S.pgOrig = null; }
+  else if (k === "profile") S.pfOrig = nav ? "home" : ppReal(p) ? p : S.pfOrig || S.ppTab || "home";
+  else if (k === "progress") S.pgOrig = nav ? "profile" : ppReal(p) || p === "profile" ? p : S.pgOrig || (S.pfOrig ? "profile" : S.ppTab || "profile");
+}
+function openProfil() { S.pfSub = null; S.sheet = null; S.tab = "profile"; render(); window.scrollTo(0, 0); }
+function openProgres(section) { if (section) S.progTab = section; S.progSub = null; S.sheet = null; S.tab = "progress"; render(); window.scrollTo(0, 0); }
+// le bouton Profil de la barre du bas n'est pas un lien depuis un onglet : « ‹ » y mène à l'Accueil
+(function () { const tR = tabResolve; tabResolve = function (el) { const v = tR.apply(this, arguments); S.ppNav = PP_SELF.includes(v) && !!(el && el.closest && el.closest("#nav")); return v; }; })();
+// la barre allume l'onglet d'où l'on vient (quand on est venu d'un onglet)
+// tant que la barre du bas a encore un bouton Profil (avant le lot A), c'est lui qui s'allume ; sans ce bouton, l'onglet d'où l'on vient
+(function () { if (typeof NAV_OF !== "object" || !NAV_OF) return; const inBar = () => typeof NAV_TABS === "object" && NAV_TABS.some(t => t[0] === "profile");
+  const lit = o => (inBar() ? "profile" : o && o !== "profile" ? NAV_OF[o] || o : "profile");
+  Object.defineProperty(NAV_OF, "profile", { enumerable: true, configurable: true, get: () => (S.pfOrig ? lit(S.pfOrig) : "profile") });
+  Object.defineProperty(NAV_OF, "progress", { enumerable: true, configurable: true, get: () => (S.pgOrig && S.pgOrig !== "profile" ? lit(S.pgOrig) : NAV_OF.profile) }); })();
+
+// ---------- les données : un seul passage sur les séances terminées ----------
+// par exercice, ses séances de la plus ancienne à la plus récente : la série la plus lourde (poids × reps), la meilleure note
+// (setScore, comme les records), le volume ; recalculé une fois par affichage (rapide avec 300 exercices et des années de séances)
+let PP_C = null, PP_U = null;
+(function () { const r0 = render; render = function () { PP_C = PP_U = null; ppOrig(); return r0.apply(this, arguments); }; })();
+function ppData() {
+  if (PP_C) return PP_C;
+  const bw = bwNow(), ex = {}, ws = pgDone().slice().sort((a, b) => a.start - b.start);
+  ws.forEach(w => (w.ex || []).forEach(e => {
+    const ss = statSets(e); if (!ss.length) return;
+    const x = ex[e.id] || (ex[e.id] = { id: e.id, mt: mtOf(e.id), ss: [] }), mt = x.mt;
+    let top = null, best = null, sc = -Infinity, vol = 0;
+    // comme les records (mRecView, measure.js) : négatives et partielles ne comptent pas, « 6+3+2 » = sa plus longue mini-série ; le volume garde tout
+    ss.forEach(s => { vol += (+s.w || 0) * (+s.r || 0); const y = mRecView(s); if (!y) return;
+      const v = setScore(s, mt, bw); if (v > sc || (v === sc && pgMoreReps(y, mRecView(best)))) { sc = v; best = s; }
+      if (+y.w > 0 && +y.r > 0 && (!top || +y.w > +top.w || (+y.w === +top.w && +y.r > +mRecView(top).r))) top = s; });
+    if (top) x.kg = mt === "wr";
+    const last = x.ss[x.ss.length - 1];
+    if (last && last.wid === w._id) { last.sets.push(...ss); if (best && (sc > last.sc || (sc === last.sc && pgMoreReps(mRecView(best), mRecView(last.best))))) { last.sc = sc; last.best = best; } if (top && (!last.top || +top.w > +last.top.w)) last.top = top; last.vol += vol; last.n += ss.length; }
+    else x.ss.push({ date: w.start, wid: w._id, sets: ss.slice(), top, best, sc, vol, n: ss.length });
+  }));
+  return (PP_C = { ex, ws });
+}
+const PP_PER = [["1m", "1 mois", 30], ["3m", "3 mois", 91], ["1a", "1 an", 365]];
+const ppPer = k => PP_PER.find(x => x[0] === k) || PP_PER[1];
+const ppKg = x => !!x.kg; // un exercice à charge (poids × reps avec des kilos)
+const ppEst = x => x.mt === "lest" || x.mt === "assist"; // lesté, assisté : force estimée avec le poids du corps (setScore), toujours écrit
+// valeur d'une séance : la charge la plus lourde (poids × reps), sinon la meilleure note (reps, temps, distance, force estimée) ;
+// null = rien à comparer (séance sans charge, seulement des partielles…), jamais 0
+function ppV(x, s) {
+  if (ppKg(x)) return s.top ? +s.top.w : null; if (!s.best) return null;
+  return (x.mt === "wr" ? mN(mRecView(s.best).r) : ppEst(x) ? mR1(s.sc) : s.sc) || null;
+}
+// l'unité des charges, lue une seule fois par affichage (la relire pour chaque ligne prenait la moitié du temps de la recherche)
+const ppU = () => PP_U || (PP_U = uW()), ppKgN = kg => (ppU() === "lb" ? +uWVal(kg) : +kg || 0);
+// écart entre deux valeurs, comme elles sont affichées (en livres : la différence des deux nombres montrés)
+const ppDiff = (x, a, b) => Math.round((ppKg(x) || ppEst(x) ? ppKgN(b) - ppKgN(a) : b - a) * 100) / 100;
+// sur la période : la dernière valeur (cur), le départ (old : la dernière séance d'avant la période, sinon la première dedans), le meilleur (best) ;
+// d = meilleur moins départ (va avec « best »), dj = dernière moins départ (tableau du profil), pct = d en %, pour comparer kilos, reps, temps et km
+function ppStat(x, perKey, now = Date.now()) {
+  const since = now - ppPer(perKey)[2] * 864e5, ss = x.ss.map(s => ({ date: s.date, sc: ppV(x, s) })).filter(p => p.sc != null), last = ss[ss.length - 1];
+  if (!last) return { cur: null, old: null, best: null, d: null, dj: null, pct: null, pts: [] };
+  const inP = ss.filter(p => p.date >= since), before = ss.filter(p => p.date < since).pop(), start = before || inP[0], cur = last.sc;
+  const old = start !== last ? start.sc : null, best = inP.length ? Math.max(...inP.map(p => p.sc)) : cur, d = old == null ? null : ppDiff(x, old, best);
+  return { cur, old, best, d, dj: old == null ? null : ppDiff(x, old, cur), pct: d == null ? null : (best - old) / old * 100, pts: (before ? [before] : []).concat(inP) };
+}
+// textes : « 65 kg », « 12 reps », « 1:15 », « 2,5 km » ; écarts « +5 kg », « +3 reps », « +45 s »
+const ppW = kg => `${fmtKg(ppKgN(kg))} ${ppU()}`;
+const ppTxt = (x, v) => (v == null ? "—" : ppKg(x) || ppEst(x) ? ppW(v) : scoreUnit(v, x.mt === "wr" ? "r" : x.mt));
+const ppGap = (x, d, unit = true) => { if (!d) return ""; const a = Math.abs(d); return (d > 0 ? "+" : "−") + (ppKg(x) || ppEst(x) ? fmtKg(a) + (unit ? ` ${ppU()}` : "") : scoreUnit(a, x.mt === "wr" ? "r" : x.mt)); };
+const ppVolTxt = v => mVolU(Math.round(v), hcBig); // kilos soulevés : « 12 340 kg »
+const ppGapTag = (g, dn) => (g ? `<span class="ppgap${dn ? " dn" : ""}">${g}</span>` : "");
+const ppGapHTML = (x, d, unit) => ppGapTag(ppGap(x, d, unit), d < 0);
+const ppEstHTML = x => (ppEst(x) ? `<span class="xs mut ppest">Force estimée</span>` : "");
+// « 2 h 05 » ; la durée d'une séance importée sans heure de fin ne compte pas
+const ppDur = w => (w.imp && !(w.end > w.start) ? 0 : w.end ? sxDurMs(w, w.end) : 0);
+
+// ---------- petits dessins (SVG : rien à charger, le glisser reste possible) ----------
+function ppSpark(pts, W = 110, H = 40) {
+  if (!pts || pts.length < 2) return `<svg class="ppspark" viewBox="0 0 ${W} ${H}" aria-hidden="true"></svg>`;
+  const P = 3, lo = Math.min(...pts.map(p => p.sc)), hi = Math.max(...pts.map(p => p.sc)), n = pts.length, ix = new Map(pts.map((p, i) => [p, i]));
+  const x = p => P + ix.get(p) / (n - 1) * (W - 2 * P), y = p => (hi > lo ? H - P - (p.sc - lo) / (hi - lo) * (H - 2 * P) : H / 2);
+  const d = pts.map((p, i) => `${i ? "L" : "M"}${x(p).toFixed(1)} ${y(p).toFixed(1)}`).join(" ");
+  return `<svg class="ppspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${x(pts[pts.length - 1]).toFixed(1)} ${H} L${x(pts[0]).toFixed(1)} ${H} Z" class="ppfill"/><path d="${d}" class="ppline"/></svg>`;
+}
+function ppBars(vals, hiLast = true, W = 110, H = 40) {
+  const n = vals.length, M = Math.max(...vals, 1), bw = (W - (n - 1) * 4) / n;
+  return `<svg class="ppbars" viewBox="0 0 ${W} ${H}" aria-hidden="true">${vals.map((v, i) => { const h = Math.max(2, v / M * (H - 2));
+    return `<rect x="${(i * (bw + 4)).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" class="${hiLast && i === n - 1 ? "on" : ""}"/>`; }).join("")}</svg>`;
+}
+
+// ===================== LE PROFIL [4, 5] =====================
+// la roue des Réglages est ici tant que les icônes du haut (topIconsHTML, lot A) ne sont pas là
+function ppHeadHTML() {
+  const me = typeof frMe === "function" && frMe(), name = (me && me.pseudo) || "Mon profil", handle = me && me.handle ? `@${me.handle}` : "";
+  const gear = typeof topIconsHTML === "function" || typeof pfGearHTML !== "function" ? "" : pfGearHTML();
+  return `<div class="pphd${gear ? " gear" : ""}"><button class="ghost amback" data-act="ppBackProfil" aria-label="Retour">‹</button><span class="pphr"><button class="small ppedit" data-act="rgTo" data-v="infos">Modifier</button>${gear}</span></div>
+    <div class="ppid"><span class="ppav">${pfKettle()}</span><div class="b ppname ppfit">${esc(name)}</div>${handle ? `<div class="mut ppat">${esc(handle)}</div>` : ""}</div>`;
+}
+// trois cases : rang (blason en ombre tant que le rang n'est pas calculé ; rangs cachés : pas de case), poids, objectif
+function ppCellsHTML() {
+  const p = profile(), tr = typeof weightTrendAt === "function" ? weightTrendAt().trend : null, lw = tr != null ? tr : latestWeight();
+  const goal = (RG_GOALS.find(x => x[0] === p.goal) || ["", "—"])[1];
+  const c = (act, v, big, l, aria) => `<button class="ppcell" data-act="${act}"${v ? ` data-v="${v}"` : ""} aria-label="${esc(aria)}"><b class="ppfit">${big}</b><span>${l}</span></button>`;
+  const rank = typeof rangsHidden === "function" && !rangsHidden() && typeof rgBlason === "function" ? c("rgOpen", "", rgBlason("bois", "shade"), "rang", "Mon rang") : "";
+  return `<div class="card ppcells">${rank}${c("quickWeight", "", lw ? esc(uBk(r1(lw))) : "—", "poids", "Mon poids")}${c("rgTo", "objectif", esc(goal), "objectif", "Objectif")}</div>`;
+}
+// la semaine en barres (8 semaines) : Temps, Séances, Kilos ; nutrition seule : jours notés
+const PP_BAR = [["temps", "Temps"], ["seances", "Séances"], ["kilos", "Kilos"]];
+function ppWeeksData(n = 8) {
+  const mon = weekKey(new Date()), wks = [...Array(n)].map((_, i) => addDays(mon, (i - n + 1) * 7));
+  const of = k => wks.findIndex((m, i) => k >= m && (i === n - 1 || k < wks[i + 1]));
+  const out = wks.map(m => ({ m, temps: 0, seances: 0, kilos: 0, jours: 0 }));
+  ppData().ws.forEach(w => { const i = of(dateKey(new Date(w.start))); if (i < 0) return; const o = out[i]; o.seances++; o.temps += ppDur(w);
+    (w.ex || []).forEach(e => { if (mtOf(e.id) === "wr") workSets(e).forEach(s => { o.kilos += (+s.w || 0) * (+s.r || 0); }); }); });
+  if (pfMode() !== "muscu") out.forEach(o => { for (let d = 0; d < 7; d++) { const k = addDays(o.m, d); if (k <= todayKey() && ((day(k) || {}).entries || []).length) o.jours++; } });
+  return out;
+}
+function ppWeekBarsHTML() {
+  const W = ppWeeksData(), nut = pfMode() === "nutri", k = nut ? "jours" : PP_BAR.some(x => x[0] === S.ppBar) ? S.ppBar : "temps";
+  if (!W.some(o => (nut ? o.jours : o.seances))) return ""; // rien de fait en 8 semaines : pas de carte
+  const cur = W[W.length - 1][k], big = k === "temps" ? fmtDurH(cur) : k === "kilos" ? ppVolTxt(cur) : k === "seances" ? pgPlural(cur, "séance") : `${cur} jour${cur > 1 ? "s" : ""} noté${cur > 1 ? "s" : ""}`;
+  const M = Math.max(...W.map(o => o[k]), 1);
+  const bars = W.map((o, i) => `<div class="ppwb"><i style="height:${Math.max(3, o[k] / M * 100).toFixed(1)}%" class="${i === W.length - 1 ? "on" : ""}"></i><span class="xs mut">${parseKey(o.m).getDate()}</span></div>`).join("");
+  return `<div class="card ppweeks"><div class="ppbig"><b class="ppfit">${big}</b> <span class="mut">cette semaine</span></div><div class="ppwbars" role="img" aria-label="8 dernières semaines">${bars}</div>
+    ${nut ? "" : `<div class="ppchips" role="radiogroup" aria-label="Montrer">${PP_BAR.map(([v, l]) => `<button role="radio" aria-checked="${v === k}" class="${v === k ? "on" : ""}" data-act="ppBar" data-v="${v}">${l}</button>`).join("")}</div>`}</div>`;
+}
+// « Mes exercices » : avant, aujourd'hui, écart, sur la période choisie (les 3 exercices à charge les plus faits sur la période)
+function ppMesExosHTML() {
+  if (pfMode() === "nutri") return "";
+  const per = ppPer(S.ppPer), since = Date.now() - per[2] * 864e5;
+  const L = Object.values(ppData().ex).filter(ppKg).map(x => ({ x, n: x.ss.filter(s => s.date >= since).length })).filter(o => o.n).sort((a, b) => b.n - a.n || b.x.ss[b.x.ss.length - 1].date - a.x.ss[a.x.ss.length - 1].date).slice(0, 3);
+  if (!L.length) return "";
+  const rows = L.map(({ x }) => { const st = ppStat(x, per[0]);
+    return `<button class="pptr" data-act="ppEx" data-v="${esc(x.id)}" aria-label="${esc(getEx(x.id).name)}"><span class="ppn ppfit">${esc(getEx(x.id).name)}</span><span class="mut">${st.old == null ? "—" : fmtKg(uWVal(st.old))}</span><b>${fmtKg(uWVal(st.cur))}</b><span>${ppGapHTML(x, st.dj, false)}</span></button>`; }).join("");
+  return `<div class="card pptab"><div class="row between"><h2>Mes exercices</h2><label class="ppper">${per[1]} ▾<select data-ppper="1" aria-label="Période">${PP_PER.map(([k, l]) => `<option value="${k}" ${k === per[0] ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+    <div class="pptr pptrh xs mut"><span></span><span>Avant</span><span>Auj.</span><span></span></div>${rows}</div>`;
+}
+const ppAllBtnHTML = () => `<button class="ppall" data-act="ppProgres">Tous mes progrès</button>`;
+// « Mes informations » : des cases qu'on touche pour les changer ; chaque case ouvre la même page qu'avant
+function ppInfosHTML() {
+  const p = profile(), m = pfMode(), cells = [], c = (l, v, act, av, o, miss) => cells.push(`<button class="ppinfo" data-act="${act}"${av != null ? ` data-v="${esc(av)}"` : ""}${o ? ` data-o="${o}"` : ""}><span class="mut ppfit">${l}</span><b class="ppfit">${esc(v)}</b>${miss ? `<span class="ppmiss ppfit">À compléter</span>` : ""}</button>`);
+  c("Âge", p.age ? `${p.age} ans` : "À remplir", "rgTo", "infos", "age");
+  c("Taille", p.height ? `${rgNum(p.height)} cm` : "À remplir", "rgTo", "infos", "taille");
+  if (m !== "nutri") {
+    c("Entraînement", ((typeof iaNiv === "function" && iaNiv()) || [])[0] || "À remplir", "rgTo", "entrainement");
+    const h = lieuHabituel(); c("Salle", lieuNom(h, 2), "msOpen");
+  }
+  if (m !== "muscu" && typeof pnState === "function") {
+    const s = pnState(), P = PN(), lab = (l, id) => (l.find(x => x[0] === id) || [, id])[1];
+    c("Régime", s.diet === "tout" ? "Aucun" : pnLab(lab(P.diets, s.diet)), "tab", "profilnut", "", s.missing.length > 0); // il manque l'âge, la taille, le poids ou le sexe : la page dit quoi
+    c("Allergies", s.allergies.length ? s.allergies.map(id => pnLab(lab(s.lists.allergens, id))).join(", ") : "Aucune", "tab", "profilnut");
+  }
+  if (m !== "nutri") { const n = pains().length; c("Douleurs", n ? `${n} en cours` : "Aucune", "tab", "douleurs"); }
+  const nB = typeof bilans === "function" ? bilans().length : 0; c("Bilans", nB ? pgPlural(nB, "bilan") : "Aucun", "blOpen", "");
+  c("Check-ins", "Voir", "checkinHist");
+  const mode = { h: "Mon appli", r: [{ id: "mode", ic: "list", l: "Je m'en sers pour", v: { nutri: "Nutrition", both: "Les deux", muscu: "Muscu" }[m], seg: true, opts: [["nutri", "Nutrition"], ["both", "Les deux"], ["muscu", "Muscu"]], cur: m, setMode: true }], f: "Ça change ce que tu vois sur l'Accueil et dans le Profil. Tes données sont gardées." };
+  return `<h2 class="pph2">Mes informations</h2><div class="card ppinfos">${cells.join("")}</div>
+    <div class="rgpage ppmode">${rgSecHTML(mode).replace(/data-act="rglPick" data-id="mode"/g, 'data-act="setAppMode"')}</div>`;
+}
+const PP_PROFIL = [ppHeadHTML, ppCellsHTML, () => pfNewsHTML(), ppWeekBarsHTML, ppMesExosHTML, ppAllBtnHTML, ppInfosHTML, () => (typeof proRowHTML === "function" ? proRowHTML() : "")];
+const ppProfilHTML = () => `${statusBanner()}<div class="pppage">${PP_PROFIL.map(f => f()).join("")}</div>`;
+
+// ===================== MES PROGRÈS [6, 13] =====================
+function ppProgHeadHTML() {
+  const L = ppSecsOn(), cur = ppSec();
+  return `<div class="pphd ppback"><button class="ghost amback" data-act="ppBackProg" aria-label="Retour">‹ <span>Mes progrès</span></button></div>
+    ${L.length > 1 ? `<div class="pptabs" role="tablist">${L.map(([k, l]) => `<button role="tab" aria-selected="${k === cur}" class="${k === cur ? "on" : ""}" data-act="ppSec" data-v="${k}">${l}</button>`).join("")}</div>` : `<h1 class="pptitle">Corps</h1>`}`;
+}
+// ---------- Force ----------
+// une ligne = le meilleur de la période et son écart avec le départ, les mêmes chiffres que la page de l'exercice ;
+// « Mes meilleurs » compare en pourcentage (kilos, reps, temps et km ne se comparent pas autrement)
+const PP_SORT = [["recents", "Récents"], ["faits", "Les plus faits"], ["meilleurs", "Mes meilleurs"]];
+const PP_PAGE = 40; // lignes montrées d'abord ; « Voir plus » ajoute la suite (300 exercices restent rapides)
+function ppRecRowHTML() {
+  const rr = recentRecords(3); if (!pgDone().length) return "";
+  return `<button class="card ppcard pgrec pprec" data-act="pgSub" data-v="records"><span class="pptwo"><b>🏆 Mes records</b><span class="xs">${rr.length ? esc(rr.map(r => getEx(r.exId).name).join(" · ")) : "Bats une de tes séries pour le voir ici."}</span></span><span aria-hidden="true">›</span></button>`;
+}
+function ppForceList() {
+  const D = ppData(), all = Object.values(D.ex), q = (S.ppQ || "").trim(), sort = PP_SORT.some(x => x[0] === S.ppSort) ? S.ppSort : "recents", per = ppPer(S.ppPer)[0];
+  let L;
+  if (q) { // la même recherche que l'ajout d'un exercice (fautes, synonymes, autres langues) ; un exercice perso inconnu de la liste : par son nom
+    const { items, stats } = exAddData(), ids = new Set(all.map(x => x.id)), mine = items.filter(x => ids.has(x.id)), known = new Set(mine.map(x => x.id));
+    const extra = all.filter(x => !known.has(x.id)).map(x => ({ id: x.id, name: getEx(x.id).name, prim: [], en: [], syn: [] }));
+    L = exSearch(mine.concat(extra), { q, tab: "all" }, stats).map(x => D.ex[x.id]).filter(Boolean);
+  } else if (sort === "faits") L = all.slice().sort((a, b) => b.ss.length - a.ss.length || b.ss[b.ss.length - 1].date - a.ss[a.ss.length - 1].date);
+  else if (sort === "meilleurs") { const d = new Map(all.map(x => [x.id, ppStat(x, per).pct])); L = all.slice().sort((a, b) => (d.get(b.id) ?? -Infinity) - (d.get(a.id) ?? -Infinity) || b.ss[b.ss.length - 1].date - a.ss[a.ss.length - 1].date); }
+  else L = all.slice().sort((a, b) => b.ss[b.ss.length - 1].date - a.ss[a.ss.length - 1].date);
+  return L;
+}
+function ppForceRowHTML(x) {
+  const st = ppStat(x, ppPer(S.ppPer)[0]), n = getEx(x.id).name;
+  return `<button class="card ppxrow" data-act="ppEx" data-v="${esc(x.id)}" aria-label="${esc(n)}"><span class="pptwo"><span class="ppn ppfit">${esc(n)}</span><span class="ppv"><b>${esc(ppTxt(x, st.best))}</b>${ppGapHTML(x, st.d)}</span>${ppEstHTML(x)}</span>${ppSpark(st.pts)}<span class="mut ppchev" aria-hidden="true">›</span></button>`;
+}
+function ppForceListHTML() {
+  const L = ppForceList(), n = S.ppMore || PP_PAGE;
+  if (!L.length) return S.ppQ ? `<p class="mut sm ppempty">Aucun exercice trouvé pour « ${esc(S.ppQ)} ».</p>` : "";
+  return L.slice(0, n).map(ppForceRowHTML).join("") + (L.length > n ? `<button class="ghost ppmore" data-act="ppMore">Voir plus (${L.length - n})</button>` : "");
+}
+function ppForceHTML() {
+  if (!Object.keys(ppData().ex).length) return `<div class="card pgrec"><p class="sm" style="margin:0">Tes exercices apparaîtront ici après ta première séance.</p></div>`; // carte foncée, comme « Records récents » vide avant
+  const sort = PP_SORT.some(x => x[0] === S.ppSort) ? S.ppSort : "recents";
+  return `${ppRecRowHTML()}<label class="ppq">${rgIc("search")}<input type="search" data-input="ppQ" placeholder="Chercher un exercice" value="${esc(S.ppQ || "")}" autocomplete="off" aria-label="Chercher un exercice"></label>
+    <div class="ppchips ppsort" role="radiogroup" aria-label="Ranger">${PP_SORT.map(([v, l]) => `<button role="radio" aria-checked="${v === sort}" class="${v === sort ? "on" : ""}" data-act="ppSort" data-v="${v}">${l}</button>`).join("")}</div>
+    <div id="ppList">${ppForceListHTML()}</div>`;
+}
+const PP_FORCE = [ppForceHTML];
+// ---------- Corps ----------
+function ppMusclesHTML() { // la carte « Cette semaine » d'avant (corps en couleur), même écran « Détail »
+  if (pfMode() === "nutri" || !pgDone().length) return "";
+  const wk = pgWeekSummary();
+  return `<div class="card pgcard pgweek"><div class="pghead"><h2>Muscles travaillés</h2><span class="mut sm">· ${pgPlural(wk.n, "séance")} · ${pgPlural(wk.sets, "série")}</span>${pgPctHTML(wk.pct)}</div>
+    <div class="pgbody"><div class="pgfig" data-act="pgSub" data-v="semaine">${bodyThumbHTML({ colors: pgVolColors(wk.level) })}</div><div class="pgside">${pgLegendHTML()}<button class="ghost hlink pglink" data-act="pgSub" data-v="semaine">Séries par muscle ›</button></div></div></div>`;
+}
+function ppNotedHTML() { // les chiffres « jours notés » et « d'affilée » de l'en-tête du profil d'avant
+  if (pfMode() === "muscu") return ""; const n = Store.ids("d-").filter(k => (Store.get(k)?.entries || []).length).length; if (!n) return "";
+  return `<p class="xs mut ppnoted">${n} jour${n > 1 ? "s" : ""} noté${n > 1 ? "s" : ""} · 🔥 ${streakDays()} d'affilée</p>`;
+}
+const PP_CORPS = [() => bilanCardHTML(), () => `<div class="card"><h2>Poids</h2>${typeof weightLineHTML === "function" ? weightLineHTML() : ""}<canvas id="chW" height="180"></canvas><p class="xs mut">Points = pesées · ligne = tendance lissée (moins sensible à l'eau et au sel).</p></div>`,
+  () => `<div class="card"><h2>Calories (14 derniers jours)</h2><canvas id="chK" height="180"></canvas></div>`, ppNotedHTML, ppRepasHTML, ppMusclesHTML, () => photosCardHTML()];
+// ---------- Séances ----------
+function ppSemaineHTML(meals = false) { // la semaine du profil d'avant : 7 jours, aujourd'hui entouré ; meals = les jours avec des repas notés (Corps)
+  const wk = pfWeek().map(d => (meals ? Object.assign(d, { done: !d.future && ppHasMeals(d.k) }) : d)), n = wk.filter(d => d.done).length;
+  return `<div class="card ppsem"><div class="row between"><h2>Cette semaine</h2><span class="mut sm">${meals ? `${n} jour${n > 1 ? "s" : ""} noté${n > 1 ? "s" : ""}` : pgPlural(n, "séance")}</span></div><div class="pfweek ppweek">${wk.map((d, i) => `<span class="pfd${d.done ? " on" : ""}${d.today ? " today" : ""}" aria-label="${fmtDay(d.k)}${d.done ? (meals ? ", repas notés" : ", séance faite") : ""}"><i>${PF_DAYS[i]}</i></span>`).join("")}</div></div>`;
+}
+const ppHasMeals = k => ((day(k) || {}).entries || []).length > 0;
+// la semaine et le calendrier des repas notés, dans Corps, quand la page Séances ne les montre pas : nutrition seule, ou aucune séance terminée
+function ppRepasHTML() { const m = pfMode(); if (m === "muscu" || (m === "both" && pgDone().length) || !Store.ids("d-").some(k => ppHasMeals(k.slice(2)))) return ""; return ppSemaineHTML(true) + ppCalHTML(true); }
+function ppCalHTML(meals = false) { // le calendrier du mois (séances, repas notés, cercle doré pour un record) ; le jour touché s'ouvre dessous
+  if (!meals && !pgDone().length) return "";
+  if (S.calDay) { S.pfMonth = S.calDay.slice(0, 7); S.pfDay = S.calDay; S.calDay = null; } // lien de l'Accueil (une journée à plusieurs séances)
+  return pfMoisHTML().replace(/^[\s\S]*?<div class="row pfmh">[\s\S]*?<\/h1><\/div>/, "").replace('<div class="pfcal">', `<div class="pfcal"><div class="b ppmonth">${capFr(monthLabel(S.pfMonth))}</div>`);
+}
+function ppListeHTML() { const n = pgDone().length; return (n ? `<h2 class="pph2">${pgPlural(n, "séance")} en tout</h2>` : "") + sessionsListHTML(); }
+const PP_SEANCES = [() => ppSemaineHTML(), () => (typeof mfWaitHTML === "function" ? mfWaitHTML() : ""), () => (typeof pastBtnHTML === "function" ? pastBtnHTML() : ""), () => (typeof albumRowHTML === "function" ? albumRowHTML() : ""), () => ppCalHTML(), ppListeHTML];
+const PP_OF = { force: PP_FORCE, corps: PP_CORPS, seances: PP_SEANCES };
+function ppProgresHTML() { const sec = ppSec(); S.progTab = sec; return `${statusBanner()}<div class="pppage ppprog">${ppProgHeadHTML()}${PP_OF[sec].map(f => f()).join("")}</div>`; }
+
+// ===================== UN EXERCICE [7] =====================
+const ppSubHead = (t, act = "ppUp") => `<div class="pphd pghd"><button class="ghost amback" data-act="${act}" aria-label="Retour">‹</button><h1>${esc(t)}</h1></div>`;
+const ppDayTxt = t => { const d = new Date(t); return `${JOURS[d.getDay()]} ${hcDay(t, Date.now())}`; }; // « mar. 2 déc. », l'année si ce n'est pas celle-ci
+function ppLastHTML(x) {
+  const s = x.ss[x.ss.length - 1], ws = s.sets.filter(y => !y.wu), sets = ws.length ? ws : s.sets, bi = sets.indexOf(s.top || s.best);
+  const one = y => (x.mt === "wr" ? (+y.w > 0 ? `${fmtKg(uWVal(y.w))} × ${mRepsTxt(y)}` : mRepsS(y)) : fmtShort(y, x.mt));
+  return `<div class="card pplast"><div class="xs mut b">La dernière fois, ${ppDayTxt(s.date)}</div><div class="ppsets">${sets.map((y, i) => `<span class="${i === bi ? "on" : ""}">${esc(one(y))}</span>`).join("")}</div></div>`;
+}
+function ppCurveHTML(x) {
+  const per = ppPer(S.ppExPer), st = ppStat(x, per[0]);
+  return `<div class="card ppcurve"><div class="ppbig"><b class="ppfit">${esc(ppTxt(x, st.best))}</b> ${ppGapHTML(x, st.d)}</div>${ppEstHTML(x)}${st.pts.length > 1 ? ppSpark(st.pts, 320, 120).replace('class="ppspark"', 'class="ppspark big"') : `<p class="xs mut">Une seule séance : la courbe viendra avec la suivante.</p>`}
+    <div class="ppchips" role="radiogroup" aria-label="Période">${PP_PER.map(([k, l]) => `<button role="radio" aria-checked="${k === per[0]}" class="${k === per[0] ? "on" : ""}" data-act="ppExPer" data-v="${k}">${l}</button>`).join("")}</div></div>`;
+}
+const ppExRecs = id => recordLog(pgDone()).ev.filter(e => e.exId === id).sort(pgEvSort);
+function ppLinksHTML(x) {
+  const n = ppExRecs(x.id).length, row = (ic, l, v, act) => `<button class="pplink" data-act="${act}" data-v="${esc(x.id)}">${rgIc(ic)}<b>${l}</b><span class="mut">${v} ›</span></button>`;
+  return `<div class="card pplinks">${n ? row("cup", "Mes records", n, "ppRecs") : ""}${row("cal", "Toutes les séances", x.ss.length, "ppSheet")}${row("chart", "Plus de détails", "", "ppPlus")}</div>`;
+}
+const PP_EX = [ppLastHTML, ppCurveHTML, ppLinksHTML];
+function ppExHTML() { const x = ppData().ex[S.ppExId]; if (!x) { S.progSub = null; return ppProgresHTML(); } return `${statusBanner()}<div class="pppage">${ppSubHead(getEx(x.id).name, "ppExBack")}${PP_EX.map(f => f(x)).join("")}</div>`; }
+function ppRecsHTML() {
+  const id = S.ppExId, L = ppExRecs(id);
+  return `${statusBanner()}<div class="pppage">${ppSubHead(`Mes records`)}<p class="sm mut ppsub">${esc(getEx(id).name)}</p><div class="card pgcard pgrecs">${L.map(e => `<div class="pgrow"><span class="pgtwo"><span class="pgn">${esc(e.label)}</span><span class="pgkind xs">${pgDay(e.date)}</span></span><span class="pgval">${esc(pgRecVal(e.set, e.mt))}</span></div>`).join("") || `<p class="mut sm">Pas encore de record.</p>`}</div></div>`;
+}
+
+// ===================== PLUS DE DÉTAILS [8] =====================
+// maximum estimé (toujours écrit « estimé », jamais mélangé aux vrais records), kilos soulevés, séries par semaine, meilleure charge par
+// nombre de reps, équilibre du corps en radar
+function ppWeekly(x, n = 7) {
+  const mon = weekKey(new Date()), wks = [...Array(n)].map((_, i) => addDays(mon, (i - n + 1) * 7)), out = wks.map(() => ({ vol: 0, sets: 0 }));
+  x.ss.forEach(s => { const k = dateKey(new Date(s.date)); for (let i = n - 1; i >= 0; i--) if (k >= wks[i]) { if (i < n - 1 || k <= todayKey()) { out[i].vol += s.vol; out[i].sets += s.n; } break; } });
+  return out;
+}
+function ppMaxHTML(x) {
+  if (!ppKg(x)) return ""; const per = ppPer(S.ppExPer), since = Date.now() - per[2] * 864e5;
+  const pts = x.ss.map(s => ({ date: s.date, sc: Math.max(...s.sets.map(e1rm)) })).filter(p => p.sc > 0), inP = pts.filter(p => p.date >= since), before = pts.filter(p => p.date < since).pop();
+  if (!pts.length) return ""; const L = (before ? [before] : []).concat(inP), cur = pts[pts.length - 1].sc, d = L.length > 1 ? ppDiff(x, Math.round(L[0].sc), Math.round(cur)) : null;
+  return `<button class="card ppdet" data-act="ppCourbe" data-v="${esc(x.id)}"><span class="pptwo"><b>Maximum estimé</b><span class="ppv"><b>${ppW(Math.round(cur))}</b>${ppGapHTML(x, d)}</span></span>${ppSpark(L)}<span class="mut ppchev" aria-hidden="true">›</span></button>`;
+}
+function ppVolHTML(x) {
+  if (!ppKg(x)) return ""; const W = ppWeekly(x), cur = W[W.length - 1].vol, prev = W[W.length - 2].vol; if (!W.some(w => w.vol)) return "";
+  const d = prev ? cur - prev : 0, g = Math.round(d) ? (d > 0 ? "+" : "−") + ppVolTxt(Math.abs(d)) : "";
+  return `<div class="card ppdet"><span class="pptwo"><b>Kilos soulevés</b><span class="ppv"><b class="ppfit">${ppVolTxt(cur)}</b>${ppGapTag(g, d < 0)}</span><span class="xs mut">cette semaine</span></span>${ppBars(W.map(w => w.vol))}</div>`;
+}
+function ppSetsHTML(x) {
+  const W = ppWeekly(x); if (!W.some(w => w.sets)) return "";
+  return `<div class="card ppdet"><span class="pptwo"><b>Séries par semaine</b><span class="ppv"><b>${W[W.length - 1].sets}</b></span><span class="xs mut">cette semaine</span></span>${ppBars(W.map(w => w.sets))}</div>`;
+}
+function ppRepsHTML(x) {
+  // même calcul que l'Historique de la fiche (hcRepBest, exhist.js) : la charge la plus lourde pour N reps OU PLUS
+  const rs = hcRepBest(x.ss.slice().reverse(), x.mt); if (!rs.length) return "";
+  return `<div class="card ppreps"><h2>Par nombre de reps</h2><p class="xs mut" style="margin:0 0 6px">La plus lourde pour ce nombre de reps ou plus.</p>${rs.map(r => `<div class="row between pprep"><span>${mReps(r.n)}</span><b>${r.val}</b></div>`).join("")}</div>`;
+}
+// équilibre du corps : séries des 4 dernières semaines, en 6 grandes parties (toutes séances, pas seulement cet exercice)
+const PP_RADAR = [["Pecs", ["Pectoraux"]], ["Dos", ["Dos", "Trapèzes"]], ["Épaules", ["Épaules", "Coiffe des rotateurs"]], ["Bras", ["Biceps", "Triceps", "Avant-bras"]], ["Jambes", ["Quadriceps", "Ischios", "Fessiers", "Mollets", "Adducteurs"]], ["Abdos", ["Abdos", "Lombaires"]]];
+const PP_ZONE = Object.fromEntries(PP_RADAR.flatMap(([z, gs]) => gs.map(g => [g, z])));
+// séries par zone, même règle que pgBigVol (principal = 1 série, secondaire = ½) : une série compte une seule fois par zone, même si
+// l'exercice y travaille plusieurs muscles
+function ppZones(ws) {
+  const v = Object.fromEntries(PP_RADAR.map(([z]) => [z, 0])), of = L => new Set(L.map(m => PP_ZONE[PG_BIG_OF[MUSCLES[m]?.[1]]]).filter(Boolean));
+  ws.forEach(w => (w.ex || []).forEach(e => { const n = statSets(e).length, x = getEx(e.id); if (!n || noMuscleLoad(x)) return;
+    const prim = of(x.prim); prim.forEach(z => { v[z] += n; }); of(x.sec).forEach(z => { if (!prim.has(z)) v[z] += n / 2; }); }));
+  return v;
+}
+function ppRadarHTML() {
+  const ws = pgDone().filter(w => w.start >= Date.now() - 28 * 864e5); if (!ws.length) return "";
+  const Z = ppZones(ws), v = PP_RADAR.map(([z]) => Z[z]), M = Math.max(...v, 1), R = 70, C = 100, n = v.length;
+  const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
+  const ring = f => PP_RADAR.map((_, i) => pt(i, R * f).map(z => z.toFixed(1)).join(",")).join(" ");
+  const shape = v.map((x, i) => pt(i, R * Math.max(0.04, x / M)).map(z => z.toFixed(1)).join(",")).join(" ");
+  const labs = PP_RADAR.map(([l], i) => { const [x, y] = pt(i, R + 16); return `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle">${l}</text>`; }).join("");
+  return `<div class="card ppradar"><h2>Équilibre du corps</h2><p class="xs mut" style="margin:0">Séries des 4 dernières semaines</p>
+    <svg viewBox="-14 -6 228 212" role="img" aria-label="${esc(PP_RADAR.map(([l], i) => `${l} ${mNum(r1(v[i]))}`).join(", "))}"><polygon points="${ring(1)}" class="pprg"/><polygon points="${ring(0.5)}" class="pprg"/><polygon points="${shape}" class="pprs"/>${labs}</svg></div>`;
+}
+const PP_PLUS = [ppMaxHTML, ppVolHTML, ppSetsHTML, ppRepsHTML, () => ppRadarHTML()];
+function ppPlusHTML() { const x = ppData().ex[S.ppExId]; if (!x) { S.progSub = null; return ppProgresHTML(); } return `${statusBanner()}<div class="pppage">${ppSubHead("Plus de détails")}<p class="sm mut ppsub">${esc(getEx(x.id).name)}</p>${PP_PLUS.map(f => f(x)).join("")}</div>`; }
+// la courbe d'avant (« Progression par exercice » : 1RM estimé + charge max, Chart.js) pour cet exercice
+function ppCourbeHTML() {
+  S.progEx = S.ppExId; const mt = mtOf(S.progEx);
+  return `${statusBanner()}<div class="pppage">${ppSubHead("Maximum estimé")}<p class="sm mut ppsub">${esc(getEx(S.progEx).name)}</p><div class="card"><canvas id="chE" height="200"></canvas><p class="xs mut">${mt !== "wr" ? `${curveLabel(mt)} : ta meilleure série de chaque séance.` : "Maximum estimé (formule d'Epley) de ta meilleure série + charge max de chaque séance."}</p></div></div>`;
+}
+const PP_SUBS = { ex: ppExHTML, exrec: ppRecsHTML, explus: ppPlusHTML, excourbe: ppCourbeHTML };
+const PP_UP = { exrec: "ex", explus: "ex", excourbe: "explus" };
+
+// ---------- les vues ----------
+(function () {
+  const vP = viewProfile, vG = viewProgress;
+  viewProfile = function () { if (S.tab !== "profile" || (S.pfSub && PF_SUBS[S.pfSub])) return vP.apply(this, arguments); return ppProfilHTML(); };
+  viewProgress = function () {
+    if (S.tab !== "progress") return vG.apply(this, arguments);
+    if (S.progSub && PP_SUBS[S.progSub]) return PP_SUBS[S.progSub]();
+    if (S.progSub) { const h = vG.apply(this, arguments); return h; } // Records, Détail de la semaine, Mes exercices d'avant : inchangés (‹ revient à Mes progrès)
+    return ppProgresHTML();
+  };
+})();
+// la recherche garde le clavier ouvert : tant qu'elle a le focus, render() attend (isEditing) ; on la quitte avant de changer d'écran
+const ppBlur = () => { const a = document.activeElement; if (a && a.dataset && a.dataset.input === "ppQ") a.blur(); };
+const ppGoEx = (id, sub = "ex") => { S.ppExId = id; S.progSub = sub; render(); window.scrollTo(0, 0); };
+Object.assign(ACT, {
+  ppBackProfil: () => { const o = S.pfOrig || "home"; S.pfSub = null; ACT.tab({ dataset: { v: o } }); },
+  ppBackProg: () => { ppBlur(); const o = S.pgOrig || "profile"; S.pgOrig = null; S.progSub = null;
+    if (o === "profile") { S.tab = "profile"; render(); window.scrollTo(0, 0); } else ACT.tab({ dataset: { v: o } }); },
+  ppProgres: () => openProgres(pfMode() === "nutri" ? "corps" : "force"),
+  ppSec: el => { ppBlur(); S.progTab = el.dataset.v; S.progSub = null; S.ppQ = ""; S.ppMore = 0; render(); window.scrollTo(0, 0); },
+  ppBar: el => { S.ppBar = el.dataset.v; render(); },
+  ppSort: el => { ppBlur(); S.ppSort = el.dataset.v; S.ppMore = 0; render(); },
+  ppMore: () => { ppBlur(); S.ppMore = (S.ppMore || PP_PAGE) + PP_PAGE; render(); },
+  // toucher un exercice : depuis Mes progrès (liste, records…) le « ‹ » y revient ; depuis un autre écran (profil, Accueil), il revient à cet écran
+  ppEx: el => { const id = el.dataset.v; ppBlur(); if (S.sheet) closeSheet();
+    if (S.tab !== "progress") { S.ppExFrom = { tab: S.tab }; S.tab = "progress"; } else S.ppExFrom = { sub: S.progSub || null };
+    ppGoEx(id); },
+  ppExBack: () => { const f = S.ppExFrom || {}; S.ppExFrom = null; S.progSub = f.sub && f.sub !== "ex" && !PP_SUBS[f.sub] ? f.sub : null;
+    if (f.tab) { S.tab = f.tab; render(); window.scrollTo(0, 0); return; } render(); window.scrollTo(0, 0); },
+  ppUp: () => { S.progSub = PP_UP[S.progSub] || null; render(); window.scrollTo(0, 0); },
+  ppExPer: el => { S.ppExPer = el.dataset.v; render(); },
+  ppRecs: el => ppGoEx(el.dataset.v, "exrec"),
+  ppPlus: el => ppGoEx(el.dataset.v, "explus"),
+  ppCourbe: el => ppGoEx(el.dataset.v, "excourbe"),
+  ppSheet: el => { const id = el.dataset.v; S.bodyEx = id; const f = exMuscleSheet(id); S.exTab = "hist"; openSheet(f); } // la feuille de l'exercice, onglet Historique
+});
+// toucher un exercice (records, liste d'avant…) ouvre la page « Un exercice »
+ACT.pgEx = el => ACT.ppEx(el);
+// période de « Mes exercices » (liste native par-dessus le texte gris)
+document.addEventListener("change", ev => { const el = ev.target; if (el && el.dataset && el.dataset.ppper) { S.ppPer = el.value; el.blur(); render(); } });
+// la recherche ne redessine que la liste (le clavier reste ouvert)
+document.addEventListener("input", ev => { const el = ev.target; if (!el || !el.dataset || el.dataset.input !== "ppQ") return; S.ppQ = el.value; S.ppMore = 0; const b = document.getElementById("ppList"); if (b) { b.innerHTML = ppForceListHTML(); if (typeof i18nTree === "function") try { i18nTree(b); } catch (e) {} } });
+// geste retour (glisser vers la droite) : comme « ‹ »
+if (typeof swipeGo === "function") (function () { const sg = swipeGo;
+  swipeGo = function (dir) { if (dir < 0 && S.tab === "progress" && S.progSub && PP_SUBS[S.progSub]) { pfSnap(); (S.progSub === "ex" ? ACT.ppExBack : ACT.ppUp)(); return; } return sg.apply(this, arguments); }; })();
+// un mot trop long rapetisse, il n'est jamais coupé (après la traduction)
+function ppFit(root = document) {
+  root.querySelectorAll(".pptabs").forEach(t => { const bs = [...t.children]; bs.forEach(b => { b.style.fontSize = ""; }); let f = parseFloat(getComputedStyle(bs[0] || t).fontSize), i = 0;
+    while (t.scrollWidth > t.clientWidth + 1 && f > 14 && i++ < 30) { f -= 1; bs.forEach(b => { b.style.fontSize = f + "px"; }); } });
+  root.querySelectorAll(".ppfit").forEach(el => { el.style.fontSize = ""; let f = parseFloat(getComputedStyle(el).fontSize), i = 0; while (el.scrollWidth > el.clientWidth + 1 && f > 11 && i++ < 30) { f -= 1; el.style.fontSize = f + "px"; } }); }
+(function () { const r0 = render; render = function () { const out = r0.apply(this, arguments); if (S.tab === "profile" || S.tab === "progress") requestAnimationFrame(() => ppFit()); return out; }; })();
+if (typeof window !== "undefined") window.addEventListener("resize", () => { if (S.tab === "profile" || S.tab === "progress") ppFit(); });
+// la carte foncée du profil : la bonne nouvelle de la semaine (comme avant), sinon les trois cases
+if (typeof dsAfter === "function") (function () { const d0 = dsAfter; dsAfter = function () { const r = d0.apply(this, arguments);
+  const n = S.tab === "profile" && !S.pfSub && document.querySelector("#app .pfnews");
+  if (n && !n.classList.contains("ds-hero")) { document.querySelectorAll("#app .ds-hero").forEach(e => e.classList.remove("ds-hero")); n.classList.add("ds-now", "ds-hero"); void n.offsetHeight; n.classList.remove("ds-now"); }
+  return r; }; })();
 
 // ===================== PENDANT LA SÉANCE (lot 4 du cahier « la séance et les réglages », 30/12/2026) =====================
 // « C'est pris ? » (faire plus tard, haltères, autre exercice), « Juste aujourd'hui », le petit carnet, « La prochaine fois »,
@@ -21185,5 +21711,119 @@ const PDX = {
   document.addEventListener("pointerup", end); document.addEventListener("pointercancel", () => { if (d) d.dx = 0; end(); });
   document.addEventListener("click", ev => { if (window._pdNoClick && performance.now() - window._pdNoClick < 300 && ev.target.closest && ev.target.closest(".svexh")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 })();
+
+// ===================== LE NOUVEAU RANGEMENT, LOT A (31/12/2026, cahier privé « rangement, profil, progrès et communauté ») =====================
+// Barre du bas : Accueil · Nutrition · Séance · Communauté · Explorer, Séance au milieu, Explorer tout à droite ; plus de Profil.
+// Communauté seulement quand Amis est ouvert (amisOn) : avant, quatre onglets. Nutrition seule ou sport seul : l'onglet de l'autre
+// partie n'est pas là (navTabsHTML, accueil.js). Les boutons gardent leur data-v (pastilles posées par d'autres domaines).
+// En haut à droite de chaque onglet, toujours dans cet ordre et à la même place : la cloche (seulement si elle a quelque chose à
+// montrer), la roue (page Réglages), la photo (le profil ; sans photo, Kettle). Dessin petit, zone à toucher de 44 points.
+// Les titres à deux mots (Journal · Cuisine, Séance · Progrès) remplacent la rangée grise : le mot ouvert est gros avec un trait.
+// Contrat avec le lot B (profilpage.js, Amis) : openProfil() et openProgres(section) ; le « ‹ » revient à l'onglet d'où l'on vient.
+// Chargé en dernier (après pendant.js). Aucune donnée écrite : seulement l'affichage et la navigation.
+
+// ---------- la barre du bas ----------
+ICONS.amis = '<circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M15.5 5.2a3 3 0 1 1 0 5.8M17.5 14.8c2 .6 3.2 2.3 3.5 5.2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>';
+function raTabs() {
+  const L = [["home", "Accueil"], ["nutrition", "Nutrition"], ["workout", "Séance"]];
+  if (typeof amisOn === "function" && amisOn()) L.push(["amis", "Communauté"]);
+  L.push(["explore", "Explorer"]); return L;
+}
+function raSetTabs() {
+  const L = raTabs(); NAV_TABS.splice(0, NAV_TABS.length, ...L);
+  const M = typeof appMode === "function" ? appMode() : "both", off = M === "nutri" ? "workout" : M === "muscu" ? "nutrition" : "";
+  if (typeof SWIPE_TABS !== "undefined") SWIPE_TABS.splice(0, SWIPE_TABS.length, ...L.filter(([k]) => k !== off).flatMap(([k]) => k === "nutrition" ? ["today", "fridge"] : [k]));
+}
+raSetTabs();
+(function () { const r0 = render; render = function () { raSetTabs(); return r0.apply(this, arguments); }; })();
+// onglet allumé : les pages qui vivaient sous Profil allument leur partie ; les réglages, l'onglet d'où l'on vient
+const raLit = o => (o && NAV_OF[o] && NAV_OF[o] !== o ? NAV_OF[o] : o) || "";
+Object.assign(NAV_OF, { histw: "workout", modif: "workout", recup: "workout", rmuscu: "workout", douleurs: "workout", masalle: "workout", progs: "workout",
+  profilnut: "nutrition", coach: "home" });
+// la page Amis : l'onglet Communauté s'il est dans la barre, sinon Explorer (d'où on l'ouvre)
+["amis", "friends"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, get: () => (typeof amisOn === "function" && amisOn() ? "amis" : "explore") }));
+Object.defineProperty(NAV_OF, "profilnut", { enumerable: true, configurable: true, set() {},
+  get: () => (S.pnFrom === "today" || S.pnFrom === "fridge" ? NAV_OF[S.pnFrom] : NAV_OF.profile) }); // ce qu'allume la page d'où l'on vient
+["reglages", "sons", "notifs", "rappel", "unites"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, get: () => raLit(S.rgOrig) }));
+
+// ---------- en haut à droite : cloche, roue, photo ----------
+function topIconsHTML() {
+  let bell = ""; try { if (typeof homeBellItems === "function" && homeBellItems().length) bell = homeBellHTML(); } catch (e) {}
+  const gear = `<button class="tpi" data-act="rglOpen" aria-label="Réglages">${typeof rgIc === "function" ? rgIc("gear") : "⚙"}</button>`;
+  const me = `<button class="tpi tpi-me" data-act="raProfil" aria-label="Mon profil">${typeof pfKettle === "function" ? pfKettle("tpk") : "👤"}</button>`;
+  return `<div class="tpi-row">${bell}${gear}${me}</div>`;
+}
+// la ligne du titre : un grand mot, ou deux (le mot ouvert gros avec un trait, l'autre pâle), puis les icônes
+function tabHeadHTML(title, words, cur) {
+  const t = words
+    ? `<h1 class="tth-sr">${(words.find(w => w[0] === cur) || words[0])[1]}</h1><div class="tth-w" role="tablist">${words.map(([k, l, a]) => `<button role="tab" aria-selected="${k === cur}" class="tth-b${k === cur ? " on" : ""}" ${a}>${l}</button>`).join("")}</div>`
+    : `<h1 class="tth-h">${title}</h1>`;
+  return `<div class="tth">${t}${topIconsHTML()}</div>`;
+}
+const RA_NUT = [["today", "Journal", 'data-act="tab" data-v="today"'], ["fridge", "Cuisine", 'data-act="tab" data-v="fridge"']];
+const RA_SEA = [["workout", "Séance", 'data-act="tab" data-v="workout"'], ["progress", "Progrès", 'data-act="raProgres"']];
+// Nutrition : « Journal · Cuisine » à la place de la rangée grise (nutSegHTML est appelé par les deux vues, accueil.js)
+nutSegHTML = cur => tabHeadHTML("", RA_NUT, cur).replace('class="tth-w"', 'class="tth-w nseg"'); // .nseg : repère gardé pour les tests et le pont
+// Séance (onglet de Muscu, seancetab.js) : « Séance · Progrès » à la place du titre ; Progrès ouvre « Mes progrès » (lot B)
+(function () { const vw = viewWorkout; viewWorkout = function () { const h = vw.apply(this, arguments);
+  return typeof h === "string" ? h.replace(/<h1 class="svh1">Séance<\/h1>|<h1>Séance<\/h1>/, () => tabHeadHTML("", RA_SEA, "workout")) : h; }; })();
+
+if (typeof ppProgHeadHTML === "function") ppProgHeadHTML = (function (o) { return function () { const h = o.apply(this, arguments);
+  if (S.pgOrig !== "workout") return h;
+  return h.replace(/<div class="pphd ppback">[\s\S]*?<\/div>/, () => tabHeadHTML("", RA_SEA, "progress")); }; })(ppProgHeadHTML);
+// la page Amis : « Communauté » et les icônes du haut, sans l'ancien en-tête « Profil · Moi · Progrès · Communauté »
+if (typeof viewAmis === "function") viewAmis = (function (o) { return function () { const h = o.apply(this, arguments);
+  if (S.tab !== "amis" || typeof pfHeadHTML !== "function") return h;
+  const old = pfHeadHTML("amis"); return h.includes(old) ? h.replace(old, tabHeadHTML("Communauté")) : h; }; })(viewAmis);
+Object.assign(ACT, {
+  raProfil: () => { if (typeof openProfil === "function") openProfil(); else ACT.tab({ dataset: { v: "profile" } }); },
+  raProgres: () => { if (typeof openProgres === "function") openProgres(); else ACT.tab({ dataset: { v: "progress" } }); }
+});
+// la roue : la page Réglages revient à l'onglet d'où on l'a ouverte (avant : toujours au Profil)
+(function () {
+  const o = ACT.rglOpen, b = ACT.rglBack, to = ACT.rgTo; if (!o || !b) return;
+  if (to) ACT.rgTo = function () { if (S.tab !== "reglages") S.rgOrig = S.tab; return to.apply(this, arguments); };
+  ACT.rglOpen = function () { if (S.tab !== "reglages") S.rgOrig = S.tab; return o.apply(this, arguments); };
+  ACT.rglBack = function () { const root = !(S.rgB || []).length && (!(RG_PAGES[S.rgP] || {}).up || RG_PAGES[S.rgP].up === "profile"), from = S.rgOrig;
+    const r = b.apply(this, arguments); if (root && from && from !== "reglages" && S.tab === "profile") { S.tab = from; render(); } return r; };
+})();
+// un mot trop long rapetisse, jamais coupé (allemand, portugais, 320 px, texte en plus gros)
+function raFit() { document.querySelectorAll("#app .tth-w").forEach(w => { w.style.removeProperty("--tth-fs"); w.style.removeProperty("gap"); let f = 30;
+  while (w.scrollWidth > w.clientWidth + 1 && f > 12) { f -= 1; w.style.setProperty("--tth-fs", f + "px"); w.style.gap = Math.max(8, Math.round(f * .47)) + "px"; } }); } // 12 px : italien à 320 px avec la cloche
+(function () { const r0 = render; render = function () { const x = r0.apply(this, arguments); try { raFit(); } catch (e) {}
+  requestAnimationFrame(() => { try { raFit(); } catch (e) {} }); return x; }; })();
+addEventListener("resize", () => { try { raFit(); } catch (e) {} });
+
+// ---------- le geste retour (glisser vers la droite) dans les pages sans onglet : profil, Mes progrès, Amis, Réglages ----------
+// (elles ne sont plus dans SWIPE_TABS : glisser ne doit pas changer d'onglet, mais faire comme « ‹ »)
+function raBack() {
+  const t = S.tab;
+  if (t === "profile") { if (S.pfSub) return (S.pfSub === "rangs" && ACT.rgBack ? ACT.rgBack : ACT.pfBack)(); return ACT.ppBackProfil && ACT.ppBackProfil(); }
+  if (t === "progress") { if (S.progSub) { S.progSub = null; render(); window.scrollTo(0, 0); return; } return ACT.ppBackProg && ACT.ppBackProg(); }
+  if (t === "reglages") return ACT.rglBack();
+  if (t === "amis" && !NAV_TABS.some(x => x[0] === "amis")) return ACT.tab({ dataset: { v: "explore" } });
+}
+const RA_BACK = ["profile", "progress", "reglages", "amis"];
+// une rangée qui défile de côté, un champ, un dessin 3D : le doigt leur appartient (comme swipeBlocked, extras.js, sans sa liste d'onglets)
+function raBlocked(t) { for (let el = t; el && el !== document.body; el = el.parentElement) {
+  if (el.id === "scene3d" || el.tagName === "CANVAS" || el.id === "nav" || /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return true;
+  const cs = getComputedStyle(el); if (/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 4) return true; } return false; }
+const RB = { on: false };
+document.addEventListener("touchstart", e => { const p = e.touches[0];
+  RB.on = e.touches.length === 1 && !S.sheet && RA_BACK.includes(S.tab) && !(S.tab === "amis" && NAV_TABS.some(x => x[0] === "amis")) && !(p.clientX > 28 && raBlocked(e.target));
+  if (RB.on) { RB.x = p.clientX; RB.y = p.clientY; RB.t = performance.now(); RB.dx = 0; RB.drag = false; } }, { passive: true });
+document.addEventListener("touchmove", e => { if (!RB.on) return; const dx = e.touches[0].clientX - RB.x, dy = e.touches[0].clientY - RB.y;
+  if (!RB.drag) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { RB.on = false; return; } if (dx > 14 && dx > 1.3 * Math.abs(dy)) RB.drag = true; else return; }
+  e.preventDefault(); // sinon le navigateur fait « page précédente » et quitte l'app
+  RB.dx = Math.max(0, dx); const a = $("#app"); a.style.transition = "none"; a.style.transform = `translateX(${RB.dx}px)`; }, { passive: false });
+document.addEventListener("touchend", () => { if (!RB.on) return; RB.on = false; if (!RB.drag) return; const a = $("#app");
+  const v = RB.dx / Math.max(1, performance.now() - RB.t); a.style.transition = "transform .2s ease-out"; a.style.transform = "";
+  if (RB.dx > innerWidth * 0.22 || (v > 0.5 && RB.dx > 40)) raBack(); });
+
+// ---------- un ‹ vers un onglet qui n'est plus dans la barre (mode changé entre-temps) : l'Accueil ----------
+(function () { const r0 = render; render = function () {
+  const M = typeof appMode === "function" ? appMode() : "both", gone = M === "nutri" ? ["workout"] : M === "muscu" ? ["today", "fridge"] : [];
+  if (gone.includes(S.tab) && (S.raPrev === "profile" || S.raPrev === "progress" || S.raPrev === "reglages")) S.tab = "home";
+  S.raPrev = S.tab; return r0.apply(this, arguments); }; })();
 
 </script></body></html>

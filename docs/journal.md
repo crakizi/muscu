@@ -3,12 +3,13 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 31/12/2026 — Rangement, lot A : la barre du bas et le haut des onglets (branche `claude/rangement-a`, **pas en ligne**)
+## 31/12/2026 — Rangement, lot A : la barre du bas et le haut des onglets (branche `claude/rangement-a`, **en ligne**, version `1798699262`)
+- **Contrôle de la Coordination (lots A et B)** : relu par un autre agent (1 défaut bloquant et 10 défauts, tous corrigés), corrections relues. Tests : scénarios 83/83, rangement 91, profil 105, réglages 99, mode 52, accueil 57 + 62 + 114 + 96, pendant 123, fin de séance 117, modifier une séance 133, progrès 48 + 37, historique 28, statistiques 102, frigo 281, recherche 849, import 131, livres 107, cartes 100, langues 48, hors ligne. Tests anciens mis au nouveau rangement (plus d'onglet Profil). Connu, déjà en ligne avant : en allemand à 320 px, le troisième anneau du Journal dépasse à droite.
 - **Barre du bas** : Accueil · Nutrition · Séance · Explorer ; Communauté s'ajoute quand Amis est ouvert. Plus d'onglet Profil.
 - **En haut à droite de chaque onglet**, toujours au même endroit : cloche (seulement s'il y a quelque chose à voir), roue (Réglages), photo (le profil, Kettle sans photo).
 - **Grands titres** « Journal · Cuisine » et « Séance · Progrès » à la place de la rangée grise ; « Progrès » ouvre Mes progrès (lot B). Le ‹ revient à l'onglet d'où l'on vient.
 - **App iPhone** : même haut sur les écrans Nutrition et Séance ; le jour et « Plus » passent sous le titre. Test `testrangement.py`.
-## 31/12/2026 — Rangement, lot B : le profil sur une page et « Mes progrès » (branche `claude/rangement-b`, **pas en ligne**)
+## 31/12/2026 — Rangement, lot B : le profil sur une page et « Mes progrès » (branche `claude/rangement-b`, **en ligne**, version `1798699262`)
 - **Profil** (`openProfil()`) : photo (Kettle), nom, « Modifier », trois cases (rang en ombre, poids, objectif), bonne nouvelle de la semaine, semaine en barres (Temps, Séances, Kilos ; jours notés en nutrition seule), « Mes exercices » (avant, aujourd'hui, écart sur 1 mois, 3 mois ou 1 an), « Tous mes progrès », « Mes informations » (une case par ancienne ligne), « Je m'en sers pour », « Pro (essai) ».
 - **Mes progrès** (`openProgres(section)`, la même page depuis Séance) : Force (Mes records, recherche de l'ajout d'exercice, Récents, Les plus faits, Mes meilleurs, une ligne par exercice avec sa courbe, 40 lignes puis « Voir plus »), Corps (tout l'ancien Corps et les muscles travaillés), Séances (la semaine, le calendrier du mois avec les records, la liste). « Un exercice » et « Plus de détails » sont nouveaux.
 - Rien ne se perd : liste avant, après dans le rapport. Clés d'écran `profile` et `progress` inchangées, anciens liens gardés. Chaque page est une liste de blocs facile à changer.

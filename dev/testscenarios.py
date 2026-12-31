@@ -19,7 +19,10 @@ async def main():
       J = lambda expr: pg.evaluate(f"JSON.stringify({expr})")
       async def ev(expr): return json.loads(await J(expr))
       async def tab(v):  # barre du bloc 2 (01/12) : Coach et Profil en haut de l'Accueil ; Journal et Cuisine dans Nutrition
-        if v in ("progress", "amis"): await pg.click("nav button[data-v=profile]"); await pg.wait_for_timeout(200); await pg.click(".ppall" if v == "progress" else f"#app [data-v={v}]")  # 31/12 : Mes progrès s'ouvre par le bouton « Tous mes progrès » du profil
+        if v in ("progress", "amis", "profile"):  # rangement du 31/12 : le profil s'ouvre par la photo, en haut à droite
+          await pg.click("nav button[data-v=home]"); await pg.wait_for_timeout(200); await pg.click("#app [data-act=raProfil]"); await pg.wait_for_timeout(250)
+          if v == "profile": return
+          await pg.click(".ppall" if v == "progress" else f"#app [data-v={v}]")  # 31/12 : Mes progrès s'ouvre par le bouton « Tous mes progrès » du profil
         elif v in ("today", "fridge"): await pg.click("nav button[data-v=nutrition]"); await pg.wait_for_timeout(200); await pg.click(f".nseg [data-v={v}]")
         elif await pg.locator(f"nav button[data-v={v}]").count() == 0: await pg.click("nav button[data-v=home]"); await pg.wait_for_timeout(250); await pg.click(f".dsh-ib[data-v={v}]")
         else: await pg.click(f"nav button[data-v={v}]")

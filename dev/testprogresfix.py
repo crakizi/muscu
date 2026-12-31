@@ -100,10 +100,11 @@ async def main():
       st = await J("[S.tab, S.progSub, document.querySelectorAll('#app .pptabs').length]")
       check("glisser vers la droite (geste retour) dans un sous-écran → écran principal de Progrès, pas Séance", st == ["progress", None, 1], st)
       await sub("records")
-      await pg.evaluate("swipeGo(1)"); await pg.wait_for_timeout(450)
-      await pg.evaluate("swipeGo(-1)"); await pg.wait_for_timeout(450)
+      # rangement du 31/12 : Progrès n'est plus un onglet, le doigt ne peut plus en sortir vers un autre onglet ; seul « ‹ » (ou le geste retour) agit
+      check("Progrès : glisser ne change plus d'onglet", await J("!SWIPE_TABS.includes('progress') && !SWIPE_TABS.includes('profile')"))
+      await pg.evaluate("raBack()"); await pg.wait_for_timeout(450)
       st = await J("[S.tab, S.progSub, document.querySelectorAll('#app .pptabs').length]")
-      check("quitter Progrès en glissant puis revenir → écran principal (avec les onglets), pas le sous-écran", st == ["progress", None, 1], st)
+      check("geste retour dans un sous-écran → écran principal (avec les onglets), pas le sous-écran", st == ["progress", None, 1], st)
 
       # ===== 5) clavier : Entrée / Espace sur une ligne ouvre la fiche ; lignes de « Tous les records » atteignables =====
       await seed([[5, [["squat", [[100, 5]]]]], [2, [["squat", [[105, 5]]]]]])
