@@ -932,7 +932,7 @@ _Demande et décisions de Vuthy : `docs/questions-tranchees.md`, bloc Muscu, 31/
 - **Défauts anciens corrigés** : la fiche « Vélo à air » était collée au crunch bicyclette (nouvel exercice `f_cat_velo_a_air_assault_echo_bike`) ; « Élévations latérales assis (haltères) » ne demandait qu'un banc dans Ma salle.
 - **Tests** : `dev/testnoms.py` (8 langues, sans réseau, 360 px, agrandi), `testexsearch.py`. Les tests qui passaient leur code à Node par la ligne de commande passent maintenant par l'entrée (Windows).
 - **Reste** : lot 2, autres noms en espagnol, allemand et italien, et les 77 groupes de noms identiques ; lot 3, noms où le matériel est encore hors des parenthèses.
-- **À valider** : V552 à V556.
+- **À valider** : V554 à V556, V575 et V576.
 - **App iPhone, noms dans la langue choisie (31/12)** : la séance, les supersets et « Ensuite : » montraient les noms en français dans les autres langues (ancien défaut). Ils sont traduits au seul point de sortie de la page web (`mobile/src/data/noms-inject.ts`) : rien d'enregistré ne change, le nom donné par la personne et les programmes ne sont jamais traduits.
 
 ## 49. Fin de séance : « Ta séance », puis la carte seule (31/12/2026, branche `claude/rangement-c`, pas publié)
@@ -952,4 +952,4 @@ _Lot C du rangement décidé par Vuthy. Lot A (barre, titres) : Accueil. Lot B (
 - **Retiré de l'écran de fin** : les ronds photo et couleur. Couleur, Noir et blanc et Transparent restent dans Partager, depuis ⋯ d'une séance.
 - **Tests** : `dev/testsouvenirs.py` (à lancer aussi avec `PWA=1` : mise à jour et compte) ; adaptés : `testfinseance.py`, `testcartes.py`, `testdoubletoucher.py`.
 - **Limites connues** : pas de retour à « Ta séance » après « Continuer » (les photos se changent depuis ⋯).
-- **À valider** : V557 à V561.
+- **À valider** : V570 à V574.
