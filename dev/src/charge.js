@@ -49,19 +49,18 @@ var CHG = (() => {
 const cdOn = () => profile().cdOff !== true, cdFol = () => cdOn() && profile().cdFolOff !== true; // allumés de base
 const cdDay = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const cdSes = wid => wSes(Store.get(wid));
-// historique de référence : la même séance du programme ; toutes les séances si le réglage le dit, en séance libre, si elle date de plus de 4 semaines,
-// ou si une pause de 14 jours est passée depuis : l'exercice a déjà repris dans une autre séance, on part de cette reprise
+// historique de référence : la même séance du programme, même si l'exercice a été fait depuis dans une autre (jamais les kilos d'une autre séance,
+// souvent à d'autres reps) ; toutes les séances si le réglage le dit, en séance libre, ou si elle n'a jamais été faite dans celle-ci
 function cdHist(H, w) {
   if (profile().cdRef === "all" || !w) return H; const s = wSes(w); if (!s || s === "Séance libre") return H;
-  const L = H.filter(h => cdSes(h.wid) === s); if (!L.length || cdDay(H[0].date) - cdDay(L[0].date) >= 28) return H;
-  for (let k = H.indexOf(L[0]); k > 0; k--) if (cdDay(H[k - 1].date) - cdDay(H[k].date) >= 14) return H;
-  return L;
+  const L = H.filter(h => cdSes(h.wid) === s); return L.length ? L : H;
 }
-// jours depuis la dernière séance avec l'exercice ou une de ses variantes (les séances légères comptent : on n'a pas arrêté)
+// la plus longue pause depuis la séance de référence, sans l'exercice ni une de ses variantes (les séances légères comptent : on n'a pas arrêté) ;
+// une pause déjà finie compte aussi : reprise lundi dans la séance A, la séance B de mercredi part de sa charge à elle, baissée pareil
 function cdPause(exId, last, now) {
-  const D = t => cdDay(now) - cdDay(t); if (D(last) < 14) return D(last); const root = varRoot(exId);
-  for (const w of workouts()) { if (w.live || w.start > now) continue; if (w.start <= last) break; if ((w.ex || []).some(e => (e.id === exId || varRoot(e.id) === root) && workSets(e).length)) return D(w.start); }
-  return D(last);
+  const D = (a, b) => cdDay(b) - cdDay(a); if (D(last, now) < 14) return D(last, now); const root = varRoot(exId); let to = now, gap = 0;
+  for (const w of workouts()) { if (w.live || w.start >= now) continue; if (w.start <= last) break; if ((w.ex || []).some(e => (e.id === exId || varRoot(e.id) === root) && workSets(e).length)) { gap = Math.max(gap, D(w.start, to)); to = w.start; } }
+  return Math.max(gap, D(last, to));
 }
 // séries d'une séance → ce que lisent les règles ; dégressives, partielles et négatives ne servent pas de référence
 function cdRef(sets) {
@@ -83,7 +82,7 @@ function cdSug(exId, wid, rr) {
   const [lo, hi] = rr, all = exerciseHistory(exId, wid), w = wid ? Store.get(wid) : null, put = s => { s.text = s.kind === "off" ? "" : sugPill(s).goal; return s; };
   if (!all.length) return put({ w: null, kind: "first", lo, hi }); const H = cdHist(all, w), h = H[0], now = w ? w.start : Date.now();
   if (!cdOn()) { const R = cdRef(h.sets); return put({ w: null, kind: "off", top: R.top, lo, hi, reps: R.all }); }
-  const A = cdAdvise(exId, h.sets, rr, cdPause(exId, all[0].date, now), w), e = w && w.live ? (w.ex || []).find(x => x.id === exId && x.cdL && x.cdL.id === exId) : null;
+  const A = cdAdvise(exId, h.sets, rr, cdPause(exId, h.date, now), w), e = w && w.live ? (w.ex || []).find(x => x.id === exId && x.cdL && x.cdL.id === exId) : null;
   if (e) return put({ kind: "less", w: e.cdL.w, reps: A.reps.map(() => e.cdL.r), r: e.cdL.r, top: A.top, lo, hi });
   if (A.kind === "up" && A.n > 1) { const o = (Store.get(h.wid) || { ex: [] }).ex.find(x => x.id === exId && x.nx > 0); if (o && Math.abs(o.nx - A.w) < 0.05) A.said = true; } // déjà dit par « La prochaine fois » : la petite flèche suffit
   if (w && w.live && !w.past && (A.kind === "keep" || A.kind === "under" || A.kind === "more") && !isDeload() && !cdQuiet(exId, H, w) && cdStalled(exId, H)) A.stag = true; // jamais en semaine légère

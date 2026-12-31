@@ -6820,7 +6820,7 @@
 "Aucune série n'a atteint {0} reps la dernière fois : on baisse un peu et on vise {1} à {2} reps.": "No set reached {0} reps last time: we go down a little and aim for {1} to {2} reps.",
 "Tu reprends après une pause : on repart plus léger, puis on remonte.": "You're back after a break: we start lighter, then build back up.",
 "D'abord les reps, puis la charge : on monte quand toutes tes séries font {0} reps.": "Reps first, then weight: we go up when all your sets reach {0} reps.",
-"Tu as choisi une charge plus légère aujourd'hui, pour mieux remonter ensuite.": "You chose a lighter weight today, to build back up better.",
+"Tu as choisi une autre charge aujourd'hui, pour mieux progresser ensuite.": "You chose a different weight today, to progress better afterwards.",
 "Première fois : poids estimé d'après l'exercice remplacé. Change-le pour garder {0} à {1} reps en réserve.": "First time: weight estimated from the exercise you replaced. Adjust it to keep {0} to {1} reps in reserve.",
 "Première fois : choisis une charge qui te laisse {0} à {1} reps en réserve.": "First time: pick a weight that leaves you {0} to {1} reps in reserve."
 }

@@ -79,7 +79,8 @@ test('conseil coupé : la dernière séance, aucune ligne', () => {
 test('séance de référence : la même séance, ou toutes', () => {
   const H: [number, Set2[], string?][] = [[2, s(60, 8, 8, 8), 'B'], [5, s(80, 7, 7, 7), 'A']];
   assert.equal(cas(H).g, '80×8 80×8 80×8'); assert.equal(cas(H, "{ p: { cdRef: 'all' } }").g, '62.5×6 62.5×6 62.5×6');
-  assert.equal(cas([[2, s(60, 8, 8, 8), 'B'], [50, s(80, 7, 7, 7), 'A']]).g, '62.5×6 62.5×6 62.5×6', 'trop vieille : toutes les séances');
+  assert.equal(cas([[2, s(60, 8, 8, 8), 'B'], [50, s(80, 7, 7, 7), 'A']]).g, '65×7 65×7 65×7', 'ancienne, avec une pause : sa charge à elle, baissée');
+  assert.equal(cas([[2, s(60, 8, 8, 8), 'B'], [12, s(60, 8, 8, 8), 'B'], [22, s(60, 8, 8, 8), 'B'], [32, s(80, 7, 7, 7), 'A']]).g, '80×8 80×8 80×8', 'ancienne, sans pause');
 });
 test('« La prochaine fois » dit la même charge que la séance d’après, et la ligne ne la redit pas', () => {
   cas([[3, s(80, 8, 8, 8)]]); j('[12, 12, 11].forEach(r => LOG(80, r))'); assert.equal(j('pdNext(liveWorkout(), 0).txt'), '85 kg');
@@ -98,9 +99,15 @@ test('semaine légère : jamais la ligne « sans progrès » ; après une pause,
   cas(STAG); B.run('slStart(); 1'); assert.deepEqual([j('SG().kind'), j('LI()')], ['light', null]);
   cas([[35, s(80, 8, 8, 7)]]); B.run('slStart(); 1'); assert.match(j('G()'), /^65×/);
 });
-test('deux séances avec le même exercice : la deuxième repart aussi de la reprise', () => {
-  assert.equal(cas([[2, s(72.5, 8, 8, 8), 'B'], [22, s(80, 8, 8, 7), 'A'], [24, s(80, 8, 8, 7), 'B']]).g, '75×6 75×6 75×6');
-  assert.equal(cas([[2, s(72.5, 8, 8, 8), 'B'], [9, s(80, 8, 8, 7), 'A']]).g, '80×8 80×8 80×8', 'sans pause : la même séance');
+test('deux séances avec le même exercice : chacune repart de sa charge, baissée après une pause', () => {
+  assert.deepEqual(cas([[2, s(72.5, 8, 8, 8), 'B'], [20, s(80, 8, 8, 7), 'B'], [22, s(80, 8, 8, 7), 'A']]), { g: '72.5×8 72.5×8 72.5×7', l: '↺ Reprise après 3 semaines · on repart à 72,5 kg' });
+  assert.equal(cas([[2, s(72.5, 8, 8, 8), 'B'], [9, s(80, 8, 8, 7), 'A']]).g, '80×8 80×8 80×8', 'sans pause');
+  // une séance lourde et une légère : jamais les kilos de l'autre
+  assert.equal(cas([[2, s(90, 5, 5, 5), 'B'], [22, s(100, 5, 5, 5), 'B'], [24, s(60, 12, 11, 11), 'A']], '{ rr: [10, 12] }').g, '55×12 55×11 55×11');
+  assert.equal(cas([[2, s(54, 10, 10, 10), 'B'], [22, s(60, 12, 12, 12), 'B'], [24, s(100, 5, 5, 5), 'A']], '{ rr: [4, 6] }').g, '90×5 90×5 90×5');
+  // une variante, ou une semaine légère, au milieu : pas de pause
+  const mid = (f: string) => { cas([[2, s(60, 8, 8, 8), 'B'], [9, s(60, 8, 8, 8), 'B'], [17, s(80, 7, 7, 7), 'A']]); B.run(`{ const l = liveWorkout()._id, w = Store.docs['w-2']; delete Store.docs[l]; ${f}; ACT.startW({ dataset: { v: 'A' } }); } 1`); return j('G()'); };
+  assert.equal(mid('w.light = true'), '80×8 80×8 80×8'); assert.equal(mid("w.ex[0].id = 'v_bench_press_t'; Store.docs.program.customEx = { v_bench_press_t: { ...EX[BAR], id: 'v_bench_press_t', parent: BAR } }"), '80×8 80×8 80×8');
 });
 test('« Annuler » ne remet que ce que le choix avait changé', () => {
   cas(STAG); j(`CDX.pick(0, 'reps')`); j(`(() => { const d = clone(Store.get('program')); d.templates.A.ex.push(DB); d.ranges[DB] = [10, 15]; Store.set('program', d); setProfileKeys({ cdStag: Object.assign({}, profile().cdStag, { [DB]: { t: 1, v: 'keep' } }) }); })()`); j('CDX.undo()');

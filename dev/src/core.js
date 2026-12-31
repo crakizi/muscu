@@ -286,7 +286,7 @@ function sugPill(s) {
   if (s.kind === "down") return { up: false, goal: `Objectif ${kg(s.w)} × ${s.lo}-${s.hi}`, why: `Aucune série n'a atteint ${s.lo} reps la dernière fois : on baisse un peu et on vise ${s.lo} à ${s.hi} reps.` };
   if (s.kind === "back") return { up: false, goal: `Objectif ${kg(s.w)} × ${s.lo}-${s.hi}`, why: "Tu reprends après une pause : on repart plus léger, puis on remonte." };
   if (s.kind === "more") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.to}` : `Objectif ${s.to} reps`, why: `D'abord les reps, puis la charge : on monte quand toutes tes séries font ${s.to} reps.` };
-  if (s.kind === "less") return { up: false, goal: `Objectif ${kg(s.w)} × ${s.r}`, why: "Tu as choisi une charge plus légère aujourd'hui, pour mieux remonter ensuite." };
+  if (s.kind === "less") return { up: false, goal: `Objectif ${kg(s.w)} × ${s.r}`, why: "Tu as choisi une autre charge aujourd'hui, pour mieux progresser ensuite." };
   // semaine légère, ou « Séance légère » aujourd'hui (legere.js) : mêmes kilos (ou 40 % en moins), sans forcer
   if (s.kind === "light") return { up: false, goal: s.w > 0 ? `Léger : ${kg(s.w)} × ${s.lo}` : `Léger : ${s.lo} reps`, why: s.kg ? "Séance légère : 40 % de kilos en moins, pour récupérer. Garde 3 reps en réserve." : "Séance légère : les mêmes kilos, moins de séries. Garde 3 reps en réserve." };
   // remplaçant jamais fait, même mouvement avec un autre matériel : le poids de départ estimé, tant qu'aucune série n'est notée (Vuthy, 10/12)

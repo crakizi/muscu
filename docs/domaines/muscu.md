@@ -1026,7 +1026,7 @@ _Décidé par Vuthy sur maquettes. Éteint au départ : pour les autres, rien ne
 _Décidé par Vuthy le 10/12 (cahier et maquettes privés). Web et app iPhone pareils : un seul moteur, `dev/src/charge.js` (`CHG`, `CDX`), appelé par `mobile/src/data/bridge.ts` ; l'iPhone dessine (`mobile/src/screens/seance/charge.tsx`)._
 
 **Les règles** (`CHG.advise`, la première qui s'applique gagne ; elles lisent les séries validées, jamais le RIR)
-1. **Reprise** : 14 jours sans l'exercice, 10 % de moins ; 28 jours, 20 % ; plus de 90 jours, 30 %.
+1. **Reprise** : 14 jours sans l'exercice, 10 % de moins ; 28 jours, 20 % ; plus de 90 jours, 30 %. La charge de départ est toujours celle de la même séance du programme, même ancienne, jamais celle d'une autre séance. La pause se cherche depuis cette séance (variantes et semaines légères comptent comme de l'entraînement) : si l'exercice reprend le lundi dans la séance A, la séance B du mercredi baisse aussi sa charge à elle.
 2. **Baisser** : aucune série n'atteint le bas de la fourchette. 2 % par rep manquante, au plus 10 %.
 3. **Monter** : toutes les séries atteignent le haut. Un palier ; deux si c'était facile ; au plus 10 % si c'était très facile.
 4. **Sinon** : même charge, une rep de plus par série.
