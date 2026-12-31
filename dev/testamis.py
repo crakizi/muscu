@@ -372,6 +372,15 @@ async def main():
       if await pg.evaluate(f"S.frConfirm === 'copy{LD}'"): await pg.evaluate(f"ACT.frCopy({{ dataset: {{ v: '{LD}' }} }})"); await pg.wait_for_timeout(800)
       check("… Copier : le contenu complet est lu, la diète est copiée", await pg.evaluate(f"!(frFind('{LD}') || {{}}).cut") and "Plat 0-0" in json.dumps(await pg.evaluate("Store.get('mealplan', null)"), ensure_ascii=False))
 
+      mp = await pg.evaluate("Store.get('mealplan', null)")
+      check("M9 et M13 : diète copiée telle quelle (mêmes calories), sans le texte d'image de l'ami", mp["days"][0]["meals"][0]["kcal"] == 600 and not any("photo_en" in m for d in mp["days"] for m in d["meals"]))
+      check("M11 : notifications de défi avec un texte, et un réglage pour les couper", await pg.evaluate("!!(FR_NTXT.defi && FR_NTXT.defi_ok)") and await pg.evaluate("(()=>{ S.frV = 'set'; render(); return !!document.querySelector('[data-k=n_defi]'); })()"))
+      plein = await pg.evaluate("""(()=>{ const old = Store.get('program', {}); Store.set('program', Object.assign({}, old, { pad: 'x'.repeat(820000) }));
+        const s = FR.feed.find(x => x.kind === 'workout') || { kind: 'workout', payload: { name: 'S', ex: [] }, owner: '' }; const r = frApply(Object.assign({}, s, { cut: false }));
+        Store.set('program', old); return r; })()""")
+      check("M15 : document des séances presque plein : la copie est refusée avec une explication", "Plus de place" in plein, plein)
+      await pg.evaluate("S.frV = ''; render()")
+
       SEC[0] = "Désactiver"
       # désactivé sans internet, puis réactivé tout de suite : au retour d'internet tout est quand même retiré du serveur
       await ctx.route(re.compile(rf"127\.0\.0\.1:{FAKE}"), cut)
@@ -386,6 +395,17 @@ async def main():
       check("… mes publications restent dans l'app, en « Moi seul »", await pg.evaluate("frPosts().length > 0 && frPosts().every(p => p.vis === 'me')"))
       await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
       check("Profil › Communauté : de nouveau « Invite ton premier ami » (désactivé)", await pg.evaluate("frOn()") is False and "Invite ton premier ami" in await pg.locator(".cmhello").inner_text())
+
+      # M12 : une photo qui n'a pas pu être retirée du serveur n'est pas oubliée : elle est retentée plus tard
+      PH = f"{ME}/abcdef01-0000-4000-8000-000000000012.jpg"
+      sql(f"insert into storage.objects (bucket_id, name, owner) values ('fr-photos', '{PH}', '{ME}')")
+      async def ko(route): await route.fulfill(status=500, body="{}")
+      await ctx.route(re.compile(r"/storage/v1/object/fr-photos/"), ko)
+      left = await pg.evaluate(f"frPhDelAll(['{PH}'])")
+      await pg.evaluate(f"frSetSave({{ frPhLeft: {json.dumps(left)} }})")
+      check("M12 : photo pas retirée (erreur du serveur) : gardée pour plus tard", left == [PH])
+      await ctx.unroute(re.compile(r"/storage/v1/object/fr-photos/")); await pg.evaluate("frPhRetry()"); await pg.wait_for_timeout(500)
+      check("… retentée ensuite : retirée du serveur, plus rien en attente", sql(f"select count(*)::int n from storage.objects where name = '{PH}'") == [{"n": 0}] and await pg.evaluate("(frSet().frPhLeft || []).length") == 0)
 
       SEC[0] = "Sécurité"
       check("aucune requête vers le vrai Supabase", not BLOCKED, BLOCKED[:3])

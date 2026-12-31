@@ -207,7 +207,7 @@ function frListH() {
     || `<p class="sm mut">Pas encore d'amis. Ajoute-les avec leur pseudo, ton lien ou ton QR code.</p><button style="width:100%" data-act="frGo" data-v="add">👤＋ Ajouter des amis</button>`}</div>`;
 }
 // Notifications (pastille dans l'app ; notification du téléphone : voir docs/domaines/amis.md)
-const FR_NTXT = { request: "veut t'ajouter en ami", accept: "a accepté ta demande", reaction: "a réagi", comment: "a commenté", reply: "a répondu à ton commentaire", nudge: "te motive : on y retourne ? 💪",
+const FR_NTXT = { request: "veut t'ajouter en ami", accept: "a accepté ta demande", reaction: "a réagi", comment: "a commenté", reply: "a répondu à ton commentaire", nudge: "te motive : on y retourne ? 💪", defi: "te lance un défi 🏁", defi_ok: "a accepté ton défi 🏁",
   g_inv: "t'invite dans un groupe", g_meet: "propose de se retrouver", g_defi: "lance un défi au groupe", g_say: "a écrit au groupe", meal: "a mangé la même chose que toi" };
 function frInboxH() {
   if ((FR.inbox || []).some(n => !n.read)) { FR.inbox.forEach(n => { n.read = true; }); frQueue("fr_read", {}, "read", false); frCacheSave(); }
@@ -285,7 +285,7 @@ function frSetH() {
       <p class="xs mut fr-never">Jamais partagés : poids, mensurations, photos du corps, calories de la journée, pas, santé, notes perso. Pas de profil public.</p></div>
     <div class="card"><h2>Notifications</h2><p class="xs mut">Une pastille dans l'app. Jamais de pub ni de message marketing.</p>
       ${frSw("frPref", on("n_req"), "Demandes d'amis", "", ' data-k="n_req"')}${frSw("frPref", on("n_react"), "Réactions", "", ' data-k="n_react"')}
-      ${frSw("frPref", on("n_com"), "Commentaires et réponses", "", ' data-k="n_com"')}${frSw("frPref", on("n_nudge"), "Relances", "", ' data-k="n_nudge"')}</div>
+      ${frSw("frPref", on("n_com"), "Commentaires et réponses", "", ' data-k="n_com"')}${frSw("frPref", on("n_nudge"), "Relances", "", ' data-k="n_nudge"')}${frSw("frPref", on("n_defi"), "Défis", "", ' data-k="n_defi"')}</div>
     ${FR_CONTACTS_OPEN || st.frContacts ? `<div class="card"><h2>Contacts</h2><div class="row between"><span class="sm">${st.frContacts ? "✓ Activés" : "Désactivés"}</span><button class="ghost small" data-act="frGo" data-v="add">${st.frContacts ? "Gérer" : "Activer"}</button></div></div>` : ""}
     <div class="card"><h2>Personnes bloquées</h2>${S.frBl == null ? `<p class="xs mut">${navigator.onLine ? "Chargement…" : "Avec internet seulement."}</p>` : S.frBl.map(b => `<div class="fr-person2">${frAvH(b)}<div class="grow"><div class="sm b">${esc(frName(b))}</div><div class="xs mut">@${esc(b.pseudo)}</div></div><button class="ghost small" data-act="frUnblock" data-v="${b.user_id}">Débloquer</button></div>`).join("") || `<p class="xs mut">Personne.</p>`}</div>
     <button class="danger" style="width:100%;margin-bottom:24px" data-act="frDisable">${S.frConfirm === "off" ? "Confirmer : retirer mon profil et mes publications" : "Désactiver Amis"}</button>`;

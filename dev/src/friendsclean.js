@@ -64,7 +64,7 @@ const FR_PAY = {
   meal(P) { const items = frArr(P.items, 60).map(frFood).filter(Boolean); return items.length ? { meal: MEALS.includes(P.meal) ? P.meal : "", items } : null; },
   diet(P) {
     const days = frArr(P.days, 14).map(frObj).map((d, i) => ({ day: frTx(d.day, 30) || `Jour ${i + 1}`, meals: frArr(d.meals, 10).map(frObj).map(m => {
-      const o = { meal: frTx(m.meal, 40), name: frTx(m.name, 120) || "Repas", steps: frTx(m.steps, 3000, true), photo_en: frTx(m.photo_en, 160), ingredients: frArr(m.ingredients, 40).map(frObj).map(x => ({ name: frTx(x.name, 120), g: frNb(x.g, 0, 5000, 1) || 0 })).filter(x => x.name) };
+      const o = { meal: frTx(m.meal, 40), name: frTx(m.name, 120) || "Repas", steps: frTx(m.steps, 3000, true), ingredients: frArr(m.ingredients, 40).map(frObj).map(x => ({ name: frTx(x.name, 120), g: frNb(x.g, 0, 5000, 1) || 0 })).filter(x => x.name) };
       Object.keys(FR_N).forEach(k => { o[k] = frNb(m[k], FR_N[k][0], FR_N[k][1], 1) || 0; }); return frPut(o, m, { prep_min: [0, 1440, 0] }); }) })).filter(d => d.meals.length);
     if (!days.length) return null;
     const shopping = frArr(P.shopping, 30).map(frObj).map(a => ({ aisle: frTx(a.aisle, 60), items: frArr(a.items, 100).map(frObj).map(x => ({ name: frTx(x.name, 120), qty: frTx(x.qty, 40) })).filter(x => x.name) })).filter(a => a.items.length);

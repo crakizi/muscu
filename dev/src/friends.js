@@ -227,6 +227,11 @@ async function frSendOut() {
   }
 }
 
+// photos à retirer du serveur : celles qui n'ont pas pu l'être sont gardées et retentées plus tard (jamais oubliées en silence)
+async function frPhDelAll(L) { const left = []; for (const ph of L) { try { await frStorage("DELETE", ph); } catch (e) { if (e && e.net) throw e; left.push(ph); } } return left.slice(0, 300); }
+async function frPhRetry() { const st = frSet(), L = st.frPhLeft || [], me = frMeId(); if (!L.length || !frAvail() || !me) return;
+  const mine = L.filter(p => String(p).startsWith(me + "/")), autres = L.filter(p => !String(p).startsWith(me + "/")); // celles d'un autre compte attendent son retour
+  if (!mine.length) return; try { frSetSave({ frPhLeft: autres.concat(await frPhDelAll(mine)).slice(0, 300) }); } catch (e) {} }
 // ---------- envoi + mise à jour (toute seule) ----------
 var frT = null;
 function frSoon(ms) { clearTimeout(frT); frT = setTimeout(frFlush, ms == null ? 800 : ms); }
@@ -236,9 +241,10 @@ async function frFlush() {
   const st = frSet(), online = typeof navigator === "undefined" || navigator.onLine !== false;
   if (st.frLeave) { // désactivé (peut-être hors ligne) : on finit de tout retirer du serveur avant toute autre chose, même après une réactivation
     if (!frAvail() || !online) return;
-    try { for (const ph of st.frLeavePh || []) await frStorage("DELETE", ph).catch(() => {}); await frCall("fr_leave"); frSetSave({ frLeave: false, frLeavePh: [] }); }
+    try { const left = await frPhDelAll(st.frLeavePh || []); await frCall("fr_leave"); frSetSave({ frLeave: false, frLeavePh: [], frPhLeft: left }); }
     catch (e) { return; }
   }
+  if (online && (st.frPhLeft || []).length) await frPhRetry();
   if (!frOn()) return;
   try { frAutoRecords(); } catch (e) {} // mes records vont dans MON profil tout de suite, même hors ligne
   if (!online) { if (FR.net) { FR.net = false; frPaint(); } return; }
@@ -406,6 +412,11 @@ const FR_CUT = "Il faut internet pour copier cette publication";
 function frApply(s) {
   if (s.cut) return FR_CUT; // gardée hors ligne sans son contenu : la copier remplacerait ma diète par du vide
   const P = s.payload || {}, from = frName(FR.people[s.owner]) || "un ami";
+  // un document de l'app ne dépasse pas 1 Mo (synchro) : passé 800 Ko, on ne copie plus dedans (relecture sécurité)
+  const plein = k => { try { return JSON.stringify(Store.get(k, {}) || {}).length + JSON.stringify(P).length > 800000; } catch (e) { return true; } };
+  const PLEIN = "Plus de place pour copier : retire d'abord d'anciennes séances, programmes ou recettes";
+  if ((s.kind === "workout" || s.kind === "program") && plein("program")) return PLEIN;
+  if (s.kind === "recipe" && plein("recipes")) return PLEIN;
   if (s.kind === "workout") {
     const custom = {}; (P.ex || []).forEach(e => { if (!(typeof EX !== "undefined" && EX[e.id])) custom[e.id] = { name: e.name, cat: e.cat, prim: e.prim, sec: e.sec, eq: e.eq, mt: e.mt }; }); frAddCustom(custom);
     const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {};
@@ -428,10 +439,10 @@ function frApply(s) {
     return `Repas noté le ${fmtDay(S.day)}`;
   }
   if (s.kind === "diet") {
-    const T = targets(); const k = P.kcal > 0 ? Math.min(1.6, Math.max(0.6, T.kcal / P.kcal)) : 1;
-    const days = clone(P.days || []).map(d => Object.assign(d, { meals: d.meals.map(m => Object.assign(m, { kcal: r0(m.kcal * k), p: r0(m.p * k), c: r0(m.c * k), f: r0(m.f * k), ingredients: (m.ingredients || []).map(i => Object.assign(i, { g: r0(i.g * k) })) })) }));
+    // copiée telle quelle (le cahier) ; sans le texte d'image de l'ami : la photo du plat se fait depuis son nom, chez moi
+    const days = clone(P.days || []).map(d => Object.assign(d, { meals: d.meals.map(m => { const o = Object.assign({}, m); delete o.photo_en; return o; }) }));
     Store.set("mealplan", { days, shopping: clone(P.shopping || []), created: Date.now(), from });
-    return `Diète copiée, portions ajustées à tes ${T.kcal} kcal`;
+    return "Diète copiée telle quelle";
   }
   return "Rien à copier";
 }
