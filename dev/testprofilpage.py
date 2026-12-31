@@ -86,7 +86,7 @@ async def main():
       await A("ACT.tab({ dataset: { v: 'workout' } }); openProgres()")
       tabs = await J("[...document.querySelectorAll('.pptabs button')].map(b => b.textContent.trim() + (b.classList.contains('on') ? '*' : ''))")
       check("Mes progrès : Force, Corps, Séances, Force ouvert", tabs == ["Force*", "Corps", "Séances"], tabs)
-      check("une seule rangée d'onglets", await J("document.querySelectorAll('[role=tablist]').length") == 1)
+      check("une seule rangée Force / Corps / Séances, sous « Séance · Progrès » (image 13, rangement lot A)", await J("document.querySelectorAll('.pptabs[role=tablist]').length") == 1 and await J("document.querySelectorAll('#app [role=tablist]').length") == 2)
       check("ouvert depuis Séance : Séance allumée (Profil tant qu'il est dans la barre)", await J(lit) == await J(ORIG("workout")), await J(lit))
       nEx = await J("Object.keys(ppData().ex).length"); nRow = await J("document.querySelectorAll('.ppxrow').length")
       check("une ligne par exercice fait", nEx > 10 and nRow == nEx, [nEx, nRow])
@@ -126,7 +126,7 @@ async def main():
       await shot("4-details.png")
       await A("document.querySelector('[data-act=ppCourbe]').click()", 700); check("Maximum estimé › : la courbe d'avant (Chart.js)", await J("!!document.querySelector('#chE') && charts.length > 0"))
       await A("ACT.ppUp(); ACT.ppUp(); ACT.ppExBack()"); check("on remonte jusqu'à Force", await J("S.progSub") is None)
-      await A("document.querySelector('[data-act=ppBackProg]').click()"); check("‹ de Mes progrès revient à Séance", await J("S.tab") == "workout")
+      await A("document.querySelector('#app .tth-b:not(.on)').click()"); check("« Séance » en haut de Mes progrès revient à Séance (image 13)", await J("S.tab") == "workout")
       # depuis le profil
       await A("openProfil(); document.querySelector('.pptab .pptr:not(.pptrh)').click()"); check("une ligne de Mes exercices ouvre l'exercice", await J("S.tab") == "progress" and await J("S.progSub") == "ex")
       await A("ACT.ppExBack()"); check("‹ revient au profil", await J("S.tab") == "profile")
@@ -231,7 +231,7 @@ async def main():
           check(f"1. {o}, Profil, {nm}, ‹, ‹ : retour à {o}", sub != "profile" and p1 == "profile" and await J("S.tab") == o, [sub, p1, await J("S.tab")])
       await tap("#nav button[data-v=home]"); await A("openProfil()"); await A("ACT.recupGo({ dataset: { v: 'profile' } })"); await tap("[data-act=recupBack]"); p1 = await J("S.tab"); await tap("[data-act=ppBackProfil]")
       check("1. Récupérer l'historique, ‹, ‹ : retour à l'Accueil", p1 == "profile" and await J("S.tab") == "home", [p1, await J("S.tab")])
-      await tap("#nav button[data-v=workout]"); await A("openProgres('seances')"); await tap("[data-act=openHist]"); h = await J("S.tab"); await tap("#app [data-act=mfBack]"); g = await J("S.tab"); await tap("[data-act=ppBackProg]")
+      await tap("#nav button[data-v=workout]"); await A("openProgres('seances')"); await tap("[data-act=openHist]"); h = await J("S.tab"); await tap("#app [data-act=mfBack]"); g = await J("S.tab"); await tap("#app .tth-b:not(.on)")
       check("1. Séance, Mes progrès, une séance, ‹, ‹ : retour à Séance", h == "histw" and g == "progress" and await J("S.tab") == "workout", [h, g, await J("S.tab")])
       await tap("#nav button[data-v=home]"); await A("openProfil()"); await tap("[data-act=ppProgres]"); await tap(".ppxrow"); await tap("[data-act=ppExBack]"); await tap("[data-act=ppBackProg]"); p1 = await J("S.tab"); await tap("[data-act=ppBackProfil]")
       check("1. Accueil, Profil, Mes progrès, un exercice, et trois ‹ : l'Accueil", p1 == "profile" and await J("S.tab") == "home", [p1, await J("S.tab")])
@@ -240,8 +240,8 @@ async def main():
       check("1. Accueil, jour à deux séances : deux lignes, la séance, ‹ : l'Accueil", n2 == 2 and t1 == "histw" and await J("S.tab") == "home", [n2, t1, await J("S.tab")])
 
       # 2. la roue des Réglages
-      await A("openProfil()"); check("2. la roue est dans l'en-tête du profil", await J("!!document.querySelector('.pphd .rggear')"))
-      await tap(".pphd .rggear"); r1 = await J("S.tab"); await tap("#app [data-act=rglBack]"); check("2. la roue ouvre Réglages, ‹ revient au profil", r1 == "reglages" and await J("S.tab") == "profile", [r1, await J("S.tab")])
+      await A("openProfil()"); check("2. plus de roue dans le profil (image 4) : elle est en haut de chaque onglet (rangement lot A)", await J("!document.querySelector('.pphd .rggear')"))
+      await tap("#nav button[data-v=home]"); await tap("#app .tpi-row [data-act=rglOpen]"); r1 = await J("S.tab"); await tap("#app [data-act=rglBack]"); check("2. la roue ouvre Réglages, ‹ revient à l'onglet", r1 == "reglages" and await J("S.tab") == "home", [r1, await J("S.tab")])
       await A("window.topIconsHTML = () => ''; render()"); check("2. avec les icônes du haut : une seule roue, pas de deuxième", await J("!document.querySelector('.pphd .rggear')")); await A("delete window.topIconsHTML; render()")
 
       # 3. la semaine et le calendrier des repas notés
