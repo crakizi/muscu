@@ -152,6 +152,15 @@ async def main():
       txt = await app()
       check("demandes reçues dans l'onglet Amis : Inès et Karim, Accepter / Refuser", "DEMANDES" in txt.upper() and "Inès" in txt and "Karim" in txt and await pg.locator(".cmpage [data-act=frAnswer]").count() == 4, txt[:400].replace("\n", " "))
       await shot("04-demandes.png", full=True)
+      # la cloche de l'Accueil : une ligne par demande d'ami (seulement Amis ouvert), elle ouvre la Communauté
+      await click("[data-act=tab][data-v=home]"); await click(".hbell")
+      bt = await pg.inner_text("#sheet")
+      check("cloche : « Inès veut t'ajouter en ami », « Karim … »", "Inès" in bt and "Karim" in bt and "veut t'ajouter en ami" in bt, bt[:200].replace("\n", " | "))
+      check("une feuille qui s'ouvre fait partir le message noir (il cachait ses boutons)", await pg.locator(".toast").count() == 0)
+      await shot("04b-cloche-demandes.png")
+      await click(f"#sheet [data-act=homeBellGo][data-id='freq:{U['ines']}']")
+      check("… toucher la ligne ouvre l'onglet Communauté, avec les demandes", await pg.evaluate("S.tab") == "amis" and await pg.locator(".cmpage [data-act=frAnswer]").count() == 4)
+      check("sans Amis ouvert, la cloche n'a aucune demande", await pg.evaluate("(()=>{ const o = window.amisOn; window.amisOn = () => false; const r = homeBellMore(); window.amisOn = o; return r.length; })()") == 0)
       await click(f"[data-act=frAnswer][data-v='{U['ines']}'][data-ok='1']")
       await click(f"[data-act=frAnswer][data-v='{U['karim']}'][data-ok='']"); await flush()
       check("Inès acceptée, Karim refusé (lien supprimé)", sql(f"select status from public.fr_links where requester = '{U['ines']}' and target = '{ME}'") == [{"status": "accepted"}]
@@ -615,7 +624,7 @@ async def main():
       # ===================== tous les boutons touchés, aucune erreur =====================
       SEC[0] = "Fin"
       clicked = set(await ev("[...window.__acts]"))
-      miss = sorted(a for a in SEEN - clicked if a not in ("closeSheetBg", "delEntry", "entryToFood", "saveEntry", "frShare", "frCReact", "frEmoIns", "frModNo", "frPick", "frReply", "frSend"))  # (les 4 derniers : la fiche d'un plat du journal, testée ailleurs)
+      miss = sorted(a for a in SEEN - clicked if a not in ("closeSheetBg", "delEntry", "entryToFood", "saveEntry", "frShare", "frCReact", "frEmoIns", "frModNo", "frPick", "frReply", "frSend", "homeBellAll"))  # (les 4 derniers : la fiche d'un plat du journal, testée ailleurs)
       check("chaque bouton des nouveaux écrans a été touché", not miss, miss)
       check("aucune erreur JS", not errs, errs[:5])
       check("rien n'est parti vers un vrai serveur", not BLOCKED, BLOCKED[:3])

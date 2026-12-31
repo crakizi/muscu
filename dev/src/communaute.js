@@ -912,3 +912,12 @@ html.dark .cmbar .a,html.dark .dot.a{background:#c25a80}html.dark .cmbar .b,html
 .cmclapbig{background:var(--chip);padding:0 16px}`;
   document.head.appendChild(st);
 })();
+
+// ---------- la cloche de l'Accueil (cahier du 29/12, § 5) : une ligne par demande d'ami reçue, seulement quand Amis est ouvert ----------
+// Toucher la ligne ouvre l'onglet Communauté, où sont les demandes (Accepter / Refuser). Une demande traitée disparaît toute seule.
+function homeBellMore() {
+  if (typeof amisOn !== "function" || !amisOn()) return [];
+  return frRequests().slice(0, 10).map(p => ({ id: `freq:${p.user_id}`, ic: "👋", t: frName(p), s: t("veut t'ajouter en ami"), act: 'data-act="tab" data-v="amis"' }));
+}
+// une feuille qui s'ouvre fait partir le message noir du bas : il cachait ses boutons (planche du lot E, Coordination)
+(function () { const o = openSheet; openSheet = function () { document.querySelectorAll(".toast").forEach(x => x.remove()); return o.apply(this, arguments); }; })();
