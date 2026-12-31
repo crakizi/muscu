@@ -782,6 +782,7 @@ end $$;
 create or replace function public.fr_nudge(p_to uuid) returns void language sql security invoker set search_path = '' as $$ select fr_priv.fr_nudge(p_to); $$;
 
 -- Mes notifications (avec le nom de la personne et le titre de la publication).
+drop function if exists public.fr_inbox(integer); drop function if exists fr_priv.fr_inbox(integer); -- recréées plus bas avec le groupe (sécurité, 31/12) : ce fichier reste relançable
 create or replace function fr_priv.fr_inbox(p_limit integer default 50)
 returns table (id uuid, kind text, actor uuid, pseudo text, name text, share_id uuid, title text, comment_id uuid, emoji text, read boolean, created_at timestamptz)
 language sql stable security definer set search_path = '' as $$
@@ -1559,7 +1560,7 @@ begin
           'n', case when not i.ok then 0 when d.kind = 'repas5' then (select count(*) from public.fr_days x where x.user_id = i.user_id and x.noted and x.day >= d.starts and x.day < d.starts + d.days and x.day <= td)
             else (select coalesce(sum(least(x.seances, 1)), 0) from public.fr_days x where x.user_id = i.user_id and x.day >= d.starts and x.day < d.starts + d.days and x.day <= td) end)), '[]'::json)
         from public.fr_gdefi_in i where i.defi_id = d.id and fr_priv.gin(p_group, i.user_id) and not fr_priv.blocked(me, i.user_id))) end,
-    'says', (select coalesce(json_agg(json_build_object('user_id', s.user_id, 'k', s.k, 'at', s.created_at) order by s.created_at desc), '[]'::json)
+    'says', (select coalesce(json_agg(json_build_object('user_id', case when fr_priv.gin(p_group, s.user_id) then s.user_id end, 'k', s.k, 'at', s.created_at) order by s.created_at desc), '[]'::json) -- ancien membre : sans son identifiant
       from (select * from public.fr_gsays s where s.group_id = p_group and not fr_priv.blocked(me, s.user_id) order by s.created_at desc limit 20) s));
 end $$;
 
@@ -1580,11 +1581,12 @@ begin
   delete from public.fr_gdefi_in i using public.fr_gdefis d where d.id = i.defi_id and d.group_id = p_group and i.user_id = me;
 end $$;
 
--- responsable : retirer (pas prévenu), nommer responsable, annuler une invitation
+-- responsable : retirer (pas prévenu), nommer responsable, annuler une invitation ; le créateur du groupe ne peut pas être retiré (il peut partir seul)
 create or replace function fr_priv.fr_group_kick(p_group uuid, p_user uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not fr_priv.gadmin(p_group, auth.uid()) or p_user = auth.uid() then raise exception 'introuvable'; end if;
+  if exists (select 1 from public.fr_groups g where g.id = p_group and g.created_by = p_user) then raise exception 'le créateur ne peut pas être retiré'; end if;
   delete from public.fr_gmembers where group_id = p_group and user_id = p_user;
   delete from public.fr_gdefi_in i using public.fr_gdefis d where d.id = i.defi_id and d.group_id = p_group and i.user_id = p_user;
   update public.fr_groups set code_until = now() where id = p_group; -- l'ancien code ne fait plus rentrer personne
@@ -2097,16 +2099,29 @@ end $$;
 drop policy if exists "fr commentaires les miens" on public.fr_comments;
 create policy "fr commentaires les miens" on public.fr_comments for select to authenticated using (user_id = (select auth.uid()));
 
--- mes notifications : le titre d'une publication seulement tant que je peux la voir (plus d'ami : plus de titre)
-create or replace function fr_priv.fr_inbox(p_limit integer default 50)
-returns table (id uuid, kind text, actor uuid, pseudo text, name text, share_id uuid, title text, comment_id uuid, emoji text, read boolean, created_at timestamptz)
+-- mes notifications : le titre d'une publication seulement tant que je peux la voir (plus d'ami : plus de titre) ;
+-- pour un groupe, son nom et son identifiant seulement si j'y suis encore (membre ou invité)
+drop function if exists public.fr_inbox(integer);
+drop function if exists fr_priv.fr_inbox(integer);
+create function fr_priv.fr_inbox(p_limit integer default 50)
+returns table (id uuid, kind text, actor uuid, pseudo text, name text, share_id uuid, title text, comment_id uuid, emoji text, read boolean, created_at timestamptz, group_id uuid, group_name text)
 language sql stable security definer set search_path = '' as $$
-  select n.id, n.kind, n.actor, p.pseudo, p.name, case when v.ok then n.share_id end, case when v.ok then s.title end, n.comment_id, n.emoji, n.read, n.created_at
+  select n.id, n.kind, n.actor, p.pseudo, p.name, case when v.ok then n.share_id end, case when v.ok then s.title end, n.comment_id, n.emoji, n.read, n.created_at,
+    case when gm.ok then n.group_id end, case when gm.ok then g.name end
   from public.fr_notifs n left join public.fr_profiles p on p.user_id = n.actor left join public.fr_shares s on s.id = n.share_id
+    left join public.fr_groups g on g.id = n.group_id
     cross join lateral (select s.id is not null and fr_priv.can_see(s.owner) ok) v
+    cross join lateral (select g.id is not null and exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.user_id = auth.uid()) ok) gm
   where n.user_id = auth.uid() and not fr_priv.blocked(auth.uid(), n.actor)
   order by n.created_at desc limit least(greatest(coalesce(p_limit, 50), 1), 100);
 $$;
+revoke all on function fr_priv.fr_inbox(integer) from public, anon;
+grant execute on function fr_priv.fr_inbox(integer) to authenticated;
+create function public.fr_inbox(p_limit integer default 50)
+returns table (id uuid, kind text, actor uuid, pseudo text, name text, share_id uuid, title text, comment_id uuid, emoji text, read boolean, created_at timestamptz, group_id uuid, group_name text)
+language sql stable security invoker set search_path = '' as $$ select * from fr_priv.fr_inbox(p_limit); $$;
+revoke all on function public.fr_inbox(integer) from public, anon;
+grant execute on function public.fr_inbox(integer) to authenticated;
 
 -- ============================================================================
 -- AMIS : « savoir qu'on t'a copié » (idée 25 du 3e tour, 31/12/2026).

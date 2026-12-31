@@ -254,7 +254,7 @@ begin
           'n', case when not i.ok then 0 when d.kind = 'repas5' then (select count(*) from public.fr_days x where x.user_id = i.user_id and x.noted and x.day >= d.starts and x.day < d.starts + d.days and x.day <= td)
             else (select coalesce(sum(least(x.seances, 1)), 0) from public.fr_days x where x.user_id = i.user_id and x.day >= d.starts and x.day < d.starts + d.days and x.day <= td) end)), '[]'::json)
         from public.fr_gdefi_in i where i.defi_id = d.id and fr_priv.gin(p_group, i.user_id) and not fr_priv.blocked(me, i.user_id))) end,
-    'says', (select coalesce(json_agg(json_build_object('user_id', s.user_id, 'k', s.k, 'at', s.created_at) order by s.created_at desc), '[]'::json)
+    'says', (select coalesce(json_agg(json_build_object('user_id', case when fr_priv.gin(p_group, s.user_id) then s.user_id end, 'k', s.k, 'at', s.created_at) order by s.created_at desc), '[]'::json) -- ancien membre : sans son identifiant
       from (select * from public.fr_gsays s where s.group_id = p_group and not fr_priv.blocked(me, s.user_id) order by s.created_at desc limit 20) s));
 end $$;
 
@@ -275,11 +275,12 @@ begin
   delete from public.fr_gdefi_in i using public.fr_gdefis d where d.id = i.defi_id and d.group_id = p_group and i.user_id = me;
 end $$;
 
--- responsable : retirer (pas prévenu), nommer responsable, annuler une invitation
+-- responsable : retirer (pas prévenu), nommer responsable, annuler une invitation ; le créateur du groupe ne peut pas être retiré (il peut partir seul)
 create or replace function fr_priv.fr_group_kick(p_group uuid, p_user uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not fr_priv.gadmin(p_group, auth.uid()) or p_user = auth.uid() then raise exception 'introuvable'; end if;
+  if exists (select 1 from public.fr_groups g where g.id = p_group and g.created_by = p_user) then raise exception 'le créateur ne peut pas être retiré'; end if;
   delete from public.fr_gmembers where group_id = p_group and user_id = p_user;
   delete from public.fr_gdefi_in i using public.fr_gdefis d where d.id = i.defi_id and d.group_id = p_group and i.user_id = p_user;
   update public.fr_groups set code_until = now() where id = p_group; -- l'ancien code ne fait plus rentrer personne

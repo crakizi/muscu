@@ -488,8 +488,8 @@ const cmGroupLoad = id => cmLoad("g:" + id, "fr_group_get", { p_group: id, p_tod
 });
 const cmGCol = g => CM_GC[(g && g.color) || 0] || CM_GC[0];
 const cmGMuted = m => !!m && (m === "infinity" || Date.parse(m) > Date.now());
-const cmGName = (G, u) => { const m = (G.members || []).find(x => x.user_id === u); return m ? (m.me ? "Toi" : frName(m)) : "Un ancien membre"; };
-const cmGAv = (G, u, cls) => { const m = (G.members || []).find(x => x.user_id === u) || { user_id: u }; return cmAv(m, cls); };
+const cmGName = (G, u) => { const m = (G.members || []).find(x => x.user_id === u); return m ? (m.me ? "Toi" : frName(m)) : "Ancien membre"; };
+const cmGAv = (G, u, cls) => { const m = u && (G.members || []).find(x => x.user_id === u); return m ? cmAv(m, cls) : `<span class="cmav cmavold ${cls || ""}" aria-hidden="true">·</span>`; }; // ancien membre : ni nom ni lien
 const cmGStack = (G, ids, n) => `<span class="cmgstack">${ids.slice(0, n || 4).map(u => cmGAv(G, u, "sm")).join("")}</span>`;
 const cmGIn = G => (G.members || []).filter(m => m.role !== "invited");
 function cmGAfter(id) { FR.cm.t["groups"] = 0; if (id) FR.cm.t["g:" + id] = 0; render(); }
@@ -728,6 +728,7 @@ const cmGDo = async (el, fn, args, ok, after) => {
 };
 function cmMuteUntil(v) { const d = new Date(); if (v === "soir") { d.setDate(d.getDate() + (d.getHours() < 6 ? 0 : 1)); d.setHours(6, 0, 0, 0); return d.toISOString(); } if (v === "sem") return new Date(Date.now() + 7 * 864e5).toISOString(); return v === "tjs" ? "infinity" : null; }
 Object.assign(ACT, {
+  cmGroupGo: el => { ACT.cmGroupsGo(); S.cmG = el.dataset.v; render(); }, // depuis une notification : ce groupe-là
   cmGroupsGo: () => { S.tab = "amis"; S.cmT = "groupes"; S.cmG = null; S.cmGV = ""; S.cmU = null; S.cmFeed = false; S.cmPost = null; S.frV = ""; cmGAfter(); window.scrollTo(0, 0); },
   cmGOpen: el => { S.cmG = el.dataset.v; S.cmGV = ""; S.cmGDM = false; render(); window.scrollTo(0, 0); },
   cmGBack: () => { S.cmG = null; S.cmGV = ""; render(); window.scrollTo(0, 0); },

@@ -238,10 +238,17 @@ async def main():
       g3 = await ev("frInboxGroup([{ kind: 'did', share_id: 'a', name: 'Léa' }, { kind: 'did', share_id: 'a', name: 'Tom' }, { kind: 'did', share_id: 'a', name: 'Sam' }, { kind: 'reaction', share_id: 'a' }, { kind: 'cooked', share_id: 'b' }])")
       check("25 : trois amis pour la même séance = une ligne « 3 amis ont fait ta séance »", len(g3) == 3 and g3[0].get("nb") == 3 and g3[0]["kind"] == "did", g3)
       await pg.evaluate("""(()=>{ FR._inb = FR.inbox; FR.inbox = [{ id: 'n1', kind: 'did', actor: null, name: 'Léa', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() }, { id: 'n2', kind: 'did', actor: null, name: 'Tom', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() },
-        { id: 'n3', kind: 'did', actor: null, name: 'Sam', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() }, { id: 'n4', kind: 'cooked', actor: null, name: 'Léa', share_id: 'y', title: 'Pâtes de mamie', read: true, created_at: new Date().toISOString() }]; S.tab = 'friends'; S.frV = 'inbox'; render(); })()""")
+        { id: 'n3', kind: 'did', actor: null, name: 'Sam', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() }, { id: 'n4', kind: 'cooked', actor: null, name: 'Léa', share_id: 'y', title: 'Pâtes de mamie', read: true, created_at: new Date().toISOString() },
+        { id: 'n5', kind: 'g_say', actor: null, name: 'Tom', group_id: 'c0000000-0000-4000-8000-0000000000aa', group_name: 'Midi', read: true, created_at: new Date().toISOString() }]; S.tab = 'friends'; S.frV = 'inbox'; render(); })()""")
       await pg.wait_for_timeout(300); t = await app()
       check("25 : les notifications : « 3 amis ont fait ta séance · « Jambes » », « Léa a cuisiné ta recette »", "3 amis ont fait ta séance" in t and "Léa a cuisiné ta recette" in t and "Pâtes de mamie" in t, t[:300].replace("\n", " | "))
       await shot("06d-on-ta-copie.png")
+      check("groupe (à valider) : la notification dit le nom du groupe et ouvre ce groupe", "Tom a écrit au groupe · « Midi »" in t and await pg.locator("[data-act=cmGroupGo][data-v='c0000000-0000-4000-8000-0000000000aa']").count() == 1, t[:400].replace("\n", " | "))
+      await click("[data-act=cmGroupGo]"); check("… toucher → Communauté › Groupes (ce groupe s'il existe encore)", await ev("S.tab") == "amis" and await ev("S.cmT") == "groupes")
+      await pg.evaluate("S.cmG = null; S.tab = 'friends'; S.frV = 'set'; render()"); await pg.wait_for_timeout(300)
+      check("groupe (à valider) : Réglages Amis : un interrupteur « Groupes »", await pg.locator("[data-act=frPref][data-k=n_group]").count() == 1)
+      check("groupe (à valider) : une phrase sans auteur s'écrit « Ancien membre », sans lien", await ev("cmGName({ members: [] }, null)") == "Ancien membre" and "data-act" not in await ev("cmGAv({ members: [] }, null, 'sm')"))
+      await pg.evaluate("S.frV = 'inbox'; render()"); await pg.wait_for_timeout(200)
       await pg.evaluate("FR.inbox = FR._inb; S.frV = ''; ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
       # 24 : la même séance côte à côte (Jambes copiée puis faite)
       await pg.evaluate(f"ACT.cmPost({{ dataset: {{ v: '{LW}' }} }})"); await pg.wait_for_timeout(300)

@@ -795,6 +795,18 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   await r8("ines", "fr_copied", `'${SR}', 'cooked'`);
   check("copies : Lucas a coupé « commentaires et autres » : rien", await ncp("cooked") === 0);
   await prefs("lucas", '{"board": true}');
+  // choix de la Coordination (31/12, à valider) : le créateur ne peut pas être retiré ; la notification dit le nom du groupe ; phrases d'un ancien membre sans son nom
+  const gi = (await r8("ines", "fr_inbox")).rows.find(r => r.kind === "g_inv" && r.group_id === GR);
+  check("groupe : la notification d'invitation porte le nom du groupe", gi?.group_name === "Relecture", gi);
+  await r8("lucas", "fr_group_admin", `'${GR}', '${U.ines}'`);
+  const kk = await r8("ines", "fr_group_kick", `'${GR}', '${U.lucas}'`);
+  check("groupe : un responsable nommé ne peut pas retirer le créateur", /créateur/.test(kk.err || "") && await n8("fr_gmembers", `group_id = '${GR}' and user_id = '${U.lucas}'`) === 1, kk);
+  await r8("ines", "fr_group_say", `'${GR}', 2`);
+  await r8("ines", "fr_group_leave", `'${GR}', null`);
+  const sy = (await v8("lucas", "fr_group_get", `'${GR}'`)).says || [];
+  check("groupe : Inès part, sa phrase reste sans son identifiant (« Ancien membre »)", sy.length >= 1 && sy.some(x => x.user_id === null && x.k === 2) && !JSON.stringify(sy).includes(U.ines), sy);
+  const gi2 = (await r8("ines", "fr_inbox")).rows.find(r => r.kind === "g_inv");
+  check("groupe : partie, Inès ne voit plus le nom du groupe dans ses notifications", gi2 && gi2.group_name === null && gi2.group_id === null, gi2);
   // relecture : supprimer son compte passe par « quitter Amis » (groupe transmis, groupe vide effacé, traces effacées)
   await L.exec(`create or replace function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$; grant execute on function auth.jwt() to authenticated;`);
   await L.exec(readFileSync(here + "supprimer-compte.sql", "utf8")); // installé après schema.sql, comme sur une base neuve
