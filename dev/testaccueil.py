@@ -85,7 +85,7 @@ async def main():
       check("carte calories : kcal restantes = objectif − mangé", H["kcal"]["left"] == round(T["kcal"] - tot["kcal"]), [H["kcal"], T["kcal"], tot["kcal"]])
       check("carte calories : 3 macros (consommé / objectif)", [m["k"] for m in H["mac"]] == ["p", "c", "f"] and H["mac"][0]["v"] == round(tot["p"]) and H["mac"][0]["goal"] == round(T["p"]), H["mac"])
       t = await txt()
-      check("titre « Aujourd'hui », l'icône du coach (le Profil est un onglet)", "Aujourd" in t and await pg.locator(".hhead [data-v=coach]").count() == 1 and await pg.locator(".hhead [data-v=profile]").count() == 0)
+      check("titre « Aujourd'hui », l'icône du coach ou Kettle (le Profil est un onglet)", "Aujourd" in t and (await pg.locator(".hhead [data-v=coach]").count() == 1) != (await pg.locator("#app .hk-k").count() == 1) and await pg.locator(".hhead [data-v=profile]").count() == 0)
       check("carte calories : kcal restantes en grand et anneau en parts de couleur", f"{H['kcal']['left']:,}".replace(",", " ") in t.replace(" ", " ").replace("\xa0", " ") and await pg.locator(".hcal .hn2-arc").count() >= 1, t[:200])
       check("bouton scanner dans la carte (même action que l'ancien bouton central)", await pg.locator(".hcal [data-act=scanHub]").count() == 1)
       check("prochain repas : le plat du plan si on est le bon jour, sinon le repas suivant", bool(H["next"]) and H["next"]["meal"] in ["Déjeuner", "Collation", "Dîner"], H["next"])

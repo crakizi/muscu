@@ -352,7 +352,7 @@ const homeSetTxt = (v, mt) => (typeof fmtSet === "function" ? fmtSet({ w: v.w, r
 function homeLive(w) {
   if (!w || typeof svCur !== "function" || typeof svRows !== "function") return null;
   let cur = null; try { cur = svCur(w); } catch (e) { return null; }
-  if (!cur) return { all: true };
+  if (!cur) return (w.ex || []).length ? { all: true } : null; // séance libre encore vide : « Reprendre »
   const e = w.ex[cur.i]; if (!e || (typeof pdHide === "function" && pdHide(w, cur.i))) return null;
   const mt = mtOf(e.id); if (!HL_MT[mt]) return null;
   const rows = svRows(cur.i), row = rows[cur.row]; if (!row) return null;
@@ -424,8 +424,8 @@ function homeKCands(H, M) {
 function homeKettle(H, M) {
   if (homeHelloHTML(M)) return null; // le tout premier jour, Kettle est dans la carte de bienvenue
   const C = homeKCands(H, M), cur = S.homeK && C.find(c => c.k === S.homeK);
-  if (cur && !S.homeKDirty) return cur;
-  S.homeKDirty = false; const c = C[0] || null; S.homeK = c ? c.k : null; return c;
+  if (cur && !S.homeKDirty && S.homeKM === M) return cur; // un autre mode (Les deux, Nutrition, Muscu) : on rechoisit
+  S.homeKDirty = false; S.homeKM = M; const c = C[0] || null; S.homeK = c ? c.k : null; return c;
 }
 function homeKettleHTML(c, at) {
   if (!c || c.at !== at) return "";
