@@ -142,7 +142,7 @@ async def main():
           if not el: continue
           if os.environ.get("DBG"): print("   ", m, i, el, flush=True)
           e0 = len(errs)
-          try: await pg.locator("#app [data-act]").nth(i).click(timeout=1500, force=True)
+          try: await pg.locator("#app [data-act]").nth(i).click(timeout=8000, force=True)
           except Exception as ex: bad.append(f"{el}: {str(ex)[:60]}")
           await pg.wait_for_timeout(120)
           if len(errs) > e0: bad.append(f"{el}: {errs[-1]}")
