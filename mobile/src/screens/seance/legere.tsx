@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { Kettle } from '@/components/kettle';
 import { call, type PdDone, type SlCard, type SlInfo } from '@/data/bridge';
@@ -15,7 +15,7 @@ export const sl = <T,>(name: string, ...a: unknown[]) => call<T | null>('sl', na
 
 // say : ce qui vient d'être fait, avec « Annuler »
 export function SemaineLegere({ L, card, onSaid }: { L: Look; card: SlCard; onSaid: (r: PdDone) => void }) {
-  const [info, setInfo] = useState<SlInfo | null>(null), [open, setOpen] = useState(false);
+  const petit = useWindowDimensions().width < 361; const [info, setInfo] = useState<SlInfo | null>(null), [open, setOpen] = useState(false);
   const go = (k: 'start' | 'stop' | 'more' | 'snooze') => { setInfo(null); setOpen(false); if (k === 'start') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); else Haptics.selectionAsync(); sl<PdDone>(k).then(onSaid); };
   const N = card.now;
   const vert = [s.carte, relief.bulle(L), { backgroundImage: undefined, backgroundColor: L.faitFond }];
@@ -26,8 +26,8 @@ export function SemaineLegere({ L, card, onSaid }: { L: Look; card: SlCard; onSa
       </Pressable>
     ) : card.ask ? (
       <View style={vert}>
-        <View style={s.ligne}><Kettle k="content" height={92} />
-          <View style={s.titre}><Text style={[s.h, { color: L.texte, flexShrink: 1 }]} accessibilityRole="header">{tr('On se repose un peu ?')}</Text>
+        <View style={s.ligne}><Kettle k="content" height={petit ? 66 : 92} />
+          <View style={s.titre}><Text style={[s.h, { color: L.texte, flexShrink: 1 }, petit && { fontSize: 16 }]} accessibilityRole="header">{tr('On se repose un peu ?')}</Text>
             <Pressable onPress={() => { Haptics.selectionAsync(); sl<SlInfo>('info').then(setInfo); }} style={s.i} accessibilityRole="button" accessibilityLabel={tr('Pourquoi une semaine légère')}><View style={[s.iR, { borderColor: L.texte }]}><Text style={[s.iT, { color: L.texte }]}>i</Text></View></Pressable></View>
           <View style={{ alignSelf: 'flex-start' }}><Croix L={L} label="Pas maintenant" onPress={() => go('snooze')} /></View>
         </View>

@@ -368,4 +368,4 @@ body:has(.pdm) .restbar .restnx{display:none!important}body.svlook:has(#restBar)
 .pdr .slic{width:44px;flex:none;text-align:center;color:var(--sk-texte);font-weight:800}.pdm .slwhy{margin:2px 0 0}
 .rgpage .wuaddr{width:100%;min-height:50px;margin:0 0 14px}.wudel{align-self:center}
 .wutile b,.slt b,.cfait b{hyphens:auto;-webkit-hyphens:auto}
-@media (max-width:360px){.pdm .wutile b{font-size:14px;letter-spacing:-.01em}.slb .slbt b{font-size:16px!important}.slb .slbt img{width:auto;height:72px}}
+@media (max-width:360px){.pdm .wutile b{font-size:14px;letter-spacing:-.01em}.slb .slbt b{font-size:16px!important}.slb .slbt img{width:auto;height:66px}.slb .slbt{gap:4px}.slb .slbt .sli{margin:0 -8px 0 -4px}}
