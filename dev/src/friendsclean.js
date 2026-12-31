@@ -114,7 +114,7 @@ FR_ROW.group = x => {
   return { id, role: x.role === "admin" ? "admin" : "member", group: { name: frTx(g.name, 40), color: frGCol(g.color), by: frTx(g.by, 40) }, mute_until: frFut(x.mute_until), members, meet: M, defi: D, says };
 };
 const FR_STR = { fr_code_new: /^[A-HJ-NP-Z]{6}$/, fr_defi_new: FR_UUID, fr_group_new: FR_UUID, fr_group_join: FR_UUID, fr_group_meet: FR_UUID, fr_group_defi_new: FR_UUID }; // réponses d'un seul texte
-const FR_OUTS = { fr_groups_mine: ["glist", 50], fr_group_get: ["group"], fr_group_code: ["gcode"], fr_group_peek: ["gpeek"], fr_board: ["board", 2001], fr_defis: ["defi", 100], fr_compare: ["cmp", 2], fr_me: ["me"], fr_save_profile: ["me"], fr_add: ["person"], fr_request: ["person"], fr_friends: ["person", 2000], fr_search: ["person", 100], fr_suggest: ["person", 100], fr_blocked: ["person", 2000], fr_feed: ["post", 100], fr_thread: ["comment", 2000], fr_inbox: ["note", 100], fr_meal_inbox: ["mealinv", 50] };
+const FR_OUTS = { fr_groups_mine: ["glist", 50], fr_group_get: ["group"], fr_group_code: ["gcode"], fr_group_peek: ["gpeek"], fr_board: ["board", 2001], fr_defis: ["defi", 100], fr_compare: ["cmp", 2], fr_me: ["me"], fr_save_profile: ["me"], fr_add: ["person"], fr_request: ["person"], fr_friends: ["person", 2000], fr_search: ["person", 100], fr_suggest: ["person", 100], fr_blocked: ["person", 2000], fr_feed: ["post", 100], fr_thread: ["comment", 2000], fr_inbox: ["note", 100], fr_meal_inbox: ["mealinv", 50], fr_pseudo_ideas: ["psidea", 3] };
 // « On a mangé pareil » : une invitation reçue (le plat, ses valeurs pour 100 g, ma quantité, le jour, le moment du repas)
 FR_ROW.mealinv = x => {
   const id = frU(x.id), from = frU(x.from), d = frObj(x.dish), p = frObj(d.per100), name = frTx(d.name, 80), g = frNb(x.g, 1, 3000, 0), meal = frNb(x.meal, 0, 4, 0);
@@ -122,6 +122,7 @@ FR_ROW.mealinv = x => {
   const per100 = {}; for (const k of ["kcal", "p", "c", "f"]) { const v = frNb(p[k], 0, FR_100[k], 1); if (v == null) return null; per100[k] = v; }
   return { id, from, day: x.day, meal, g, dish: { name, per100 }, created_at: frIso(x.created_at) };
 };
+FR_ROW.psidea = x => typeof x.p === "string" && /^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(x.p) ? { p: x.p } : null; // identifiant libre proposé
 // la porte : réponse d'une fonction du serveur → réponse propre (fonction inconnue : rien ne passe, sauf oui/non et nombres)
 function frClean(fn, v, ici) {
   if (Object.prototype.hasOwnProperty.call(FR_STR, fn)) return typeof v === "string" && FR_STR[fn].test(v) ? v : null;

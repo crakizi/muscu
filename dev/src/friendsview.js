@@ -111,7 +111,7 @@ function viewFriends() {
 // première fois : prénom, @pseudo (unique), ville (facultative)
 function frSetupH() {
   const e = FR.me || {}, f = S.frSetup || {}, ps = f.ps != null ? f.ps : e.pseudo || "";
-  const chk = S.frPsOk == null || !ps ? "" : S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(ps)} est libre</span>` : `<span class="xs fr-bad">Déjà pris ou pas valable</span>`;
+  const chk = S.frPsOk == null || !ps ? "" : S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(ps)} est libre</span>` : frPsTakenH();
   return frHeadH(frBack(FR.me ? "frGo" : "frHome", FR.me ? "Amis" : "Profil", FR.me ? "set" : ""), FR.me ? "Mon profil Amis" : "Crée ton profil Amis") + frOffH() + (FR.err ? `<div class="banner err">${esc(FR.err)}</div>` : "") +
     `<div class="card fr-setup"><p class="xs mut">Ton pseudo et ton prénom servent à te trouver. Tes séances, ta ville et tes publications : seulement tes amis acceptés. Jamais public.</p>
       <label for="frName">Prénom</label><input id="frName" maxlength="40" autocomplete="given-name" placeholder="ex. Alex" value="${esc(f.name != null ? f.name : e.name || "")}">
@@ -120,6 +120,22 @@ function frSetupH() {
       <label for="frCity">Ville <span class="mut">(facultatif)</span></label><input id="frCity" maxlength="40" autocomplete="address-level2" placeholder="ex. Lyon" value="${esc(f.city != null ? f.city : e.city || "")}">
       <button style="width:100%;margin-top:12px" data-act="frSaveProfile">${FR.me ? "Enregistrer" : "Créer mon profil"}</button></div>`;
 }
+(function frPsCss() { if (document.getElementById("frpscss")) return; const st = document.createElement("style"); st.id = "frpscss";
+  st.textContent = ".fr-psideas{border-radius:12px;background:var(--card2,rgba(127,127,127,.08));overflow:hidden}.fr-psidea{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 14px;font-weight:600;background:none;border:0;border-bottom:1px solid var(--line,rgba(127,127,127,.18));color:inherit;text-align:left}.fr-psidea:last-child{border-bottom:0}";
+  document.head.appendChild(st); })();
+// pseudo pris (maquette 20 du 3e tour) : « Déjà pris », puis jusqu'à 3 identifiants libres proposés par le serveur ; en toucher un le met dans la case
+function frPsTakenH() {
+  const L = S.frPsIdeas || [];
+  return `<span class="xs fr-bad">Déjà pris</span>${L.length ? `<p class="sm b" style="margin:10px 0 4px">Libres en ce moment</p><div class="fr-psideas">${L.map(x => `<button class="fr-rowbtn fr-psidea" data-act="frPsUse" data-v="${esc(x.p)}">@${esc(x.p)}<span class="mut">›</span></button>`).join("")}</div>` : ""}`;
+}
+const frPsNow = () => ($("#frPs")?.value || "").trim().toLowerCase().replace(/^@/, "");
+async function frPsIdeas(ps) {
+  let L = []; try { L = (await frCall("fr_pseudo_ideas", { p_pseudo: ps })) || []; } catch (e) {}
+  if (frPsNow() !== ps) return; S.frPsIdeas = L;
+  const c = $("#frPsChk"); if (c && S.frPsOk === false) c.innerHTML = frPsTakenH();
+}
+ACT.frPsUse = el => { const i = $("#frPs"); if (!i) return; i.value = el.dataset.v; S.frSetup = Object.assign(S.frSetup || {}, { ps: el.dataset.v, name: ($("#frName")?.value || "").trim(), city: ($("#frCity")?.value || "").trim() }); /* le prénom tapé reste */ S.frPsOk = true; S.frPsIdeas = [];
+  const c = $("#frPsChk"); if (c) c.innerHTML = `<span class="xs fr-ok">✓ @${esc(el.dataset.v)} est libre</span>`; };
 // Mon profil (maquette 2) : mes publications et leur statut
 function frMeH() {
   const me = FR.me, n = frFriends().length, rq = frRequests().length, unread = (FR.inbox || []).filter(x => !x.read && x.kind !== "request").length;
@@ -438,7 +454,7 @@ var FR_ACT2 = {
     if (!navigator.onLine) { toast("Il faut internet pour enregistrer ton profil (une seule fois)"); return; }
     el.disabled = true;
     try { FR.me = await frCall("fr_save_profile", { p_pseudo: ps, p_name: name, p_city: city }); S.frSetup = null; S.frPsOk = null; FR.err = ""; S.frV = ""; frCacheSave(); toast("Profil Amis prêt ✓"); frSoon(0); }
-    catch (e) { toast(frErr(e)); }
+    catch (e) { const m = frErr(e); toast(m); if (/déjà pris/.test(m)) { S.frPsOk = false; S.frPsIdeas = []; const c = $("#frPsChk"); if (c) c.innerHTML = frPsTakenH(); frPsIdeas(ps); } }
     el.disabled = false; render();
   },
   frInvite: async () => {
@@ -565,8 +581,10 @@ document.addEventListener("input", ev => {
   if (el.id === "frQ") { S.frQ = el.value; S.frRes = null; clearTimeout(frQT); const q = el.value.replace(/^@/, "").trim(); const box = $("#frRes"); if (box) box.innerHTML = frResH(null, el.value);
     if (q.length >= 3 && navigator.onLine) frQT = setTimeout(async () => { try { const r = await frCall("fr_search", { p_q: q }); if (S.frQ !== el.value) return; S.frRes = r || []; } catch (e) { S.frRes = []; if (!e.net) toast(frErr(e)); } const b = $("#frRes"); if (b) b.innerHTML = frResH(S.frRes, S.frQ); }, 300); }
   if (el.id === "frPs") { const ps = el.value.trim().toLowerCase().replace(/^@/, ""); clearTimeout(frPsT); S.frPsOk = null; const c = $("#frPsChk"); if (c) c.innerHTML = "";
-    if (/^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(ps) && navigator.onLine) frPsT = setTimeout(async () => { try { S.frPsOk = await frCall("fr_pseudo_free", { p_pseudo: ps }); } catch (e) { S.frPsOk = null; }
-      const c2 = $("#frPsChk"); if (c2 && S.frPsOk != null) c2.innerHTML = S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(ps)} est libre</span>` : `<span class="xs fr-bad">Déjà pris</span>`; }, 400); }
+    if (/^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(ps) && navigator.onLine) frPsT = setTimeout(async () => { let ok = null; try { ok = await frCall("fr_pseudo_free", { p_pseudo: ps }); } catch (e) {}
+      if (frPsNow() !== ps) return; S.frPsOk = ok; // réponse en retard : la case a changé entre-temps
+      S.frPsIdeas = []; const c2 = $("#frPsChk"); if (c2 && S.frPsOk != null) c2.innerHTML = S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(ps)} est libre</span>` : frPsTakenH();
+      if (S.frPsOk === false) frPsIdeas(ps); }, 400); }
 });
 document.addEventListener("change", async ev => {
   const el = ev.target; if (!el || !el.dataset) return;

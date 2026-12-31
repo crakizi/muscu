@@ -98,7 +98,18 @@ async def main():
       check("Commencer → « Crée ton profil Amis »", "Crée ton profil Amis" in await app())
       await click("[data-act=frHome]"); check("‹ depuis « Crée ton profil » → retour à la Communauté", await pg.evaluate("S.tab") == "amis")
       await click("[data-act=cmSetup], [data-act=cmStart]"); await pg.wait_for_selector("#frPs", timeout=8000)
-      await pg.fill("#frName", "Alex"); await pg.fill("#frPs", "alex.fit"); await pg.wait_for_timeout(700)
+      # identifiant déjà pris (maquette 20 du 3e tour) : « Déjà pris » et jusqu'à 3 identifiants libres à toucher
+      await pg.fill("#frName", "Alex"); await pg.fill("#frPs", "lucas")
+      try: await pg.wait_for_selector("#frPsChk .fr-psidea", timeout=6000)
+      except Exception: pass
+      ids = [x.strip().rstrip("›").strip() for x in await pg.locator("#frPsChk .fr-psidea").all_inner_texts()]
+      check("identifiant pris : « Déjà pris », puis « Libres en ce moment » avec 3 identifiants du même début", "Déjà pris" in await pg.inner_text("#frPsChk") and len(ids) == 3 and all(x.startswith("@lucas") for x in ids), ids)
+      await shot("00b-identifiant-pris.png")
+      await click("#frPsChk .fr-psidea")
+      check("toucher une proposition : elle va dans la case, « est libre »", ids and await pg.input_value("#frPs") == ids[0][1:] and "est libre" in await pg.inner_text("#frPsChk"), (await pg.input_value("#frPs"), await pg.inner_text("#frPsChk")))
+      await pg.evaluate("render()"); await pg.wait_for_timeout(200)
+      check("le prénom déjà tapé reste quand l'écran se redessine", await pg.input_value("#frName") == "Alex")
+      await pg.fill("#frPs", "alex.fit"); await pg.wait_for_timeout(700)
       await click("[data-act=frSaveProfile]"); await pg.wait_for_function("FR.me && FR.me.pseudo === 'alex.fit' && S.tab === 'amis'", timeout=8000); await pg.wait_for_timeout(500)
       txt = await app()
       check("profil créé → retour à la Communauté, onglet Amis ouvert", await pg.evaluate("S.tab") == "amis" and await pg.locator(".cmtab.on").inner_text() == "Amis")

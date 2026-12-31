@@ -59,7 +59,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   const def = await q("select p.proname n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace");
   check("aucune fonction aux pleins pouvoirs dans la partie exposée", def.length === 0, def);
   const FNS = await q("select p.oid, n.nspname s, p.proname n, p.prosecdef d, p.proconfig c, has_function_privilege('anon', p.oid, 'execute') a, has_function_privilege('authenticated', p.oid, 'execute') u from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'fr_priv' or (n.nspname = 'public' and p.proname like 'fr\\_%')");
-  check("Amis : 60 portes et 48 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 chacun)", FNS.filter(f => f.s === "public").length === 60 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 48, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
+  check("Amis : 61 portes et 49 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 ; identifiants : +1)", FNS.filter(f => f.s === "public").length === 61 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 49, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
   check("visiteur : aucune fonction Amis", !FNS.some(f => f.a), FNS.filter(f => f.a).map(f => f.n));
   check("toutes ont un search_path vide", FNS.every(f => (f.c || []).some(c => /^search_path=(""|'')?$/.test(c))), FNS.filter(f => !(f.c || []).length).map(f => f.n));
   const inter = ["friends", "status", "notify", "ask", "compter", "limite_jour", "limite_partages", "not_future", "on_link", "on_react", "on_comment", "on_nudge", "check_comment"];
@@ -613,6 +613,25 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   const bad = (await L.query(`select p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'fr_meal%' and (p.prosecdef or has_function_privilege('anon', p.oid, 'execute'))`)).rows;
   const tb = (await L.query(`select 1 from information_schema.role_table_grants where table_name = 'fr_meals' and grantee in ('anon', 'authenticated', 'PUBLIC')`)).rows;
   check("repas : portes « invoker » fermées aux visiteurs, table sans droit direct", bad.length === 0 && tb.length === 0, { bad, tb });
+}
+// ===================== lot D du rangement : identifiants proposés =====================
+{
+  const L = await fresh(); await L.exec(schema);
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  const as7 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
+    try { const r = await L.query(sql); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
+  const ideas = async (who, p) => { const r = await as7(who, `select public.fr_pseudo_ideas('${p}') v`); return r.err ? { err: r.err } : r.rows[0].v.map(x => x.p); };
+  await as7("karim", "select public.fr_save_profile('karim', 'Karim', null)"); await as7("lucas", "select public.fr_save_profile('karim.lift', 'Karim', null)");
+  const I = await ideas("alex", "karim");
+  check("identifiants : « karim » pris → 3 propositions libres, du même début, valables", I.length === 3 && I.every(x => x.startsWith("karim") && /^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(x)) && !I.includes("karim.lift") && !I.includes("karim"), I);
+  const I2 = await ideas("alex", " Ka rim!!..");
+  check("identifiants : texte mal tapé nettoyé (espaces, majuscules, signes)", I2.length === 3 && I2.every(x => x.startsWith("karim")), I2);
+  const I3 = await ideas("alex", "un-nom-beaucoup-trop-long-pour-un-pseudo");
+  check("identifiants : nom trop long raccourci, propositions de 20 caractères au plus", I3.length === 3 && I3.every(x => x.length <= 20), I3);
+  check("identifiants : rien à proposer pour un texte vide", (await ideas("alex", "..")).length === 0);
+  check("identifiants : visiteur refusé", !!(await ideas("anon", "karim")).err);
+  await L.exec(`insert into fr_priv.compteurs values ('${U.alex}', 'pseudo', current_date, 300) on conflict (user_id, k) do update set n = 300, jour = current_date`);
+  check("identifiants : même limite du jour que « est-il libre ? »", /limite du jour/.test((await ideas("alex", "karim")).err || ""));
 }
 
 console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);
