@@ -58,7 +58,7 @@ def pont():
   i = src.index("export const INJECT = `") + len("export const INJECT = "); j = src.index("})(); true;`;", i) + len("})(); true;`")
   js = f"""import {{ readFileSync as R }} from 'node:fs';
 import {{ editInject }} from '{M}/edit-inject.ts'; import {{ endInject }} from '{M}/end-inject.ts'; import {{ exlibInject }} from '{M}/exlib-inject.ts'; import {{ exfichesInject }} from '{M}/exfiches-inject.ts';
-import {{ INSTR_JS }} from '{M}/instr-inject.ts'; import {{ recordPriorJs }} from '{M}/record-inject.ts'; import {{ bestsJs }} from '{M}/records-live.ts';
+import {{ INSTR_JS }} from '{M}/instr-inject.ts'; import {{ recordPriorJs }} from '{M}/record-inject.ts'; import {{ bestsJs }} from '{M}/records-live.ts'; import {{ nomsJs }} from '{M}/noms-inject.ts';
 const EXLIB = JSON.parse(R('{F}/exlib.json', 'utf8')), EXFICHES = JSON.parse(R('{F}/exfiches.json', 'utf8'));
 process.stdout.write({src[i:j]});"""
   r = subprocess.run(["node", "--input-type=module", "-"], input=js, capture_output=True, text=True, encoding="utf-8"); assert r.returncode == 0, r.stderr[-800:]
