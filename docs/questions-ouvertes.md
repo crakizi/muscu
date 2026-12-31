@@ -508,7 +508,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V583 | 31/12 | Alléger par les kilos : un exercice sans kilos (reps, durée) perd des séries à la place | `domaines/muscu.md` § 50 |
 | V584 | 31/12 | « À date fixe » propose la semaine légère, elle ne démarre jamais toute seule ; « toutes les N semaines » d'un programme reste comme avant | `domaines/muscu.md` § 50 |
 | V585 | 31/12 | Une séance légère ne sert plus de « dernière fois » pour les poids et les reps suivants, et n'augmente aucune charge | `domaines/muscu.md` § 50 |
-| V586 | 31/12 | Accueil : la carte « Semaine légère » est une petite carte au-dessus de celle de la séance, rien d'autre ne bouge | `domaines/muscu.md` § 50 |
+| V586 | 31/12 | Accueil : la carte « Semaine légère » est une petite carte au-dessus de celle de la séance. Tant qu'elle est là, Kettle est dedans : sa bulle du jour est cachée et l'icône du coach (étoile) revient en haut, comme avec la carte « c'est fait ! » | `domaines/muscu.md` § 50 |
 | V587 | 31/12 | Écran de 320 points : la carte de fin est plus petite pour rester entière au-dessus de « Annuler » | `domaines/muscu.md` § 50 |
 | V588 | 31/12 | Semaine légère, exercices en reps seules : 3 reps de moins que la dernière fois (jamais sous le bas de la fourchette, jamais plus que la dernière fois) | `domaines/muscu.md` § 50 |
 | V589 | 31/12 | La grande carte « On se repose un peu ? » reste aussi dans le Journal, où l'ancienne carte se montrait déjà | `domaines/muscu.md` § 50 |
