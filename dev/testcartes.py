@@ -53,7 +53,9 @@ async def main():
         try: return json.loads(await pg.evaluate(f"JSON.stringify({x}) ?? 'null'"))
         except Exception as e: return f"ERREUR {str(e)[:260]}"
       async def A(x): return await J(f"(() => {{ {x}; return 1; }})()")
-      async def click(sel, wait=200): await pg.evaluate("typeof S === 'object' && S.tab === 'fin' && typeof fsNew === 'number' ? new Promise(r => setTimeout(r, Math.max(0, 620 - (performance.now() - fsNew)))) : 0"); await pg.locator(sel).first.click(); await pg.wait_for_timeout(wait)
+      async def click(sel, wait=200):
+        if sel in ("[data-act=finShare]", "[data-act=finEnd]") and await pg.locator("[data-act=finNext]").count(): await A("ACT.finNext()")
+        await pg.evaluate("typeof S === 'object' && S.tab === 'fin' && typeof fsNew === 'number' ? new Promise(r => setTimeout(r, Math.max(0, 620 - (performance.now() - fsNew)))) : 0"); await pg.locator(sel).first.click(); await pg.wait_for_timeout(wait)
       async def app(): return (await pg.inner_text("#app")).replace("\u202f", " ").replace("\u00a0", " ")
       async def sheet(): return (await pg.inner_text("#sheet .sheet")).replace("\u00a0", " ") if await pg.locator("#sheet .sheet").count() else ""
       async def toast(): return " | ".join(await pg.locator(".toast").all_inner_texts()).replace("\u00a0", " ")
@@ -94,6 +96,9 @@ process.stdout.write(JSON.stringify(C.flatMap(c => crCards(c.d, c.o || {{}}).fla
 
       print("\n===== 3. finir une séance avec records =====")
       n0 = await nw(); await A("window.L = live(FULL)"); await A("ACT.finishW()"); await pg.wait_for_timeout(200); t = await app()
+      check("« Ta séance » d'abord : « Tes records 3 »", "Ta séance" in t and "Tes records 3" in " ".join(t.split()), t); await click("[data-act=finRecs]"); s = await sheet()
+      check("« Tes records » : tous les records, avant, date et après", all(x in s for x in ["Développé couché", "80 kg × 8", "82,5 kg × 8", "60 kg × 12", "+2 reps", "aide 20 kg × 8", "tous les temps"]) and s.count("🥇") == 3, s)
+      await shot("02-voir"); await A("closeSheet(); ACT.finNext()"); await pg.wait_for_timeout(200); t = await app()
       check("« Bien joué ! » : la carte avec la séance, le record, le temps, les séries et les kilos", all(x in t for x in ["Bien joué !", "Séance n° 3", "Développé couché", "82,5 kilos", "+2,5 kg", "52 minutes", "6 séries", "kg soulevés"]), t)
       check("les autres records sont annoncés", "2 autres records" in t, t); check("la carte est montrée tout de suite : « Partager » et « Terminé », plus de pochette à ouvrir", "Ouvrir" not in t and "Terminé" in t and "Partager" in t and await pg.locator(".finbtns button").count() == 2, t); check("jamais « 0 record »", "0 record" not in t and "0 autre" not in t)
       check("une seule séance de plus, terminée", await nw() == n0 + 1 and await J("!Store.get(L).live && Store.get(L).end > 0"))
@@ -101,9 +106,6 @@ process.stdout.write(JSON.stringify(C.flatMap(c => crCards(c.d, c.o || {{}}).fla
       check("la barre d'onglets est cachée, pas de message par-dessus", not await pg.locator("nav.tabs").is_visible() and "enregistrée" not in await toast(), await toast())
       await shot("01-fin-carte"); W0 = await J("ckGet(L)"); check("la carte est rangée à part, déjà ouverte ; la séance ne contient rien de nouveau", W0 and W0["k"] == "couv" and W0.get("o", 0) > 0 and "card" not in json.dumps(await J("Store.get(L)")), W0)
       check("la carte est la couverture", await J("document.querySelector('.fincard').textContent.includes('Séance n° ')") and "82,5 kilos" in (await pg.locator(".fincard").text_content()), await pg.locator(".fincard").text_content()); check("une seule carte dessinée", await pg.locator(".fincard > svg").count() == 1 and "Partager" in await app() and (await J("ckGet(L)")).get("o", 0) > 0); await shot("01b-fin-carte"); keep = await J("JSON.stringify(Store.get(L))")
-      await click("[data-act=finRecs]"); s = await sheet()
-      check("« Voir » : tous les records, avant, date et après", all(x in s for x in ["Développé couché", "80 kg × 8", "82,5 kg × 8", "60 kg × 12", "+2 reps", "aide 20 kg × 8", "tous les temps"]) and s.count("🥇") == 3, s)
-      await shot("02-voir"); await A("closeSheet()")
       await pg.wait_for_timeout(900); await click("[data-act=finShare]", 900); q = await J("SHARED")
       check("« Partager » ouvre tout de suite le partage du téléphone, sans page entre les deux", await J("S.tab") == "fin" and len(q) == 1, [await J("S.tab"), q])
       check("« Partager » : un fichier PNG, rien d'autre (ni texte ni lien)", len(q) == 1 and q[0]["t"] == "image/png" and q[0]["keys"] == ["files"] and q[0]["n"] == "muscu-couv.png", q)
@@ -117,7 +119,7 @@ process.stdout.write(JSON.stringify(C.flatMap(c => crCards(c.d, c.o || {{}}).fla
       await pg.evaluate(SEED); await A("window.L = live(FULL); ACT.finishW(); Store.del(L); render()"); check("séance supprimée depuis un autre appareil : retour à l'onglet Séance, sans erreur", await J("S.tab") == "workout" and not errs, errs)
 
       print("\n===== 5. autres séances =====")
-      await fresh(); await A("window.L = live(s => [{ id: 'bench_press', sets: [st(s, 60, 8)] }], { start: Date.now() - 9e4 })"); await A("ACT.finishW()"); await pg.wait_for_timeout(150); t = await app()
+      await fresh(); await A("window.L = live(s => [{ id: 'bench_press', sets: [st(s, 60, 8)] }], { start: Date.now() - 9e4 })"); await A("ACT.finishW(); ACT.finNext()"); await pg.wait_for_timeout(150); t = await app()
       check("très courte, sans record : la séance en grand, pas de durée ridicule", "Bien joué !" in t and "record" not in t.lower() and "1 série" in " ".join(t.split()).lower() , t); await shot("03-fin-courte"); await click("[data-act=finEnd]")
       await fresh(); await A("window.L = live(s => [{ id: 'bench_press', sets: [] }])"); n0 = await nw(); await A("ACT.finishW()"); await pg.wait_for_timeout(150); t = await app()
       check("vide : pas de félicitation ni de carte, aucun « 0 »", await J("S.tab") != "fin" or ("Aucune série" in t and "Partager" not in t and " 0 " not in t), t); await shot("04-fin-vide")
@@ -148,7 +150,7 @@ process.stdout.write(JSON.stringify(C.flatMap(c => crCards(c.d, c.o || {{}}).fla
       async with pg.expect_download() as dl: await pg.click("[data-act=ptShare]")
       check("… et l'image se télécharge", (await dl.value).suggested_filename.startswith("muscu-"), "")
       priv = await J("(() => { const d = JSON.stringify(crData(workouts().filter(w => !w.live)[0]._id)); return ['gym', 'kcal', 'bw', 'poids', 'notes'].filter(k => d.includes('\"' + k)); })()"); check("ni salle, ni calories, ni poids du corps, ni notes dans les données des cartes", priv == [], priv)
-      await fresh(); await A("setProfileKeys({ uW: 'lb' }); window.L = live(FULL); ACT.finishW()"); t = await app()
+      await fresh(); await A("setProfileKeys({ uW: 'lb' }); window.L = live(FULL); ACT.finishW(); ACT.finNext()"); t = await app()
       if await J("uW()") == "lb": check("en livres : lb partout, aucun kg", "lb" in t and "kg" not in t, t)
       else: check("réglage des livres trouvé", False, await J("profile()"))
 
@@ -164,25 +166,12 @@ process.stdout.write(JSON.stringify(C.flatMap(c => crCards(c.d, c.o || {{}}).fla
       await A("CD_MODELES.push({ id: 'x', name: 'X', for: ckGet(L).k, draw: () => ({ w: 1080, h: 1080, bg: null, items: [{ t: 't', x: 1, y: 1, fs: 9, fw: 400, fill: '#FFFFFF', s: 'RESERVE' }] }) }); render()"); check("modèle réservé à un style : pris tout seul pour cette carte, absent du choix", "RESERVE" in await pg.inner_html(".ptit:nth-child(2)") and await pg.locator(".ptmod button").count() == 2)
       await A("CD_MODELES.splice(2); render()"); check("modèle retiré plus tard : retour au premier, sans erreur", await pg.locator(".ptit svg").count() == 2 and await pg.locator(".ptmod").count() == 0)
 
-      print("\n===== 6 bis 2. la photo de la couverture =====")
-      await fresh(); sent = []; pg.on("request", lambda r: sent.append(r.url) if not r.url.startswith(("data:", "blob:", f"http://127.0.0.1:{PORT}/")) else None)
-      await A("window.L = live(FULL); ACT.finishW(); ACT.finEnd(); ptOpen(L, 'workout')"); check("sans photo : fond uni, et « Ajouter ma photo »", "Ajouter ma photo" in await app() and await pg.locator(".ptit image:not([data-ill])").count() == 0)
-      docs = await J("JSON.stringify(Store.docs)"); await pg.set_input_files("[data-couv]", files=[{"name": "p.jpg", "mimeType": "image/jpeg", "buffer": PHOTO}]); await pg.wait_for_timeout(900)
-      check("la photo choisie remplit la couverture", await pg.locator(".ptit:first-child image:not([data-ill])").count() == 1 and await pg.locator(".ptit:nth-child(2) image:not([data-ill])").count() == 0 and "Ma photo" in await app()); await shot("16-couverture-photo")
-      check("la photo n'est ni dans la synchro, ni dans la sauvegarde", await J("JSON.stringify(Store.docs)") == docs and "image/jpeg" not in docs and await J("DON.pack ? JSON.stringify(DON.pack(Store.docs)).includes('image/jpeg') : null") is not True)
-      check("infos cachées de la photo (lieu) perdues", b"Exif" in PHOTO and "Exif" not in await J("atob(CP.m[L].src.split(',')[1]).slice(0, 4000).replace(/[^ -~]/g, '')"), await J("CP.m[L].src.length"))
-      PIX = "async () => { const m = await createImageBitmap(LASTF), c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d'); g.drawImage(m, 0, 0); return [m.width, m.height, ...g.getImageData(540, 700, 1, 1).data]; }"
-      await pg.wait_for_timeout(500); await A("SHARED.length = 0"); await click("[data-act=ptShare]", 900); a = await pg.evaluate(PIX); check("image partagée : 1080 × 1920, la photo est dedans, en couleur", a[:2] == [1080, 1920] and a[5] == 255 and max(a[2:5]) - min(a[2:5]) > (5 if os.environ.get("PHOTO") else 25), a)
-      await click("[data-k=bw]", 900); await click("[data-act=ptShare]", 900); a = await pg.evaluate(PIX); check("« Noir et blanc » : l'image partagée est grise", max(a[2:5]) - min(a[2:5]) < 6 and a[2] > 15, a); await shot("17-couverture-nb")
-      await A("S.fin = { id: L, msg: '' }; ckWin(L); ckOpen(L); S.tab = 'fin'; render()"); check("« Bien joué ! » montre la couverture avec la photo", await pg.locator(".fincard image:not([data-ill])").count() == 1); await shot("19-fin-couverture-photo")
-      await A("S.fin = null; ACT.tab({ dataset: { v: 'progress', sub: 'seances' } }); CP.m = {}; ACT.album()"); await pg.wait_for_timeout(500); check("« Mes cartes » montre la couverture avec la photo", await pg.locator(".ckit image").count() == 1); await shot("21-collection-photo"); await A("Store.del('card-' + L); ptOpen(L, 'workout')"); await pg.wait_for_timeout(200)
-      await click("[data-act=cpOpen]", 300); await shot("18-ma-photo"); x0 = await J("CP.m[L]"); r = await pg.locator("#cpBox").bounding_box(); cx, cy = r["x"] + r["width"] / 2, r["y"] + r["height"] / 2
-      await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.mouse.move(cx + 30, cy, steps=4); await pg.mouse.up(); await pg.wait_for_timeout(200); x1 = await J("CP.m[L]"); check("glisser déplace la photo", x1["x"] < x0["x"] and x1["y"] == x0["y"], [x0["x"], x1["x"]])
-      await pg.evaluate("() => { const z = document.getElementById('cpZ'); z.value = 2; z.dispatchEvent(new Event('input', { bubbles: true })); z.dispatchEvent(new Event('change', { bubbles: true })); }"); await click("[data-act=cpOk]"); check("zoomer change la photo", (await J("CP.m[L].z")) == 2)
-      L2 = await J("L"); x2 = await J("CP.m[L]"); await pg.reload(); await pg.wait_for_timeout(500); await pg.evaluate("id => { window.L = id; ptOpen(id, 'workout'); }", L2); await pg.wait_for_timeout(700); x = await J("CP.m[L]"); check("photo et cadrage gardés après rechargement", x and x == x2 and await pg.locator(".ptit image:not([data-ill])").count() == 1)
-      await click("[data-k=tr]", 300); check("transparent : le texte seul, sans la photo", await pg.locator(".ptit image:not([data-ill])").count() == 0); await click("[data-act=cpOpen]"); check("rouvrir « Ma photo » la remet", await pg.locator(".ptit image:not([data-ill])").count() == 1); await click("[data-act=cpDel]", 400)
-      check("« Retirer » : la photo est effacée de l'appareil", await pg.locator(".ptit image:not([data-ill])").count() == 0 and "Ajouter ma photo" in await app() and await pg.evaluate("cpTx('readonly', s => s.count())") == 0)
-      await pg.set_input_files("[data-couv]", files=[{"name": "x.jpg", "mimeType": "image/jpeg", "buffer": b"pas une image"}]); await pg.wait_for_timeout(400); check("fichier illisible : un message, rien de cassé", "pas pu être lue" in await toast() and "Ajouter ma photo" in await app()); check("aucun envoi vers l'extérieur avec la photo", not sent, sent[:3])
+      print("\n===== 6 bis 2. la carte garde le personnage ; la photo mise avant n'est pas perdue =====")
+      await fresh(); await A("window.L = live(FULL); ACT.finishW()"); await pg.evaluate("s => cpPut({ id: L, src: s, w: 60, h: 60, x: 0, y: 0, z: 1 })", "data:image/jpeg;base64," + __import__("base64").b64encode(PHOTO).decode())
+      await pg.reload(); await pg.wait_for_timeout(500); await A("window.L = workouts().filter(w => !w.live).sort((a, b) => b.start - a.start)[0]._id; ptOpen(L, 'workout')"); await pg.wait_for_timeout(500); t = await app()
+      check("Partager : la carte a Kettle, ni photo ni bouton de photo", await pg.locator(".ptit image[data-ill]").count() == 1 and await pg.locator(".ptit image:not([data-ill])").count() == 0 and "photo" not in t.lower(), t); await shot("16-partager-sans-photo")
+      await click("[data-k=bw]", 900); await A("SHARED.length = 0"); await click("[data-act=ptShare]", 900); a = await pg.evaluate("async () => { const m = await createImageBitmap(LASTF), c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d'); g.drawImage(m, 0, 0); return [m.width, m.height, ...g.getImageData(540, 700, 1, 1).data]; }"); check("« Noir et blanc » : l'image partagée est grise", max(a[2:5]) - min(a[2:5]) < 6, a); await A("crSetOpts({ bw: false })")
+      await A("ACT.openHist({ dataset: { v: L } })"); await pg.wait_for_timeout(500); check("l'ancienne photo est sur la page de sa séance", await pg.locator(".sn .snrow img").count() == 1); await shot("17-ancienne-photo")
       x = await pg.evaluate("D => D.map(d => JSON.stringify(cdCard(crCouv(d, {}), { sq: true, who: 'Zoé' })))", [c["d"] for c in CASES if any(e["sets"] for e in c["d"]["ex"])])
       js = f"""import {{ readFileSync as R }} from 'node:fs'; import {{ crCouv }} from '{MOBU}/carte-couverture.ts'; import {{ cdCard }} from '{MOBU}/carte-modeles.ts'; process.stdout.write(JSON.stringify(JSON.parse(R('{MOBF}/cartes.cases.json')).filter(c => c.d.ex.some(e => e.sets.length)).map(c => JSON.stringify(cdCard(crCouv(c.d, {{}}), {{ sq: true, who: 'Zoé' }})))));"""
       r = subprocess.run(["node", "--input-type=module", "-"], input=js, capture_output=True, text=True, encoding="utf-8"); check(f"couverture : même dessin web et iPhone ({len(x)} séances)", r.returncode == 0 and json.loads(r.stdout) == x, r.stderr[-300:])

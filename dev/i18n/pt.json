@@ -6370,5 +6370,16 @@
 "Oublié, on n'en parle plus": "Esquecido, assunto encerrado",
 "plus lourd que la dernière fois": "mais pesado que na última vez",
 "et": "e",
-"~{0} min": "~{0} min"
+"~{0} min": "~{0} min",
+"Ta séance": "Seu treino",
+"Ajouter des photos": "Adicionar fotos",
+"Un petit mot": "Algumas palavras",
+"Tes records": "Seus recordes",
+"Photos et petit mot": "Fotos e nota",
+"Photo retirée": "Foto removida",
+"Trois photos au plus.": "No máximo três fotos.",
+"Photo pas gardée : plus de place sur l’appareil. Ta séance, elle, est bien là.": "Foto não salva: sem espaço no aparelho. Seu treino está salvo.",
+"Ton mot n’a pas pu être gardé : plus de place sur l’appareil.": "Não foi possível salvar sua nota: sem espaço no aparelho.",
+"Photo {0} sur {1}": "Foto {0} de {1}",
+"Retirer la photo {0}": "Remover a foto {0}"
 }

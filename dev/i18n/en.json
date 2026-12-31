@@ -6370,5 +6370,16 @@
 "Oublié, on n'en parle plus": "Dropped, that's settled",
 "plus lourd que la dernière fois": "heavier than last time",
 "et": "and",
-"~{0} min": "~{0} min"
+"~{0} min": "~{0} min",
+"Ta séance": "Your workout",
+"Ajouter des photos": "Add photos",
+"Un petit mot": "A few words",
+"Tes records": "Your records",
+"Photos et petit mot": "Photos and note",
+"Photo retirée": "Photo removed",
+"Trois photos au plus.": "Three photos at most.",
+"Photo pas gardée : plus de place sur l’appareil. Ta séance, elle, est bien là.": "Photo not saved: no space left on the device. Your workout is safe.",
+"Ton mot n’a pas pu être gardé : plus de place sur l’appareil.": "Your note couldn't be saved: no space left on the device.",
+"Photo {0} sur {1}": "Photo {0} of {1}",
+"Retirer la photo {0}": "Remove photo {0}"
 }

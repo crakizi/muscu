@@ -6370,5 +6370,16 @@
 "Oublié, on n'en parle plus": "Olvidado, ya está",
 "plus lourd que la dernière fois": "más peso que la última vez",
 "et": "y",
-"~{0} min": "~{0} min"
+"~{0} min": "~{0} min",
+"Ta séance": "Tu sesión",
+"Ajouter des photos": "Añadir fotos",
+"Un petit mot": "Unas palabras",
+"Tes records": "Tus récords",
+"Photos et petit mot": "Fotos y nota",
+"Photo retirée": "Foto quitada",
+"Trois photos au plus.": "Tres fotos como máximo.",
+"Photo pas gardée : plus de place sur l’appareil. Ta séance, elle, est bien là.": "Foto no guardada: no queda espacio en el dispositivo. Tu sesión sí está guardada.",
+"Ton mot n’a pas pu être gardé : plus de place sur l’appareil.": "No se pudo guardar tu nota: no queda espacio en el dispositivo.",
+"Photo {0} sur {1}": "Foto {0} de {1}",
+"Retirer la photo {0}": "Quitar la foto {0}"
 }

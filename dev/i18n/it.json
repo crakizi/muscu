@@ -6370,5 +6370,16 @@
 "Oublié, on n'en parle plus": "Dimenticato, non se ne parla più",
 "plus lourd que la dernière fois": "più pesante dell'ultima volta",
 "et": "e",
-"~{0} min": "~{0} min"
+"~{0} min": "~{0} min",
+"Ta séance": "Il tuo allenamento",
+"Ajouter des photos": "Aggiungi foto",
+"Un petit mot": "Due parole",
+"Tes records": "I tuoi record",
+"Photos et petit mot": "Foto e nota",
+"Photo retirée": "Foto rimossa",
+"Trois photos au plus.": "Massimo tre foto.",
+"Photo pas gardée : plus de place sur l’appareil. Ta séance, elle, est bien là.": "Foto non salvata: spazio esaurito sul dispositivo. Il tuo allenamento è salvo.",
+"Ton mot n’a pas pu être gardé : plus de place sur l’appareil.": "Impossibile salvare la nota: spazio esaurito sul dispositivo.",
+"Photo {0} sur {1}": "Foto {0} di {1}",
+"Retirer la photo {0}": "Rimuovi la foto {0}"
 }

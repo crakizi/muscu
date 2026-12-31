@@ -64,11 +64,15 @@ async def main():
         except Exception as e: return f"ERREUR {str(e)[:260]}"
       async def A(x): return await J(f"(() => {{ {x}; return 1; }})()")
       pg.set_default_timeout(2500)
+      async def carte(): # « Ta séance » d'abord, puis « Continuer » : la carte seule (31/12)
+        if await pg.locator("[data-act=finNext]").count(): await pg.evaluate("typeof S === 'object' && S.tab === 'fin' && typeof fsNew === 'number' ? new Promise(r => setTimeout(r, Math.max(0, 620 - (performance.now() - fsNew)))) : 0"); await pg.locator("[data-act=finNext]").click(); await pg.wait_for_timeout(150)
       async def click(sel, wait=200):
+        if sel in ("[data-act=finShare]", "[data-act=finEnd]"): await carte()
         try: await pg.evaluate("typeof S === 'object' && S.tab === 'fin' && typeof fsNew === 'number' ? new Promise(r => setTimeout(r, Math.max(0, 620 - (performance.now() - fsNew)))) : 0"); await pg.locator(sel).first.click(); await pg.wait_for_timeout(wait)
         except Exception as e: check(f"toucher {sel}", False, str(e)[:120])
-      async def card(): return ((await pg.locator(".fincard").first.text_content()) if await pg.locator(".fincard").count() else "").replace("\u00a0", " ").replace("\u202f", " ")
-      async def top(): return ((await pg.locator(".fincard text").first.text_content()) if await pg.locator(".fincard text").count() else "")
+      CARD = "(() => { const d = document.createElement('div'); d.innerHTML = S.fin && ckGet(S.fin.id) ? ckPic(S.fin.id) : ''; return %s; })()" # la carte telle qu'elle sera, sans quitter « Ta séance »
+      async def card(): return (await pg.evaluate(CARD % "d.textContent")).replace("\u00a0", " ").replace("\u202f", " ")
+      async def top(): return await pg.evaluate(CARD % "(d.querySelector('text') || {}).textContent || ''")
       async def has(sel): return await pg.locator(sel).count() > 0 and await pg.locator(sel).first.is_visible()
       async def app(): return (await pg.inner_text("#app")).replace("\u202f", " ").replace("\u00a0", " ")
       async def sheet(): return (await pg.inner_text("#sheet .sheet")).replace("\u00a0", " ").replace("\u202f", " ") if await pg.locator("#sheet .sheet").count() else ""
@@ -97,12 +101,15 @@ async def main():
       check("enregistrée sur l'appareil au moment même du toucher, avant l'affichage", isinstance(d, dict) and d["disk"] and d["disk"]["live"] is False and d["disk"]["end"] > 0 and d["disk"]["sets"] == 18, d)
       check("aucune fenêtre quand il ne reste rien : le bilan tout de suite", isinstance(d, dict) and not d["sheet"] and d["tab"] == "fin", d)
       await pg.wait_for_timeout(250); t = await app()
-      check("le bilan : « Bien joué ! », la carte déjà ouverte, Partager et Terminé", "Bien joué !" in t and await has(".fincard") and await has(".finbtns [data-act=finShare]") and await has(".finbtns [data-act=finEnd]") and not await has("[data-act=finOpen]"), t[:300])
+      check("le bilan : « Ta séance », ce qu'on a fait, photos, petit mot, « Continuer » ; pas encore la carte", all(x in t for x in ["Ta séance", "Bras, 44", "18 séries", "Ajouter des photos", "Continuer"]) and await has(".snmot textarea") and not await has(".fincard") and await pg.locator(".finbtns button").count() == 1, t[:300])
+      check("« Qui peut voir » n'est pas montré : Amis est fermé", "Qui peut voir" not in t)
       c = await card()
       check("la carte : nom de l'appli, numéro de séance, durée, séries, kilos", all(x in c for x in ["Séance n° 2", "44 minutes", "18 séries", "soulevés"]) and await J("crNom()") == await top(), c)
-      check("deux petits ronds sur la carte : photo et couleur", await has(".fincard [data-act=fcPhoto], .fincard label.fcb") and await has(".fincard [data-act=fcCoul]"))
       check("rien ne restait : pas de « Ce qu'il restait »", not await has(".frest") and "Ce qu'il restait" not in t)
       check("« Séance enregistrée » et « Annuler », avec la barre qui se vide", await has(".fundo") and "Séance enregistrée" in t and await has(".fundo [data-act=finUndo]") and await has(".fundo i"), t[-200:]); await shot("13-enregistree-et-annuler")
+      await carte(); t = await app(); check("« Continuer » : « Bien joué ! », la carte seule, Partager et Terminé, rien d'autre", "Bien joué !" in t and await has(".fincard") and await J("[...document.querySelectorAll('.finbtns button')].map(x => x.textContent.trim())") == ["Partager", "Terminé"] and await pg.locator("#app button:visible, #app label:visible").count() == 2, t[:300]); await shot("19-carte-seule")
+      check("la carte garde Kettle", await pg.locator(".fincard image[data-ill]").count() == 1)
+      check("« Annuler » n'est plus proposé après « Continuer », et la séance est toujours là", not await has(".fundo") and await J("[disk(L).live, disk(L).sets]") == [False, 18])
       await pg.reload(); await pg.wait_for_timeout(500); r = await J("[workouts().filter(w => !w.live).length, !!liveWorkout(), (Store.get(Store.ids('w-').sort().pop()).ex || []).length]")
       check("appli quittée juste après « Terminer » : la séance est dans le profil, plus rien en cours", r == [2, False, 6], r)
 
@@ -202,15 +209,15 @@ async def main():
       await fresh(); await A(f"window.L = mk({FULL}, 44)"); await click("[data-act=svFinish]", 600); await click("[data-act=finShare]", 900)
       check("un seul toucher : l'image part au partage du téléphone, sans page entre les deux", await J("[SHARED.length, S.tab, SHARED[0] && SHARED[0].t]") == [1, "fin", "image/png"], await J("[SHARED, S.tab]"))
       check("« Annuler » a disparu dès qu'on a touché Partager", not await has(".fundo"))
-      await click(".fincard [data-act=fcCoul]", 300); s = (await pg.inner_text(".fcseg")) if await has(".fcseg") else ""; check("le rond couleur : Ma photo, Couleur, Noir et blanc, sur la carte", all(x in s for x in ["Ma photo", "Couleur", "Noir et blanc"]) and not await J("!!S.sheet"), s); await shot("04-photo-et-couleur")
-      await click(".fcseg [data-act=fcSet][data-k=bw]", 300); check("Noir et blanc : le choix est gardé, les trois choix se referment", await J("crOpts().bw") is True and not await has(".fcseg") and await has(".fincard [data-act=fcCoul]"))
-      await A("crSetOpts({ bw: false })")
+
+
+
 
       print("\n===== 9. vieilles séances, données hors ligne, séance passée =====")
       await fresh(); await A("""const t = Date.now() - 400 * 864e5; Store.set('w-' + t, { name: 'Bras', start: t, live: false, ex: [{ id: 'bench_press', sets: [{ w: 60, r: 8 }] }] });
         Store.set('w-' + (t + 864e5), { name: 'Vieille', start: t + 864e5, end: t + 864e5 + 36e5, live: false, auto: t, autoEx: [], ex: [] }); Store.set('card-w-' + t, { k: 'avis', t: 'a', at: 1 });
         window.L = mk(""" + FULL + """, 44)""")
-      await click("[data-act=svFinish]", 300); check("avec de vieilles séances (sans heure de fin, sans heure de série, ancienne carte) : le bilan s'affiche", await J("S.tab") == "fin" and await has(".fincard") and not errs, errs)
+      await click("[data-act=svFinish]", 300); check("avec de vieilles séances (sans heure de fin, sans heure de série, ancienne carte) : le bilan s'affiche", await J("S.tab") == "fin" and await has(".finta") and not errs, errs)
       await click("[data-act=finEnd]", 300); check("et l'accueil aussi", await J("S.tab") == "home" and await has(".cfait") and not errs, errs)
       await fresh(); await ctx.set_offline(True); await A(f"window.L = mk({PART}, 44)"); await click("[data-act=svFinish]"); await click("#sheet [data-act=fsGo]", 300)
       check("sans réseau : la séance est enregistrée sur l'appareil et le bilan s'affiche", await J("[disk(L).live, disk(L).sets, S.tab]") == [False, 7, "fin"] and not errs, errs); await ctx.set_offline(False)
@@ -290,8 +297,8 @@ async def main():
       check("pas coché : juste aujourd'hui", await J("program().Bras.ex[1] === OLDEX")); n = next((k for k, l in enumerate(L) if "remplacé par" in l[2]), 0) if isinstance(L, list) else 0; await pg.locator(".frest [role=checkbox]").nth(n).click(); await pg.wait_for_timeout(300)
       check("coché : pour toujours, le programme prend le remplaçant et la séance ne bouge pas", await J("[program().Bras.ex[1], disk(L).sets, done().length]") == ["bench_press", 6, 2], await J("program().Bras.ex"))
 
-      print("\n===== 9 quinquies. les textes de la carte s'arrêtent avant les deux ronds (29/12) =====")
-      COUV = """(() => { const R = [...document.querySelectorAll('.fincard .fcb')].map(x => x.getBoundingClientRect()), C = document.querySelector('.fincard>svg').getBoundingClientRect();
+      print("\n===== 9 quinquies. les textes de la carte restent dans la carte, plus aucun rond (31/12) =====")
+      COUV = """(() => { const R = [...document.querySelectorAll('.fincard button, .fincard label')].map(x => x.getBoundingClientRect()), C = document.querySelector('.fincard>svg').getBoundingClientRect();
         const T = [...document.querySelectorAll('.fincard>svg text')].map(x => [x.textContent, x.getBoundingClientRect()]).filter(x => x[1].width);
         return { sous: T.filter(([, t]) => R.some(r => t.left < r.right && t.right > r.left && t.top < r.bottom && t.bottom > r.top)).map(x => x[0]), dehors: T.filter(([, t]) => t.right > C.right + 1).map(x => x[0]), petit: Math.round(Math.min(...T.map(x => x[1].height))), textes: T.map(x => x[0]) }; })()"""
       LONG = "Object.keys(EX_DB).filter(i => mtOf(i) === 'wr').sort((a, b) => getEx(b).name.length - getEx(a).name.length)"
@@ -299,9 +306,9 @@ async def main():
         await pg.set_viewport_size({"width": w, "height": h}); bad, noms = [], []
         for k in (0, 1, 7, 15):
           await fresh(); nm = await J(f"getEx({LONG}[{k}]).name"); noms.append(nm)
-          await A(f"const id = {LONG}[{k}], t = Date.now() - 20 * 864e5; Store.set('w-' + t, {{ name: 'Bras', start: t, end: t + 36e5, live: false, warm: {{}}, notes: '', ex: [{{ id, sets: [st(t + 6e4, 20, 8)] }}] }}); window.L = mk([3,3,1,0,0,0], 44); updW(o => {{ o.ex = [{{ id, sets: [st(Date.now() - 6e4, 32.5, 8), st(Date.now() - 3e4, 32.5, 8)] }}]; }}); ACT.fsGo()"); await pg.wait_for_timeout(250)
+          await A(f"const id = {LONG}[{k}], t = Date.now() - 20 * 864e5; Store.set('w-' + t, {{ name: 'Bras', start: t, end: t + 36e5, live: false, warm: {{}}, notes: '', ex: [{{ id, sets: [st(t + 6e4, 20, 8)] }}] }}); window.L = mk([3,3,1,0,0,0], 44); updW(o => {{ o.ex = [{{ id, sets: [st(Date.now() - 6e4, 32.5, 8), st(Date.now() - 3e4, 32.5, 8)] }}]; }}); ACT.fsGo(); ACT.finNext()"); await pg.wait_for_timeout(250)
           r = await J(COUV); bad += [(nm, r)] if not isinstance(r, dict) or r["sous"] or r["dehors"] else []
-        check(f"{w} points : aucun texte sous les ronds, même avec les noms les plus longs", not bad, [bad[:2], noms])
+        check(f"{w} points : aucun texte ne dépasse, même avec les noms les plus longs", not bad, [bad[:2], noms])
         if w == 390: await shot("18-nom-long")
       await pg.set_viewport_size({"width": 390, "height": 844})
       check("l'image partagée garde toute la largeur (pas de boutons dessus)", await J("crDraw(crCouv(crData(S.fin.id), crOpts()), crOpts(), S.fin.id).items.filter(i => i.t === 't').length") > 5)

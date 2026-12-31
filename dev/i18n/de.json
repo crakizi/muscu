@@ -6370,5 +6370,16 @@
 "Oublié, on n'en parle plus": "Vergessen, erledigt",
 "plus lourd que la dernière fois": "schwerer als letztes Mal",
 "et": "und",
-"~{0} min": "~{0} min"
+"~{0} min": "~{0} min",
+"Ta séance": "Dein Training",
+"Ajouter des photos": "Fotos hinzufügen",
+"Un petit mot": "Ein paar Worte",
+"Tes records": "Deine Rekorde",
+"Photos et petit mot": "Fotos und Notiz",
+"Photo retirée": "Foto entfernt",
+"Trois photos au plus.": "Höchstens drei Fotos.",
+"Photo pas gardée : plus de place sur l’appareil. Ta séance, elle, est bien là.": "Foto nicht gespeichert: kein Platz mehr auf dem Gerät. Dein Training ist gespeichert.",
+"Ton mot n’a pas pu être gardé : plus de place sur l’appareil.": "Deine Notiz konnte nicht gespeichert werden: kein Platz mehr auf dem Gerät.",
+"Photo {0} sur {1}": "Foto {0} von {1}",
+"Retirer la photo {0}": "Foto {0} entfernen"
 }
