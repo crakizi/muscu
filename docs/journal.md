@@ -7,6 +7,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Mode expert**, éteint au départ, dans Réglages › Séance. Pour les autres, rien ne change.
 - **Effort en couleur** : une pastille par série, vide pour le but, pleine pour ce qui est noté. Un programme où le RIR était allumé à la main le garde.
 - **Montée en charge** : quelques séries légères avant le gros exercice, avec les disques à mettre de chaque côté ; jamais comptées. Les séries d'échauffement mises à la main prennent le même calcul.
+- **Relecture** : la barre de la Smith et les barres sans nom sont comptées, jamais de disques faux, « Tous les gros » connaît le soulevé de terre et le développé militaire, les lignes pas faites suivent la charge du jour, mêmes chiffres en livres. Nouveau test avec le vrai catalogue (`monteereel.test.ts`).
 - **En attente** : Tempo, Pourcentage de ton max et Points de force n'ont pas de place sur les maquettes (Q107 à Q109).
 - **Pour les autres domaines** : `ex[i].ru` n'existe que pendant la séance ; `RG_PAGES.expert`, `effort` et `montee` sont trois nouvelles pages des Réglages ; dix couleurs `effort…` de plus. Détails : `docs/domaines/muscu.md` § 51.
 

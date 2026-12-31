@@ -520,15 +520,15 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V592 | 31/12 | Effort : la question « Il t'en restait combien ? » ne s'ouvre jamais toute seule. Une série cochée sans réponse montre « ? », en gris | `domaines/muscu.md` § 51 |
 | V593 | 31/12 | But de reps en réserve : 2, puis 1 pour la dernière série ; 0 pour une série à l'échec ou AMRAP ; 3 pendant une séance légère. Rien pour l'échauffement | `domaines/muscu.md` § 51 |
 | V594 | 31/12 | Effort : retoucher sa réponse l'enlève. Les boutons RIR du pavé restent, avec les mêmes couleurs | `domaines/muscu.md` § 51 |
-| V595 | 31/12 | Ordre des réglages du RIR : « juste aujourd'hui », puis le programme où il est allumé à la main, puis le mode expert. L'interrupteur « Noter mes reps en réserve » est dans Réglages, pas dans la fenêtre de la séance | `domaines/muscu.md` § 51 |
+| V595 | 31/12 | Ordre des réglages du RIR : « juste aujourd'hui », puis le programme où il est allumé à la main, puis le mode expert. **Pour ceux qui avaient déjà allumé le RIR dans leur programme, l'affichage change, même sans mode expert** : une colonne de pastilles de couleur à droite des séries. L'interrupteur « Noter mes reps en réserve » est dans Réglages, pas dans la fenêtre de la séance | `domaines/muscu.md` § 51 |
 | V596 | 31/12 | Montée en charge : la bulle d'explication seulement la première fois ; ensuite le bouton ouvre directement | `domaines/muscu.md` § 51 |
-| V597 | 31/12 | Montée en charge : « Le premier » exercice avec une charge, au départ. Une fois fait, elle ne passe pas au suivant. « Tous les gros » suit la même liste que le repos des gros exercices | `domaines/muscu.md` § 51 |
+| V597 | 31/12 | Montée en charge : « Le premier » exercice avec une charge, au départ. Une fois fait, elle ne passe pas au suivant. « Tous les gros » a sa propre liste (squats, soulevés de terre, développés, rowings, tirages, presses, fentes, épaulés… ; noms au § 51) ; les repos ne bougent pas. Une montée commencée suit son exercice (« Faire plus tard ») | `domaines/muscu.md` § 51 |
 | V598 | 31/12 | Montée en charge : absente dans un superset, dans « Finir en 10 minutes » et quand des séries d'échauffement (W) sont déjà prévues. Elle s'efface après la première vraie série | `domaines/muscu.md` § 51 |
 | V599 | 31/12 | Montée en charge cochée : elle lance le repos « Montée en charge » des réglages ; ses coches ne sont pas gardées dans la séance finie | `domaines/muscu.md` § 51 |
-| V600 | 31/12 | Modifier une montée vaut pour aujourd'hui. « Garder pour les prochaines fois » garde les chiffres exacts de toute la montée ; un lien reprend le calcul de l'appli | `domaines/muscu.md` § 51 |
-| V601 | 31/12 | Un exercice tenu avec un seul haltère (goblet, à un bras, pull-over) ne dit pas « un dans chaque main » | `domaines/muscu.md` § 51 |
+| V600 | 31/12 | Modifier une montée vaut pour aujourd'hui. Cocher une ligne garde seulement cette ligne ; les autres suivent la charge du jour et restent toujours dessous. « Garder pour les prochaines fois » garde les chiffres et la charge du jour : la liste ne sert que si la charge est à 10 % près, sinon l'appli calcule, sans l'effacer. Un lien reprend le calcul de l'appli | `domaines/muscu.md` § 51 |
+| V601 | 31/12 | « un dans chaque main » s'affiche seulement si le nom de l'exercice dit « haltères », au pluriel | `domaines/muscu.md` § 51 |
 | V602 | 31/12 | Menu ⋯ : la montée peut aussi s'ajouter à un autre exercice (« Ajouter une montée »), seulement si elle est allumée dans les réglages | `domaines/muscu.md` § 51 |
-| V603 | 31/12 | « Pas besoin de montée » : la phrase parle de la barre vide seulement pour une barre ; sinon elle dit « c'est léger » | `domaines/muscu.md` § 51 |
+| V603 | 31/12 | « Pas besoin de montée » : la phrase parle de la barre vide seulement si le poids de la barre est connu ; sinon elle dit « c'est léger » | `domaines/muscu.md` § 51 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |
