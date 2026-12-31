@@ -691,6 +691,23 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("O5 : bloquer efface le commentaire, la copie reste (texte, auteur)", await n8("fr_comments", `id = '${C5}'`) === 0 && rp.target_user === U.karim && rp.evidence?.comment?.body === "texte méchant", rp);
   check("O5 : la copie n'est lisible par personne depuis l'app", !!(await as8("ines", "select evidence from public.fr_reports")).err);
   check("O5 : on ne se signale pas soi-même", !!(await r8("ines", "fr_report", `'${U.ines}', null, null, 'x'`)).err);
+  // O7 : une notification par personne et par sujet en 24 h ; plus de notification de demande après un refus
+  const nreq = () => n8("fr_notifs", `user_id = '${U.lucas}' and actor = '${U.zoe}' and kind = 'request'`);
+  await r8("zoe", "fr_request", `'${U.lucas}'`); await r8("zoe", "fr_unfriend", `'${U.lucas}'`); await r8("zoe", "fr_request", `'${U.lucas}'`);
+  check("O7 : demander, annuler, redemander : une seule notification", await nreq() === 1, await nreq());
+  await L.exec(`delete from public.fr_notifs where user_id = '${U.lucas}' and actor = '${U.zoe}'`);
+  await r8("lucas", "fr_answer", `'${U.zoe}', false`);
+  await L.exec(`update fr_priv.notif_vu set at = now() - interval '2 days' where actor = '${U.zoe}'`);
+  check("O7 : après un refus, redemander passe (en attente) mais sans notification", !(await r8("zoe", "fr_request", `'${U.lucas}'`)).err && await nreq() === 0
+    && await n8("fr_links", `requester = '${U.zoe}' and target = '${U.lucas}' and status = 'pending'`) === 1);
+  await friends("lucas", "ines");
+  const nrea = () => n8("fr_notifs", `user_id = '${U.ines}' and actor = '${U.lucas}' and kind = 'reaction'`);
+  for (let k = 0; k < 5; k++) { await r8("lucas", "fr_react", `'${S5}', '🔥'`); await r8("lucas", "fr_react", `'${S5}', null`); }
+  check("O7 : réagir et retirer 5 fois : une seule notification", await nrea() === 1, await nrea());
+  await L.exec(`update fr_priv.notif_vu set at = now() - interval '25 hours' where actor = '${U.lucas}' and kind = 'reaction'`);
+  await r8("lucas", "fr_react", `'${S5}', '💪'`);
+  check("O7 : le lendemain, une nouvelle réaction prévient de nouveau", await nrea() === 2, await nrea());
+
 }
 
 console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);

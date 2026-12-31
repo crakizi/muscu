@@ -1862,6 +1862,8 @@ begin
   delete from public.fr_contacts where user_id = me;
   delete from public.fr_push_subs where user_id = me;
   delete from public.fr_profiles where user_id = me;
+  delete from fr_priv.notif_vu where user_id = me or actor = me;
+  delete from fr_priv.refus where user_id = me or actor = me;
 end $$;
 revoke all on function fr_priv.fr_leave() from public, anon;
 grant execute on function fr_priv.fr_leave() to authenticated;
@@ -1919,3 +1921,43 @@ create or replace function public.fr_report(p_user uuid, p_share uuid, p_comment
 language sql security invoker set search_path = '' as $$ select fr_priv.fr_report(p_user, p_share, p_comment, p_reason); $$;
 revoke all on function public.fr_report(uuid, uuid, uuid, text) from public, anon;
 grant execute on function public.fr_report(uuid, uuid, uuid, text) to authenticated;
+
+-- notifications : une seule par personne et par sujet en 24 h (demande, réaction, relance, défi), même si on annule et recommence ;
+-- après un refus, une nouvelle demande de la même personne n'envoie plus de notification pendant 30 jours (elle reste dans la liste)
+create table if not exists fr_priv.notif_vu (
+  user_id uuid not null, kind text not null, actor uuid not null, sujet uuid not null, at timestamptz not null default now(),
+  primary key (user_id, kind, actor, sujet)
+);
+create table if not exists fr_priv.refus (
+  user_id uuid not null, actor uuid not null, at timestamptz not null default now(),
+  primary key (user_id, actor)
+);
+alter table fr_priv.notif_vu enable row level security;
+alter table fr_priv.refus enable row level security;
+revoke all on fr_priv.notif_vu, fr_priv.refus from public, anon, authenticated;
+create or replace function fr_priv.notif_une() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare s uuid := coalesce(new.share_id, new.comment_id, '00000000-0000-0000-0000-000000000000'::uuid);
+begin
+  if new.actor is null or new.kind not in ('request', 'accept', 'reaction', 'nudge', 'defi', 'defi_ok') then return new; end if;
+  if new.kind = 'request' and exists (select 1 from fr_priv.refus r where r.user_id = new.user_id and r.actor = new.actor and r.at > now() - interval '30 days') then return null; end if;
+  if exists (select 1 from fr_priv.notif_vu v where v.user_id = new.user_id and v.kind = new.kind and v.actor = new.actor and v.sujet = s and v.at > now() - interval '24 hours') then return null; end if;
+  insert into fr_priv.notif_vu (user_id, kind, actor, sujet, at) values (new.user_id, new.kind, new.actor, s, now())
+    on conflict (user_id, kind, actor, sujet) do update set at = excluded.at;
+  delete from fr_priv.notif_vu v where v.user_id = new.user_id and v.at < now() - interval '2 days';
+  return new;
+end $$;
+revoke all on function fr_priv.notif_une() from public, anon, authenticated;
+drop trigger if exists fr_notifs_une on public.fr_notifs;
+create trigger fr_notifs_une before insert on public.fr_notifs for each row execute function fr_priv.notif_une();
+create or replace function fr_priv.note_refus() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.status = 'pending' and auth.uid() = old.target then
+    insert into fr_priv.refus (user_id, actor, at) values (old.target, old.requester, now()) on conflict (user_id, actor) do update set at = excluded.at;
+  end if;
+  return null;
+end $$;
+revoke all on function fr_priv.note_refus() from public, anon, authenticated;
+drop trigger if exists fr_links_refus on public.fr_links;
+create trigger fr_links_refus after delete on public.fr_links for each row execute function fr_priv.note_refus();
