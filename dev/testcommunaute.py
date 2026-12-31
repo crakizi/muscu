@@ -86,7 +86,7 @@ async def main():
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()")
       await pg.reload(); await pg.wait_for_timeout(900)
       # une séance terminée aujourd'hui (Moi seul par défaut : jamais publiée) et des repas notés aujourd'hui
-      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 660e3, end: t - 30e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] });
+      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 660e3, end: t - 30e3, ex: [{ id: 'bench_press', sets: [{ w: 80, r: 8, done: true }] }] });
         const k = todayKey(), d = day(k); d.entries = (d.entries || []).concat([{ name: 'Riz', g: 100, kcal: 130 }]); Store.set('d-' + k, d); })()""")
 
       # ===================== premier jour : rien d'activé =====================
@@ -217,7 +217,8 @@ async def main():
       check("la 3e photo d'Inès : lisible par Alex (ami), pas par Zoé", st3[0] == 200 and st3[1] != 200, st3)
       check("toucher la photo → la publication ouverte, Copier en bas (« Dans mes recettes »)", "Blanc de poulet" in await app() and "Dans mes recettes" in await pg.locator(".cmpbtm").inner_text())
       await shot("05d-recette-ouverte.png")
-      await click(".cmpbtm [data-act=frCopy]")
+      await click(".cmpbtm [data-act=frCopy]"); tcp = await toast()
+      check("point 1 (à valider) : à la copie, une phrase dit qu'Inès le saura quand ce sera cuisiné", "le saura quand tu l'auras cuisinée" in tcp, tcp)
       check("Copier la recette : « ✓ Copiée », pastille sur Nutrition", await pg.locator(".cmpbtm .cmcp.on").count() == 1 and await ev("(document.querySelector('#nav [data-v=nutrition] .cmbadge') || {}).textContent || ''") == "1")
       await click("[data-act=cmPostX]"); check("‹ → retour au fil", await pg.locator(".cmpost").count() == 2)
       await click(".cmpost:has-text('Bowl poulet') [data-act=frMenu]"); check("⋯ → Signaler (sécurité avant toute ouverture)", "Signaler" in await pg.inner_text("#sheet")); await pg.evaluate("closeSheet()")
@@ -230,15 +231,23 @@ async def main():
       cpn = await ev(f"cmCopied('{LW}').name")
       await pg.evaluate(f"""(()=>{{ const t = Date.now(); Store.set('w-jambes', {{ name: {json.dumps(cpn)}, start: t - 3960e3, end: t - 60e3, ex: [{{ id: 'squat', sets: [{{ w: 100, r: 5, done: true }}, {{ w: 90, r: 8, done: true }}] }}] }});
         const rid = cmCopied('{IR}').rid, k = todayKey(), d = day(k); d.entries = (d.entries || []).concat([{{ name: 'Bowl poulet', g: 300, kcal: 330, recipeId: rid }}]); Store.set('d-' + k, d); }})()""")
+      spy = await ev("""(()=>{ const q = frQueue, rv = frRecVis, all0 = JSON.stringify(cmCopiedAll()), v0 = frSet().frVis, out = {};
+        const run = () => { const n = []; frQueue = (fn, a) => { if (fn === 'fr_copied') n.push(a.p_what); }; cmMineSet(CM_CP, JSON.parse(all0)); cmCopyCheck(); frQueue = q; return n.sort().join(','); };
+        frSetSave({ frVis: 'me' }); out.defMe = run(); frSetSave({ frVis: v0 || 'friends' }); frRecVis = () => 'me'; out.wMe = run(); frRecVis = rv; out.ok = run();
+        cmMineSet(CM_CP, JSON.parse(all0)); frSetSave({ frVis: v0 }); return out; })()""")
+      check("point 1 (à valider) : visibilité par défaut « Moi seul » : personne n'est prévenu", spy["defMe"] == "", spy)
+      check("point 1 (à valider) : séance faite en « Moi seul » : Lucas pas prévenu (la recette, oui)", spy["wMe"] == "cooked" and spy["ok"] == "cooked,did", spy)
       await pg.evaluate("frRefresh()"); await pg.wait_for_timeout(300); await flush()
       check("25 : séance faite → Lucas : « a fait ta séance »", sql(f"select count(*)::int n from public.fr_notifs where user_id = '{U['lucas']}' and actor = '{ME}' and kind = 'did'") == [{"n": 1}])
       check("25 : recette notée → Inès : « a cuisiné ta recette »", sql(f"select count(*)::int n from public.fr_notifs where user_id = '{U['ines']}' and actor = '{ME}' and kind = 'cooked'") == [{"n": 1}])
       await pg.evaluate("frRefresh()"); await pg.wait_for_timeout(300); await flush()
       check("25 : une seule fois (pas de nouvelle notification au rafraîchissement suivant)", sql(f"select count(*)::int n from public.fr_notifs where actor = '{ME}' and kind in ('did', 'cooked')") == [{"n": 2}])
-      g3 = await ev("frInboxGroup([{ kind: 'did', share_id: 'a', name: 'Léa' }, { kind: 'did', share_id: 'a', name: 'Tom' }, { kind: 'did', share_id: 'a', name: 'Sam' }, { kind: 'reaction', share_id: 'a' }, { kind: 'cooked', share_id: 'b' }])")
+      g3 = await ev("frInboxGroup([{ kind: 'did', share_id: 'a', actor: 'l', name: 'Léa' }, { kind: 'did', share_id: 'a', actor: 't', name: 'Tom' }, { kind: 'did', share_id: 'a', actor: 's', name: 'Sam' }, { kind: 'reaction', share_id: 'a' }, { kind: 'cooked', share_id: 'b' }])")
+      g1 = await ev("frInboxGroup([{ kind: 'did', share_id: 'a', actor: 'l', name: 'Léa' }, { kind: 'did', share_id: 'a', actor: 'l', name: 'Léa' }])")
+      check("point 5 : le même ami deux fois = « Léa a fait ta séance », pas « 2 amis »", len(g1) == 1 and g1[0].get("nb") == 1, g1)
       check("25 : trois amis pour la même séance = une ligne « 3 amis ont fait ta séance »", len(g3) == 3 and g3[0].get("nb") == 3 and g3[0]["kind"] == "did", g3)
-      await pg.evaluate("""(()=>{ FR._inb = FR.inbox; FR.inbox = [{ id: 'n1', kind: 'did', actor: null, name: 'Léa', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() }, { id: 'n2', kind: 'did', actor: null, name: 'Tom', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() },
-        { id: 'n3', kind: 'did', actor: null, name: 'Sam', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() }, { id: 'n4', kind: 'cooked', actor: null, name: 'Léa', share_id: 'y', title: 'Pâtes de mamie', read: true, created_at: new Date().toISOString() },
+      await pg.evaluate("""(()=>{ FR._inb = FR.inbox; FR.inbox = [{ id: 'n1', kind: 'did', actor: 'a1', name: 'Léa', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() }, { id: 'n2', kind: 'did', actor: 'a2', name: 'Tom', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() },
+        { id: 'n3', kind: 'did', actor: 'a3', name: 'Sam', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() }, { id: 'n4', kind: 'cooked', actor: null, name: 'Léa', share_id: 'y', title: 'Pâtes de mamie', read: true, created_at: new Date().toISOString() },
         { id: 'n5', kind: 'g_say', actor: null, name: 'Tom', group_id: 'c0000000-0000-4000-8000-0000000000aa', group_name: 'Midi', read: true, created_at: new Date().toISOString() }]; S.tab = 'friends'; S.frV = 'inbox'; render(); })()""")
       await pg.wait_for_timeout(300); t = await app()
       check("25 : les notifications : « 3 amis ont fait ta séance · « Jambes » », « Léa a cuisiné ta recette »", "3 amis ont fait ta séance" in t and "Léa a cuisiné ta recette" in t and "Pâtes de mamie" in t, t[:300].replace("\n", " | "))
@@ -256,6 +265,13 @@ async def main():
       t = await pg.inner_text("#sheet")
       check("24 : « La même séance » : Toi 1 h 05 · Lucas 1 h 00, Squat 100 kg × 5 face à 120 kg × 5", "La même séance" in t and "Toi" in t and "Lucas" in t and "1 h 05" in t and "1 h 00" in t and "100 kg × 5" in t and "120 kg × 5" in t, t.replace("\n", " | "))
       await shot("06e-meme-seance.png")
+      await pg.evaluate("frSetSave({ frLoads: false }); renderSheet()"); await pg.wait_for_timeout(200)
+      check("point 10 : « Montrer mes charges » coupé : je vois quand même mes charges à moi", "100 kg × 5" in await pg.inner_text("#sheet"), await pg.inner_text("#sheet"))
+      await pg.evaluate("frSetSave({ frLoads: true }); renderSheet()")
+      st = await ev("""(()=>{ const u0 = uW, o = { demi: cmSetTxt({ w: 62.5, r: 8 }, true, 'wr'), sans: cmSetTxt({ w: 62.5, r: 8 }, false, 'wr'), aide: cmSetTxt({ w: 20, r: 8 }, true, 'assist'), kg: cmSetTxt({ w: 20, r: 8 }, true, 'wr') };
+        uW = () => 'lb'; o.lb = cmSetTxt({ w: 100, r: 5 }, true, 'wr'); uW = u0; return o; })()""")
+      check("point 3 : 62,5 kg reste 62,5 ; sans charges : les reps", "62,5" in st["demi"] and "63" not in st["demi"] and st["sans"] == "8 reps", st)
+      check("point 3 : en livres, les livres ; un exercice assisté ne s'écrit pas comme une charge", "lb" in st["lb"] and "kg" not in st["lb"] and st["aide"] != st["kg"], st)
       await click("#sheet .cmbig[data-act=frReact]"); await flush()
       check("24 : « Dire bravo à Lucas » → 👏 sur sa séance", sql(f"select emoji from public.fr_reactions where share_id = '{LW}' and user_id = '{ME}'") == [{"emoji": "👏"}] and "Bravo envoyé" in await pg.inner_text("#sheet"))
       await pg.evaluate("closeSheet()"); await click("[data-act=cmPostX]")
@@ -268,6 +284,22 @@ async def main():
       await shot("06f-cuisine-par-tes-amis.png", full=True)
       await pg.fill("#xq", "poulet"); await pg.wait_for_timeout(300)
       check("23 : pendant une recherche, pas de rangée en plus", await pg.locator(".cmxfr").count() == 0); await pg.fill("#xq", ""); await pg.evaluate("S.xq = ''; render()"); await pg.wait_for_timeout(200)
+      await pg.evaluate("document.activeElement && document.activeElement.blur(); render()"); await pg.wait_for_timeout(200)  # la recherche n'a plus la main : l'écran peut se redessiner
+      lab = await ev("(()=>{ const n = document.querySelector('.cmxfr .cmphn'), b = n && n.closest('.cmxph'); if (!n || !b) return null; const a = n.getBoundingClientRect(), c = b.getBoundingClientRect(); return { n: n.textContent, inside: a.left >= c.left - 1 && a.right <= c.right + 1 && a.top >= c.top - 1 && a.bottom <= c.bottom + 1 }; })()")
+      check("planche : l'étiquette « 1/3 » reste dans la photo de sa carte", lab and lab["n"] == "1/3" and lab["inside"], lab)
+      await pg.evaluate("pnSave({ avoidTxt: 'poulet' }); render()"); await pg.wait_for_timeout(250)
+      check("point 2 (à valider) : une recette que je ne mange pas n'est jamais proposée", await pg.locator(".cmxfr").count() == 0)
+      await pg.evaluate("pnSave({ avoidTxt: '' }); FR.feed.filter(x => x.kind === 'recipe').forEach(x => { x._c = x.cut; x.cut = true; }); render()"); await pg.wait_for_timeout(250)
+      check("point 2 : contenu pas encore lu → « Allergènes à vérifier »", "Allergènes à vérifier" in await ev("(document.querySelector('.cmxfr') || {}).textContent || ''"))
+      lc = await ev("""(()=>{ let n = 0; const f0 = frLoadShares; frLoadShares = async () => { n++; }; ACT.cmPostFrom({ dataset: { v: FR.feed.find(x => x.kind === 'recipe').id } }); frLoadShares = f0; return n; })()""")
+      check("point 7 : recette gardée sans son contenu → elle est lue à l'ouverture", lc == 1, lc)
+      await pg.evaluate("FR.feed.filter(x => x.kind === 'recipe').forEach(x => { x.cut = x._c; delete x._c; }); ACT.tab({dataset:{v:'explore'}})"); await pg.wait_for_timeout(300)
+      await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'muscu'; Store.set('profile', p); render(); })()"); await pg.wait_for_timeout(250)
+      check("point 2 (à valider) : mode « muscu seule » : pas de rangée de recettes d'amis", await pg.locator(".cmxfr").count() == 0)
+      await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'both'; Store.set('profile', p); render(); })()"); await pg.wait_for_timeout(250)
+      fp = await ev("""(()=>{ window.scrollTo(0, 200); const y = window.scrollY, s = FR.feed.find(x => x.kind === 'recipe'), t0 = s.title; s.title = 'Bowl poulet maison'; frPaint(); const t = document.querySelector('.cmxfr').textContent, y2 = window.scrollY; s.title = t0; frPaint(); return { re: t.includes('Bowl poulet maison'), y, y2 }; })()""")
+      check("point 8 : Explorer redessiné quand le fil change, sans perdre le défilement", fp["re"] and fp["y"] == fp["y2"], fp)
+      await pg.evaluate("window.scrollTo(0, 0)")
       await click(".cmxfr .cmxcard")
       check("23 : toucher la carte → la publication ouverte, dans la Communauté", await ev("S.tab") == "amis" and "Blanc de poulet" in await app())
       await click("[data-act=cmPostX]")
@@ -275,7 +307,22 @@ async def main():
       await pg.evaluate("window.__shared = null"); await click("[data-act=cmInv]")
       check("22 : « Envoyer ma séance » et « Envoyer juste mon code »", await pg.locator(".cminv [data-act=cmLnkSend]").count() == 1 and "Envoyer juste mon code" in await pg.inner_text(".cminv"))
       await shot("06g-seance-en-lien.png")
-      await click(".cminv [data-act=cmLnkSend]"); sh = await ev("window.__shared || null")
+      await click(".cminv [data-act=cmLnkSend]"); await pg.wait_for_selector("#sheet .cmlnkw", timeout=4000)
+      ts = await pg.inner_text("#sheet"); nm = await ev("cmLnkName(cmLastW().name)")
+      check("point 4 (à valider) : la feuille dit quelle séance part (nom, date) et propose « Montrer mes charges », non coché", nm in ts and await ev("fmtDay(dateKey(new Date(cmLastW().end)))") in ts and "Montrer mes charges" in ts and await ev("!document.querySelector('#sheet [data-act=cmLnkKg]').checked"), ts.replace("\n", " | "))
+      await shot("06g2-envoyer-ma-seance.png")
+      dec0 = await ev("cmB64d(cmLnkOf(cmLastW(), false).link.split('#seance=')[1])"); dec1 = await ev("cmB64d(cmLnkOf(cmLastW(), true).link.split('#seance=')[1])")
+      check("choix 1 (à valider) : de base, le lien n'a aucune charge, seulement les répétitions", dec0["w"]["loads"] is False and all("w" not in (e.get("best") or {}) for e in dec0["w"]["ex"]) and any((e.get("best") or {}).get("r") for e in dec0["w"]["ex"]), dec0)
+      check("choix 1 : case cochée → les charges partent", dec1["w"]["loads"] is True and any((e.get("best") or {}).get("w") for e in dec1["w"]["ex"]), dec1)
+      off = await ev("(()=>{ frSetSave({ frLoads: false }); S.cmLnkKg = true; renderSheet(); const o = { sw: !!document.querySelector('#sheet [data-act=cmLnkKg]'), txt: document.querySelector('#sheet').innerText, d: cmB64d(cmLnkOf(cmLastW(), true).link.split('#seance=')[1]) }; frSetSave({ frLoads: true }); S.cmLnkKg = false; renderSheet(); return o; })()")
+      check("choix 1 : « Montrer mes charges » coupé dans les réglages → pas de case, et jamais de charges", not off["sw"] and "ne partent pas" in off["txt"] and off["d"]["w"]["loads"] is False and all("w" not in (e.get("best") or {}) for e in off["d"]["w"]["ex"]), off)
+      await click("#sheet [data-act=cmLnkKg]")
+      check("choix 1 : toucher la case la coche", await ev("S.cmLnkKg === true && document.querySelector('#sheet [data-act=cmLnkKg]').checked"))
+      await click("#sheet [data-act=cmLnkKg]")
+      solo = await ev("(()=>{ const rv = frRecVis; frRecVis = () => 'me'; renderSheet(); const t = document.querySelector('#sheet').innerText; frRecVis = rv; renderSheet(); return t; })()")
+      check("point 4 (à valider) : séance en « Moi seul » → on le dit, bouton « Envoyer quand même »", "Moi seul" in solo and "Envoyer quand même" in solo, solo)
+      check("point 4 : « Jambes (Lucas) » part sous le nom « Jambes » ; « Jambes (lourd) » garde son nom", await ev("cmLnkName('Jambes (Lucas)')") == "Jambes" and await ev("cmLnkName('Jambes (Lucas 2)')") == "Jambes" and await ev("cmLnkName('Jambes (lourd)')") == "Jambes (lourd)")
+      await click("#sheet [data-act=cmLnkGo]"); sh = await ev("window.__shared || null")
       lk = re.search(r"https?://\S+#seance=[A-Za-z0-9_-]+", (sh or {}).get("text", "")); lk = lk.group(0) if lk else ""
       dec = await ev(f"cmB64d({json.dumps(lk.split('#seance=')[-1])})") if lk else None
       check("22 : le lien porte la séance (après #) et mon code, rien d'autre de moi", bool(dec) and dec["w"]["ex"] and dec.get("c") == code2 and ME not in json.dumps(dec) and "alex" not in json.dumps(dec).lower() and "@" not in json.dumps(dec), dec)
@@ -283,6 +330,13 @@ async def main():
       t = await pg.inner_text("#sheet")
       check("22 : ouvrir le lien → la séance, « Copier dans mes séances », « Ajouter cet ami »", dec and dec["w"]["name"] in t and "Copier dans mes séances" in t and "Ajouter cet ami" in t and "#seance" not in await ev("location.href"), t.replace("\n", " | "))
       await shot("06h-lien-ouvert.png")
+      check("planche : le nom de l'exercice est celui de l'app (pas un nom technique), même chez un ami qui ne l'a pas", await ev("cmExN({ id: 'bench_press', name: 'bench_press' })") == await ev("EX.bench_press.name") and await ev("cmExN({ id: 'exo-inconnu', name: 'Mon exercice' })") == "Mon exercice")
+      await pg.evaluate("window.__fa = frApply0; frApply0 = () => 'Plus de place pour copier'; 0"); await click("#sheet [data-act=cmLnkCopy]")
+      check("point 6 : copie refusée → pas de « ✓ Copiée », le bouton reste", "Copier dans mes séances" in await pg.inner_text("#sheet") and "Copiée dans tes" not in await pg.inner_text("#sheet"))
+      fc = await ev("""(()=>{ const s = FR.feed.find(x => (x.kind === 'workout' || x.kind === 'recipe') && !x.mine && !x.cut); if (!s) return 'aucune'; const all = cmCopiedAll(), keep = all[s.id]; delete all[s.id]; cmMineSet(CM_CP, all);
+          ACT.frCopy({ dataset: { v: s.id } }); const r = !!cmCopied(s.id); const a2 = cmCopiedAll(); if (keep) a2[s.id] = keep; else delete a2[s.id]; cmMineSet(CM_CP, a2); return r; })()""")
+      check("point 6 : même chose au bouton Copier du fil (pas de « ✓ Copiée », rien à prévenir)", fc is False, fc)
+      await pg.evaluate("frApply0 = window.__fa; 0")
       nt1 = await ev("Object.keys(program()).length"); await click("#sheet [data-act=cmLnkCopy]")
       check("22 : Copier → dans mes séances, « ✓ Copiée »", await ev("Object.keys(program()).length") == nt1 + 1 and "Copiée" in await pg.inner_text("#sheet"))
       await click("#sheet [data-act=cmLnkAdd]")
@@ -293,6 +347,24 @@ async def main():
       check("22 : un lien piégé s'affiche comme du texte, sans rien lancer", await ev("!window.__x && !document.querySelector('#sheet img[src=x], #sheet .cmings b b')") and "<img" in await pg.inner_text("#sheet"))
       await pg.evaluate("closeSheet(); location.hash = '#seance=AAAAAAAAAAAAAAAAAAAA'"); await pg.wait_for_timeout(900)
       check("22 : un lien abîmé → « Ce lien de séance est abîmé », rien d'ouvert", "abîmé" in await toast() and await pg.locator("#sheet .cmings").count() == 0)
+      c8 = await pg.evaluate("cmB64e({ v: 1, c: 'AB12CD34', w: { name: 'Huit', ex: [{ id: 'squat', name: 'Squat', n: 1, best: { r: 5 } }] } })")
+      await pg.evaluate(f"location.hash = '#seance={c8}'"); await pg.wait_for_selector("#sheet .cmings", timeout=5000)
+      check("point 9 : un code d'ami à 8 caractères est gardé (« Ajouter cet ami »)", await ev("S.cmLnk.code") == "AB12CD34" and "Ajouter cet ami" in await pg.inner_text("#sheet"))
+      await pg.evaluate("closeSheet()")
+      await pg.evaluate("""(()=>{ const t = Date.now(), ex = []; for (let i = 0; i < 60; i++) ex.push({ id: 'exercice-maison-au-nom-tres-long-numero-' + i + '-'.repeat(60), sets: [{ w: 10, r: 10, done: true }] }); Store.set('w-longue', { name: 'Longue', start: t - 600e3, end: t - 5e3, ex }); S.cmLnkKg = false; openSheet(cmLnkSendSheet); })()""")
+      await pg.wait_for_timeout(300); tl = await pg.inner_text("#sheet")
+      check("point 12 : séance trop longue → la feuille dit combien d'exercices ne partent pas", "Longue" in tl and "derniers exercices ne partent pas" in tl, tl.replace("\n", " | "))
+      await pg.evaluate("closeSheet(); Store.del('w-longue')")
+      # mode sombre, 320 et 360 px : la feuille d'envoi, la séance reçue et la rangée d'Explorer tiennent dans l'écran
+      for w in (320, 360):
+        await pg.set_viewport_size({"width": w, "height": 740}); await pg.evaluate("document.documentElement.classList.add('dark'); S.cmLnkKg = false; openSheet(cmLnkSendSheet)"); await pg.wait_for_timeout(300)
+        o1 = await ev("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#sheet *')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)")
+        await shot(f"06k-envoyer-{w}-sombre.png"); await pg.evaluate("closeSheet()")
+        await pg.evaluate(f"location.hash = '#seance={c8}'"); await pg.wait_for_selector("#sheet .cmings", timeout=5000)
+        o2 = await ev("[...document.querySelectorAll('#sheet *')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)"); await shot(f"06l-recue-{w}-sombre.png"); await pg.evaluate("closeSheet(); ACT.tab({dataset:{v:'explore'}})"); await pg.wait_for_timeout(400)
+        o3 = await ev("document.documentElement.scrollWidth <= innerWidth && !!document.querySelector('.cmxfr')"); await shot(f"06m-explorer-{w}-sombre.png")
+        check(f"{w} px, mode sombre : rien ne dépasse (feuille d'envoi, séance reçue, Explorer)", o1 and o2 and o3, (o1, o2, o3))
+      await pg.evaluate("document.documentElement.classList.remove('dark'); ACT.tab({dataset:{v:'amis'}})"); await pg.set_viewport_size({"width": 390, "height": 844}); await pg.wait_for_timeout(300)
       # on remet le compte comme avant ce bloc (la suite compte les séances du jour, les 👏 et les repas)
       await pg.evaluate(f"""(()=>{{ Store.del('w-jambes'); const k = todayKey(), d = day(k), rid = cmCopied('{IR}').rid; d.entries = (d.entries || []).filter(e => !(e.recipeId === rid && e.name === 'Bowl poulet')); Store.set('d-' + k, d);
         const s = frFind('{LW}'); if (s && s.my_reaction === '👏') ACT.frReact({{ dataset: {{ v: '{LW}', e: '👏' }} }}); S.cmInv = false; render(); }})()""")

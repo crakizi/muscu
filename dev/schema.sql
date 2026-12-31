@@ -1142,8 +1142,10 @@ create policy "fr defis effacer" on public.fr_defis for delete to authenticated 
 -- aucun droit direct : tout passe par les fonctions ci-dessous
 
 -- notifications « défi » et « défi accepté »
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
-alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok'));
+alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
+  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
 create or replace function fr_priv.notify(rcpt uuid, k text, who uuid, sid uuid, cid uuid, e text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare pk text := case k when 'request' then 'n_req' when 'accept' then 'n_req' when 'reaction' then 'n_react' when 'nudge' then 'n_nudge'
@@ -1399,9 +1401,10 @@ end $$;
 
 -- notifications de groupe (kind + group_id) ; coupées par le réglage « n_group » ou par groupe (mute_until)
 alter table public.fr_notifs add column if not exists group_id uuid references public.fr_groups on delete cascade;
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
 alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
-  'g_inv', 'g_meet', 'g_defi', 'g_say'));
+  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
 
 create or replace function fr_priv.gin(g uuid, u uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -1758,9 +1761,10 @@ create index if not exists fr_meals_from_idx on public.fr_meals (from_u, to_u, a
 alter table public.fr_meals enable row level security;
 revoke all on public.fr_meals from public, anon, authenticated;
 
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
 alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
-  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal'));
+  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
 
 -- envoyer : p_to = [{ "u": <ami>, "g": <grammes> }, …] (1 à 5)
 create or replace function fr_priv.fr_meal_send(p_id uuid, p_day date, p_meal integer, p_dish jsonb, p_to jsonb) returns void
@@ -1954,11 +1958,32 @@ alter table public.fr_reports add column if not exists target_name text;
 revoke insert on public.fr_reports from authenticated;
 revoke select on public.fr_reports from authenticated;
 grant select (id, reporter, target_user, share_id, comment_id, reason, created_at) on public.fr_reports to authenticated;
+-- effacement automatique des copies de signalement (durées à valider) : 6 mois après l'examen (reviewed_at, rempli par l'équipe),
+-- 12 mois au plus après le signalement. Sans extension ni tâche planifiée : lancé au plus une fois par jour, par un signalement
+-- ou par une notification (il y en a chaque jour dès qu'Amis sert). On vide la copie et le pseudo gardé ; la ligne reste.
+alter table public.fr_reports add column if not exists reviewed_at timestamptz;
+create table if not exists fr_priv.purges (k text primary key, at timestamptz not null);
+alter table fr_priv.purges enable row level security;
+revoke all on fr_priv.purges from public, anon, authenticated;
+create or replace function fr_priv.purge_signalements(p_force boolean default false) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare n integer := 0;
+begin
+  if not p_force and exists (select 1 from fr_priv.purges x where x.k = 'signalements' and x.at > now() - interval '1 day') then return 0; end if;
+  insert into fr_priv.purges (k, at) values ('signalements', now()) on conflict (k) do update set at = excluded.at;
+  update public.fr_reports r set evidence = null, target_name = null
+   where (r.evidence is not null or r.target_name is not null)
+     and ((r.reviewed_at is not null and r.reviewed_at < now() - interval '6 months') or r.created_at < now() - interval '12 months');
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function fr_priv.purge_signalements(boolean) from public, anon, authenticated;
 create or replace function fr_priv.fr_report(p_user uuid, p_share uuid, p_comment uuid, p_reason text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); u uuid := p_user; sh uuid := p_share; ev jsonb := '{}'::jsonb; o uuid; c public.fr_comments%rowtype; s public.fr_shares%rowtype;
 begin
   if me is null then raise exception 'impossible'; end if;
+  perform fr_priv.purge_signalements();
   if p_comment is not null then
     select * into c from public.fr_comments x where x.id = p_comment;
     select x.owner into o from public.fr_shares x where x.id = c.share_id;
@@ -2008,7 +2033,8 @@ create or replace function fr_priv.notif_une() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare s uuid := coalesce(new.share_id, new.comment_id, '00000000-0000-0000-0000-000000000000'::uuid);
 begin
-  if new.actor is null or new.kind not in ('request', 'accept', 'reaction', 'nudge', 'defi', 'defi_ok') then return new; end if;
+  perform fr_priv.purge_signalements();
+  if new.actor is null or new.kind not in ('request', 'accept', 'reaction', 'nudge', 'defi', 'defi_ok', 'did', 'cooked') then return new; end if;
   if new.kind = 'request' and exists (select 1 from fr_priv.refus r where r.user_id = new.user_id and r.actor = new.actor and r.at > now() - interval '30 days') then return null; end if;
   if exists (select 1 from fr_priv.notif_vu v where v.user_id = new.user_id and v.kind = new.kind and v.actor = new.actor and v.sujet = s and v.at > now() - interval '24 hours') then return null; end if;
   insert into fr_priv.notif_vu (user_id, kind, actor, sujet, at) values (new.user_id, new.kind, new.actor, s, now())
@@ -2130,6 +2156,7 @@ grant execute on function public.fr_inbox(integer) to authenticated;
 -- ============================================================================
 
 -- deux nouvelles notifications : un ami a fait ma séance, a cuisiné ma recette (pas au moment de la copie : seulement quand c'est fait)
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
 alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
   'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
@@ -2139,6 +2166,7 @@ create or replace function fr_priv.notif_une() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare s uuid := coalesce(new.share_id, new.comment_id, '00000000-0000-0000-0000-000000000000'::uuid);
 begin
+  perform fr_priv.purge_signalements();
   if new.actor is null or new.kind not in ('request', 'accept', 'reaction', 'nudge', 'defi', 'defi_ok', 'did', 'cooked') then return new; end if;
   if new.kind = 'request' and exists (select 1 from fr_priv.refus r where r.user_id = new.user_id and r.actor = new.actor and r.at > now() - interval '30 days') then return null; end if;
   if exists (select 1 from fr_priv.notif_vu v where v.user_id = new.user_id and v.kind = new.kind and v.actor = new.actor and v.sujet = s and v.at > now() - interval '24 hours') then return null; end if;

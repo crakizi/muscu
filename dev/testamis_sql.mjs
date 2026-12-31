@@ -829,6 +829,35 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("… mais pas celle de quelqu'un qui ne le voit pas", await v8("zoe", "fr_stamp") === z1);
   const f9 = (await r8("lucas", "fr_feed", "null, 30, null")).rows.find(r => r.id === S9), o9 = (await r8("lucas", "fr_feed", `null, 30, '${U.ines}'`)).rows.find(r => r.id === S9);
   check("O9 : fil : le très gros contenu n'est pas envoyé ; à l'ouverture du profil, il est complet", f9?.payload?._cut === true && (o9?.payload?.t || "").length === 20000, [f9?.payload, (o9?.payload?.t || "").length]);
+  // relecture des idées 22-25 (point 11) : relancer un fichier plus ancien avec une notification « a fait » déjà là
+  await L.exec(`insert into public.fr_notifs (user_id, kind, actor, share_id) values ('${U.lucas}', 'did', null, '${SC}')`);
+  const mig = f => readFileSync(here + "migrations/" + f, "utf8"); let rerr = "";
+  for (const f of ["2026-12-30-amis-communaute.sql", "2026-12-31-amis-groupes.sql", "2026-12-31-amis-repas.sql", "2026-12-31-amis-securite.sql"]) { try { await L.exec(mig(f)); } catch (x) { rerr += f + " : " + x.message + " ; "; } }
+  check("point 11 : communauté, groupes, repas et sécurité se relancent avec une notification « a fait » déjà là", rerr === "", rerr);
+  await prefs("lucas", '{"n_com": true}');
+  await L.exec(`delete from public.fr_notifs where user_id = '${U.lucas}' and kind = 'did'; delete from fr_priv.notif_vu where user_id = '${U.lucas}'`);
+  await L.exec(`insert into public.fr_notifs (user_id, kind, actor, share_id) values ('${U.lucas}', 'did', '${U.ines}', '${SC}'), ('${U.lucas}', 'did', '${U.ines}', '${SC}')`);
+  check("point 11 : sécurité relancée après copies : « a fait » reste une seule fois par jour", await n8("fr_notifs", `user_id = '${U.lucas}' and kind = 'did'`) === 1);
+  let cerr = ""; try { await L.exec(mig("2026-12-31-amis-copies.sql")); await L.exec(schema); } catch (x) { cerr = x.message; }
+  check("point 11 : copies puis schema.sql entier se relancent aussi", cerr === "", cerr);
+  // effacement automatique des copies de signalement (durées à valider) : 6 mois après l'examen, 12 mois au plus
+  const rep = (ago, rev) => L.query(`insert into public.fr_reports (reporter, target_user, reason, evidence, target_name, created_at, reviewed_at)
+    values ('${U.ines}', '${U.karim}', 'essai', '{"share": {"title": "copie"}}', 'karimx · karim', now() - interval '${ago}', ${rev ? `now() - interval '${rev}'` : "null"}) returning id`).then(r => r.rows[0].id);
+  const RA = await rep("13 months"), RB = await rep("8 months", "7 months"), RC = await rep("2 months", "1 month"), RD = await rep("11 months");
+  const kept = async id => (await L.query(`select evidence is not null and target_name is not null k from public.fr_reports where id = '${id}'`)).rows[0].k;
+  const np = (await L.query("select fr_priv.purge_signalements(true) n")).rows[0].n;
+  check("purge : copie effacée 12 mois après le signalement, et 6 mois après l'examen", np === 2 && !(await kept(RA)) && !(await kept(RB)), np);
+  check("purge : gardée si examinée il y a 1 mois, ou pas examinée depuis 11 mois", await kept(RC) && await kept(RD));
+  check("purge : la ligne du signalement reste (seule la copie part)", await n8("fr_reports", `id in ('${RA}', '${RB}')`) === 2);
+  const RE = await rep("13 months");
+  check("purge : au plus une fois par jour (relancée tout de suite : rien)", (await L.query("select fr_priv.purge_signalements() n")).rows[0].n === 0 && await kept(RE));
+  await L.exec("update fr_priv.purges set at = now() - interval '2 days'");
+  await L.exec(`insert into public.fr_notifs (user_id, kind, actor) values ('${U.lucas}', 'nudge', null)`);
+  check("purge : lancée toute seule par une notification, le lendemain", !(await kept(RE)));
+  await L.exec("update fr_priv.purges set at = now() - interval '2 days'"); const RF = await rep("13 months");
+  await r8("lucas", "fr_report", `'${U.karim}', null, null, 'essai'`);
+  check("purge : lancée aussi par un nouveau signalement", !(await kept(RF)));
+  check("purge : personne ne peut la lancer ni lire la date d'examen", !!(await as8("lucas", "select fr_priv.purge_signalements(true)")).err && !!(await as8("ines", "select reviewed_at from public.fr_reports")).err);
 
 }
 

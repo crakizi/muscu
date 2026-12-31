@@ -28,9 +28,10 @@ create index if not exists fr_meals_from_idx on public.fr_meals (from_u, to_u, a
 alter table public.fr_meals enable row level security;
 revoke all on public.fr_meals from public, anon, authenticated;
 
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
 alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
-  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal'));
+  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
 
 -- envoyer : p_to = [{ "u": <ami>, "g": <grammes> }, …] (1 à 5)
 create or replace function fr_priv.fr_meal_send(p_id uuid, p_day date, p_meal integer, p_dish jsonb, p_to jsonb) returns void

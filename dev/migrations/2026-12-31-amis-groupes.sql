@@ -93,9 +93,10 @@ end $$;
 
 -- notifications de groupe (kind + group_id) ; coupées par le réglage « n_group » ou par groupe (mute_until)
 alter table public.fr_notifs add column if not exists group_id uuid references public.fr_groups on delete cascade;
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
 alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
-  'g_inv', 'g_meet', 'g_defi', 'g_say'));
+  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
 
 create or replace function fr_priv.gin(g uuid, u uuid) returns boolean
 language sql stable security definer set search_path = '' as $$

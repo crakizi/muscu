@@ -212,7 +212,7 @@ const FR_NTXT = { request: "veut t'ajouter en ami", accept: "a accepté ta deman
   did: "a fait ta séance", cooked: "a cuisiné ta recette" };
 // séance faite, recette cuisinée : plusieurs amis pour la même publication = une seule ligne (« 3 amis ont fait ta séance »)
 const FR_NTXT_N = { did: "ont fait ta séance", cooked: "ont cuisiné ta recette" };
-function frInboxGroup(L0) { const seen = {}, L = []; (L0 || []).forEach(n => { if (FR_NTXT_N[n.kind] && n.share_id) { const k = n.kind + ":" + n.share_id; if (seen[k]) { seen[k].nb = (seen[k].nb || 1) + 1; return; } n = seen[k] = Object.assign({}, n); } L.push(n); }); return L; }
+function frInboxGroup(L0) { const seen = {}, L = []; (L0 || []).forEach(n => { if (FR_NTXT_N[n.kind] && n.share_id) { const k = n.kind + ":" + n.share_id; if (seen[k]) { seen[k]._a.add(n.actor); seen[k].nb = seen[k]._a.size; return; } n = seen[k] = Object.assign({}, n, { _a: new Set([n.actor]), nb: 1 }); } L.push(n); }); return L; } // le même ami deux fois compte pour un
 function frInboxH() {
   if ((FR.inbox || []).some(n => !n.read)) { FR.inbox.forEach(n => { n.read = true; }); frQueue("fr_read", {}, "read", false); frCacheSave(); }
   const L = frInboxGroup(FR.inbox);

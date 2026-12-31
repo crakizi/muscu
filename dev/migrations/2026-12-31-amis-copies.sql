@@ -5,6 +5,7 @@
 -- ============================================================================
 
 -- deux nouvelles notifications : un ami a fait ma séance, a cuisiné ma recette (pas au moment de la copie : seulement quand c'est fait)
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
 alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
   'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
@@ -14,6 +15,7 @@ create or replace function fr_priv.notif_une() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare s uuid := coalesce(new.share_id, new.comment_id, '00000000-0000-0000-0000-000000000000'::uuid);
 begin
+  perform fr_priv.purge_signalements();
   if new.actor is null or new.kind not in ('request', 'accept', 'reaction', 'nudge', 'defi', 'defi_ok', 'did', 'cooked') then return new; end if;
   if new.kind = 'request' and exists (select 1 from fr_priv.refus r where r.user_id = new.user_id and r.actor = new.actor and r.at > now() - interval '30 days') then return null; end if;
   if exists (select 1 from fr_priv.notif_vu v where v.user_id = new.user_id and v.kind = new.kind and v.actor = new.actor and v.sujet = s and v.at > now() - interval '24 hours') then return null; end if;

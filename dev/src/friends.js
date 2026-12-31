@@ -287,6 +287,7 @@ function frPaint() {
   if (typeof render !== "function") return;
   const editing = typeof isEditing === "function" && isEditing();
   if (["friends", "amis", "home", "profile", "progress"].includes(S.tab)) render();
+  else if (S.tab === "explore" && !editing) { const y = window.scrollY, xs = [...document.querySelectorAll(".xscroll")].map(e => e.scrollLeft); render(); window.scrollTo(0, y); document.querySelectorAll(".xscroll").forEach((e, i) => { if (xs[i]) e.scrollLeft = xs[i]; }); } // « Cuisiné par tes amis » : la photo arrivée s'affiche (recherche et défilement gardés)
   if (S.sheet && !editing && typeof renderSheet === "function") renderSheet();
 }
 
@@ -410,7 +411,9 @@ function frAddCustom(custom) {
   Store.set("program", doc);
 }
 const FR_CUT = "Il faut internet pour copier cette publication";
-function frApply(s) {
+// frApply.ok : true seulement si la copie est vraiment faite (sinon pas de « ✓ Copiée », ni de notification plus tard)
+function frApply(s) { frApply.ok = false; const m = frApply0(s); frApply.ok = frApply0.ok === true; frApply0.ok = false; return m; }
+function frApply0(s) {
   if (s.cut) return FR_CUT; // gardée hors ligne sans son contenu : la copier remplacerait ma diète par du vide
   const P = s.payload || {}, from = frName(FR.people[s.owner]) || "un ami";
   // un document de l'app ne dépasse pas 1 Mo (synchro) : passé 800 Ko, on ne copie plus dedans (relecture sécurité)
@@ -423,27 +426,27 @@ function frApply(s) {
     const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {};
     let name = P.name || "Séance"; const all = program(); if (all[name]) name = `${P.name} (${from})`; let i = 2; while (all[name]) name = `${P.name} (${from} ${i++})`;
     doc.templates[name] = { warmup: false, ex: (P.ex || []).map(e => e.id) }; Store.set("program", doc);
-    return `« ${name} » ajoutée à tes séances`;
+    frApply0.ok = true; return `« ${name} » ajoutée à tes séances`;
   }
   if (s.kind === "program") {
     if (typeof progCreate !== "function") return "Les programmes ne sont pas disponibles ici";
     frAddCustom(P.custom); progCreate(`${P.name} (${from})`, clone(P.sessions || {}), false);
-    return `Programme « ${P.name} » ajouté à tes programmes`;
+    frApply0.ok = true; return `Programme « ${P.name} » ajouté à tes programmes`;
   }
   if (s.kind === "recipe") {
     const doc = clone(Store.get("recipes", { items: [] })); doc.items = doc.items || [];
     doc.items.unshift({ id: uid(), name: P.name, portions: P.portions, cookedG: P.cookedG, ings: clone(P.ings || []) }); Store.set("recipes", doc);
-    return `« ${P.name} » ajoutée à tes recettes`;
+    frApply0.ok = true; return `« ${P.name} » ajoutée à tes recettes`;
   }
   if (s.kind === "meal") {
     updDay(d => (P.items || []).forEach(x => d.entries.push(makeEntry({ name: x.name, brand: x.brand, per100: x.per100, unit: x.unit, src: "ami" }, x.g, P.meal || null))));
-    return `Repas noté le ${fmtDay(S.day)}`;
+    frApply0.ok = true; return `Repas noté le ${fmtDay(S.day)}`;
   }
   if (s.kind === "diet") {
     // copiée telle quelle (le cahier) ; sans le texte d'image de l'ami : la photo du plat se fait depuis son nom, chez moi
     const days = clone(P.days || []).map(d => Object.assign(d, { meals: d.meals.map(m => { const o = Object.assign({}, m); delete o.photo_en; return o; }) }));
     Store.set("mealplan", { days, shopping: clone(P.shopping || []), created: Date.now(), from });
-    return "Diète copiée telle quelle";
+    frApply0.ok = true; return "Diète copiée telle quelle";
   }
   return "Rien à copier";
 }
