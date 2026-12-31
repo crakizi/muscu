@@ -24,6 +24,18 @@ const MC = {
     if (!h.err) try { const r = await this.call("/auth/v1/user", "GET", null, h.access); if (r.ok && r.j.id) this.rec = Object.assign(h, { id: r.j.id, mail: r.j.email || "" }); else this.bad = true; } catch (e) { toast("Pas de connexion : rouvre le lien de l'e-mail avec internet"); return; }
     S.mc = {}; openSheet(this.rec ? this.newSheet : this.askSheet);
   },
+  // Amis : les photos publiées partent d'abord (le serveur refuse de supprimer un compte qui en possède encore, et effacer le compte ne les efface pas).
+  // Vrai = il n'en reste aucune (ou le dossier n'existe pas sur le serveur). S.mc.ph : il y en avait, à dire si la suite échoue. Seulement quand Amis est dans l'app (frForget existe) : sans Amis, la suppression reste celle d'avant.
+  async photos(id, token) {
+    for (let n = 0; n < 5; n++) {
+      const l = await this.call("/storage/v1/object/list/fr-photos", "POST", { prefix: id, limit: 1000, offset: 0 }, token);
+      if (!l.ok) return l.status === 404 || String(l.j.statusCode) === "404";
+      const f = (Array.isArray(l.j) ? l.j : []).filter(x => x && x.name).map(x => `${id}/${x.name}`); if (!f.length) return true;
+      if (!(await this.call("/storage/v1/object/fr-photos", "DELETE", { prefixes: f }, token)).ok) return false;
+      if (S.mc) S.mc.ph = true;
+    }
+    return false;
+  },
   // Profil : sous la connexion, et sous « Se déconnecter »
   forgotHTML() { return `<button class="linkbtn sm" style="padding:12px 0;min-height:44px" data-act="${this.rec ? "mcOpen" : "mcForgot"}">${this.rec ? "Choisir mon nouveau mot de passe" : "Mot de passe oublié ?"}</button>`; },
   delHTML() { return `<button class="linkbtn" style="padding:12px 0 0;min-height:44px;font-size:13px;font-weight:400;color:var(--mut)" data-act="mcDel">Supprimer mon compte…</button>`; },
@@ -52,13 +64,14 @@ const MC = {
     if (m.step === 2) return `<div><h2 style="margin:0 0 4px">Supprimer pour toujours ?</h2><p class="sm" style="margin:0 0 8px">Le compte <b>${esc(mail)}</b> et ses données en ligne seront effacés. ${m.wipe ? "Celles de cet appareil aussi." : "Celles de cet appareil restent."} Personne ne pourra revenir en arrière.</p>
       <label for="mcPw">Ton mot de passe, pour confirmer</label><input id="mcPw" type="password" autocomplete="current-password" data-mc="pw" value="${esc(m.pw || "")}">${MC.err(m.err)}
       <button style="width:100%;margin-top:12px;background:var(--red);color:#fff" data-act="mcDelOk" ${m.busy ? "disabled" : ""}>${m.busy ? "Suppression…" : "Supprimer mon compte"}</button><button class="sec" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`;
-    return `<div><h2 style="margin:0 0 4px">Supprimer mon compte</h2><p class="sm" style="margin:0 0 8px">Seront effacés en ligne, pour toujours : ton compte et tout ce qu'il contient (${esc(donCount(Object.keys(Store.docs).filter(k => Store.docs[k])) || "rien pour l'instant")}), donc aussi sur tes autres appareils.</p>
+    return `<div><h2 style="margin:0 0 4px">Supprimer mon compte</h2><p class="sm" style="margin:0 0 8px">Seront effacés en ligne, pour toujours : ton compte et tout ce qu'il contient (${esc(donCount(Object.keys(Store.docs).filter(k => Store.docs[k])) || "rien pour l'instant")})${typeof frSet === "function" && frSet().friendsOn ? ", et ce que tu as publié pour tes amis, photos comprises" : ""}, donc aussi sur tes autres appareils.</p>
       <button class="sec" style="width:100%" data-act="donSave">Sauvegarder mes données d'abord</button>
       <label class="row" style="gap:10px;margin:12px 0;align-items:center;min-height:44px"><input type="checkbox" data-mc="keep" ${m.wipe ? "" : "checked"} style="width:22px;height:22px;flex:none"><span class="sm">Garder mes données sur cet appareil</span></label>
       <button style="width:100%" data-act="mcDelNext" ${m.busy ? "disabled" : ""}>${m.busy ? "Un instant…" : "Continuer"}</button><button class="ghost" style="width:100%;margin-top:8px" data-act="closeSheet">Annuler</button></div>`;
   },
   // l'espace du compte supprimé : gardé comme notes sans compte, ou effacé de l'appareil si la personne l'a demandé
   async local(wipe) {
+    if (typeof frForget === "function") try { await frForget(wipe); } catch (e) {} // Amis : photos en attente, file, mémoire de ce compte
     Store.leaving = true; const k = Store.keys, ids = Object.keys(Store.docs);
     if (wipe) {
       const cx = Object.keys((Store.get("program", {}) || {}).customEx || {}); Store.closed = true; k.forEach(x => localStorage.removeItem(x)); ids.forEach(mfDrop);
@@ -100,13 +113,14 @@ const MC_ACT = {
   },
   mcDelOk: async () => {
     const m = S.mc, s0 = Sync.sess(); if (m.busy || !s0) return; m.err = m.pw ? "" : "Écris ton mot de passe."; if (m.err) return renderSheet();
-    m.busy = true; renderSheet(); let gone = false;
+    m.busy = true; renderSheet(); let gone = false; if (typeof frPause === "function") await frPause(true);
     try {
       const a = await MC.call("/auth/v1/token?grant_type=password", "POST", { email: s0.user.email, password: m.pw });
       if (!a.ok || !a.j.access_token || a.j.user?.id !== Store.meta.own) m.err = a.status === 429 ? "Trop d'essais : attends un peu." : "Ce n'est pas le bon mot de passe.";
-      else { const r = await MC.call("/rest/v1/rpc/supprimer_mon_compte", "POST", { confirmer: true }, a.j.access_token); gone = r.ok; if (!gone) m.err = "Ça n'a pas marché, réessaie. Rien n'a été effacé."; }
+      else if (typeof frForget === "function" && !await MC.photos(a.j.user.id, a.j.access_token)) m.err = "Tes photos publiées n'ont pas pu être toutes effacées : ton compte n'est pas supprimé. Réessaie.";
+      else { const r = await MC.call("/rest/v1/rpc/supprimer_mon_compte", "POST", { confirmer: true }, a.j.access_token); gone = r.ok; if (!gone) m.err = m.ph ? "Ça n'a pas marché : ton compte existe toujours, mais tes photos publiées sont déjà effacées. Réessaie." : "Ça n'a pas marché, réessaie. Rien n'a été effacé."; }
     } catch (e) { m.err = "Connexion coupée : vérifie si ton compte existe encore avant de réessayer."; }
-    m.busy = false; m.pw = ""; if (!gone) return renderSheet();
+    m.busy = false; m.pw = ""; if (!gone) { if (typeof frPause === "function") frPause(false); return renderSheet(); }
     const wipe = !!m.wipe; await MC.local(wipe); ACC.restart(wipe ? "Compte supprimé, données de cet appareil effacées." : "Compte supprimé. Tes données restent sur cet appareil.");
   }
 };

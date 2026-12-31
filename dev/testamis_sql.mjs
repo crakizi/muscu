@@ -1,0 +1,555 @@
+// Test du SQL Amis (dev/schema.sql) sur un Postgres jetable (PGlite : Postgres 17 complet, en mémoire, rien d'installé sur le Mac).
+// Lancer :  (une fois) mkdir /tmp/pg && cd /tmp/pg && npm i @electric-sql/pglite@0.3
+//           PGLITE=/tmp/pg/node_modules/@electric-sql/pglite/dist/index.js node dev/testamis_sql.mjs
+// Simule ce que Supabase fournit : rôles anon / authenticated, auth.users, auth.uid(), storage (buckets, objects, foldername).
+// Vérifie : relançable (2 fois de suite, et par-dessus le SQL du lot 1), confidentialité (RLS), blocage, réactions,
+// commentaires, relances, suggestions, contacts hachés, notifications, photos, désactivation.
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const P = process.env.PGLITE;
+const { PGlite } = await import(P ? pathToFileURL(P).href : "@electric-sql/pglite");
+const { pgcrypto } = await import(P ? pathToFileURL(P.replace(/index\.js$/, "contrib/pgcrypto.js")).href : "@electric-sql/pglite/contrib/pgcrypto");
+const here = (await import("node:url")).fileURLToPath(new URL(".", import.meta.url));
+const schema = readFileSync(here + "schema.sql", "utf8");
+
+let ok = 0, ko = 0;
+const check = (name, cond, extra) => { if (cond) ok++; else { ko++; console.log("ÉCHEC :", name, extra !== undefined ? JSON.stringify(extra) : ""); } };
+
+const SUPA = `
+create role anon nologin; create role authenticated nologin;
+alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant all on functions to anon, authenticated;
+create schema auth; create table auth.users (id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
+create schema storage;
+create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text, owner uuid default auth.uid());
+alter table storage.objects enable row level security;
+create function storage.foldername(name text) returns text[] language plpgsql as $$ declare p text[]; begin p := string_to_array(name, '/'); return p[1:array_length(p, 1) - 1]; end $$;
+grant usage on schema storage to authenticated; grant select, insert, update, delete on storage.objects to authenticated; grant execute on function storage.foldername(text) to authenticated;
+`;
+async function fresh(extra) {
+  const db = new PGlite({ extensions: { pgcrypto } });
+  await db.exec(SUPA);
+  if (extra) await db.exec(extra);
+  return db;
+}
+const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) => U[n] = `0000000${i + 1}-0000-4000-8000-00000000000${i + 1}`);
+
+// --- 1. relançable ---
+{
+  const db = await fresh();
+  let e = null; try { await db.exec(schema); await db.exec(schema); } catch (x) { e = x.message; }
+  check("le SQL passe 2 fois de suite", !e, e);
+  const lot1 = (await import("node:child_process")).execSync("git show fcc2301:dev/schema.sql", { cwd: here }).toString();
+  const db2 = await fresh(); e = null;
+  try { await db2.exec("create extension if not exists pgcrypto;"); await db2.exec(lot1); await db2.exec(schema); } catch (x) { e = x.message; }
+  check("le SQL passe par-dessus celui du lot 1", !e, e);
+  const r = await db2.query("select count(*)::int n from pg_proc where proname in ('fr_can_see','fr_is_friend') and pronamespace = 'public'::regnamespace");
+  check("anciennes fonctions exposées du lot 1 retirées", r.rows[0].n === 0);
+}
+
+// --- 2. rangement et droits (règle 8), limites par compte (règle 10) ---
+{
+  const lot2 = (await import("node:child_process")).execSync("git show 50e77a4:dev/schema.sql", { cwd: here }).toString();
+  const d = await fresh(); let e = null;
+  try { await d.exec("create extension if not exists pgcrypto;"); await d.exec(lot2); await d.exec(schema); await d.exec(schema); } catch (x) { e = x.message; }
+  check("le SQL passe par-dessus la version d'avant (24/12)", !e, e);
+  const q = async (sql, p) => (await d.query(sql, p)).rows;
+  const def = await q("select p.proname n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace");
+  check("aucune fonction aux pleins pouvoirs dans la partie exposée", def.length === 0, def);
+  const FNS = await q("select p.oid, n.nspname s, p.proname n, p.prosecdef d, p.proconfig c, has_function_privilege('anon', p.oid, 'execute') a, has_function_privilege('authenticated', p.oid, 'execute') u from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'fr_priv' or (n.nspname = 'public' and p.proname like 'fr\\_%')");
+  check("Amis : 57 portes et 45 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun)", FNS.filter(f => f.s === "public").length === 57 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 45, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
+  check("visiteur : aucune fonction Amis", !FNS.some(f => f.a), FNS.filter(f => f.a).map(f => f.n));
+  check("toutes ont un search_path vide", FNS.every(f => (f.c || []).some(c => /^search_path=(""|'')?$/.test(c))), FNS.filter(f => !(f.c || []).length).map(f => f.n));
+  const inter = ["friends", "status", "notify", "ask", "compter", "limite_jour", "limite_partages", "not_future", "on_link", "on_react", "on_comment", "on_nudge", "check_comment"];
+  check("fonctions internes fermées aux comptes connectés", inter.every(n => FNS.some(f => f.n === n && f.s === "fr_priv" && !f.u)), inter.filter(n => !FNS.some(f => f.n === n && !f.u)));
+  check("schéma privé fermé aux visiteurs", !(await q("select has_schema_privilege('anon', 'fr_priv', 'usage') x"))[0].x);
+  check("tables Amis : RLS partout, rien pour les visiteurs", (await q("select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind = 'r' and ((n.nspname = 'public' and c.relname like 'fr\\_%') or n.nspname = 'fr_priv') and (not c.relrowsecurity or has_table_privilege('anon', c.oid, 'select,insert,update,delete'))")).length === 0);
+
+  await d.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  const as2 = async (who, sql) => { await d.exec(`select set_config('request.jwt.claim.sub', '${U[who] || ""}', false); set role ${U[who] ? "authenticated" : "anon"};`);
+    try { const r = await d.query(sql); return { rows: r.rows, n: r.affectedRows }; } catch (x) { return { err: x.message }; } finally { await d.exec("reset role;"); } };
+  for (const n of ["alex", "lucas", "ines"]) await as2(n, `select public.fr_save_profile('${n}', '${n}', null)`);
+  await as2("lucas", `select public.fr_request('${U.alex}')`); await as2("alex", `select public.fr_answer('${U.lucas}', true)`);
+  const plein = (k, n, who = "alex", j = "current_date") => d.exec(`insert into fr_priv.compteurs values ('${U[who]}', '${k}', ${j}, ${n}) on conflict (user_id, k) do update set n = ${n}, jour = ${j}`);
+  const id = i => `bbbbbbbb-0000-4000-8000-${String(i).padStart(12, "0")}`, pub = (i, pay = "{}") => `select public.fr_publish('{"id":"${id(i)}","section":"sport","kind":"record","title":"S","payload":${pay}}'::jsonb)`;
+  const lim = r => /limite du jour/.test(r.err || "");
+  check("compteurs : ni lus ni remis à zéro par un compte", !!(await as2("alex", "select * from fr_priv.compteurs")).err && !!(await as2("alex", "delete from fr_priv.compteurs")).err && !!(await as2("alex", "select fr_priv.compter('x', 1)")).err);
+  check("notification inventée refusée", !!(await as2("alex", `select fr_priv.notify('${U.lucas}', 'request', '${U.ines}', null, null, null)`)).err);
+  check("publier", !(await as2("alex", pub(1))).err); await plein("publication", 200);
+  check("publications : la 201e du jour refusée", lim(await as2("alex", pub(2))));
+  check("… renvoyer une publication déjà là reste possible", !(await as2("alex", pub(1, '{"a":1}'))).err);
+  check("… l'autre compte n'est pas touché", !(await as2("lucas", pub(3))).err);
+  await plein("publication", 200, "alex", "current_date - 1"); check("… le lendemain, ça repart", !(await as2("alex", pub(2))).err);
+  await d.exec(`alter table public.fr_shares disable trigger fr_shares_limite; insert into public.fr_shares (owner, section, kind, title, payload) select '${U.alex}', 'sport', 'record', 'x', '{}' from generate_series(1, 4998); alter table public.fr_shares enable trigger fr_shares_limite;`);
+  check("5 000 publications au plus", /espace Amis plein/.test((await as2("alex", pub(9))).err || ""));
+  check("… on peut toujours en retirer, puis publier", !(await as2("alex", `select public.fr_unpublish('${id(2)}')`)).err && !(await as2("alex", pub(9))).err);
+  await d.exec(`delete from public.fr_shares where owner = '${U.alex}'`); const gros = `(select jsonb_agg(md5(random()::text || x)) from generate_series(1, 5000) x)`;
+  await d.exec(`alter table public.fr_shares disable trigger fr_shares_limite; insert into public.fr_shares (id, owner, section, kind, title, payload) select ('cccccccc-0000-4000-8000-' || lpad(g::text, 12, '0'))::uuid, '${U.alex}', 'sport', 'record', 'x', ${gros} from generate_series(1, 120) g; alter table public.fr_shares enable trigger fr_shares_limite;`);
+  check("20 Mo au plus : ajout refusé", /espace Amis plein/.test((await as2("alex", pub(10))).err || ""), (await q(`select sum(pg_column_size(payload)) o from public.fr_shares where owner = '${U.alex}'`))[0]);
+  check("… alléger une publication passe", !(await as2("alex", `update public.fr_shares set payload = '{}' where id = 'cccccccc-0000-4000-8000-000000000001'`)).err);
+  await d.exec(`delete from public.fr_shares where owner = '${U.alex}'`); await as2("alex", pub(20)); await as2("alex", pub(21));
+  await as2("lucas", `select public.fr_react('${id(20)}', '🔥')`); await plein("reaction", 300, "lucas"); check("réactions limitées", lim(await as2("lucas", `select public.fr_react('${id(21)}', '🔥')`)));
+  check("… changer la sienne reste possible", !(await as2("lucas", `select public.fr_react('${id(20)}', '👏')`)).err);
+  await plein("commentaire", 200, "lucas"); check("commentaires limités, même en écrivant dans la table", lim(await as2("lucas", `select public.fr_comment('${id(30)}', '${id(20)}', null, 'a')`)) && lim(await as2("lucas", `insert into public.fr_comments (share_id, body) values ('${id(20)}', 'a')`)));
+  await plein("signalement", 20, "lucas"); check("signalements limités", lim(await as2("lucas", `select public.fr_report('${U.alex}', null, null, 'x')`)));
+  await plein("demande", 50, "lucas"); check("demandes d'ami limitées", lim(await as2("lucas", `select public.fr_request('${U.ines}')`)));
+  check("recherche normale", (await as2("ines", "select * from public.fr_search('ale')")).rows?.length === 1); await plein("recherche", 500, "ines"); check("recherche limitée", lim(await as2("ines", "select * from public.fr_search('ale')")));
+  const ph = (who, n, dos = who) => as2(who, `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U[dos]}/${n}')`);
+  check("photo : nom inventé refusé", !!(await ph("alex", "x.jpg")).err && !!(await ph("alex", `a/${id(1)}.jpg`)).err && !!(await ph("alex", `${id(1)}.jpg.exe`)).err && !!(await ph("alex", `${id(1)}.jpg`, "lucas")).err);
+  await d.exec(`insert into storage.objects (bucket_id, name, owner) select 'fr-photos', '${U.alex}/dddddddd-0000-4000-8000-' || lpad(g::text, 12, '0') || '.jpg', '${U.alex}' from generate_series(1, 299) g`);
+  check("la 300e photo passe, la 301e est refusée", !(await ph("alex", `${id(1)}.jpg`)).err && !!(await ph("alex", `${id(2)}.jpg`)).err);
+  check("… l'autre compte peut envoyer la sienne", !(await ph("lucas", `${id(3)}.jpg`)).err);
+  // points de la relecture du 25/12
+  await d.exec(`delete from fr_priv.compteurs`);
+  check("texte qui se compresse bien : la vraie taille compte", !!(await as2("alex", `insert into public.fr_shares (section, kind, title, payload) values ('sport', 'record', 'x', jsonb_build_object('a', repeat('a', 3000000)))`)).err);
+  check("référence géante refusée", !!(await as2("alex", `insert into public.fr_shares (section, kind, title, ref, payload) values ('sport', 'record', 'x', repeat('a', 5000), '{}')`)).err);
+  check("réglages géants refusés", !!(await as2("alex", `select public.fr_set_prefs(jsonb_build_object('a', repeat('a', 100000)))`)).err);
+  for (let i = 0; i < 5; i++) await as2("alex", "select public.fr_contacts_set(null, '{}')");
+  check("contacts : 5 par jour, même en refaisant son profil", lim(await as2("alex", "select public.fr_contacts_set(null, '{}')")) && !(await as2("alex", "select public.fr_leave()")).err && !(await as2("alex", "select public.fr_save_profile('alex', 'Alex', 'Nantes')")).err && lim(await as2("alex", "select public.fr_contacts_set(null, '{}')")));
+  await plein("pseudo", 300, "ines"); check("pseudos essayés : limités", lim(await as2("ines", "select public.fr_pseudo_free('abc')")));
+  await as2("ines", `select public.fr_request('${U.alex}')`); const vil = async (w, o) => [(await as2(w, `select city from public.fr_friends() where user_id = '${U[o]}'`)).rows?.[0]?.city, (await as2(w, "select city from public.fr_search('ale')")).rows?.[0]?.city];
+  check("ville : pas donnée après une simple demande", JSON.stringify(await vil("ines", "alex")) === "[null,null]", await vil("ines", "alex"));
+  check("… ni en lisant la table", !!(await as2("ines", "select city from public.fr_profiles")).err);
+  await as2("alex", `select public.fr_answer('${U.ines}', true)`); check("… donnée une fois ami", JSON.stringify(await vil("ines", "alex")) === '["Nantes","Nantes"]', await vil("ines", "alex"));
+  check("modifier son profil garde le reste", (await as2("alex", "select public.fr_save_profile('alex', 'Al', 'Nantes') p")).rows?.[0]?.p?.name === "Al");
+  const code = (await q(`select code from public.fr_profiles where user_id = '${U.alex}'`))[0].code; await as2("alex", `select public.fr_block('${U.ines}')`);
+  check("bloqué : même réponse qu'un code inconnu", (await as2("ines", `select public.fr_add('${code}')`)).err === (await as2("ines", "select public.fr_add('ZZZZZZZZ')")).err);
+  check("photo : pas de déplacement dans un sous-dossier", !!(await as2("alex", `update storage.objects set name = '${U.alex}/a/b.jpg' where name = '${U.alex}/${id(1)}.jpg'`)).err && (await as2("alex", `update storage.objects set owner = owner where name = '${U.alex}/${id(1)}.jpg'`)).n === 1);
+  await d.exec("update storage.buckets set public = true, file_size_limit = null"); await d.exec(schema); check("dossier des photos : privé et limité, même s'il existait", (await q("select public p, file_size_limit::int l from storage.buckets"))[0].l === 1048576 && !(await q("select public p from storage.buckets"))[0].p);
+  await as2("alex", pub(40)); // (« Désactiver » plus haut a retiré ses publications)
+  await d.exec(`delete from auth.users where id = '${U.lucas}'`);
+  check("compte supprimé : plus rien de lui dans Amis, l'autre garde le sien", (await q(`select (select count(*) from fr_priv.compteurs where user_id = '${U.lucas}') + (select count(*) from public.fr_links) + (select count(*) from public.fr_reactions) + (select count(*) from public.fr_profiles where user_id = '${U.lucas}') n`))[0].n == 0 && (await q(`select count(*)::int n from public.fr_shares where owner = '${U.alex}'`))[0].n === 1);
+}
+
+// --- scénario complet ---
+const db = await fresh();
+await db.exec(schema);
+await db.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+// exécute du SQL comme un compte (ou anon) ; renvoie { rows } ou { err }
+async function as(who, sql, params) {
+  const sub = who === "anon" ? "" : U[who];
+  await db.exec(`select set_config('request.jwt.claim.sub', '${sub}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
+  try { const r = await db.query(sql, params || []); return { rows: r.rows, n: r.affectedRows }; }
+  catch (x) { return { err: x.message }; }
+  finally { await db.exec("reset role;"); }
+}
+const rpc = (who, fn, args = "") => as(who, `select * from public.${fn}(${args})`);
+
+// profils
+check("pseudo valide accepté", !(await as("alex", "insert into public.fr_profiles (pseudo, name, city) values ('alex', 'Alex', 'Nantes')")).err);
+for (const bad of ["ab", "Abc", "a b", ".abc", "abc.", "x".repeat(21), "été"]) check(`pseudo refusé « ${bad} »`, !!(await as("lucas", "insert into public.fr_profiles (pseudo, name) values ($1, 'L')", [bad])).err);
+check("pseudo déjà pris refusé", !!(await as("lucas", "insert into public.fr_profiles (pseudo, name) values ('alex', 'Lucas')")).err);
+check("fr_pseudo_free : pris", (await rpc("lucas", "fr_pseudo_free", "'Alex'")).rows[0].fr_pseudo_free === false);
+check("fr_pseudo_free : libre", (await rpc("lucas", "fr_pseudo_free", "'lucas_m'")).rows[0].fr_pseudo_free === true);
+for (const [u, ps, nm, ct] of [["lucas", "lucas_m", "Lucas", null], ["ines", "ines.fit", "Inès", "Lyon"], ["karim", "karim92", "Karim", null], ["emma", "alex.dupont", "Alex", "Lyon"], ["zoe", "alexfit92", "Alex", "Nantes"]])
+  check(`profil ${ps}`, !(await as(u, "insert into public.fr_profiles (pseudo, name, city) values ($1, $2, $3)", [ps, nm, ct])).err);
+check("nom trop long refusé", !!(await as("alex", "update public.fr_profiles set name = $1 where user_id = auth.uid()", ["n".repeat(41)])).err);
+check("le code d'invitation ne se lit pas dans la table", !!(await as("alex", "select code from public.fr_profiles")).err);
+const me = (await rpc("alex", "fr_me")).rows[0].fr_me;
+check("fr_me donne le code et les réglages", me && /^[A-HJ-NP-Z]{6}$/.test(me.code) && me.prefs && me.name === "Alex", me);
+check("anon : aucun accès aux profils", !!(await as("anon", "select user_id from public.fr_profiles")).err);
+check("anon : aucune fonction", !!(await rpc("anon", "fr_me")).err);
+check("on ne voit pas un profil sans lien", (await as("lucas", `select user_id from public.fr_profiles where user_id = '${U.alex}'`)).rows.length === 0);
+check("on ne peut pas lister tous les comptes", (await as("lucas", "select user_id from public.fr_profiles")).rows.length === 1);
+check("on ne modifie pas le profil d'un autre", (await as("lucas", `update public.fr_profiles set name = 'X' where user_id = '${U.alex}'`)).n === 0);
+
+// recherche
+check("recherche : moins de 3 caractères = rien", (await rpc("alex", "fr_search", "'al'")).rows.length === 0);
+let s = await rpc("alex", "fr_search", "'alex'");
+check("recherche par pseudo ou nom : les deux Alex", s.rows.length === 2 && s.rows.every(r => r.name === "Alex" && r.status === "none"), s.rows);
+check("recherche avec @", (await rpc("alex", "fr_search", "'@alexfit'")).rows.length === 1);
+check("recherche : jamais soi-même", (await rpc("alex", "fr_search", "'vuth'")).rows.length === 0);
+check("recherche : _ n'est pas un joker", (await rpc("alex", "fr_search", "'lu_'")).rows.length === 0);
+check("recherche : la ville d'un inconnu n'est pas donnée", s.rows.every(r => r.city === null), s.rows);
+
+// demandes d'amis
+let r = await rpc("alex", "fr_request", `'${U.lucas}'`);
+check("demande envoyée (en attente)", r.rows?.[0]?.fr_request?.status === "pending", r);
+check("demande en double : pas d'erreur, toujours en attente", (await rpc("alex", "fr_request", `'${U.lucas}'`)).rows?.[0]?.fr_request?.status === "pending");
+check("on ne crée pas de lien directement", !!(await as("alex", `insert into public.fr_links (requester, target, status) values ('${U.alex}', '${U.ines}', 'accepted')`)).err);
+check("la personne demandée voit le profil", (await as("lucas", `select pseudo from public.fr_profiles where user_id = '${U.alex}'`)).rows.length === 1);
+check("notification de demande", (await rpc("lucas", "fr_inbox")).rows.some(n => n.kind === "request" && n.pseudo === "alex"));
+check("on n'accepte pas sa propre demande", (await rpc("alex", "fr_answer", `'${U.lucas}', true`), (await as("alex", "select status from public.fr_links")).rows[0].status === "pending"));
+await rpc("lucas", "fr_answer", `'${U.alex}', true`);
+check("demande acceptée", (await as("alex", "select status from public.fr_links")).rows[0].status === "accepted");
+check("notification d'acceptation", (await rpc("alex", "fr_inbox")).rows.some(n => n.kind === "accept" && n.pseudo === "lucas_m"));
+r = await rpc("ines", "fr_add", `'${me.code.toLowerCase()}'`);
+check("ajout par code d'invitation (minuscules) = demande", r.rows?.[0]?.fr_add?.status === "pending", r);
+r = await rpc("alex", "fr_request", `'${U.ines}'`);
+check("demande croisée = amitié acceptée", r.rows?.[0]?.fr_add === undefined && r.rows?.[0]?.fr_request?.status === "accepted", r);
+check("mauvais code : « introuvable », sans erreur (pour que l'essai compte)", (await rpc("karim", "fr_add", "'ZZZZZZ'")).rows[0].fr_add.status === "none");
+await rpc("karim", "fr_request", `'${U.ines}'`); await rpc("ines", "fr_answer", `'${U.karim}', true`);
+await rpc("karim", "fr_request", `'${U.lucas}'`); await rpc("lucas", "fr_answer", `'${U.karim}', false`);
+await db.query(`insert into public.fr_links (requester, target) values ('${U.zoe}', '${U.emma}')`);
+let dup = null; try { await db.query(`insert into public.fr_links (requester, target) values ('${U.emma}', '${U.zoe}')`); } catch (x) { dup = x.message; }
+check("une seule ligne par paire (deux demandes croisées au même instant)", !!dup, dup);
+await db.query(`delete from public.fr_links where requester = '${U.zoe}' and target = '${U.emma}'`);
+check("demande refusée = retirée", (await as("karim", `select 1 from public.fr_links where target = '${U.lucas}'`)).rows.length === 0);
+let F = (await rpc("alex", "fr_friends")).rows;
+check("fr_friends : 2 amis avec nom", F.length === 2 && F.every(x => x.status === "friends" && x.name), F);
+check("amis en commun (Inès et Karim : 0 ; alex-ines via personne)", F.find(x => x.pseudo === "ines.fit").mutual === 0);
+
+// publications
+const W1 = "aaaaaaaa-0000-4000-8000-000000000001", W2 = "aaaaaaaa-0000-4000-8000-000000000002";
+const ins = (who, id, kind = "workout", owner) => as(who, `insert into public.fr_shares (id, ${owner ? "owner, " : ""}section, kind, ref, title, summary, payload) values ($1, ${owner ? `'${owner}', ` : ""}'sport', $2, 'w-1', 'Pecs / Dos', '52 min', '{"dur":52}')`, [id, kind]);
+check("publication de séance", !(await ins("alex", W1)).err);
+check("publication au nom d'un autre refusée", !!(await ins("alex", W2, "workout", U.lucas)).err);
+check("type inconnu refusé", !!(await ins("alex", W2, "weight")).err);
+check("renvoi de la même publication (file d'attente) = mise à jour", !(await as("alex", `insert into public.fr_shares (id, section, kind, title, payload) values ('${W1}', 'sport', 'workout', 'Pecs / Dos', '{"dur":53}') on conflict (id) do update set payload = excluded.payload, updated_at = now()`)).err);
+check("un autre ne peut pas écraser ma publication", !!(await as("lucas", `insert into public.fr_shares (id, section, kind, title, payload) values ('${W1}', 'sport', 'workout', 'X', '{}') on conflict (id) do update set title = excluded.title`)).err);
+check("photo rangée chez un autre refusée", !!(await as("alex", `update public.fr_shares set photo = '${U.lucas}/${W1}.jpg' where id = '${W1}'`)).err);
+check("photo rangée chez soi acceptée", !(await as("alex", `update public.fr_shares set photo = '${U.alex}/${W1}.jpg' where id = '${W1}'`)).err);
+check("un ami lit la publication", (await as("lucas", "select id from public.fr_shares")).rows.length === 1);
+check("un non-ami ne la lit pas", (await as("karim", "select id from public.fr_shares")).rows.length === 0);
+check("anon ne la lit pas", !!(await as("anon", "select id from public.fr_shares")).err);
+check("demande en attente ne suffit pas", (await rpc("alex", "fr_request", `'${U.zoe}'`), (await as("zoe", "select id from public.fr_shares")).rows.length === 0));
+
+// réactions
+check("réaction d'un ami", !(await as("lucas", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '🔥')`)).err);
+check("une seule réaction par personne : changer = remplacer", !(await as("lucas", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '💪') on conflict (share_id, user_id) do update set emoji = excluded.emoji`)).err
+  && (await as("alex", "select emoji from public.fr_reactions")).rows.map(x => x.emoji).join() === "💪");
+check("emoji inconnu refusé", !!(await as("ines", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '💩')`)).err);
+check("pas de réaction à sa propre publication", !!(await as("alex", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '🔥')`)).err);
+check("pas de réaction d'un non-ami", !!(await as("karim", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '🔥')`)).err);
+check("réaction au nom d'un autre refusée", !!(await as("ines", `insert into public.fr_reactions (share_id, user_id, emoji) values ('${W1}', '${U.lucas}', '🔥')`)).err);
+await as("ines", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '🔥')`);
+let feed = (await rpc("alex", "fr_feed")).rows;
+check("fil : réactions comptées", feed[0].reactions["💪"] === 1 && feed[0].reactions["🔥"] === 1 && feed[0].my_reaction === null, feed[0]);
+check("fil : ma réaction", (await rpc("lucas", "fr_feed")).rows[0].my_reaction === "💪");
+check("notification de réaction", (await rpc("alex", "fr_inbox")).rows.filter(n => n.kind === "reaction").length === 2);
+
+// commentaires
+const C1 = "cccccccc-0000-4000-8000-000000000001", C2 = "cccccccc-0000-4000-8000-000000000002";
+check("commentaire d'un ami", !(await as("lucas", `insert into public.fr_comments (id, share_id, body) values ('${C1}', '${W1}', 'Monstre 😮')`)).err);
+check("commentaire renvoyé (file d'attente) = refusé sans doublon", !!(await as("lucas", `insert into public.fr_comments (id, share_id, body) values ('${C1}', '${W1}', 'Monstre 😮')`)).err);
+check("commentaire vide refusé", !!(await as("ines", `insert into public.fr_comments (share_id, body) values ('${W1}', '   ')`)).err);
+check("commentaire d'un non-ami refusé", !!(await as("karim", `insert into public.fr_comments (share_id, body) values ('${W1}', 'salut')`)).err);
+check("réponse", !(await as("alex", `insert into public.fr_comments (id, share_id, parent_id, body) values ('${C2}', '${W1}', '${C1}', 'Merci')`)).err);
+check("réponse à une réponse refusée", !!(await as("ines", `insert into public.fr_comments (share_id, parent_id, body) values ('${W1}', '${C2}', 'x')`)).err);
+check("notification de commentaire", (await rpc("alex", "fr_inbox")).rows.some(n => n.kind === "comment"));
+check("notification de réponse", (await rpc("lucas", "fr_inbox")).rows.some(n => n.kind === "reply" && n.pseudo === "alex"));
+let th = (await rpc("ines", "fr_thread", `'${W1}'`)).rows;
+check("fil de commentaires avec les noms (Lucas n'est pas l'ami d'Inès)", th.length === 2 && th[0].name === "Lucas" && th[1].parent_id === C1, th);
+check("Inès ne lit pas le profil de Lucas directement", (await as("ines", `select 1 from public.fr_profiles where user_id = '${U.lucas}'`)).rows.length === 0);
+check("non-ami : fil de commentaires refusé", !!(await rpc("karim", "fr_thread", `'${W1}'`)).err);
+check("réaction sur un commentaire", !(await as("ines", `insert into public.fr_comment_reactions (comment_id, emoji) values ('${C1}', '❤️')`)).err);
+check("pas de réaction à son propre commentaire", !!(await as("lucas", `insert into public.fr_comment_reactions (comment_id, emoji) values ('${C1}', '❤️')`)).err);
+check("réactions du commentaire dans le fil", (await rpc("alex", "fr_thread", `'${W1}'`)).rows[0].reactions["❤️"] === 1);
+check("fil : 2 commentaires comptés", (await rpc("alex", "fr_feed")).rows[0].comments === 2);
+check("Inès ne peut pas retirer le commentaire de Lucas", (await as("ines", `delete from public.fr_comments where id = '${C1}'`)).n === 0);
+check("Alex retire un commentaire sous sa publication", (await as("alex", `delete from public.fr_comments where id = '${C1}'`)).n === 1);
+check("la réponse part avec", (await rpc("alex", "fr_feed")).rows[0].comments === 0);
+await as("lucas", `insert into public.fr_comments (share_id, body) values ('${W1}', 'Bravo')`);
+check("Lucas retire son commentaire", (await as("lucas", `delete from public.fr_comments where body = 'Bravo'`)).n === 1);
+
+// relances
+let nu = await rpc("karim", "fr_nudge", `'${U.ines}'`);
+check("relance d'un ami sans séance depuis 2 jours", !nu.err, nu);
+check("une seule relance par jour", /déjà relancé/.test((await rpc("karim", "fr_nudge", `'${U.ines}'`)).err || ""));
+check("pas de relance d'un non-ami", !!(await rpc("karim", "fr_nudge", `'${U.alex}'`)).err);
+check("pas de relance si séance publiée il y a moins de 2 jours", /entraîné/.test((await rpc("lucas", "fr_nudge", `'${U.alex}'`)).err || ""));
+check("notification de relance", (await rpc("ines", "fr_inbox")).rows.some(n => n.kind === "nudge" && n.name === "Karim"));
+await as("ines", `update public.fr_profiles set prefs = '{"nudge":false}' where user_id = auth.uid()`);
+check("relances coupées", /coupées/.test((await rpc("alex", "fr_nudge", `'${U.ines}'`)).err || ""));
+check("on ne crée pas de relance directement", !!(await as("alex", `insert into public.fr_nudges (to_user) values ('${U.ines}')`)).err);
+await as("alex", `update public.fr_profiles set prefs = '{"n_react":false}' where user_id = auth.uid()`);
+const nb = (await rpc("alex", "fr_inbox")).rows.length;
+await as("ines", `delete from public.fr_reactions where user_id = auth.uid()`); await as("ines", `insert into public.fr_reactions (share_id, emoji) values ('${W1}', '👏')`);
+check("notifications de réactions coupées", (await rpc("alex", "fr_inbox")).rows.length === nb);
+await rpc("alex", "fr_read");
+check("tout marqué lu", (await rpc("alex", "fr_inbox")).rows.every(n => n.read));
+check("on ne lit pas les notifications des autres", (await as("alex", "select id from public.fr_notifs")).rows.every(() => true) && (await as("lucas", `select id from public.fr_notifs where user_id = '${U.alex}'`)).rows.length === 0);
+
+// suggestions et amis en commun
+let sg = (await rpc("alex", "fr_suggest")).rows;
+check("suggestion d'ami d'ami (Karim, via Inès) avec 1 ami en commun", sg.length === 1 && sg[0].pseudo === "karim92" && sg[0].mutual === 1 && sg[0].why === "friends", sg);
+await rpc("karim", "fr_request", `'${U.lucas}'`); await rpc("lucas", "fr_answer", `'${U.karim}', true`);
+check("2 amis en commun", (await rpc("alex", "fr_suggest")).rows[0].mutual === 2);
+check("pas de suggestion pour une demande déjà envoyée (Zoé)", !(await rpc("alex", "fr_suggest")).rows.some(x => x.pseudo === "alexfit92"));
+
+// contacts hachés
+const h = n => (BigInt(n) * 7919n).toString(16).padStart(64, "0");
+check("contacts : empreinte invalide refusée", !!(await rpc("alex", "fr_contacts_set", `'${h(1)}', array['1234']`)).err);
+await rpc("emma", "fr_contacts_set", `'${h(5)}', array[]::text[]`);
+await rpc("alex", "fr_contacts_set", `'${h(1)}', array['${h(5)}','${h(6)}']`);
+check("contact pas réciproque (Emma n'a pas le numéro d'Alex) : pas de suggestion", !(await rpc("alex", "fr_suggest")).rows.some(x => x.why === "contact"));
+await rpc("emma", "fr_contacts_set", `'${h(5)}', array['${h(1)}']`);
+sg = (await rpc("alex", "fr_suggest")).rows;
+check("contact suggéré quand chacun a le numéro de l'autre", sg[0]?.pseudo === "alex.dupont" && sg[0]?.why === "contact", sg);
+for (let i = 0; i < 3; i++) await rpc("emma", "fr_contacts_set", `'${h(5)}', array['${h(1)}']`);
+check("contacts : 5 envois par jour au plus", /demain/.test((await rpc("emma", "fr_contacts_set", `'${h(5)}', array['${h(1)}']`)).err || ""));
+check("pas de contact si l'autre n'a pas activé (Zoé : pas de numéro)", !sg.some(x => x.pseudo === "alexfit92"));
+await rpc("alex", "fr_contacts_off");
+check("contacts coupés : plus de suggestion de contact", !(await rpc("alex", "fr_suggest")).rows.some(x => x.why === "contact"));
+await rpc("alex", "fr_contacts_set", `'${h(1)}', array['${h(5)}']`);
+check("on ne lit pas les contacts des autres (seulement les siens)", (await as("emma", "select user_id from public.fr_contacts")).rows.every(x => x.user_id === U.emma) && (await as("emma", "select user_id from public.fr_phones")).rows.every(x => x.user_id === U.emma));
+check("on n'écrit pas ses contacts directement", !!(await as("emma", `insert into public.fr_contacts (h) values ('${h(9)}')`)).err);
+
+// photos (Storage)
+check("photo dans son dossier", !(await as("alex", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.alex}/${W1}.jpg')`)).err);
+check("photo dans le dossier d'un autre refusée", !!(await as("alex", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.lucas}/x.jpg')`)).err);
+check("un ami voit la photo", (await as("lucas", "select name from storage.objects")).rows.length === 1);
+check("un non-ami ne la voit pas", (await as("karim", "select name from storage.objects")).rows.length === 0);
+await as("alex", `insert into storage.objects (bucket_id, name) values ('fr-photos', '${U.alex}/aaaaaaaa-0000-4000-8000-0000000000ff.jpg')`);
+check("une photo qu'aucune publication n'utilise : invisible pour un ami, visible pour moi", (await as("lucas", "select name from storage.objects")).rows.length === 1 && (await as("alex", "select name from storage.objects")).rows.length === 2);
+check("un ami ne retire pas la photo", (await as("lucas", "delete from storage.objects")).n === 0);
+
+// blocage
+await as("lucas", `insert into public.fr_comments (share_id, body) values ('${W1}', 'avant blocage')`);
+const L1 = "bbbbbbbb-0000-4000-8000-000000000001";
+await ins("lucas", L1); await as("alex", `insert into public.fr_reactions (share_id, emoji) values ('${L1}', '🔥')`);
+check("Inès voit le commentaire de Lucas avant blocage", (await rpc("ines", "fr_thread", `'${W1}'`)).rows.some(c => c.name === "Lucas"));
+await as("ines", `insert into public.fr_comments (share_id, body) values ('${W1}', 'commentaire d''Inès')`);
+await rpc("ines", "fr_block", `'${U.lucas}'`);
+check("bloqué : Inès ne voit plus les commentaires de Lucas chez un ami commun", !(await rpc("ines", "fr_thread", `'${W1}'`)).rows.some(c => c.name === "Lucas"));
+check("bloqué dans les deux sens : Lucas ne voit plus ceux d'Inès", !(await rpc("lucas", "fr_thread", `'${W1}'`)).rows.some(c => c.name === "Inès"));
+check("bloqué : absent de la recherche", (await rpc("ines", "fr_search", "'lucas'")).rows.length === 0 && (await rpc("lucas", "fr_search", "'ines'")).rows.length === 0);
+check("bloqué : pas de demande possible (dans les deux sens)", !!(await rpc("lucas", "fr_request", `'${U.ines}'`)).err && !!(await rpc("ines", "fr_request", `'${U.lucas}'`)).err);
+check("liste des bloqués avec le nom", (await rpc("ines", "fr_blocked")).rows[0]?.name === "Lucas");
+check("l'autre ne voit pas qu'il est bloqué", (await as("lucas", "select * from public.fr_blocks")).rows.length === 0);
+await rpc("alex", "fr_block", `'${U.lucas}'`);
+check("bloqué : amitié retirée", (await as("alex", `select 1 from public.fr_links where requester = '${U.lucas}' or target = '${U.lucas}'`)).rows.length === 0);
+check("bloqué : plus de lecture de mes publications", (await as("lucas", `select 1 from public.fr_shares where owner = '${U.alex}'`)).rows.length === 0);
+check("bloqué : plus de lecture des siennes", (await as("alex", `select 1 from public.fr_shares where owner = '${U.lucas}'`)).rows.length === 0);
+check("bloqué : ses commentaires et réactions sous mes publications retirés", (await as("alex", `select 1 from public.fr_comments where user_id = '${U.lucas}'`)).rows.length === 0
+  && (await as("alex", `select 1 from public.fr_reactions where user_id = '${U.lucas}'`)).rows.length === 0);
+check("bloqué : ma réaction sur sa publication retirée", (await as("lucas", `select 1 from public.fr_reactions where user_id = '${U.alex}'`)).rows.length === 0);
+check("bloqué : son profil invisible", (await as("alex", `select 1 from public.fr_profiles where user_id = '${U.lucas}'`)).rows.length === 0);
+check("bloqué : photo invisible", (await as("lucas", "select name from storage.objects")).rows.length === 0);
+await rpc("alex", "fr_unblock", `'${U.lucas}'`);
+check("débloqué : pas d'amitié retrouvée toute seule", (await as("lucas", `select 1 from public.fr_shares where owner = '${U.alex}'`)).rows.length === 0);
+
+// fonctions d'écriture de l'app (droits du compte connecté)
+const W3 = "aaaaaaaa-0000-4000-8000-000000000003";
+check("fr_publish : publier", !(await rpc("ines", "fr_publish", `'{"id":"${W3}","section":"sport","kind":"record","title":"Squat","summary":"150 kg × 3","payload":{"w":150,"r":3}}'::jsonb`)).err);
+check("fr_publish : renvoi = mise à jour", !(await rpc("ines", "fr_publish", `'{"id":"${W3}","section":"sport","kind":"record","title":"Squat","summary":"155 kg × 3","payload":{"w":155,"r":3}}'::jsonb`)).err
+  && (await as("karim", `select summary from public.fr_shares where id = '${W3}'`)).rows[0]?.summary === "155 kg × 3");
+check("fr_publish : on n'écrase pas la publication d'un autre", !!(await rpc("karim", "fr_publish", `'{"id":"${W3}","section":"sport","kind":"record","title":"X","payload":{}}'::jsonb`)).err);
+await as("karim", `insert into public.fr_shares (id, section, kind, title, payload, created_at) values ('aaaaaaaa-0000-4000-8000-000000000005', 'sport', 'workout', 'Futur', '{}', '2099-01-01')`);
+check("écriture directe : date future ramenée à maintenant aussi", (await as("karim", "select created_at from public.fr_shares where id = 'aaaaaaaa-0000-4000-8000-000000000005'")).rows[0].created_at < new Date(Date.now() + 60000));
+check("fr_publish : date future ramenée à maintenant", (await rpc("karim", "fr_publish", `'{"id":"aaaaaaaa-0000-4000-8000-000000000004","section":"sport","kind":"workout","title":"Jambes","payload":{},"created_at":"2099-01-01T00:00:00Z"}'::jsonb`),
+  (await as("karim", "select created_at from public.fr_shares where id = 'aaaaaaaa-0000-4000-8000-000000000004'")).rows[0].created_at < new Date(Date.now() + 60000)));
+check("fr_react : réagir puis changer", !(await rpc("karim", "fr_react", `'${W3}', '🔥'`)).err && !(await rpc("karim", "fr_react", `'${W3}', '👏'`)).err
+  && (await as("ines", `select emoji from public.fr_reactions where share_id = '${W3}'`)).rows.map(x => x.emoji).join() === "👏");
+check("fr_react : retirer", !(await rpc("karim", "fr_react", `'${W3}', null`)).err && (await as("ines", `select 1 from public.fr_reactions where share_id = '${W3}'`)).rows.length === 0);
+check("fr_react : non-ami refusé", !!(await rpc("zoe", "fr_react", `'${W3}', '🔥'`)).err);
+const C5 = "cccccccc-0000-4000-8000-000000000005";
+check("fr_comment : commenter deux fois le même id = un seul commentaire", !(await rpc("karim", "fr_comment", `'${C5}', '${W3}', null, ' Énorme '`)).err && !(await rpc("karim", "fr_comment", `'${C5}', '${W3}', null, ' Énorme '`)).err
+  && (await rpc("ines", "fr_thread", `'${W3}'`)).rows.filter(c => c.body === "Énorme").length === 1);
+check("fr_comment_react", !(await rpc("ines", "fr_comment_react", `'${C5}', '❤️'`)).err && (await rpc("ines", "fr_thread", `'${W3}'`)).rows[0].my_reaction === "❤️");
+check("fr_uncomment : la propriétaire de la publication retire", !(await rpc("ines", "fr_uncomment", `'${C5}'`)).err && (await rpc("ines", "fr_thread", `'${W3}'`)).rows.length === 0);
+check("fr_unpublish : un autre ne retire pas", (await rpc("karim", "fr_unpublish", `'${W3}'`), (await as("ines", `select 1 from public.fr_shares where id = '${W3}'`)).rows.length === 1));
+check("fr_unpublish", (await rpc("ines", "fr_unpublish", `'${W3}'`), (await as("ines", `select 1 from public.fr_shares where id = '${W3}'`)).rows.length === 0));
+check("fr_save_profile : modifier nom et ville", (await rpc("karim", "fr_save_profile", `'Karim92', 'Karim B', ' Paris '`)).rows[0].fr_save_profile.city === "Paris");
+check("fr_save_profile : pseudo pris refusé", !!(await rpc("karim", "fr_save_profile", `'ines.fit', 'Karim', null`)).err);
+check("fr_set_prefs", !(await rpc("karim", "fr_set_prefs", `'{"n_com":false}'::jsonb`)).err && (await rpc("karim", "fr_me")).rows[0].fr_me.prefs.n_com === false);
+check("fr_unfriend", (await rpc("karim", "fr_unfriend", `'${U.ines}'`), (await as("karim", `select 1 from public.fr_links where requester = '${U.ines}' or target = '${U.ines}'`)).rows.length === 0));
+check("fr_report", !(await rpc("zoe", "fr_report", `'${U.karim}', null, null, 'spam'`)).err);
+
+// signalement
+check("signalement", !(await as("karim", `insert into public.fr_reports (target_user, reason) values ('${U.alex}', 'spam')`)).err);
+check("on ne lit que ses signalements", (await as("alex", "select id from public.fr_reports")).rows.length === 0);
+
+// désactiver
+await rpc("alex", "fr_leave");
+check("désactiver : profil retiré", (await rpc("alex", "fr_me")).rows[0].fr_me === null);
+check("désactiver : publications retirées", (await as("ines", `select 1 from public.fr_shares where owner = '${U.alex}'`)).rows.length === 0);
+check("désactiver : liens et contacts retirés", (await as("ines", `select 1 from public.fr_links where requester = '${U.alex}' or target = '${U.alex}'`)).rows.length === 0
+  && (await db.query(`select count(*)::int n from public.fr_contacts where user_id = '${U.alex}'`)).rows[0].n === 0);
+check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "fr_request", `'${U.alex}'`)).err);
+
+
+// ===================== lot 3 : la communauté (code de 6 lettres, jours, classement, défis) =====================
+{
+  const L = await fresh(); await L.exec(schema);
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  const as3 = async (who, sql, params) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
+    try { const r = await L.query(sql, params || []); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
+  const r3 = (who, fn, args = "") => as3(who, `select * from public.${fn}(${args})`);
+  for (const n of ["alex", "lucas", "ines", "karim", "zoe"]) await as3(n, `select public.fr_save_profile('${n}x', '${n}', null)`);
+  const friends = async (a, b) => { await r3(a, "fr_request", `'${U[b]}'`); await r3(b, "fr_answer", `'${U[a]}', true`); };
+  await friends("alex", "lucas"); await friends("alex", "ines"); await friends("lucas", "karim");
+  const code = async who => (await r3(who, "fr_me")).rows[0].fr_me.code;
+  const codes = []; for (const n of ["alex", "lucas", "ines", "karim", "zoe"]) codes.push(await code(n)); // l'un après l'autre : une seule session
+  check("lot 3 : codes de 6 lettres, sans I ni O, tous différents", codes.every(c => /^[A-HJ-NP-Z]{6}$/.test(c)) && new Set(codes).size === 5, codes);
+  const zc = codes[4];
+  const za = await r3("karim", "fr_add", `'${zc.slice(0, 3).toLowerCase()} ${zc.slice(3)}'`);
+  check("lot 3 : code tapé en minuscules avec un espace accepté", za.rows && za.rows[0].fr_add.status === "pending", za);
+  check("lot 3 : son propre code = introuvable", (await r3("zoe", "fr_add", `'${zc}'`)).rows[0].fr_add.status === "none");
+  check("lot 3 : visiteur refusé", !!(await r3("anon", "fr_add", `'${zc}'`)).err && !!(await r3("anon", "fr_board", "current_date")).err && !!(await r3("anon", "fr_defis")).err);
+  await L.exec(`insert into fr_priv.compteurs values ('${U.ines}', 'code', current_date, 30) on conflict (user_id, k) do update set n = 30, jour = current_date`);
+  check("lot 3 : 31e essai de code du jour refusé (deviner un code est limité)", /limite du jour/.test((await r3("ines", "fr_add", `'${zc}'`)).err || ""));
+  const old = await code("lucas"), nw = (await r3("lucas", "fr_code_new")).rows[0].fr_code_new;
+  check("lot 3 : nouveau code ; l'ancien ne marche plus", /^[A-HJ-NP-Z]{6}$/.test(nw) && nw !== old && (await r3("zoe", "fr_add", `'${old}'`)).rows[0].fr_add.status === "none");
+  await L.exec(`update public.fr_profiles set code = 'AB12CD34' where user_id = '${U.karim}'`);
+  check("lot 3 : un ancien code de 8 caractères reste valable", (await r3("zoe", "fr_add", "'ab12cd34'")).rows[0].fr_add.status !== "none");
+
+  // jours : seulement les miens, dates bornées, jamais lus par un autre
+  const mon = (await L.query("select (current_date - (extract(isodow from current_date)::int - 1))::text m")).rows[0].m;
+  const days = (who, arr) => r3(who, "fr_day_set", `'${JSON.stringify(arr)}'::jsonb`);
+  check("lot 3 : enregistrer mes jours", !(await days("alex", [{ day: mon, seances: 2, noted: true }, { day: "2000-01-01", seances: 5 }])).err);
+  check("lot 3 : une date trop vieille est ignorée, un nombre énorme est borné", (await as3("alex", "select day::text, seances from public.fr_days")).rows.length === 1
+    && !(await days("alex", [{ day: mon, seances: 999, noted: true }])).err && (await as3("alex", "select seances from public.fr_days")).rows[0].seances === 10);
+  await days("alex", [{ day: mon, seances: 2, noted: true }]);
+  check("lot 3 : écrire directement dans la table refusé", !!(await as3("alex", `insert into public.fr_days (day, seances) values (current_date - 1, 3)`)).err
+    && !!(await as3("alex", `update public.fr_days set seances = 9`)).err);
+  check("lot 3 : les jours d'un autre ne se lisent jamais (même ami)", (r => !!r.err || r.rows.length === 0)(await as3("lucas", "select * from public.fr_days")));
+  check("lot 3 : plus de 15 jours d'un coup refusé", !!(await days("alex", Array.from({ length: 16 }, () => ({ day: mon, seances: 1 })))).err);
+  await days("lucas", [{ day: mon, seances: 3, noted: false }]); await days("karim", [{ day: mon, seances: 4 }]); await days("zoe", [{ day: mon, seances: 6 }]);
+  const board = (await r3("alex", "fr_board", `'${mon}'`)).rows;
+  check("lot 3 : classement = moi et mes amis seulement, totaux de la semaine", board.length === 3 && board.find(x => x.me).seances === 2 && board.find(x => x.me).jours === 1
+    && board.some(x => x.pseudo === "lucasx" && x.seances === 3) && !board.some(x => x.pseudo === "karimx" || x.pseudo === "zoex"), board);
+  check("lot 3 : classement d'une semaine trop ancienne ou d'un mardi refusé", !!(await r3("alex", "fr_board", "current_date - 30")).err
+    && !!(await r3("alex", "fr_board", `'${mon}'::date + 1`)).err);
+  check("lot 3 : comparer avec un ami", (await r3("alex", "fr_compare", `'${U.lucas}', '${mon}'`)).rows.length === 2);
+  check("lot 3 : comparer avec quelqu'un qui n'est pas ami refusé", !!(await r3("alex", "fr_compare", `'${U.karim}', '${mon}'`)).err && !!(await r3("alex", "fr_compare", `'${U.lucas}', current_date - 40`)).err);
+
+  // défis
+  check("lot 3 : défi à un non-ami refusé", !!(await r3("alex", "fr_defi_new", `'${U.karim}', 'seances', 12`)).err);
+  check("lot 3 : défi mal formé refusé", !!(await r3("alex", "fr_defi_new", `'${U.lucas}', 'poids', 12`)).err && !!(await r3("alex", "fr_defi_new", `'${U.lucas}', 'seances', 99`)).err
+    && !!(await r3("alex", "fr_defi_new", `'${U.lucas}', 'jours', 30, 7`)).err);
+  const D1 = (await r3("alex", "fr_defi_new", `'${U.lucas}', 'seances', 12`)).rows[0].fr_defi_new;
+  check("lot 3 : défi lancé, Lucas prévenu", !!D1 && (await r3("lucas", "fr_inbox", "50")).rows.some(n => n.kind === "defi"));
+  check("lot 3 : défi en attente vu des deux", (await r3("alex", "fr_defis")).rows[0].status === "pending" && (await r3("lucas", "fr_defis")).rows[0].status === "pending");
+  check("lot 3 : ni lu ni modifié par un autre compte", (await r3("ines", "fr_defis")).rows.length === 0 && (r => !!r.err || r.rows.length === 0)(await as3("ines", "select * from public.fr_defis"))
+    && !!(await r3("ines", "fr_defi_answer", `'${D1}', true`)).err && !!(await as3("lucas", `update public.fr_defis set target = 2`)).err);
+  check("lot 3 : celui qui lance ne peut pas accepter à la place de l'autre", !!(await r3("alex", "fr_defi_answer", `'${D1}', true`)).err);
+  check("lot 3 : accepter", !(await r3("lucas", "fr_defi_answer", `'${D1}', true`)).err && (await r3("alex", "fr_inbox", "50")).rows.some(n => n.kind === "defi_ok"));
+  const d1 = (await r3("alex", "fr_defis")).rows[0];
+  check("lot 3 : avancée de chacun (séances depuis le début du défi)", d1.status === "active" && d1.my_n === (mon === (await L.query("select current_date::text d")).rows[0].d ? 2 : 0) && d1.target === 12, d1);
+  const D2 = (await r3("lucas", "fr_defi_new", `'${U.alex}', 'jours', 5`)).rows[0].fr_defi_new;
+  await r3("alex", "fr_defi_answer", `'${D2}', false`);
+  check("lot 3 : refus jamais annoncé (toujours « en attente » chez celui qui l'a lancé)", (await r3("lucas", "fr_defis")).rows.find(x => x.id === D2).status === "pending"
+    && !(await r3("alex", "fr_defis")).rows.some(x => x.id === D2) && !(await r3("lucas", "fr_inbox", "50")).rows.some(n => n.kind === "defi_ok" && n.actor === U.alex && false));
+  check("lot 3 : arrêter un défi", !(await r3("alex", "fr_defi_stop", `'${D1}'`)).err && !(await r3("lucas", "fr_defis")).rows.some(x => x.id === D1));
+  // lot D (31/12) : le défi commence le jour de celui qui accepte (heure locale), borné à la veille, aujourd'hui ou demain
+  const today3 = (await L.query("select current_date::text d, (current_date + 1)::text t")).rows[0];
+  const D3 = (await r3("lucas", "fr_defi_new", `'${U.alex}', 'seances', 5`)).rows[0].fr_defi_new;
+  check("lot D : accepter avec son jour (demain en UTC, entre minuit et 1 h en France) → le défi commence ce jour-là", !(await r3("alex", "fr_defi_answer", `'${D3}', true, '${today3.t}'`)).err
+    && (await L.query(`select starts::text s from public.fr_defis where id = '${D3}'`)).rows[0].s === today3.t);
+  const D4 = (await r3("lucas", "fr_defi_new", `'${U.alex}', 'seances', 5`)).rows[0].fr_defi_new;
+  await r3("alex", "fr_defi_answer", `'${D4}', true, '2000-01-01'`);
+  check("lot D : un jour trop loin est ignoré (le défi commence aujourd'hui)", (await L.query(`select starts::text s from public.fr_defis where id = '${D4}'`)).rows[0].s === today3.d);
+  await r3("alex", "fr_defi_stop", `'${D3}'`); await r3("alex", "fr_defi_stop", `'${D4}'`);
+  // lot D : « qui peut voir » à trois valeurs ; « tout le monde » refusé par le serveur
+  const W9 = "cccccccc-0000-4000-8000-000000000009";
+  await r3("alex", "fr_publish", `'{"id":"${W9}","section":"sport","kind":"record","title":"S","vis":"all","payload":{}}'::jsonb`);
+  check("lot D : une publication arrive toujours « mes amis » (vis envoyé par l'app ignoré)", ((await L.query(`select vis from public.fr_shares where id = '${W9}'`)).rows[0] || {}).vis === "friends");
+  let visErr = ""; try { await L.exec(`update public.fr_shares set vis = 'all' where id = '${W9}'`); } catch (e) { visErr = String(e.message || e); }
+  check("lot D : « tout le monde » refusé par la base, même par une écriture directe", /fr_shares_vis_ok/.test(visErr), visErr);
+  check("lot D : ni un compte ni un visiteur ne peut changer la visibilité", !!(await as3("alex", `update public.fr_shares set vis = 'all' where id = '${W9}'`)).err || (await L.query(`select vis from public.fr_shares where id = '${W9}'`)).rows[0].vis === "friends");
+  await r3("ines", "fr_block", `'${U.alex}'`);
+  check("lot 3 : après un blocage, plus de classement ni de défi entre eux", !(await r3("alex", "fr_board", `'${mon}'`)).rows.some(x => x.pseudo === "inesx")
+    && !!(await r3("alex", "fr_defi_new", `'${U.ines}', 'seances', 5`)).err);
+  await L.exec(`insert into fr_priv.compteurs values ('${U.alex}', 'defi', current_date, 20) on conflict (user_id, k) do update set n = 20, jour = current_date`);
+  check("lot 3 : 21e défi du jour refusé", /limite du jour/.test((await r3("alex", "fr_defi_new", `'${U.lucas}', 'seances', 5`)).err || ""));
+  const fns = (await L.query("select p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('fr_code_new','fr_day_set','fr_board','fr_compare','fr_defi_new','fr_defi_answer','fr_defi_stop','fr_defis') and (p.prosecdef or has_function_privilege('anon', p.oid, 'execute'))")).rows;
+  check("lot 3 : nouvelles portes « invoker », fermées aux visiteurs", fns.length === 0, fns);
+}
+
+// ===================== lot E du rangement : les groupes =====================
+{
+  const L = await fresh(); await L.exec(schema);
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  const as5 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
+    try { const r = await L.query(sql); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
+  const r5 = (who, fn, args = "") => as5(who, `select * from public.${fn}(${args})`);
+  const v5 = async (who, fn, args = "") => { const r = await r5(who, fn, args); return r.err ? { err: r.err } : Object.values(r.rows[0] || {})[0]; };
+  for (const n of ["alex", "lucas", "ines", "karim", "zoe"]) await as5(n, `select public.fr_save_profile('${n}x', '${n}', null)`);
+  const friends = async (a, b) => { await r5(a, "fr_request", `'${U[b]}'`); await r5(b, "fr_answer", `'${U[a]}', true`); };
+  await friends("alex", "lucas"); await friends("alex", "ines");
+  check("lot E : visiteur refusé partout", !!(await r5("anon", "fr_group_new", "'G', 0, '{}'")).err && !!(await r5("anon", "fr_groups_mine")).err && !!(await r5("anon", "fr_group_peek", "'ABCDEF'")).err);
+  check("lot E : sans profil Amis, pas de groupe", !!(await r5("emma", "fr_group_new", "'G', 0, '{}'")).err);
+  check("lot E : nom vide ou trop long refusé", !!(await r5("alex", "fr_group_new", "'  ', 0, '{}'")).err && !!(await r5("alex", "fr_group_new", `'${"x".repeat(41)}', 0, '{}'`)).err && !!(await r5("alex", "fr_group_new", "'G', 9, '{}'")).err);
+  const G = await v5("alex", "fr_group_new", `'Salle du midi', 2, array['${U.lucas}', '${U.karim}']::uuid[]`);
+  check("lot E : groupe créé, Alex responsable", typeof G === "string" && (await v5("alex", "fr_groups_mine"))[0].role === "admin");
+  check("lot E : l'ami coché est invité et prévenu ; un non-ami n'est pas ajouté", (await v5("lucas", "fr_groups_mine"))[0]?.role === "invited"
+    && (await r5("lucas", "fr_inbox", "50")).rows.some(n => n.kind === "g_inv") && (await v5("karim", "fr_groups_mine")).length === 0);
+  check("lot E : un invité ne voit pas encore le groupe", !!(await r5("lucas", "fr_group_get", `'${G}'`)).err);
+  check("lot E : un autre compte ne voit rien, ni en lecture directe", !!(await r5("ines", "fr_group_get", `'${G}'`)).err
+    && (r => !!r.err || r.rows.length === 0)(await as5("ines", "select * from public.fr_groups")) && (r => !!r.err || r.rows.length === 0)(await as5("alex", "select * from public.fr_gmembers")));
+  check("lot E : accepter l'invitation", !(await r5("lucas", "fr_group_answer", `'${G}', true`)).err && (await v5("lucas", "fr_group_get", `'${G}'`)).members.length === 2);
+  // code de 7 jours
+  const c1 = await v5("lucas", "fr_group_code", `'${G}'`);
+  check("lot E : seul un responsable a le code", !!c1.err);
+  const c = await v5("alex", "fr_group_code", `'${G}'`);
+  check("lot E : code de 6 lettres, 7 jours, le même tant qu'il marche", /^[A-HJ-NP-Z]{6}$/.test(c.code) && (await v5("alex", "fr_group_code", `'${G}'`)).code === c.code);
+  const pk = await v5("zoe", "fr_group_peek", `'${c.code.toLowerCase()}'`);
+  check("lot E : avant d'entrer : nom, qui invite, combien (sans membres ni séances)", pk && pk.name === "Salle du midi" && pk.n === 2 && pk.by === "alex" && !("members" in pk), pk);
+  check("lot E : entrer avec le code", (await v5("zoe", "fr_group_join", `'${c.code}'`)) === G && (await v5("zoe", "fr_group_get", `'${G}'`)).members.length === 3);
+  const c2 = await v5("alex", "fr_group_code", `'${G}', true`);
+  check("lot E : nouveau code, l'ancien ne marche plus", c2.code !== c.code && (await v5("ines", "fr_group_peek", `'${c.code}'`)) === null && !!(await r5("ines", "fr_group_join", `'${c.code}'`)).err);
+  await L.exec(`update public.fr_groups set code_until = now() - interval '1 minute' where id = '${G}'`);
+  check("lot E : code périmé après 7 jours", (await v5("ines", "fr_group_peek", `'${c2.code}'`)) === null && !!(await r5("ines", "fr_group_join", `'${c2.code}'`)).err);
+  // rendez-vous
+  const today = (await L.query("select current_date::text d")).rows[0].d;
+  check("lot E : un rendez-vous avec une position ou un lieu trop long est refusé", !!(await r5("zoe", "fr_group_meet", `'${G}', current_date + 1, '18:30', 'Jambes', '${"x".repeat(61)}', false`)).err
+    && !!(await r5("ines", "fr_group_meet", `'${G}', current_date + 1, '18:30', null, null, false`)).err);
+  const M = await v5("zoe", "fr_group_meet", `'${G}', current_date + 1, '18:30', 'Jambes', 'Salle du campus', true`);
+  check("lot E : se retrouver : celui qui propose vient, les autres sont prévenus", typeof M === "string" && (await v5("alex", "fr_group_get", `'${G}'`)).meet.answers.some(a => a.user_id === U.zoe && a.answer === "yes")
+    && (await r5("alex", "fr_inbox", "50")).rows.some(n => n.kind === "g_meet"));
+  check("lot E : Je viens / Peut-être / Non", !(await r5("alex", "fr_group_rsvp", `'${M}', 'maybe'`)).err && !!(await r5("alex", "fr_group_rsvp", `'${M}', 'peut-etre'`)).err
+    && !!(await r5("ines", "fr_group_rsvp", `'${M}', 'yes'`)).err && (await v5("lucas", "fr_group_get", `'${G}'`)).meet.at === "18:30");
+  // chaque semaine : la semaine passée, le rendez-vous revient 7 jours plus tard et les réponses repartent de zéro
+  await L.exec(`update public.fr_gmeets set day = current_date - 6 where id = '${M}'; update public.fr_grsvp set day = current_date - 6 where meet_id = '${M}'`);
+  const wk = (await v5("alex", "fr_group_get", `'${G}'`)).meet;
+  check("lot E : rendez-vous de chaque semaine : prochaine date, réponses remises à zéro", wk.day === (await L.query("select (current_date + 1)::text d")).rows[0].d && wk.answers.length === 0, wk);
+  check("lot E : répondre pour la nouvelle semaine", !(await r5("alex", "fr_group_rsvp", `'${M}', 'yes'`)).err && (await v5("alex", "fr_group_get", `'${G}'`)).meet.answers.length === 1);
+  // phrases
+  check("lot E : phrases toutes prêtes seulement (1 à 6)", !(await r5("lucas", "fr_group_say", `'${G}', 1`)).err && !!(await r5("lucas", "fr_group_say", `'${G}', 7`)).err
+    && (await v5("alex", "fr_group_get", `'${G}'`)).says[0].k === 1 && !!(await r5("ines", "fr_group_say", `'${G}', 4`)).err);
+  // couper sans que le groupe le sache
+  const before = (await r5("alex", "fr_inbox", "50")).rows.filter(n => n.kind === "g_say").length;
+  await r5("alex", "fr_group_mute", `'${G}', 'infinity'`);
+  await r5("lucas", "fr_group_say", `'${G}', 4`);
+  check("lot E : groupe coupé : plus de notification, et rien ne se voit chez les autres", (await r5("alex", "fr_inbox", "50")).rows.filter(n => n.kind === "g_say").length === before
+    && !JSON.stringify(await v5("lucas", "fr_group_get", `'${G}'`)).includes("infinity"));
+  await r5("alex", "fr_group_mute", `'${G}', null`);
+  // défi du groupe
+  await r5("lucas", "fr_day_set", `'[{"day":"${today}","seances":2,"noted":true}]'::jsonb`);
+  await r5("zoe", "fr_day_set", `'[{"day":"${today}","seances":1,"noted":false}]'::jsonb`);
+  check("lot E : défi refusé si les réglages sont faux", !!(await r5("alex", "fr_group_defi_new", `'${G}', 'ensemble', 12, 3, current_date`)).err && !!(await r5("alex", "fr_group_defi_new", `'${G}', 'autre', 12, 7, current_date`)).err);
+  const D = await v5("alex", "fr_group_defi_new", `'${G}', 'ensemble', 12, 14, current_date`);
+  check("lot E : un seul défi en cours", typeof D === "string" && !!(await r5("zoe", "fr_group_defi_new", `'${G}', 'plus', 10, 7, current_date`)).err);
+  await r5("lucas", "fr_group_defi_in", `'${D}', true`);
+  const g1 = await v5("alex", "fr_group_get", `'${G}'`);
+  const p = id => g1.defi.people.find(x => x.user_id === id);
+  check("lot E : chacun dit s'il est partant ; celui qui ne répond pas n'est pas compté ; une séance par jour au plus", p(U.lucas).n === 1 && !p(U.zoe) && p(U.alex).ok === true, g1.defi);
+  check("lot E : seul un responsable arrête le défi pour tous", !!(await r5("lucas", "fr_group_defi_stop", `'${D}'`)).err && !(await r5("alex", "fr_group_defi_stop", `'${D}'`)).err
+    && (await v5("zoe", "fr_group_get", `'${G}'`)).defi === null);
+  const D2 = await v5("zoe", "fr_group_defi_new", `'${G}', 'repas5', 5, 7, current_date`);
+  await r5("lucas", "fr_group_defi_in", `'${D2}', true`);
+  check("lot E : défi des repas : compte les jours notés, jamais ce qu'on mange", (await v5("alex", "fr_group_get", `'${G}'`)).defi.people.find(x => x.user_id === U.lucas).n === 1
+    && !/kcal|calor|poids|weight/i.test(JSON.stringify(await v5("alex", "fr_group_get", `'${G}'`))));
+  check("lot E : sortir du défi ne fait pas quitter le groupe", !(await r5("lucas", "fr_group_defi_in", `'${D2}', false`)).err && (await v5("lucas", "fr_group_get", `'${G}'`)).members.length === 3);
+  // responsables
+  check("lot E : un membre ne peut ni retirer, ni nommer, ni renommer, ni supprimer", !!(await r5("lucas", "fr_group_kick", `'${G}', '${U.zoe}'`)).err && !!(await r5("lucas", "fr_group_admin", `'${G}', '${U.lucas}'`)).err
+    && !!(await r5("lucas", "fr_group_edit", `'${G}', 'X', 1`)).err && !!(await r5("lucas", "fr_group_delete", `'${G}'`)).err);
+  check("lot E : nom et couleur (responsable)", !(await r5("alex", "fr_group_edit", `'${G}', 'Les lève-tôt', 5`)).err && (await v5("zoe", "fr_group_get", `'${G}'`)).group.color === 5);
+  check("lot E : le dernier responsable doit choisir qui prend la suite", /choisis/.test((await r5("alex", "fr_group_leave", `'${G}'`)).err || "")
+    && !(await r5("alex", "fr_group_leave", `'${G}', '${U.lucas}'`)).err && (await v5("lucas", "fr_group_get", `'${G}'`)).role === "admin" && (await v5("alex", "fr_groups_mine")).length === 0);
+  check("lot E : quitter garde ses séances (rien d'effacé dans ses jours)", (await L.query(`select count(*)::int n from public.fr_days where user_id = '${U.lucas}'`)).rows[0].n === 1);
+  check("lot E : retirer quelqu'un", !(await r5("lucas", "fr_group_kick", `'${G}', '${U.zoe}'`)).err && !!(await r5("zoe", "fr_group_get", `'${G}'`)).err
+    && (await L.query(`select count(*)::int n from public.fr_days where user_id = '${U.zoe}'`)).rows[0].n === 1);
+  // blocage : un groupe dont le responsable m'a bloqué ne s'ouvre pas avec le code
+  const c3 = await v5("lucas", "fr_group_code", `'${G}', true`);
+  await r5("lucas", "fr_block", `'${U.karim}'`);
+  check("lot E : bloqué par le responsable : code inconnu", (await v5("karim", "fr_group_peek", `'${c3.code}'`)) === null && !!(await r5("karim", "fr_group_join", `'${c3.code}'`)).err);
+  // supprimer
+  check("lot E : supprimer pour tout le monde (responsable) ; les séances restent", !(await r5("lucas", "fr_group_delete", `'${G}'`)).err
+    && (await L.query(`select count(*)::int n from public.fr_groups`)).rows[0].n === 0 && (await L.query(`select count(*)::int n from public.fr_gmeets`)).rows[0].n === 0
+    && (await L.query(`select count(*)::int n from public.fr_days`)).rows[0].n === 2);
+  const G2 = await v5("ines", "fr_group_new", "'Solo', 0, '{}'");
+  check("lot E : le dernier membre qui part emporte le groupe", !(await r5("ines", "fr_group_leave", `'${G2}'`)).err && (await L.query(`select count(*)::int n from public.fr_groups`)).rows[0].n === 0);
+  await L.exec(`insert into fr_priv.compteurs values ('${U.ines}', 'groupe', current_date, 10) on conflict (user_id, k) do update set n = 10, jour = current_date`);
+  check("lot E : 11e groupe du jour refusé", /limite du jour/.test((await r5("ines", "fr_group_new", "'G', 0, '{}'")).err || ""));
+  const bad = (await L.query(`select p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'fr_group%' and (p.prosecdef or has_function_privilege('anon', p.oid, 'execute'))`)).rows;
+  const tb = (await L.query(`select c.relname n from pg_class c where c.relnamespace = 'public'::regnamespace and c.relname in ('fr_groups','fr_gmembers','fr_gmeets','fr_grsvp','fr_gsays','fr_gdefis','fr_gdefi_in') and (not c.relrowsecurity or has_table_privilege('authenticated', c.oid, 'select') or has_table_privilege('anon', c.oid, 'select'))`)).rows;
+  const pr = (await L.query(`select p.proname n from pg_proc p where p.pronamespace = 'fr_priv'::regnamespace and p.proname in ('gin','gadmin','gnotify') and has_function_privilege('authenticated', p.oid, 'execute')`)).rows;
+  check("lot E : portes « invoker » fermées aux visiteurs, tables sans droit direct, petites fonctions fermées", bad.length === 0 && tb.length === 0 && pr.length === 0, { bad, tb, pr });
+}
+
+console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);
+process.exit(ko ? 1 : 0);
