@@ -842,7 +842,7 @@ function homeBellItems(M) {
   if (M !== "muscu") { let it = []; try { it = fgCfg().ac ? fridgeUrgent() : []; } catch (e) {}
     it.slice(0, 5).forEach(i => { const d = expDays(i), w = d < 0 ? "date dépassée" : d === 0 ? "à finir aujourd'hui" : d === 1 ? "à finir demain" : `à finir dans ${d} jours`;
       out.push({ id: `fin:${i.id || i.name}:${i.exp || ""}`, ic: typeof fgIcon === "function" ? fgIcon(i.name, i.cat) : "🥬", t: capFr(i.name), s: w, act: 'data-act="tab" data-v="fridge" data-sub="recettes" data-urgent="1"' }); }); }
-  if (M !== "nutri") { const m = homeMissed(); if (m) out.push({ id: `miss:${m.k}`, ic: "🏋️", t: `Séance de ${m.jour} pas faite`, s: "tu peux la rattraper", act: 'data-act="tab" data-v="workout"' }); }
+  if (M !== "nutri") { const m = homeMissed(); if (m) out.push({ id: `miss:${m.k}`, ic: "🏋️", t: t("Séance de {0} pas faite", t(m.jour)), s: "tu peux la rattraper", act: 'data-act="tab" data-v="workout"' }); }
   if (typeof homeBellMore === "function") { try { out.push(...(homeBellMore(M) || [])); } catch (e) {} }
   return out.filter(x => x && x.id && !st.fait[x.id]);
 }
@@ -909,10 +909,10 @@ function homeDayBubbleHTML(W, M) {
   const btn = (lab, act, main) => `<button class="${main ? "hs2-go" : "hs2-sec"}" ${act}>${lab}</button>`;
   const mv = S.homeMove && S.homeMove.from === k ? S.homeMove : null;
   if (mv) { // déplacer : on touche le nouveau jour (seulement les jours à venir de la semaine affichée)
-    const nm = homeDayFirstPlan(k) && homeNextSession() ? homeNextSession().name : "la séance";
+    const nm = homeDayFirstPlan(k) && homeNextSession() ? homeNextSession().name : t("la séance");
     const days = W.map(d => { const ok = d.k > tk && d.k !== k; return `<button class="hdb-d${d.k === mv.to ? " on" : ""}${d.k === k ? " from" : ""}" data-act="homeMoveTo" data-v="${d.k}"${ok ? "" : " disabled"} aria-label="${esc(homeDayLong(d.k))}"><span>${d.l}</span><b>${d.n}</b></button>`; }).join("");
     const taken = mv.to && homeDayType(mv.to) === "muscu";
-    return `${bg}<div class="hdb" role="dialog" aria-label="Déplacer ${esc(nm)}" ${arrow}><b class="hdb-t">Déplacer ${esc(nm)}</b><p class="hdb-s">${taken ? "Ce jour a déjà une séance : choisis-en un autre." : "Touche le nouveau jour."}</p><div class="hdb-w">${days}</div><div class="hdb-b">${btn("Annuler", 'data-act="homeMoveX"')}${btn("Déplacer", `data-act="homeMoveOk"${mv.to && !taken ? "" : " disabled"}`, true)}</div></div>`;
+    return `${bg}<div class="hdb" role="dialog" aria-label="${esc(t("Déplacer {0}", nm))}" ${arrow}><b class="hdb-t">${esc(t("Déplacer {0}", nm))}</b><p class="hdb-s">${taken ? "Ce jour a déjà une séance : choisis-en un autre." : "Touche le nouveau jour."}</p><div class="hdb-w">${days}</div><div class="hdb-b">${btn("Annuler", 'data-act="homeMoveX"')}${btn("Déplacer", `data-act="homeMoveOk"${mv.to && !taken ? "" : " disabled"}`, true)}</div></div>`;
   }
   const R = homeDayRows(k, M);
   const rows = R.length ? R.map(r => { const inner = `<span class="hdb-dot" data-k="${r.k}" aria-hidden="true"></span><span class="grow"><b>${esc(r.t)}</b>${r.s ? `<span>${esc(r.s)}</span>` : ""}</span>`;
@@ -943,10 +943,10 @@ Object.assign(ACT, {
     const m = S.homeMove; if (!m || !m.to) return;
     if (homeDayType(m.to) === "muscu") return; // jour déjà pris : on en choisit un autre
     const was = { [m.from]: day(m.from).dayType, [m.to]: day(m.to).dayType };
-    const nm = homeDayFirstPlan(m.from) && homeNextSession() ? homeNextSession().name : "La séance";
+    const nm = homeDayFirstPlan(m.from) && homeNextSession() ? homeNextSession().name : t("La séance");
     homeDaySet(m.from, "repos"); homeDaySet(m.to, "muscu");
     S.homeMove = null; S.homeDayOpen = null; S.homeKDirty = true; render();
-    homeUndoToast(`${nm} passe à ${JOURS_LONG[parseKey(m.to).getDay()]}`, () => { Object.keys(was).forEach(k => homeDaySet(k, was[k])); });
+    homeUndoToast(t("{0} passe à {1}", nm, t(JOURS_LONG[parseKey(m.to).getDay()])), () => { Object.keys(was).forEach(k => homeDaySet(k, was[k])); });
   }
 });
 // ---------- lot 3 (cahier du 29/12, § 7) : les feuilles des stats, l'eau, ranger ses stats ----------
@@ -1023,7 +1023,7 @@ function hstSheetHTML() {
 // la page Stats du jour, onglet Jour : ranger ses stats
 function hstRangeHTML() {
   const R = actBurn(todayKey()), sea = homeSession(todayKey()), L = hstOrder();
-  const row = (x, i) => { const o = hstStat(x, R, sea); return `<div class="hsr" data-k="${x}" data-i="${i}"><span class="hsr-i" aria-hidden="true">${o.ic}</span><span class="grow"><b>${esc(o.v)}</b><span>${esc(o.l)}</span></span><button class="hsr-h" data-act="hstMoveAsk" data-v="${x}" aria-label="Déplacer : ${esc(o.say)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`; };
+  const row = (x, i) => { const o = hstStat(x, R, sea); return `<div class="hsr" data-k="${x}" data-i="${i}"><span class="hsr-i" aria-hidden="true">${o.ic}</span><span class="grow"><b>${esc(o.v)}</b><span>${esc(o.l)}</span></span><button class="hsr-h" data-act="hstMoveAsk" data-v="${x}" aria-label="${esc(t("Déplacer : {0}", t(o.say)))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`; };
   return `<div class="hsr-sec"><h2 class="hsr-t">Sur ton accueil</h2><div class="hsr-l">${L.slice(0, 3).map(row).join("")}</div><h2 class="hsr-t">Les autres</h2><div class="hsr-l">${L.slice(3).map((x, i) => row(x, i + 3)).join("")}</div></div>`;
 }
 function hstSaveOrder(L) { Store.set("homeStats", L.slice(0, 3)); Store.set("homeStatsOrder", L); }
