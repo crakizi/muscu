@@ -100,9 +100,12 @@ function cmView() {
 // Communauté toujours visible (demande du propriétaire du projet, 31/12) : les quatre onglets, même sans compte ou sans Amis activé.
 // Sans compte : « Créer mon compte ». Compte sans Amis : « Envoyer un lien », « Mon QR code », « J'ai un code » ; toucher l'un d'eux
 // demande d'abord le strict nécessaire (prénom et identifiant), puis fait ce qui a été touché. Rien n'est partagé avant.
-const CM_WHY = { classement: "Ta semaine face à tes amis : un point par séance et par jour noté.", defis: "Un objectif à deux ou à plusieurs, pour se motiver.", groupes: "S'entraîner ensemble : un groupe, un rendez-vous, un défi." };
+// une phrase par onglet, sans mot de la partie cachée (mode nutrition seule ou muscu seule)
+function cmWhy(t) { const M = typeof appMode === "function" ? appMode() : "both";
+  return { classement: "Ta semaine face à tes amis : " + (M === "nutri" ? "un point par jour noté." : M === "muscu" ? "un point par séance." : "un point par séance et par jour noté."),
+    defis: "Un objectif à deux ou à plusieurs, pour se motiver.", groupes: (M === "nutri" ? "Se motiver ensemble" : "S'entraîner ensemble") + " : un groupe, un rendez-vous, un défi." }[t]; }
 function cmGateH(t, acc) {
-  const why = CM_WHY[t], tit = why ? (CM_TABS.find(x => x[0] === t) || [])[1] : acc ? "Ajoute ton premier ami" : "Ajoute tes amis";
+  const why = cmWhy(t), tit = why ? (CM_TABS.find(x => x[0] === t) || [])[1] : acc ? "Ajoute ton premier ami" : "Ajoute tes amis";
   if (!acc) return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">${tit}</p><p class="xs mut">${why ? `${why} ` : ""}Il te faut un compte, pour qu'ils te retrouvent.</p><button class="cmbig" data-act="cmAccount">Créer mon compte</button></div>`;
   if (cmAgeSt() === "wait") return cmAgeWaitH(); // pas encore l'âge : Amis fermé, tout le reste marche
   if (why) return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">${tit}</p><p class="xs mut">${why}</p><button class="cmbig" data-act="cmTab" data-v="amis">Ajouter mon premier ami</button></div>`;
