@@ -691,7 +691,8 @@ export const INJECT = `(function(){
       // ouvrir un onglet de l'app complète (fonctions pas encore refaites en natif)
       // haut des onglets (rangement lot A, 31/12) : cloche (nombre de choses à voir), et les pages ouvertes par la cloche, la roue,
       // la photo et « Progrès » ; le ‹ de ces pages ramène à l'onglet d'où l'on vient (S.tab de l'app web : workout ou today)
-      topInfo: function(){ var n = 0; try { n = typeof homeBellItems === 'function' ? homeBellItems().length : 0; } catch (e) {} return { bell: n }; },
+      // bell : choses dans la cloche (elle n'est là que s'il y en a) ; n : celles pas encore vues (le chiffre rouge) ; amis : partie Amis ouverte
+      topInfo: function(){ var b = 0, n = 0, a = false; try { b = typeof homeBellItems === 'function' ? homeBellItems().length : 0; n = typeof homeBellNew === 'function' ? homeBellNew() : b; a = typeof amisOn === 'function' && !!amisOn(); } catch (e) {} return { bell: b, n: n, amis: a }; },
       go: function(w, sec){ S.sheet = null;
         if (w === 'profil' && typeof openProfil === 'function') { openProfil(); return true; }
         if (w === 'progres' && typeof openProgres === 'function') { openProgres(sec || undefined); return true; }
@@ -804,7 +805,11 @@ export const INJECT = `(function(){
   // dépasse de 4 points ; sur Android la page grandissait alors de 9 points et la barre d'onglets descendait d'autant : une bande de
   // la page web se voyait entre l'écran natif et la barre (28/12).
   var natif = function(){ var v = cur(); document.documentElement.classList.toggle('mb-natif', v === 'workout' || v === 'today'); };
-  var sendTab = function(via){ natif(); var v = cur(), m = { type: 'tab', v: v, nav: navH(), via: via, live: lite() };
+  // ‹ d'une page ouverte depuis un onglet (profil, Mes progrès, Réglages ; rangement lot A) : « back », la séance réduite le reste (shell.ts)
+  var BACKP = ['profile', 'progress', 'reglages', 'sons', 'notifs', 'rappel', 'unites'], sentV = cur(), backV = null;
+  var sendTab = function(via){ natif(); var v = cur();
+    if (via === 'act' && (v === backV || (v !== sentV && BACKP.indexOf(sentV) >= 0 && BACKP.indexOf(v) < 0))) { via = 'back'; backV = v; } else if (v !== backV) backV = null;
+    sentV = v; var m = { type: 'tab', v: v, nav: navH(), via: via, live: lite() };
     if (v === 'workout' || v === 'today') send(m); else requestAnimationFrame(function(){ setTimeout(function(){ send(m); if (md) pillOff(); /* après « tab », qui remet la pastille */ }, 90); }); };
   document.addEventListener('click', function(e){
     var t = e.target && e.target.closest;
@@ -872,7 +877,8 @@ export function useShell() { return useSyncExternalStore(sSub, sGet, sGet); }
 export function showWebTab(v: string, k?: string | null, sub?: string) { setShell({ tab: null }); call('tab', v, k, sub).catch(() => {}); } // sub : partie à ouvrir (« besoins » dans le Journal, 25/12)
 // la page web telle qu'elle est (une feuille de l'app web va s'ouvrir dessus : la question du lieu de « Ma salle »)
 // haut des onglets natifs (rangement lot A) : cloche, roue, photo, « Progrès » → la page web ; son ‹ rouvre l'onglet natif
-export function topInfo() { return call<{ bell: number }>('topInfo'); }
+export type TopInfo = { bell: number; n?: number; amis?: boolean };
+export function topInfo() { return call<TopInfo>('topInfo'); }
 export function goWeb(w: 'profil' | 'progres' | 'reglages' | 'bell', sec?: string) { call('go', w, sec ?? null).catch(() => {}); }
 export function showWeb() { setPillOff(true); setShell({ tab: null }); }
 // générateur de programme ou Ma salle, ouverts depuis l'onglet Séance : l'écran web ; le fermer ramène à l'onglet Séance

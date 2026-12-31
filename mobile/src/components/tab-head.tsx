@@ -19,10 +19,11 @@ export function TabHead({ words, t, sub }: { words: HeadWord[]; t: Tokens; sub?:
   const tt = useT();
   return (
     <View style={[s.wrap, { paddingTop: ins.top + space[2] }]}>
+      <Text style={s.sr} accessibilityRole="header">{tt((words.find(w => w.on) || words[0]).label)}</Text>
       <View style={s.words} accessibilityRole="tablist">
         {words.map(w => (
           <Pressable key={w.label} onPress={w.on ? undefined : w.onPress} hitSlop={6} accessibilityRole="tab" accessibilityState={{ selected: w.on }} style={s.word}>
-            <Text style={[s.wTxt, { color: t.text, opacity: w.on ? 1 : 0.55 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{tt(w.label)}</Text>
+            <Text style={[s.wTxt, { color: w.on ? t.text : t.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{tt(w.label)}</Text>
             {w.on && <View style={[s.bar, { backgroundColor: t.accent }]} />}
           </Pressable>
         ))}
@@ -36,15 +37,15 @@ export function TabHead({ words, t, sub }: { words: HeadWord[]; t: Tokens; sub?:
 export function TopIcons({ t }: { t: Tokens }) {
   const tt = useT();
   const ver = useWebVersion();
-  const [bell, setBell] = useState(0);
-  useEffect(() => { let on = true; topInfo().then(x => { if (on) setBell(x.bell); }, () => {}); return () => { on = false; }; }, [ver]);
+  const [bell, setBell] = useState(0), [nNew, setNew] = useState(0);
+  useEffect(() => { let on = true; topInfo().then(x => { if (on) { setBell(x.bell); setNew(x.n ?? x.bell); } }, () => {}); return () => { on = false; }; }, [ver]);
   const c = t.text;
   return (
     <View style={s.icons}>
       {bell > 0 && (
-        <Pressable onPress={() => goWeb('bell')} style={s.ib} accessibilityRole="button" accessibilityLabel={`${tt('À voir')} : ${bell}`}>
+        <Pressable onPress={() => goWeb('bell')} style={s.ib} accessibilityRole="button" accessibilityLabel={nNew ? `${tt('À voir')} : ${nNew}` : tt('À voir')}>
           <Svg width={24} height={24} viewBox="0 0 24 24"><Path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" stroke={c} strokeWidth={2} fill="none" strokeLinejoin="round" /><Path d="M10 20.5a2.2 2.2 0 0 0 4 0" stroke={c} strokeWidth={2} fill="none" strokeLinecap="round" /></Svg>
-          <View style={[s.badge, { backgroundColor: t.fn.err }]}><Text style={s.badgeTxt}>{bell > 9 ? '9+' : bell}</Text></View>
+          {nNew > 0 && <View style={[s.badge, { backgroundColor: t.fn.err }]}><Text style={s.badgeTxt}>{nNew > 9 ? '9+' : nNew}</Text></View>}
         </Pressable>
       )}
       <Pressable onPress={() => goWeb('reglages')} style={s.ib} accessibilityRole="button" accessibilityLabel={tt('Réglages')}>
@@ -66,6 +67,7 @@ const s = StyleSheet.create({
   word: { flexShrink: 1, paddingBottom: 6 },
   wTxt: { fontSize: 30, fontWeight: '800', letterSpacing: -0.5 },
   bar: { position: 'absolute', left: 0, bottom: 0, width: 34, height: 4, borderRadius: 2 },
+  sr: { position: 'absolute', width: 1, height: 1, opacity: 0 }, // titre lu par VoiceOver
   sub: { width: '100%', fontSize: 13, marginTop: 2 },
   icons: { flexDirection: 'row', alignItems: 'center', marginRight: -6 },
   ib: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

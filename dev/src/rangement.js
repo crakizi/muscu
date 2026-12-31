@@ -17,7 +17,8 @@ function raTabs() {
 }
 function raSetTabs() {
   const L = raTabs(); NAV_TABS.splice(0, NAV_TABS.length, ...L);
-  if (typeof SWIPE_TABS !== "undefined") SWIPE_TABS.splice(0, SWIPE_TABS.length, ...L.flatMap(([k]) => k === "nutrition" ? ["today", "fridge"] : [k]));
+  const M = typeof appMode === "function" ? appMode() : "both", off = M === "nutri" ? "workout" : M === "muscu" ? "nutrition" : "";
+  if (typeof SWIPE_TABS !== "undefined") SWIPE_TABS.splice(0, SWIPE_TABS.length, ...L.filter(([k]) => k !== off).flatMap(([k]) => k === "nutrition" ? ["today", "fridge"] : [k]));
 }
 raSetTabs();
 (function () { const r0 = render; render = function () { raSetTabs(); return r0.apply(this, arguments); }; })();
@@ -27,6 +28,8 @@ Object.assign(NAV_OF, { histw: "workout", modif: "workout", recup: "workout", rm
   profilnut: "nutrition", coach: "home" });
 // la page Amis : l'onglet Communauté s'il est dans la barre, sinon Explorer (d'où on l'ouvre)
 ["amis", "friends"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, get: () => (typeof amisOn === "function" && amisOn() ? "amis" : "explore") }));
+Object.defineProperty(NAV_OF, "profilnut", { enumerable: true, configurable: true, set() {},
+  get: () => (S.pnFrom === "today" || S.pnFrom === "fridge" ? NAV_OF[S.pnFrom] : NAV_OF.profile) }); // ce qu'allume la page d'où l'on vient
 ["reglages", "sons", "notifs", "rappel", "unites"].forEach(k => Object.defineProperty(NAV_OF, k, { enumerable: true, configurable: true, get: () => raLit(S.rgOrig) }));
 
 // ---------- en haut à droite : cloche, roue, photo ----------
@@ -39,7 +42,7 @@ function topIconsHTML() {
 // la ligne du titre : un grand mot, ou deux (le mot ouvert gros avec un trait, l'autre pâle), puis les icônes
 function tabHeadHTML(title, words, cur) {
   const t = words
-    ? `<div class="tth-w" role="tablist">${words.map(([k, l, a]) => `<button role="tab" aria-selected="${k === cur}" class="tth-b${k === cur ? " on" : ""}" ${a}>${l}</button>`).join("")}</div>`
+    ? `<h1 class="tth-sr">${(words.find(w => w[0] === cur) || words[0])[1]}</h1><div class="tth-w" role="tablist">${words.map(([k, l, a]) => `<button role="tab" aria-selected="${k === cur}" class="tth-b${k === cur ? " on" : ""}" ${a}>${l}</button>`).join("")}</div>`
     : `<h1 class="tth-h">${title}</h1>`;
   return `<div class="tth">${t}${topIconsHTML()}</div>`;
 }
@@ -51,19 +54,60 @@ nutSegHTML = cur => tabHeadHTML("", RA_NUT, cur).replace('class="tth-w"', 'class
 (function () { const vw = viewWorkout; viewWorkout = function () { const h = vw.apply(this, arguments);
   return typeof h === "string" ? h.replace(/<h1 class="svh1">Séance<\/h1>|<h1>Séance<\/h1>/, () => tabHeadHTML("", RA_SEA, "workout")) : h; }; })();
 
+if (typeof ppProgHeadHTML === "function") ppProgHeadHTML = (function (o) { return function () { const h = o.apply(this, arguments);
+  if (S.pgOrig !== "workout") return h;
+  return h.replace(/<div class="pphd ppback">[\s\S]*?<\/div>/, () => tabHeadHTML("", RA_SEA, "progress")); }; })(ppProgHeadHTML);
+// la page Amis : « Communauté » et les icônes du haut, sans l'ancien en-tête « Profil · Moi · Progrès · Communauté »
+if (typeof viewAmis === "function") viewAmis = (function (o) { return function () { const h = o.apply(this, arguments);
+  if (S.tab !== "amis" || typeof pfHeadHTML !== "function") return h;
+  const old = pfHeadHTML("amis"); return h.includes(old) ? h.replace(old, tabHeadHTML("Communauté")) : h; }; })(viewAmis);
 Object.assign(ACT, {
   raProfil: () => { if (typeof openProfil === "function") openProfil(); else ACT.tab({ dataset: { v: "profile" } }); },
   raProgres: () => { if (typeof openProgres === "function") openProgres(); else ACT.tab({ dataset: { v: "progress" } }); }
 });
 // la roue : la page Réglages revient à l'onglet d'où on l'a ouverte (avant : toujours au Profil)
 (function () {
-  const o = ACT.rglOpen, b = ACT.rglBack; if (!o || !b) return;
+  const o = ACT.rglOpen, b = ACT.rglBack, to = ACT.rgTo; if (!o || !b) return;
+  if (to) ACT.rgTo = function () { if (S.tab !== "reglages") S.rgOrig = S.tab; return to.apply(this, arguments); };
   ACT.rglOpen = function () { if (S.tab !== "reglages") S.rgOrig = S.tab; return o.apply(this, arguments); };
   ACT.rglBack = function () { const root = !(S.rgB || []).length && (!(RG_PAGES[S.rgP] || {}).up || RG_PAGES[S.rgP].up === "profile"), from = S.rgOrig;
     const r = b.apply(this, arguments); if (root && from && from !== "reglages" && S.tab === "profile") { S.tab = from; render(); } return r; };
 })();
 // un mot trop long rapetisse, jamais coupé (allemand, portugais, 320 px, texte en plus gros)
-function raFit() { document.querySelectorAll("#app .tth-w").forEach(w => { w.style.removeProperty("--tth-fs"); let f = 30;
-  while (w.scrollWidth > w.clientWidth + 1 && f > 15) { f -= 1; w.style.setProperty("--tth-fs", f + "px"); } }); }
-(function () { const r0 = render; render = function () { const x = r0.apply(this, arguments); try { raFit(); } catch (e) {} return x; }; })();
+function raFit() { document.querySelectorAll("#app .tth-w").forEach(w => { w.style.removeProperty("--tth-fs"); w.style.removeProperty("gap"); let f = 30;
+  while (w.scrollWidth > w.clientWidth + 1 && f > 12) { f -= 1; w.style.setProperty("--tth-fs", f + "px"); w.style.gap = Math.max(8, Math.round(f * .47)) + "px"; } }); } // 12 px : italien à 320 px avec la cloche
+(function () { const r0 = render; render = function () { const x = r0.apply(this, arguments); try { raFit(); } catch (e) {}
+  requestAnimationFrame(() => { try { raFit(); } catch (e) {} }); return x; }; })();
 addEventListener("resize", () => { try { raFit(); } catch (e) {} });
+
+// ---------- le geste retour (glisser vers la droite) dans les pages sans onglet : profil, Mes progrès, Amis, Réglages ----------
+// (elles ne sont plus dans SWIPE_TABS : glisser ne doit pas changer d'onglet, mais faire comme « ‹ »)
+function raBack() {
+  const t = S.tab;
+  if (t === "profile") { if (S.pfSub) return (S.pfSub === "rangs" && ACT.rgBack ? ACT.rgBack : ACT.pfBack)(); return ACT.ppBackProfil && ACT.ppBackProfil(); }
+  if (t === "progress") { if (S.progSub) { S.progSub = null; render(); window.scrollTo(0, 0); return; } return ACT.ppBackProg && ACT.ppBackProg(); }
+  if (t === "reglages") return ACT.rglBack();
+  if (t === "amis" && !NAV_TABS.some(x => x[0] === "amis")) return ACT.tab({ dataset: { v: "explore" } });
+}
+const RA_BACK = ["profile", "progress", "reglages", "amis"];
+// une rangée qui défile de côté, un champ, un dessin 3D : le doigt leur appartient (comme swipeBlocked, extras.js, sans sa liste d'onglets)
+function raBlocked(t) { for (let el = t; el && el !== document.body; el = el.parentElement) {
+  if (el.id === "scene3d" || el.tagName === "CANVAS" || el.id === "nav" || /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return true;
+  const cs = getComputedStyle(el); if (/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 4) return true; } return false; }
+const RB = { on: false };
+document.addEventListener("touchstart", e => { const p = e.touches[0];
+  RB.on = e.touches.length === 1 && !S.sheet && RA_BACK.includes(S.tab) && !(S.tab === "amis" && NAV_TABS.some(x => x[0] === "amis")) && !(p.clientX > 28 && raBlocked(e.target));
+  if (RB.on) { RB.x = p.clientX; RB.y = p.clientY; RB.t = performance.now(); RB.dx = 0; RB.drag = false; } }, { passive: true });
+document.addEventListener("touchmove", e => { if (!RB.on) return; const dx = e.touches[0].clientX - RB.x, dy = e.touches[0].clientY - RB.y;
+  if (!RB.drag) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { RB.on = false; return; } if (dx > 14 && dx > 1.3 * Math.abs(dy)) RB.drag = true; else return; }
+  e.preventDefault(); // sinon le navigateur fait « page précédente » et quitte l'app
+  RB.dx = Math.max(0, dx); const a = $("#app"); a.style.transition = "none"; a.style.transform = `translateX(${RB.dx}px)`; }, { passive: false });
+document.addEventListener("touchend", () => { if (!RB.on) return; RB.on = false; if (!RB.drag) return; const a = $("#app");
+  const v = RB.dx / Math.max(1, performance.now() - RB.t); a.style.transition = "transform .2s ease-out"; a.style.transform = "";
+  if (RB.dx > innerWidth * 0.22 || (v > 0.5 && RB.dx > 40)) raBack(); });
+
+// ---------- un ‹ vers un onglet qui n'est plus dans la barre (mode changé entre-temps) : l'Accueil ----------
+(function () { const r0 = render; render = function () {
+  const M = typeof appMode === "function" ? appMode() : "both", gone = M === "nutri" ? ["workout"] : M === "muscu" ? ["today", "fridge"] : [];
+  if (gone.includes(S.tab) && (S.raPrev === "profile" || S.raPrev === "progress" || S.raPrev === "reglages")) S.tab = "home";
+  S.raPrev = S.tab; return r0.apply(this, arguments); }; })();

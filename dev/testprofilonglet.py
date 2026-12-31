@@ -34,12 +34,13 @@ async def main():
 
       # ---------- la barre du bas ----------
       nav = await J("[...document.querySelectorAll('#nav button')].map(b => b.dataset.v)")
-      check("barre : Accueil, Nutrition, Séance, Explorer, Profil", nav == ["home", "nutrition", "workout", "explore", "profile"], nav)
-      check("glisser d'un onglet à l'autre suit la barre", await J("SWIPE_TABS.join()") == "home,today,fridge,workout,explore,profile,progress,amis")
+      # rangement lot A (31/12) : plus d'onglet Profil, on l'ouvre par la photo en haut à droite ; l'onglet d'où l'on vient reste allumé
+      check("barre : Accueil, Nutrition, Séance, Explorer (plus de Profil)", nav == ["home", "nutrition", "workout", "explore"], nav)
+      check("glisser d'un onglet à l'autre suit la barre", await J("SWIPE_TABS.join()") == "home,today,fridge,workout,explore")
 
       # ---------- Profil sur une seule page (rangement du 31/12, lot B) ----------
-      await click("#nav [data-v=profile]")
-      check("Profil s'ouvre sur le profil", await J("S.tab") == "profile" and await J(lit) == "profile")
+      await A("S.tab = 'home'; render()"); await click("#app .tpi-row [data-act=raProfil]")
+      check("Profil s'ouvre sur le profil (Accueil allumé)", await J("S.tab") == "profile" and await J(lit) == "home")
       check("une seule page : plus de parties Moi / Progrès / Communauté", await J("document.querySelectorAll('.pfseg').length") == 0)
       check("en haut : Kettle à la place de la photo, le nom, « Modifier »", await J("!!document.querySelector('.ppid .ppav .pfk') && !!document.querySelector('.ppedit')"))
       news = await J("(document.querySelector('.pfnews') || {}).innerText || ''")
@@ -56,14 +57,14 @@ async def main():
       await A("ACT.rglOpen()")
       li = await J("[...document.querySelectorAll('.rgpage .rgl b')].map(b => b.textContent.trim())")
       check("rien de perdu : Séance, Nutrition et Apparence sont dans Réglages", await J("S.tab") == "reglages" and all(k in li for k in ["Séance", "Nutrition", "Apparence"]), li)
-      await click("#nav [data-v=profile]")
+      await A("S.tab = 'home'; render()"); await click("#app .tpi-row [data-act=raProfil]")
       await shot("1-moi.png")
 
       # ---------- le mois ----------
       await A("ACT.pfMois()")
       check("la semaine ouvre le mois", await J("S.pfSub") == "mois" and await J("document.querySelectorAll('.pfcal .pfc').length") >= 28)
       check("mois : jours de séance marqués", await J("document.querySelectorAll('.pfc.ses').length") > 0)
-      check("mois : onglet Profil allumé", await J(lit) == "profile")
+      check("mois : l'onglet d'origine allumé", await J(lit) == "home")
       await A("[...document.querySelectorAll('.pfc.ses')].pop().click()")
       sel = await J("(document.querySelector('.pfsel') || {}).innerText || ''")
       check("un jour touché montre ses séances et ses repas", "min" in sel, sel[:80])
@@ -76,7 +77,7 @@ async def main():
       check("‹ du mois revient au profil", await J("S.pfSub") is None and await J("!!document.querySelector('.ppid')"))
       await A("ACT.pfMois(); ACT.tab({ dataset: { v: 'home' } }); S.tab = 'profile'; render()")
       check("le mois se referme quand on quitte Profil (même sans la barre)", await J("S.pfSub") is None)
-      await A("ACT.pfMois(); document.querySelector('#nav [data-v=profile]').click()")
+      await A("ACT.pfMois(); S.tab = 'home'; render(); document.querySelector('#app .tpi-row [data-act=raProfil]').click()")
       check("la barre ramène toujours sur Moi", await J("S.pfSub") is None)
       await A("ACT.pfMois(); const c = document.querySelector('.pfc .pfdot'); c && c.closest('.pfc').click()")
       meals = await J("document.querySelector('.pfsel [data-act=pfMeals]') ? 1 : 0")
@@ -110,9 +111,9 @@ async def main():
       check("plus d'ancienne carte du profil (chiffres et boutons repris en cases)", await J("!document.querySelector('.profhead')"))
 
       # ---------- Mes progrès ----------
-      await A("document.querySelector('#nav [data-v=profile]').click()")
+      await A("S.tab = 'home'; render(); document.querySelector('#app .tpi-row [data-act=raProfil]').click()")
       await click("#app [data-act=ppProgres]")
-      check("Tous mes progrès : Mes progrès, onglet Profil allumé", await J("S.tab") == "progress" and await J(lit) == "profile")
+      check("Tous mes progrès : Mes progrès, onglet d'origine allumé", await J("S.tab") == "progress" and await J(lit) == "home")
       check("Mes progrès : Force, Corps, Séances", await J("[...document.querySelectorAll('.pptabs button')].map(b => b.textContent.trim()).join()") == "Force,Corps,Séances")
       await shot("3-progres.png")
       await A("ACT.homeRecs()")
@@ -161,11 +162,11 @@ async def main():
       await A(setm("both"))
 
       # ---------- lot 2 : les rangs, sans le calcul ----------
-      await A("document.querySelector('#nav [data-v=profile]').click()")
+      await A("S.tab = 'home'; render(); document.querySelector('#app .tpi-row [data-act=raProfil]').click()")
       check("profil : la case rang avec le blason en ombre", await J("!!document.querySelector('.ppcell[data-act=rgOpen] .rgb.shade')"))
       await A("document.querySelector('.ppcell[data-act=rgOpen]').click()", 400)
       t = await J("document.querySelector('#app').innerText")
-      check("Mon rang : la page s'ouvre, onglet Profil allumé", await J("S.pfSub") == "rang" and await J(lit) == "profile" and "Mon rang" in t)
+      check("Mon rang : la page s'ouvre, onglet d'origine allumé", await J("S.pfSub") == "rang" and await J(lit) == "home" and "Mon rang" in t)
       check("Mon rang : blason dans un cercle en trois traits, trois étoiles", await J("document.querySelectorAll('.rgcirc .rgring path').length") == 3 and await J("document.querySelectorAll('.rghero .rgst').length") == 3)
       check("rien d'inventé : aucune étoile allumée, aucun trait rempli", await J("document.querySelectorAll('.rgst.on, .rgring path.on').length") == 0)
       check("« les rangs arrivent bientôt », jamais d'après le poids ni les calories", "Les rangs arrivent bientôt" in t and "Jamais d'après ton poids ni tes calories" in t)
@@ -217,9 +218,9 @@ async def main():
       await A("ACT.tab({ dataset: { v: 'today' } })", 400)
       check("muscu seule : accès discret au profil nutrition en bas du Journal", await J("!!document.querySelector('#app .pfpnut')"))
       await A("document.querySelector('#app .pfpnut').scrollIntoView({ block: 'center' })", 300); await shot("10-muscu-acces-allergies.png")
-      await A("document.querySelector('#app .pfpnut').click()", 400)
+      litJ = await J(lit); await A("document.querySelector('#app .pfpnut').click()", 400)
       check("l'accès ouvre « Mon profil nutrition » (allergies dedans)", await J("S.tab") == "profilnut" and "Allergies" in await J("document.querySelector('#app').innerText"))
-      check("la barre allume Profil (mode Muscu : pas d'onglet Nutrition, nouvel accueil du 29/12)", await J(lit) == "profile")
+      check("la barre allume ce qu'allumait le Journal (mode Muscu : pas d'onglet Nutrition)", await J(lit) == litJ, [await J(lit), litJ])
       await A("window.scrollTo(0, 0)"); await shot("11-muscu-profil-nutrition.png")
       await A("document.querySelector('#app .amback').click()", 400)
       check("‹ ramène au Journal", await J("S.tab") == "today")
@@ -233,12 +234,17 @@ async def main():
       await A("const w = workouts().filter(w => !w.live)[0]; const id = w.ex.find(e => mtOf(e.id) === 'wr').id; Store.set('w-live', { name: 'x', start: Date.now() - 60000, live: true, ex: [{ id, sets: [{ w: 300, r: 5 }] }] })")
       check("une série à 300 kg en cours (pas encore terminée) n'est pas la bonne nouvelle", await J("(pfGoodNews() || {}).w") != 300, await J("pfGoodNews()"))
       await A("Store.del('w-live'); render()")
-      # 4. le geste retour dans les sous-pages de Moi revient en arrière
-      await A("ACT.pfMois()"); await A("swipeGo(-1)", 500)
+      # 4. le geste retour dans les sous-pages de Moi revient en arrière : un vrai glissement du doigt (rangement lot A)
+      async def swipe_back(wait=500):
+        cdp = await pg.context.new_cdp_session(pg)
+        await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 40, "y": 420}]})
+        for i in range(1, 9): await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": 40 + i * 30, "y": 420}]}); await pg.wait_for_timeout(16)
+        await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); await pg.wait_for_timeout(wait)
+      await A("ACT.pfMois()"); await swipe_back()
       check("geste retour dans le mois : revient à Moi (pas Explorer)", await J("S.tab") == "profile" and await J("S.pfSub") is None)
-      await A("ACT.rgOpen()"); await A("ACT.rgAll()"); await A("swipeGo(-1)", 500)
+      await A("ACT.rgOpen()"); await A("ACT.rgAll()"); await swipe_back()
       check("geste retour dans Tous les rangs : revient à Mon rang", await J("S.tab") == "profile" and await J("S.pfSub") == "rang")
-      await A("swipeGo(-1)", 500)
+      await swipe_back()
       check("geste retour dans Mon rang : revient à Moi", await J("S.tab") == "profile" and await J("S.pfSub") is None)
       # 5. blasons avec un numéro de version
       check("blasons avec un numéro de version (mise à jour possible)", "?v=" in await J("rangImg('or')"))

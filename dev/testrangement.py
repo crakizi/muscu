@@ -86,11 +86,29 @@ async def main():
       check("Nutrition : plus de rangée grise (les mots seulement)", await J("document.querySelectorAll('#app .nseg').length") == 1 and await has("#app .tth .nseg"))
       await go("workout")
       check("Séance : « Séance » gros, « Progrès » pâle", await J("[...document.querySelectorAll('#app .tth-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : ''))") == ["Séance*", "Progrès"])
-      check("Séance : plus de titre « Séance » en double", await J("[...document.querySelectorAll('#app h1')].filter(h => h.textContent.trim() === 'Séance').length") == 0)
+      check("Séance : plus de titre « Séance » en double (seul le titre caché lu par VoiceOver)", await J("[...document.querySelectorAll('#app h1:not(.tth-sr)')].filter(h => h.textContent.trim() === 'Séance').length") == 0 and await J("document.querySelector('#app .tth-sr')?.textContent") == "Séance")
       await click("#app .tth-b:not(.on)")
       check("« Progrès » ouvre Mes progrès", await J("S.tab") == "progress")
       check("Mes progrès : l'onglet Séance reste allumé", await lit() == "workout", await lit())
-      await click("#app [data-act=ppBackProg]"); check("‹ de Mes progrès : retour à la Séance", await J("S.tab") == "workout")
+      check("Progrès depuis Séance : « Séance » pâle, « Progrès » gros, icônes du haut, Force / Corps / Séances dessous (image 13)",
+        await J("[...document.querySelectorAll('#app .tth-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : ''))") == ["Séance", "Progrès*"] and await has("#app .tth .tpi-row") and await has("#app .pptabs") and not await has("#app [data-act=ppBackProg]"))
+      await click("#app .tth-b:not(.on)"); check("toucher « Séance » : retour à la Séance", await J("S.tab") == "workout")
+      await go("workout"); await click("#app .tpi-row [data-act=raProfil]"); await click("#app [data-act=ppProgres]")
+      check("Tous mes progrès depuis le profil : « ‹ Mes progrès » (image 6), onglet d'origine allumé", await has("#app [data-act=ppBackProg]") and not await has("#app .tth-b") and await lit() == "workout", await lit())
+      await click("#app [data-act=ppBackProg]"); check("son ‹ : le profil", await J("S.tab") == "profile")
+      await click("#app [data-act=ppBackProfil]"); check("puis ‹ : la Séance", await J("S.tab") == "workout")
+      # Mes douleurs et Ma salle ouvertes depuis le profil : pas de boucle
+      for sub in ["douleurs", "masalle"]:
+        await go("workout"); await click("#app .tpi-row [data-act=raProfil]"); await A(f"ACT.tab({{ dataset: {{ v: '{sub}' }} }})"); await st["pg"].wait_for_timeout(250)
+        l1 = await lit(); await click("#app .amback"); a = await J("S.tab")
+        await click("#app [data-act=ppBackProfil]")
+        check(f"profil › {sub} › ‹ › ‹ : profil puis Séance, sans boucle (onglet allumé : Séance)", l1 == "workout" and a == "profile" and await J("S.tab") == "workout", [l1, a, await J("S.tab")])
+      # Mon profil nutrition (profilonglet.js remettait « profile », qui n'est plus dans la barre)
+      await go("today"); await click("#app .tpi-row [data-act=raProfil]"); await A("ACT.tab({ dataset: { v: 'profilnut' } })")
+      check("profil nutrition ouvert depuis le profil : l'onglet d'origine allumé", await lit() == "nutrition", await lit())
+      # Modifier, Objectif… (rgTo) depuis le profil : l'onglet d'origine reste allumé
+      await go("workout"); await click("#app .tpi-row [data-act=raProfil]"); await click("#app [data-act=rgTo]")
+      check("profil › Mes informations (rgTo) : l'onglet d'origine reste allumé", await J("S.tab") == "reglages" and await lit() == "workout", [await J("S.tab"), await lit()])
       await go("explore"); check("Explorer : un grand titre et les icônes", await has("#app .tth .tth-h") and await has("#app .tth .tpi-row"))
 
       # ===================== le ‹ revient d'où l'on vient =====================
@@ -103,6 +121,42 @@ async def main():
         ok = await J("S.tab") == "reglages" and await lit() == {"today": "nutrition"}.get(v, v)
         await click("#app [data-act=rglBack]")
         check(f"{v} › roue › ‹ : les Réglages, puis retour à {v}", ok and await J("S.tab") == v, await J("S.tab"))
+
+      # ===================== le geste retour (vrai glissement du doigt) =====================
+      async def swipe_right():
+        cdp = await st["ctx"].new_cdp_session(st["pg"]); W0 = await J("innerWidth")
+        pts = [(40 + i * (W0 * 0.6 / 8), 420) for i in range(9)]
+        await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": pts[0][0], "y": pts[0][1]}]})
+        for x, y in pts[1:]: await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y}]}); await st["pg"].wait_for_timeout(16)
+        await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); await st["pg"].wait_for_timeout(500)
+      await go("workout"); await click("#app .tpi-row [data-act=raProfil]"); await swipe_right()
+      check("glisser vers la droite sur le profil : retour à la Séance", await J("S.tab") == "workout", await J("S.tab"))
+      await go("workout"); await click("#app .tth-b:not(.on)"); await A("ACT.pgSub ? ACT.pgSub({ dataset: { v: 'records' } }) : (S.progSub = 'records', render())"); await st["pg"].wait_for_timeout(250)
+      sub0 = await J("S.progSub"); await swipe_right()
+      check("glisser dans une sous-page de Mes progrès : retour à Mes progrès", sub0 and await J("S.tab") == "progress" and not await J("S.progSub"), [sub0, await J("S.tab"), await J("S.progSub")])
+      await swipe_right(); check("glisser encore : retour à la Séance", await J("S.tab") == "workout", await J("S.tab"))
+      await go("home"); await click("#app .tpi-row [data-act=rglOpen]"); await swipe_right()
+      check("glisser sur les Réglages : retour à l'Accueil", await J("S.tab") == "home", await J("S.tab"))
+      await go("explore"); await A("ACT.tab({ dataset: { v: 'amis' } })"); await swipe_right()
+      check("glisser sur la page Amis (sans onglet Communauté) : retour à Explorer", await J("S.tab") == "explore", await J("S.tab"))
+      await go("home"); await swipe_right(); check("glisser sur un onglet : toujours le changement d'onglet (rien à gauche de l'Accueil)", await J("S.tab") == "home")
+      await go("today"); await swipe_right(); check("glisser à droite sur le Journal : l'Accueil", await J("S.tab") == "home", await J("S.tab"))
+      await setMode("nutri"); await go("fridge")
+      cdp = await st["ctx"].new_cdp_session(st["pg"])
+      await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 360, "y": 420}]})
+      for i in range(1, 9): await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": 360 - i * 32, "y": 420}]}); await st["pg"].wait_for_timeout(16)
+      await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); await st["pg"].wait_for_timeout(500)
+      check("Nutrition seule : glisser à gauche depuis la Cuisine ouvre Explorer, jamais Séance", await J("S.tab") == "explore", await J("S.tab"))
+      await setMode("both"); await go("workout"); await click("#app .tpi-row [data-act=raProfil]"); await setMode("nutri"); await click("#app [data-act=ppBackProfil]")
+      check("‹ vers un onglet disparu (mode changé entre-temps) : l'Accueil", await J("S.tab") == "home", await J("S.tab"))
+      await setMode("both")
+
+      # ===================== Amis ouvert : onglet Communauté =====================
+      await A("window.frOn = () => true; window.frFriends = window.frFriends || (() => []); if (typeof FR === 'undefined') window.FR = { shares: {} }; render()")
+      await go("amis")
+      check("Amis ouvert : page Communauté avec son titre et les icônes, onglet Communauté allumé", await J("document.querySelector('#app .tth-h')?.textContent") == "Communauté" and await has("#app .tth .tpi-row") and not await has("#app .pfseg") and await lit() == "amis")
+      await go("explore"); check("Amis ouvert : pas de lien Amis en double dans Explorer", not await has("#app .xamis") and not await has("#app [data-act=tab][data-v=amis]"))
+      await A("window.frOn = () => false; render()")
 
       # ===================== aucun lien vers l'ancien onglet Profil =====================
       seen = []
@@ -119,11 +173,18 @@ async def main():
         await A(BRIDGE); await A("window.homeBellMore = () => []")
         n = await J("homeBellItems().length")
         check("pont : topInfo donne le nombre de la cloche", await J("__raBr.topInfo().bell") == n)
+        await A("window.homeBellMore = () => [{ id: 'ra:a', ic: '🧪', t: 'a', s: 'a', act: '' }, { id: 'ra:b', ic: '🧪', t: 'b', s: 'b', act: '' }]")
+        n1 = await J("homeBellItems().length"); await A("ACT.homeBell(); closeSheet()")
+        ti = await J("__raBr.topInfo()")
+        check("pont : la cloche reste (bell), le chiffre compte seulement les non vus (n), amis fermé", ti["bell"] == n1 and ti["n"] == 0 and ti["amis"] is False, ti)
+        await A("window.homeBellMore = () => []")
         for w, tab, back in [("profil", "profile", "ppBackProfil"), ("progres", "progress", "ppBackProg"), ("reglages", "reglages", "rglBack")]:
           for frm in ["workout", "today"]:
             await go(frm); await A(f"__raBr.go('{w}')"); await st["pg"].wait_for_timeout(250)
-            at = await J("S.tab"); await click(f"#app [data-act={back}]")
-            check(f"pont : go('{w}') depuis {frm} ouvre la page, son ‹ rouvre {frm}", at == tab and await J("S.tab") == frm, [at, await J("S.tab")])
+            at = await J("S.tab")
+            # Progrès ouvert depuis Séance : « Séance · Progrès » en haut, on revient en touchant « Séance »
+            await click("#app .tth-b:not(.on)" if (w, frm) == ("progres", "workout") else f"#app [data-act={back}]")
+            check(f"pont : go('{w}') depuis {frm} ouvre la page, son retour rouvre {frm}", at == tab and await J("S.tab") == frm, [at, await J("S.tab")])
         await go("workout"); await A("__raBr.go('progres', 'corps')"); await st["pg"].wait_for_timeout(250)
         check("pont : go('progres', 'corps') ouvre la partie Corps", await J("S.tab") == "progress" and await J("S.progTab") == "corps")
         await go("workout"); await A("__raBr.go('bell')"); await st["pg"].wait_for_timeout(250)
@@ -131,9 +192,10 @@ async def main():
       check("aucune erreur (début)", not errs, errs[:2])
 
       # ===================== largeurs, langues, texte plus gros, sombre =====================
-      for W, loc, dark, big in [(390, "fr-FR", False, False), (360, "de-DE", False, False), (320, "pt-BR", True, False), (320, "de-DE", False, True), (360, "pt-BR", False, False), (320, "fr-FR", True, True)]:
+      for W, loc, dark, big in [(390, "it-IT", False, False), (320, "it-IT", True, False), (390, "fr-FR", False, False), (360, "de-DE", False, False), (320, "pt-BR", True, False), (320, "de-DE", False, True), (360, "pt-BR", False, False), (320, "fr-FR", True, True)]:
         errs.clear(); await fresh(W=W, locale=loc)
         if loc != "fr-FR": await A(f"localStorage.setItem('muscu_lang', '{loc}')"); await reload()
+        if W == 320: await A("window.homeBellMore = () => [{ id: 'x', ic: '🧪', t: 'x', s: 'x', act: '' }]; ICONS.coach = ICONS.coach || '<circle cx=\\'12\\' cy=\\'12\\' r=\\'5\\'/>'; KETTLE.content = null")
         if dark: await A("localStorage.setItem('muscu_theme', 'sombre'); applyTheme && applyTheme()")
         if big: await A("document.documentElement.style.fontSize = '130%'")
         await A("I18N.miss && I18N.miss.clear(); window.homeBellMore = () => [{ id: 'x', ic: '🧪', t: 'x', s: 'x', act: '' }]")
@@ -142,7 +204,14 @@ async def main():
         for v in TABS:
           await go(v)
           bad += await J("[...document.querySelectorAll('#app .tth, #app .tth *, #nav, #nav *, #app .hhead, #app .hhead *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map(e => S.tab + ':' + (e.className.baseVal ?? e.className)).slice(0, 3)")
+          await st["pg"].wait_for_timeout(120) # la traduction passe juste après render
           bad += await J("[...document.querySelectorAll('#app .tth-b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => S.tab + ': mot coupé ' + b.textContent)")
+          bad += await J("[...document.querySelectorAll('#app .tth-w')].filter(w => w.scrollWidth > w.clientWidth + 1).map(w => S.tab + ': mots coupés ' + w.textContent)")
+          bad += await J("[...document.querySelectorAll('#app .hhead-t h1, #app .tth-h')].filter(h => h.scrollWidth > h.clientWidth + 1).map(h => S.tab + ': titre coupé ' + h.textContent)")
+          # mot pâle lisible : contraste 3:1 au moins avec le fond de la page
+          bad += await J("""(() => { const lum = c => { const m = c.match(/[\\d.]+/g).map(Number); const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
+            const bgOf = e => { for (; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (b && !/rgba\\(0, 0, 0, 0\\)|transparent/.test(b)) return b; } return getComputedStyle(document.body).backgroundColor; };
+            return [...document.querySelectorAll('#app .tth-b:not(.on)')].map(b => { const a = lum(getComputedStyle(b).color), c = lum(bgOf(b)); const r = (Math.max(a, c) + .05) / (Math.min(a, c) + .05); return r < 3 ? S.tab + ': mot pâle à ' + r.toFixed(2) + ':1' : null; }).filter(Boolean); })()""")
           # la carte de la séance de l'Accueil (noms d'exercices plus longs depuis main 7b8f565)
           if v == "home": bad += await J("[...document.querySelectorAll('#app .hsea, #app .hsea *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).map(e => 'carte séance : ' + e.className).slice(0, 3)")
         check(f"{tag} : titres, icônes, barre et carte de la séance tiennent dans l'écran", bad == [], bad[:6])

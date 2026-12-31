@@ -149,7 +149,7 @@ async def main():
       check("Recettes : les 5 recettes du jeu d'essai", await pg.locator(".xrow .xcard[data-act=fiOpen]").count() == 5)
       check("rangées qui défilent (horizontal)", await J("getComputedStyle(document.querySelector('.xscroll')).overflowX") == "auto")
       check("le glisser dans une rangée ne change pas d'onglet", await J("swipeBlocked(document.querySelector('.xscroll .xcard')) || document.querySelector('.xscroll').scrollWidth <= document.querySelector('.xscroll').clientWidth"))
-      check("petit lien « 👥 Amis › » en bas", await pg.locator(".xamis[data-v=amis]").count() == 1)
+      check("plus de lien « 👥 Amis › » en bas (rangement lot A : l'onglet Communauté arrive avec Amis)", await pg.locator(".xamis").count() == 0)
       await shot("a4-explorer.png")
       await pg.fill("#xq", "bolo"); await pg.wait_for_timeout(250)
       r = await txt("#xres")
@@ -164,9 +164,9 @@ async def main():
       await click("[data-act=fiBack]")
 
       # ===== A3 : Amis =====
-      await click(".xamis")
+      await A("ACT.tab({ dataset: { v: 'explore' } }); ACT.tab({ dataset: { v: 'amis' } })") # un ancien lien vers « amis »
       t = await txt()
-      check("page Amis = Profil › Communauté (29/12) : les trois parties, pas de « ‹ »", await J("S.tab") == "amis" and "Communauté" in t and await pg.locator(".pfseg").count() == 1 and await pg.locator("[data-act=amisBack]").count() == 0)
+      check("page Amis : titre « Communauté » et icônes du haut, plus l'ancien en-tête Profil à trois parties (rangement lot A)", await J("S.tab") == "amis" and await txt(".tth-h") == "Communauté" and await pg.locator("#app .tth .tpi-row").count() == 1 and await pg.locator(".pfseg").count() == 0 and await pg.locator("[data-act=amisBack]").count() == 0)
       check("Amis pas actifs : état vide honnête (« La communauté arrive bientôt », 29/12)", "La communauté arrive bientôt" in t and await pg.locator(".amcard").count() == 0, t[:200])
       check("Amis pas actifs : pas de « ＋ Inviter » qui ne marcherait pas", await pg.locator("[data-act=frInvite]").count() == 0)
       check("page Amis ouverte depuis Explorer : Explorer allumé tant qu'il n'y a pas d'onglet Communauté (rangement lot A)", await J("document.querySelector('#nav .on')?.dataset.v") == "explore")

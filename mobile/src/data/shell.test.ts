@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import { dragReduces, navMark, onTab, openSeance, pillShown, reduceSeance, type Shell, SHELL0 } from './shell.ts';
 
-const on = (sh: Shell, ...steps: [string, 'nav' | 'act' | 'init' | 'resize'][]) => steps.reduce((s, [v, via]) => onTab(s, v, via), sh);
+const on = (sh: Shell, ...steps: [string, 'nav' | 'act' | 'init' | 'resize' | 'back'][]) => steps.reduce((s, [v, via]) => onTab(s, v, via), sh);
 
 test('réduire depuis l’onglet Séance : on reste sur Séance (plus jamais l’Accueil tout seul), pastille visible', () => {
   // Accueil → onglet Séance dans la barre (le web envoie d'abord « act » au rendu, puis « nav » au clic)
@@ -78,4 +78,15 @@ test('glissé vers le bas : assez loin ou lancé vite', () => {
   assert.equal(dragReduces(170, 0, 800), true); assert.equal(dragReduces(120, 0, 800), false);
   assert.equal(dragReduces(60, 1200, 800), true); assert.equal(dragReduces(10, 1500, 800), false); // simple tap appuyé : non
   assert.equal(dragReduces(130, 0, 500), true); // petit écran : un quart de la hauteur
+});
+
+test('rangement lot A : séance réduite, Séance › roue, photo ou Progrès (page web) › ‹ : retour sur Séance, la séance reste réduite et rien ne boucle', () => {
+  const red = reduceSeance(on(SHELL0, ['workout', 'nav'])).sh; // séance en cours réduite, sur l'onglet Séance
+  const page = onTab(red, 'progress', 'act');
+  assert.equal(page.tab, null);
+  const back = onTab(page, 'workout', 'back');
+  assert.equal(back.tab, 'seance'); assert.equal(back.open, false); assert.equal(back.from, null);
+  const again = onTab(back, 'workout', 'back'); // deuxième message du même retour
+  assert.equal(again.open, false);
+  assert.deepEqual(reduceSeance(back), { sh: { ...back, open: false, rise: false, from: null }, go: null });
 });
