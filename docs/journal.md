@@ -3,6 +3,13 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 31/12/2026 — Muscu : le mode expert, lot 6 (branche `claude/seance-reglages`, **pas publié, pas vu à l'écran**)
+- **Mode expert**, éteint au départ, dans Réglages › Séance. Pour les autres, rien ne change.
+- **Effort en couleur** : une pastille par série, vide pour le but, pleine pour ce qui est noté. Un programme où le RIR était allumé à la main le garde.
+- **Montée en charge** : quelques séries légères avant le gros exercice, avec les disques à mettre de chaque côté ; jamais comptées. Les séries d'échauffement mises à la main prennent le même calcul.
+- **En attente** : Tempo, Pourcentage de ton max et Points de force n'ont pas de place sur les maquettes (Q107 à Q109).
+- **Pour les autres domaines** : `ex[i].ru` n'existe que pendant la séance ; `RG_PAGES.expert`, `effort` et `montee` sont trois nouvelles pages des Réglages ; dix couleurs `effort…` de plus. Détails : `docs/domaines/muscu.md` § 51.
+
 ## 31/12/2026 — L'onglet Communauté se voit toujours (Coordination, **en ligne**, version `1798718023`)
 - **Corrigé par Vuthy** : il n'a jamais demandé de cacher cet onglet. La barre a toujours cinq onglets : Accueil, Nutrition, Séance, Communauté, Explorer. En nutrition seule ou sport seul, seul l'onglet de l'autre partie manque.
 - **Avant l'ouverture d'Amis** : Amis, Classement, Défis et Groupes en haut, Kettle, « Bientôt, ajoute tes amis », une phrase par onglet, aucun bouton mort. Fichier `dev/src/communautebientot.js`, mis dans la page seulement sans la partie Amis : toujours aucun appel d'Amis.

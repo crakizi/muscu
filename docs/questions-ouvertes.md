@@ -60,6 +60,9 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | Q102 | 18/12 | Langues | Ton de l'app dans chaque pays : tutoiement ou vouvoiement, et dose d'humour. Réponse après la recherche « Langue native par pays », avec 2-3 maquettes par langue (l'anglais n'a pas cette question). Aujourd'hui : tutoiement en espagnol, allemand et italien, en ligne depuis le 28/12 (V496) | `superpowers/specs/2026-12-17-langues-design.md` |
 | Q105 | 31/12 | Accueil | Eau : plus d'eau à boire les jours de séance (objectif 2 L + 0,5 L) ou toujours 2 L ? | `accueil.md` § 2 quater |
 | Q106 | 31/12 | Accueil | Eau : les boissons notées dans le Journal (thé, café, jus) comptent-elles dans l'eau du jour ? (conseillé : non pour l'instant, seulement l'eau ajoutée) | `accueil.md` § 2 quater |
+| Q107 | 31/12 | Muscu | Mode expert, **Tempo** (la vitesse de chaque rep) : où le montrer pendant la séance ? Aucune maquette ne lui donne une place. Caché en attendant | `muscu.md` § 51 |
+| Q108 | 31/12 | Muscu | Mode expert, **Pourcentage de ton max** (« 82,5 kg, c'est 78 % ») : où l'écrire sans charger la ligne d'une série ? Caché en attendant | `muscu.md` § 51 |
+| Q109 | 31/12 | Muscu | Mode expert, **Points de force** (te comparer à poids égal) : dans la séance, ou plutôt dans Progrès ? Caché en attendant | `muscu.md` § 51 |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 
@@ -213,7 +216,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
 | V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
 
-### Muscu (237)
+### Muscu (250)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -513,6 +516,19 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V588 | 31/12 | Semaine légère, exercices en reps seules : 3 reps de moins que la dernière fois (jamais sous le bas de la fourchette, jamais plus que la dernière fois) | `domaines/muscu.md` § 50 |
 | V589 | 31/12 | La grande carte « On se repose un peu ? » reste aussi dans le Journal, où l'ancienne carte se montrait déjà | `domaines/muscu.md` § 50 |
 | V590 | 31/12 | Programme de départ : la séance « Jambes » a l'échauffement éteint (déjà ainsi avant le lot 5), donc pas de ligne « Échauffement ». À garder, ou à allumer comme pour les autres séances ? | `domaines/muscu.md` § 50 |
+| V591 | 31/12 | Mode expert allumé : ses réglages apparaissent, tous éteints. L'éteindre cache tout mais garde les choix | `domaines/muscu.md` § 51 |
+| V592 | 31/12 | Effort : la question « Il t'en restait combien ? » ne s'ouvre jamais toute seule. Une série cochée sans réponse montre « ? », en gris | `domaines/muscu.md` § 51 |
+| V593 | 31/12 | But de reps en réserve : 2, puis 1 pour la dernière série ; 0 pour une série à l'échec ou AMRAP ; 3 pendant une séance légère. Rien pour l'échauffement | `domaines/muscu.md` § 51 |
+| V594 | 31/12 | Effort : retoucher sa réponse l'enlève. Les boutons RIR du pavé restent, avec les mêmes couleurs | `domaines/muscu.md` § 51 |
+| V595 | 31/12 | Ordre des réglages du RIR : « juste aujourd'hui », puis le programme où il est allumé à la main, puis le mode expert. L'interrupteur « Noter mes reps en réserve » est dans Réglages, pas dans la fenêtre de la séance | `domaines/muscu.md` § 51 |
+| V596 | 31/12 | Montée en charge : la bulle d'explication seulement la première fois ; ensuite le bouton ouvre directement | `domaines/muscu.md` § 51 |
+| V597 | 31/12 | Montée en charge : « Le premier » exercice avec une charge, au départ. Une fois fait, elle ne passe pas au suivant. « Tous les gros » suit la même liste que le repos des gros exercices | `domaines/muscu.md` § 51 |
+| V598 | 31/12 | Montée en charge : absente dans un superset, dans « Finir en 10 minutes » et quand des séries d'échauffement (W) sont déjà prévues. Elle s'efface après la première vraie série | `domaines/muscu.md` § 51 |
+| V599 | 31/12 | Montée en charge cochée : elle lance le repos « Montée en charge » des réglages ; ses coches ne sont pas gardées dans la séance finie | `domaines/muscu.md` § 51 |
+| V600 | 31/12 | Modifier une montée vaut pour aujourd'hui. « Garder pour les prochaines fois » garde les chiffres exacts de toute la montée ; un lien reprend le calcul de l'appli | `domaines/muscu.md` § 51 |
+| V601 | 31/12 | Un exercice tenu avec un seul haltère (goblet, à un bras, pull-over) ne dit pas « un dans chaque main » | `domaines/muscu.md` § 51 |
+| V602 | 31/12 | Menu ⋯ : la montée peut aussi s'ajouter à un autre exercice (« Ajouter une montée »), seulement si elle est allumée dans les réglages | `domaines/muscu.md` § 51 |
+| V603 | 31/12 | « Pas besoin de montée » : la phrase parle de la barre vide seulement pour une barre ; sinon elle dit « c'est léger » | `domaines/muscu.md` § 51 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |

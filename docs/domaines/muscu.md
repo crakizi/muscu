@@ -978,3 +978,26 @@ _Décidé par Vuthy sur maquettes. Web et app iPhone pareils : un seul moteur (`
 - **Limites** : pas vu sur un vrai iPhone ni sur Android. Les 8 mouvements à la poulie n'ont pas de photo.
 - **Relu par un autre agent (31/12)**, défauts corrigés : une séance suit le jour où elle a **commencé** (`slOnDay`), donc finie après minuit ou fermée toute seule elle reste légère, et une séance d'un jour passé ne le devient pas ; semaine du programme finie plus tôt : plus annoncée ; deux semaines légères en même temps finies d'un coup ; reps seules et échauffement baissent aussi ; poids de départ d'un remplaçant et « stagnation » sans les séances légères ; l'iPhone prend le même repère que le web ; matériel décoché suivi tout de suite ; photo du mouvement suivant dans le minuteur.
 - **À valider** : V577 à V589.
+
+## 51. La séance et les réglages, lot 6 : le mode expert (31/12/2026, branche `claude/seance-reglages`, pas publié)
+_Décidé par Vuthy sur maquettes. Éteint au départ : pour les autres, rien ne change. Web et app iPhone pareils ; les réglages de l'iPhone sont la page web._
+
+**Réglages** › Séance › Mode expert (`dev/src/expert.js`) : allumé, « Effort par série (RIR) », « Montée en charge » et « Tous les réglages expert » s'ouvrent dessous. Le petit i ouvre une page qui explique.
+
+**Effort en couleur** (`dev/src/expert.js`, `mobile/src/screens/seance/effort.tsx`)
+- Une pastille à droite de la série : vide = le but, pleine = ce qui est noté. 0 rouge, 1 orange, 2 jaune, 3 vert, 4+ bleu. On la touche : « Il t'en restait combien ? ».
+- Le but : `SVR.rirGoal` (web) et `rirGoal` (`seance-rows.ts`), comparés par `effort.test.ts`. Couleurs : `effort0` à `surEffort4` dans `look-seance.json`, nulle part ailleurs.
+- **Quel réglage gagne** : « juste aujourd'hui » (`w.rirOn`), puis le programme où le RIR est allumé à la main (`rirOn`), puis le mode expert (`xRir`). Un programme qui l'avait le garde, même mode expert éteint.
+
+**Montée en charge** (calcul `dev/src/montee.js`, vue `dev/src/monteevue.js`, iPhone `mobile/src/screens/seance/montee.tsx`)
+- Un petit bouton « 40 · 60 · 70 » à côté du repos ; ouvert, un panneau au-dessus des séries : charge, reps, disques de chaque côté, « pas comptée ». On modifie, on garde, on retire, on cache, on la remet par ⋯.
+- **Jamais comptée** : elle est dans `ex[i].ru`, jamais dans `sets`. Donc ni volume, ni séries, ni records, même avec « Compter l'échauffement ». Retirée à la fin de la séance.
+- **Un seul moteur**, `MTX`, appelé par `mobile/src/data/bridge.ts` : l'iPhone dessine seulement. Livres comprises.
+- **Séries d'échauffement (W) mises à la main** : même calcul, à la place des 50, 70 et 85 % (`MTE.wSet`).
+- **Réglages** : nombre de séries, le premier exercice ou tous les gros, commencer barre vide, et une page pour essayer avec sa charge.
+- **Où c'est gardé** (profil, champs ajoutés) : `expert`, `xRir`, `xRamp`, `xRampN`, `xRampQui`, `xRampVide`, `xRampVu`, `xRampK` (montées gardées, en kg).
+
+**Pas fait** : Tempo, Pourcentage de ton max, Points de force. Aucune maquette ne dit où les montrer dans la séance : ils ne sont pas dans les réglages (Q107 à Q109).
+- **Tests** : `effort.test.ts`, `montee.test.ts`, `monteevue.test.ts` (le vrai fichier web, sans navigateur). `dev/testexpert.py` est écrit mais **jamais lancé**.
+- **Limites** : rien vu à l'écran, ni web ni iPhone. À relancer aussi : `testseanceweb.py` et `testtypesserie.py` (nouveau calcul des séries W), `testpendant.py`, `testechauf.py`, `testreglages.py`, `testpagereglages.py`, `testclavier.py`.
+- **À valider** : V591 à V603.
