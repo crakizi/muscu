@@ -92,6 +92,8 @@ async def main():
       check("Mes progrès : l'onglet Séance reste allumé", await lit() == "workout", await lit())
       check("Progrès depuis Séance : « Séance » pâle, « Progrès » gros, icônes du haut, Force / Corps / Séances dessous (image 13)",
         await J("[...document.querySelectorAll('#app .tth-b')].map(b => b.textContent + (b.classList.contains('on') ? '*' : ''))") == ["Séance", "Progrès*"] and await has("#app .tth .tpi-row") and await has("#app .pptabs") and not await has("#app [data-act=ppBackProg]"))
+      fs = await J("[parseFloat(getComputedStyle(document.querySelector('#app .tth-b.on')).fontSize), ...[...document.querySelectorAll('#app .pptabs button')].map(b => parseFloat(getComputedStyle(b).fontSize))]")
+      check("Progrès depuis Séance : Force / Corps / Séances en petit, pas deux rangées de grands titres", len(fs) > 1 and all(f <= 20 for f in fs[1:]) and fs[0] >= 24, fs)
       await click("#app .tth-b:not(.on)"); check("toucher « Séance » : retour à la Séance", await J("S.tab") == "workout")
       await go("workout"); await click("#app .tpi-row [data-act=raProfil]"); await click("#app [data-act=ppProgres]")
       check("Tous mes progrès depuis le profil : « ‹ Mes progrès » (image 6), onglet d'origine allumé", await has("#app [data-act=ppBackProg]") and not await has("#app .tth-b") and await lit() == "workout", await lit())

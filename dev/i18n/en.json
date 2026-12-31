@@ -6600,7 +6600,6 @@
 "semaine légère toutes les {0} semaines": "light week every {0} weeks",
 "semaine légère jamais proposée": "light week never suggested",
 "Comment alléger": "How to ease off",
-"Kilos": "Weight",
 "{0} % de kilos en moins, mêmes séries.": "{0}% less weight, same sets.",
 "Moitié moins de séries, mêmes kilos.": "Half as many sets, same weights.",
 "Quand te la proposer": "When to suggest it",
@@ -6633,5 +6632,12 @@
 "Séance légère : non": "Light workout: no",
 "Rotation externe": "External rotation",
 "Rotation interne": "Internal rotation",
-"Rotation à {0}°": "{0}° rotation"
+"Rotation à {0}°": "{0}° rotation",
+"Ajouter une photo": "Add a photo",
+"Retirer ma photo": "Remove my photo",
+"Ta photo.": "Your photo.",
+"La photo de ta recette": "The photo of your recipe",
+"Choisis une photo": "Choose a photo",
+"Cette photo ne peut pas être lue": "This photo can't be read",
+"La photo n'a pas pu être gardée sur ce téléphone": "The photo couldn't be saved on this phone"
 }

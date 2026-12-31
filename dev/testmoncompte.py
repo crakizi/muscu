@@ -56,7 +56,7 @@ async def main():
         if r.request.url.startswith(BASE): return await r.continue_()
         outside.append(r.request.url); await r.abort()
       await ctx.route(lambda u: u.startswith("http"), route)
-      await ctx.add_init_script(f"if (location.protocol === 'http:') localStorage.setItem('muscu_cfg', JSON.stringify({{ url: '{BASE}', anon: 'faux' }})); if (location.protocol === 'http:') {{ localStorage.setItem('muscu_onb_hide', '1'); localStorage.setItem('muscu_theme', '{'sombre' if scheme == 'dark' else 'clair'}'); }}")
+      await ctx.add_init_script(f"if (location.protocol === 'http:') localStorage.setItem('muscu_cfg', JSON.stringify({{ url: '{BASE}', anon: 'faux' }})); if (location.protocol === 'http:') {{ localStorage.setItem('muscu_lang', 'fr-FR'); localStorage.setItem('muscu_onb_hide', '1'); localStorage.setItem('muscu_theme', '{'sombre' if scheme == 'dark' else 'clair'}'); }}")
       pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:200])); return pg
     async def J(pg, x): return json.loads(await pg.evaluate(f"JSON.stringify({x}) ?? 'null'"))
     async def until(pg, x, ms=15000):

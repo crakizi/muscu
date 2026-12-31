@@ -6600,7 +6600,6 @@
 "semaine légère toutes les {0} semaines": "semana leve a cada {0} semanas",
 "semaine légère jamais proposée": "semana leve nunca sugerida",
 "Comment alléger": "Como aliviar",
-"Kilos": "Peso",
 "{0} % de kilos en moins, mêmes séries.": "{0}% menos peso, mesmas séries.",
 "Moitié moins de séries, mêmes kilos.": "Metade das séries, mesmas cargas.",
 "Quand te la proposer": "Quando sugerir",
@@ -6633,5 +6632,12 @@
 "Séance légère : non": "Treino leve: não",
 "Rotation externe": "Rotação externa",
 "Rotation interne": "Rotação interna",
-"Rotation à {0}°": "Rotação a {0}°"
+"Rotation à {0}°": "Rotação a {0}°",
+"Ajouter une photo": "Adicionar uma foto",
+"Retirer ma photo": "Remover minha foto",
+"Ta photo.": "Sua foto.",
+"La photo de ta recette": "A foto da sua receita",
+"Choisis une photo": "Escolha uma foto",
+"Cette photo ne peut pas être lue": "Esta foto não pode ser lida",
+"La photo n'a pas pu être gardée sur ce téléphone": "Não foi possível guardar a foto neste celular"
 }

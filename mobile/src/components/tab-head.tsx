@@ -67,7 +67,7 @@ const s = StyleSheet.create({
   word: { flexShrink: 1, paddingBottom: 6 },
   wTxt: { fontSize: 30, fontWeight: '800', letterSpacing: -0.5 },
   bar: { position: 'absolute', left: 0, bottom: 0, width: 34, height: 4, borderRadius: 2 },
-  sr: { position: 'absolute', width: 1, height: 1, opacity: 0 }, // titre lu par VoiceOver
+  sr: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', color: 'transparent' }, // titre lu par VoiceOver (opacity 0 le cacherait aussi à VoiceOver)
   sub: { width: '100%', fontSize: 13, marginTop: 2 },
   icons: { flexDirection: 'row', alignItems: 'center', marginRight: -6 },
   ib: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

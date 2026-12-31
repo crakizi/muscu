@@ -1,16 +1,17 @@
 # Test Cuisine lots 1-2 (navigation à 3 onglets, retraits du frigo) : frigo (péremption), avec ce que j'ai, courses, budget, batch, plan. Serveur : python3 -m http.server 8772 (dans dev/)
-import asyncio, json, subprocess, os, time
+import asyncio, json, subprocess, os, sys, time
 from playwright.async_api import async_playwright
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8772"))
 async def main():
-  srv = subprocess.Popen(["python3", "-m", "http.server", str(PORT)], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+  srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
   ok = []; bad = []
   def check(name, cond, info=""): (ok if cond else bad).append(name + (f" [{info}]" if info and not cond else ""))
   try:
     async with async_playwright() as p:
-      b = await p.chromium.launch(executable_path=next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None), args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist"])
+      b = await p.chromium.launch(executable_path=next((c for c in [os.environ.get("CHROME", ""), "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None), args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist"])
       pg = await b.new_page(viewport={"width": 390, "height": 844}); errs = []
       pg.on("pageerror", lambda e: errs.append("PAGEERR " + str(e)))
+      await pg.add_init_script("localStorage.setItem('muscu_lang', 'fr-FR')") # langue déjà choisie : sinon la feuille du premier lancement couvre l'écran
       await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.wait_for_timeout(600)
       await pg.evaluate("""() => {
         const t = todayKey(), P = (k,p,c,f) => ({kcal:k,p,c,f,fib:0,sugar:0,satfat:0,salt:0});

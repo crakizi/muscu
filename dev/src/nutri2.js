@@ -64,12 +64,12 @@ function dayTypePillHTML(k) {
 // ---- anneaux « restant » : couleur fixe par macro, jamais de rouge ----
 function ringN(val, max, color, size) {
   const r = size / 2 - (size > 80 ? 9 : 6), w = size > 80 ? 10 : 7, c = 2 * Math.PI * r, p = Math.min(1, max ? val / max : 0);
-  return `<svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="var(--chip)" stroke-width="${w}" fill="none"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="${color}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="var(--chip)" stroke-width="${w}" fill="none"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="${color}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}"/></svg>`;
 }
 const leftTxt = (left, u) => left >= 0 ? `<div class="big">${r0(left)}</div><div class="xs mut">${u} restant${u === "kcal" ? "es" : "s"}</div>` : `<div class="big over">+${r0(-left)}</div><div class="xs mut">${u} en plus</div>`;
 function remainHTML(t, T) {
   const mac = (lab, v, goal, col) => { const left = goal - v; return `<div class="mring"><div class="ring sm2">${ringN(v, goal, col, 60)}<div class="in">${left >= 0 ? `<b>${r0(left)}</b><span class="xs mut">g</span>` : `<b class="over">+${r0(-left)}</b><span class="xs mut">g</span>`}</div></div><div class="xs"><span class="dot" style="background:${col}"></span>${lab}</div><div class="xs mut">${r0(v)} / ${goal} g</div></div>`; };
-  return `<div class="row" style="gap:14px;align-items:center">
+  return `<div class="row rmain" style="gap:14px;align-items:center">
     <div class="ring">${ringN(t.kcal, T.kcal, "var(--kc)", 118)}<div class="in">${leftTxt(T.kcal - t.kcal, "kcal")}</div></div>
     <div class="grow"><div class="xs mut" style="margin-bottom:6px">${r0(t.kcal)} / ${T.kcal} kcal${t.actKcal ? ` · sport +${r0(t.actKcal)} kcal` : ""}</div>
       <div class="mrings">${mac("Protéines", t.p, T.p, "var(--p)")}${mac("Glucides", t.c, T.c, "var(--c)")}${mac("Lipides", t.f, T.f, "var(--f)")}</div></div></div>`;

@@ -1,4 +1,5 @@
 -- « Supprimer mon compte » (24/12/2026). Installé sur Supabase le 25/12/2026 avec l'accord de Vuthy (migration supprimer_mon_compte). Relançable, avec son accord.
+-- Le contrôle des photos (« photos à effacer d'abord ») est installé depuis le 25/12/2026 aussi (migration supprimer_mon_compte_photos, accord de Vuthy).
 -- Tant que ce script n'est pas installé, l'app dit « Pas encore disponible » et n'efface rien.
 -- L'app appelle supprimer_mon_compte(false) pour savoir si la fonction existe (rien n'est effacé), puis (true) après le mot de passe.
 -- Effacer la ligne de auth.users efface aussi public.docs (« on delete cascade », voir schema.sql). Une future table (amis, partages)
@@ -26,6 +27,8 @@ begin
     select 1 from jsonb_array_elements(coalesce(auth.jwt() -> 'amr', '[]'::jsonb)) as a
     where a ->> 'method' = 'password' and (a ->> 'timestamp')::bigint > extract(epoch from now()) - 600
   ) then raise exception 'mot de passe à redonner' using errcode = '28000'; end if;
+  -- photos d'Amis : l'app les efface avant ; effacer le compte les laisserait sur le serveur sans propriétaire
+  if exists (select 1 from storage.objects o where o.bucket_id = 'fr-photos' and o.name like moi::text || '/%') then raise exception 'photos à effacer d''abord' using errcode = '55000'; end if;
   delete from auth.users where id = moi;
   return true;
 end
