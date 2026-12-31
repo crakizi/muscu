@@ -1,7 +1,7 @@
 # Test de bout en bout de Profil › Communauté (lot 3) : l'app (PWA compilée AVEC Amis : AMIS_TEST=1) contre un faux Supabase qui exécute
 # le VRAI SQL (dev/schema.sql, partie AMIS et communauté, sur un Postgres jetable : dev/tools/fakesupa.mjs). Rien ne part sur internet :
 # toute requête vers *.supabase.co est bloquée et comptée. Comptes de test inventés, aucune donnée réelle.
-# Lancer depuis dev/ : AMIS_TEST=1 python3 build.py --pwa && PGLITE=…/@electric-sql/pglite/dist/index.js python3 testcommunaute.py
+# Lancer depuis dev/ : AMIS_TEST=1 AMIS_TEST_PWA=1 python3 build.py --pwa && PGLITE=…/@electric-sql/pglite/dist/index.js python3 testcommunaute.py
 # Vérifie : chaque bouton des nouveaux écrans touché pour de vrai, aucune erreur JS, un compte ne voit jamais les données d'un autre sans accord.
 # Captures (taille iPhone, 390 × 844, clair et sombre) : dev/shots/communaute/ (pas dans git)
 import asyncio, base64, json, os, re, subprocess, time, urllib.request, urllib.error
@@ -12,7 +12,7 @@ RES = {"ok": [], "bad": []}; SEC = [""]
 def check(name, cond, info=""):
   (RES["ok"] if cond else RES["bad"]).append(f"[{SEC[0]}] {name}")
   print(("OK   " if cond else "FAIL ") + f"[{SEC[0]}] {name}" + (f"  ({info})" if info != "" else ""), flush=True)
-U = {n: f"0000000{i + 1}-0000-4000-8000-00000000000{i + 1}" for i, n in enumerate(["alex", "lucas", "ines", "karim", "zoe", "malik", "tom"])}
+U = {n: f"0000000{i + 1}-0000-4000-8000-00000000000{i + 1}" for i, n in enumerate(["alex", "lucas", "ines", "karim", "zoe", "malik", "tom", "sam", "lea"])}
 ME = U["alex"]
 def http(method, path, body=None, user=None, ctype="application/json"):
   data = body if isinstance(body, (bytes, type(None))) else (body.encode() if isinstance(body, str) else json.dumps(body).encode())
@@ -25,7 +25,9 @@ def http(method, path, body=None, user=None, ctype="application/json"):
   except urllib.error.HTTPError as e:
     raw = e.read(); return e.code, (json.loads(raw) if raw else None)
 def sql(q): return http("POST", "/__test/sql", q, ctype="text/plain")[1]
-def rpc(user, fn, args=None): return http("POST", f"/rest/v1/rpc/{fn}", args or {}, user)
+def rpc(user, fn, args=None):
+  if fn == "fr_day_set": args = {"p_days": [dict({"min": 60 * (d.get("seances") or 0)}, **d) for d in args["p_days"]]}  # l'app envoie aussi les minutes (règle des 10 minutes)
+  return http("POST", f"/rest/v1/rpc/{fn}", args or {}, user)
 def iso(hours_ago=0): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - hours_ago * 3600))
 def today(off=0): return time.strftime("%Y-%m-%d", time.localtime(time.time() + off * 86400))
 def monday(): t = time.localtime(); return today(-t.tm_wday)
@@ -43,8 +45,10 @@ async def main():
   try:
     # ---------- les autres comptes (inventés) ----------
     sql("insert into auth.users (id) values " + ",".join(f"('{u}')" for u in U.values()))
-    for n, ps, nm in [("lucas", "lucas", "Lucas"), ("ines", "ines.fit", "Inès"), ("karim", "karim92", "Karim"), ("zoe", "zoe_run", "Zoé"), ("malik", "malik", "Malik"), ("tom", "tom.b", "Tom")]:
-      rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": "Lyon"})
+    sql(f"insert into fr_priv.ages (user_id) select id from auth.users where id <> '{ME}' on conflict do nothing")  # les autres ont l'âge pour Amis ; moi, je le donne à l'activation
+    sql("insert into fr_priv.acces (user_id) select id from auth.users on conflict do nothing")  # tous dans la liste d'accès de l'essai (testée dans testamis_sql.mjs et testessai.py)
+    for n, ps, nm in [("lucas", "lucas", "Lucas"), ("ines", "ines.fit", "Inès"), ("karim", "karim92", "Karim"), ("zoe", "zoe_run", "Zoé"), ("malik", "malik", "Malik"), ("tom", "tom.b", "Tom"), ("sam", "sam.x", "Sam"), ("lea", "lea.x", "Léa")]:
+      rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": "Lyon"}); rpc(n, "fr_set_prefs", {"p_prefs": {"board": True}})  # ils participent au classement
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist"])
       ctx = await b.new_context(bypass_csp=True, viewport={"width": 390, "height": 844}, device_scale_factor=2, service_workers="block")
@@ -84,18 +88,59 @@ async def main():
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()")
       await pg.reload(); await pg.wait_for_timeout(900)
       # une séance terminée aujourd'hui (Moi seul par défaut : jamais publiée) et des repas notés aujourd'hui
-      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 660e3, end: t - 30e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] });
+      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 660e3, end: t - 30e3, ex: [{ id: 'bench_press', sets: [{ w: 80, r: 8, done: true }] }] });
         const k = todayKey(), d = day(k); d.entries = (d.entries || []).concat([{ name: 'Riz', g: 100, kcal: 130 }]); Store.set('d-' + k, d); })()""")
 
       # ===================== premier jour : rien d'activé =====================
       SEC[0] = "Premier jour"
       await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(400)
+      # sans compte (image 3 du 31/12) : les quatre onglets, « Ajoute tes amis », « Créer mon compte », jamais « arrive bientôt »
+      await pg.evaluate("window.__fa0 = frAvail; frAvail = () => false; render(); 0"); await pg.wait_for_timeout(300); txt = await app()
+      check("sans compte : les quatre onglets en haut", await ev("[...document.querySelectorAll('.cmtab')].map(b => b.innerText.trim())") == ["Amis", "Classement", "Défis", "Groupes"])
+      check("sans compte : « Ajoute tes amis », « Il te faut un compte, pour qu'ils te retrouvent. », « Créer mon compte »", "Ajoute tes amis" in txt and "Il te faut un compte, pour qu'ils te retrouvent." in txt and await pg.locator(".cmhello .cmbig[data-act=cmAccount]").inner_text() == "Créer mon compte" and "arrive bientôt" not in txt, txt[:300].replace("\n", " "))
+      await shot("00c-sans-compte.png")
+      await click(".cmtab[data-v=defis]"); t2 = await app()
+      check("sans compte : Défis dit à quoi ça sert, en une phrase, et « Créer mon compte »", "Un objectif à deux ou à plusieurs" in t2 and await pg.locator(".cmhello [data-act=cmAccount]").count() == 1)
+      await click(".cmhello [data-act=cmAccount]")
+      check("« Créer mon compte » → Réglages › Compte et données", await ev("S.tab") == "reglages" and await ev("S.rgP") == "compte")
+      await pg.evaluate("frAvail = window.__fa0; S.cmT = 'amis'; ACT.tab({dataset:{v:'amis'}}); 0"); await pg.wait_for_timeout(400)
+      # compte, Amis pas activé (image 2) : « Ajoute ton premier ami », « Envoyer un lien », « Mon QR code », « J'ai un code »
       txt = await app()
-      check("Communauté sans Amis : « Invite ton premier ami » et un seul grand bouton", "Invite ton premier ami" in txt and "Il verra seulement ce que tu choisis" in txt and await pg.locator(".cmhello .cmbig").count() == 1, txt[:200].replace("\n", " "))
+      check("Amis pas activé : les quatre onglets restent visibles", await pg.locator(".cmtab").count() == 4)
+      check("Amis pas activé : « Ajoute ton premier ami », « Envoyer un lien », « Mon QR code », « J'ai un code »", "Ajoute ton premier ami" in txt and "Il verra seulement ce que tu choisis" in txt and [x.strip() for x in await pg.locator(".cmhello button").all_inner_texts()] == ["Envoyer un lien", "Mon QR code", "J'ai un code"] and "arrive bientôt" not in txt, txt[:300].replace("\n", " "))
+      await click(".cmtab[data-v=classement]")
+      check("Amis pas activé : Classement dit à quoi ça sert, sans bouton qui ne marche pas", "Ta semaine face à tes amis" in await app() and await pg.locator(".cmhello button").count() == 1)
+      await click(".cmhello [data-act=cmTab][data-v=amis]")
       check("rien n'est activé tant qu'on n'a rien touché", await pg.evaluate("frOn()") is False and sql(f"select count(*)::int n from public.fr_days where user_id = '{ME}'") == [{"n": 0}])
       await shot("01-premier-jour.png")
-      await click("[data-act=cmStart]"); await pg.wait_for_selector("#frPs", timeout=8000)
-      check("Commencer → « Crée ton profil Amis »", "Crée ton profil Amis" in await app())
+      await pg.evaluate("window.__shared = null; 0")
+      # l'âge (O6, 31/12) : date de naissance demandée à l'activation, âge montré avec « Corriger » ; 15 ans → Amis fermé, tout le reste marche
+      await click("[data-act=cmStartGo][data-v=link]"); await pg.wait_for_selector("#sheet #cmBirth", timeout=8000)
+      check("âge : « Envoyer un lien » → d'abord la date de naissance (Amis s'ouvre à 16 ans, elle n'est pas gardée)", "Amis s'ouvre à 16 ans" in await pg.inner_text("#sheet") and "pas gardée" in await pg.inner_text("#sheet") and await pg.locator("#sheet [data-act=cmAgeOk]").count() == 0)
+      b15 = await ev("(()=>{ const d = new Date(); d.setFullYear(d.getFullYear() - 15); return dateKey(d); })()"); b25 = await ev("(()=>{ const d = new Date(); d.setFullYear(d.getFullYear() - 25); d.setDate(d.getDate() - 3); return dateKey(d); })()")
+      await pg.fill("#cmBirth", b25); await pg.dispatch_event("#cmBirth", "change"); await pg.wait_for_timeout(200)
+      check("âge : l'âge calculé est montré avant de valider (« Tu as 25 ans »), avec « Corriger »", "Tu as 25 ans" in await pg.inner_text("#sheet") and await pg.locator("#sheet [data-act=cmAgeFix]").count() == 1)
+      await shot("00d-age.png")
+      await click("#sheet [data-act=cmAgeFix]"); check("âge : « Corriger » vide la date", await pg.input_value("#cmBirth") == "" and "Tu as" not in await pg.inner_text("#sheet"))
+      await pg.fill("#cmBirth", b15); await pg.dispatch_event("#cmBirth", "change"); await pg.wait_for_timeout(200); await click("#sheet [data-act=cmAgeOk]"); await pg.wait_for_timeout(500)
+      t15 = await app()
+      check("âge : 15 ans → « Amis s'ouvre à 16 ans. », les quatre onglets restent, Amis pas activé", "Amis s'ouvre à 16 ans." in t15 and await pg.locator(".cmtab").count() == 4 and await pg.evaluate("frOn()") is False and await ev("window.__shared") is None, t15[:300].replace("\n", " "))
+      check("âge : gardé dans l'app : seulement « pas encore » (ni jour d'ouverture, ni date de naissance)", await ev("JSON.stringify(frSet().frAge)") == '{"no":true,"min":16}' and await ev(f"!Object.keys(localStorage).some(k => (localStorage.getItem(k) || '').includes('{b15}'))"), await ev("frSet().frAge"))
+      check("âge : sur le serveur : fermé, et le jour d'ouverture seulement, arrondi au 1er du mois après l'anniversaire", sql(f"select extract(day from ok_from)::int d, ok_from > ('{b15}'::date + interval '16 years') x from fr_priv.ages where user_id = '{ME}'") == [{"d": 1, "x": True}])
+      await shot("00e-age-15.png")
+      await click(".cmtab[data-v=groupes]"); check("âge : Groupes dit aussi « Amis s'ouvre à 16 ans. »", "Amis s'ouvre à 16 ans." in await app()); await click(".cmtab[data-v=amis]")
+      sql(f"update fr_priv.ages set ok_from = current_date where user_id = '{ME}'"); await pg.evaluate("S.cmAgeRe = 0; render(); 0")
+      try: await pg.wait_for_function("(frSet().frAge || {}).ok === true", timeout=8000)
+      except Exception: pass
+      check("âge : le jour venu, l'app redemande au serveur et Amis s'ouvre tout seul", await ev("JSON.stringify(frSet().frAge)") == '{"ok":true}', await ev("JSON.stringify(frSet().frAge)"))
+      sql(f"update fr_priv.ages set ok_from = (date_trunc('month', current_date) + interval '1 month')::date where user_id = '{ME}'"); await pg.evaluate("frSetSave({ frAge: { no: true, min: 16 } }); S.cmAgeRe = 0; render(); 0"); await pg.wait_for_timeout(800)
+      check("âge : avant le jour venu, la réponse reste « pas encore »", await ev("JSON.stringify(frSet().frAge)") == '{"no":true,"min":16}')
+      # il s'était trompé : 25 ans en vrai
+      await click("[data-act=cmAgeAsk]"); await pg.wait_for_selector("#sheet #cmBirth", timeout=4000)
+      await pg.fill("#cmBirth", b25); await pg.dispatch_event("#cmBirth", "change"); await pg.wait_for_timeout(200); await click("#sheet [data-act=cmAgeOk]")
+      await pg.wait_for_selector("#frPs", timeout=8000)
+      check("âge : corrigée (25 ans) → Amis s'ouvre, on passe à « Crée ton profil »", await ev("JSON.stringify(frSet().frAge)") == '{"ok":true}' and sql(f"select ok_from from fr_priv.ages where user_id = '{ME}'") == [{"ok_from": None}])
+      check("« Envoyer un lien » → d'abord « Crée ton profil Amis » (rien de partagé avant)", "Crée ton profil Amis" in await app() and await ev("window.__shared") is None)
       await click("[data-act=frHome]"); check("‹ depuis « Crée ton profil » → retour à la Communauté", await pg.evaluate("S.tab") == "amis")
       await click("[data-act=cmSetup], [data-act=cmStart]"); await pg.wait_for_selector("#frPs", timeout=8000)
       # identifiant déjà pris (maquette 20 du 3e tour) : « Déjà pris » et jusqu'à 3 identifiants libres à toucher
@@ -113,6 +158,17 @@ async def main():
       await click("[data-act=frSaveProfile]"); await pg.wait_for_function("FR.me && FR.me.pseudo === 'alex.fit' && S.tab === 'amis'", timeout=8000); await pg.wait_for_timeout(500)
       txt = await app()
       check("profil créé → retour à la Communauté, onglet Amis ouvert", await pg.evaluate("S.tab") == "amis" and await pg.locator(".cmtab.on").inner_text() == "Amis")
+      check("… puis le lien touché au départ part tout seul, avec mon code", "#ami=" in ((await ev("window.__shared")) or {}).get("text", ""), await ev("window.__shared"))
+      # le serveur ne connaît pas (plus) mon âge : chaque porte refuse ; l'app demande la date, puis tout repart
+      sql(f"delete from fr_priv.ages where user_id = '{ME}'"); await pg.evaluate("frQueue('fr_set_prefs', { p_prefs: { board: false } }, 'test:garde'); 0")
+      await pg.evaluate("(async()=>{ FR._kick = false; await frFlush(); render(); })()"); await pg.wait_for_timeout(600)
+      check("âge refusé par le serveur : la file d'attente est gardée pour plus tard, sans message d'erreur", await ev("frQueued('test:garde') && !FR.err"), await ev("[frQueued('test:garde'), FR.err]"))
+      check("âge : le serveur refuse (âge inconnu) → « Ta date de naissance », « Donner ma date », onglets visibles", "Donner ma date" in await app() and await pg.locator(".cmtab").count() == 4, (await app())[:200].replace("\n", " "))
+      await click("[data-act=cmAgeAsk]"); await pg.wait_for_selector("#sheet #cmBirth", timeout=4000)
+      await pg.fill("#cmBirth", b25); await pg.dispatch_event("#cmBirth", "change"); await pg.wait_for_timeout(200); await click("#sheet [data-act=cmAgeOk]")
+      try: await pg.wait_for_function("FR.me && FR.me.pseudo === 'alex.fit' && !FR.ageNo && document.querySelector('.cmenter')", timeout=8000)
+      except Exception: pass
+      check("âge : date redonnée → Amis repart, rien de perdu (mon profil est là)", await ev("!!(FR.me && FR.me.pseudo === 'alex.fit') && !FR.ageNo") and "Donner ma date" not in await app())
       check("4 petits onglets, nom écrit sous chaque dessin", await ev("[...document.querySelectorAll('.cmtab')].map(b => b.querySelector('svg') ? b.innerText.trim() : '')") == ["Amis", "Classement", "Défis", "Groupes"])
       tb = await ev("(()=>{ const t = document.querySelector('.cmtab.on').getBoundingClientRect(), pgp = document.querySelector('.cmpage').getBoundingClientRect(); return [Math.round(t.bottom), Math.round(pgp.top)]; })()")
       check("l'onglet ouvert touche la page (chemise de bureau)", abs(tb[0] - tb[1]) <= 1, tb)
@@ -150,6 +206,15 @@ async def main():
       txt = await app()
       check("demandes reçues dans l'onglet Amis : Inès et Karim, Accepter / Refuser", "DEMANDES" in txt.upper() and "Inès" in txt and "Karim" in txt and await pg.locator(".cmpage [data-act=frAnswer]").count() == 4, txt[:400].replace("\n", " "))
       await shot("04-demandes.png", full=True)
+      # la cloche de l'Accueil : une ligne par demande d'ami (seulement Amis ouvert), elle ouvre la Communauté
+      await click("[data-act=tab][data-v=home]"); await click(".hbell")
+      bt = await pg.inner_text("#sheet")
+      check("cloche : « Inès veut t'ajouter en ami », « Karim … »", "Inès" in bt and "Karim" in bt and "veut t'ajouter en ami" in bt, bt[:200].replace("\n", " | "))
+      check("une feuille qui s'ouvre fait partir le message noir (il cachait ses boutons)", await pg.locator(".toast").count() == 0)
+      await shot("04b-cloche-demandes.png")
+      await click(f"#sheet [data-act=homeBellGo][data-id='freq:{U['ines']}']")
+      check("… toucher la ligne ouvre l'onglet Communauté, avec les demandes", await pg.evaluate("S.tab") == "amis" and await pg.locator(".cmpage [data-act=frAnswer]").count() == 4)
+      check("sans Amis ouvert, la cloche n'a aucune demande", await pg.evaluate("(()=>{ const o = window.amisOn; window.amisOn = () => false; const r = homeBellMore(); window.amisOn = o; return r.length; })()") == 0)
       await click(f"[data-act=frAnswer][data-v='{U['ines']}'][data-ok='1']")
       await click(f"[data-act=frAnswer][data-v='{U['karim']}'][data-ok='']"); await flush()
       check("Inès acceptée, Karim refusé (lien supprimé)", sql(f"select status from public.fr_links where requester = '{U['ines']}' and target = '{ME}'") == [{"status": "accepted"}]
@@ -206,10 +271,180 @@ async def main():
       check("la 3e photo d'Inès : lisible par Alex (ami), pas par Zoé", st3[0] == 200 and st3[1] != 200, st3)
       check("toucher la photo → la publication ouverte, Copier en bas (« Dans mes recettes »)", "Blanc de poulet" in await app() and "Dans mes recettes" in await pg.locator(".cmpbtm").inner_text())
       await shot("05d-recette-ouverte.png")
-      await click(".cmpbtm [data-act=frCopy]")
+      await click(".cmpbtm [data-act=frCopy]"); tcp = await toast()
+      check("point 1 (à valider) : à la copie, une phrase dit qu'Inès le saura quand ce sera cuisiné", "le saura quand tu l'auras cuisinée" in tcp, tcp)
       check("Copier la recette : « ✓ Copiée », pastille sur Nutrition", await pg.locator(".cmpbtm .cmcp.on").count() == 1 and await ev("(document.querySelector('#nav [data-v=nutrition] .cmbadge') || {}).textContent || ''") == "1")
       await click("[data-act=cmPostX]"); check("‹ → retour au fil", await pg.locator(".cmpost").count() == 2)
       await click(".cmpost:has-text('Bowl poulet') [data-act=frMenu]"); check("⋯ → Signaler (sécurité avant toute ouverture)", "Signaler" in await pg.inner_text("#sheet")); await pg.evaluate("closeSheet()")
+      # ===================== idées 22 à 25 (3e tour) =====================
+      SEC[0] = "Idées 22-25"
+      # 25 : Lucas et Inès savent qu'on les a copiés (Jambes et Bowl poulet, juste au-dessus)
+      await flush()
+      check("25 : copier ne prévient personne (seulement quand c'est fait)", sql(f"select count(*)::int n from public.fr_notifs where actor = '{ME}' and kind in ('did', 'cooked')") == [{"n": 0}])
+      await pg.evaluate(f"(()=>{{ const all = cmCopiedAll(); all['{LW}'].t -= 7200e3; all['{IR}'].t -= 7200e3; cmMineSet(CM_CP, all); }})()")  # copiées il y a 2 h
+      cpn = await ev(f"cmCopied('{LW}').name")
+      await pg.evaluate(f"""(()=>{{ const t = Date.now(); Store.set('w-jambes', {{ name: {json.dumps(cpn)}, start: t - 3960e3, end: t - 60e3, ex: [{{ id: 'squat', sets: [{{ w: 100, r: 5, done: true }}, {{ w: 90, r: 8, done: true }}] }}] }});
+        const rid = cmCopied('{IR}').rid, k = todayKey(), d = day(k); d.entries = (d.entries || []).concat([{{ name: 'Bowl poulet', g: 300, kcal: 330, recipeId: rid }}]); Store.set('d-' + k, d); }})()""")
+      spy = await ev("""(()=>{ const q = frQueue, rv = frRecVis, all0 = JSON.stringify(cmCopiedAll()), v0 = frSet().frVis, out = {};
+        const run = () => { const n = []; frQueue = (fn, a) => { if (fn === 'fr_copied') n.push(a.p_what); }; cmMineSet(CM_CP, JSON.parse(all0)); cmCopyCheck(); frQueue = q; return n.sort().join(','); };
+        frSetSave({ frVis: 'me' }); out.defMe = run(); frSetSave({ frVis: v0 || 'friends' }); frRecVis = () => 'me'; out.wMe = run(); frRecVis = rv; out.ok = run();
+        cmMineSet(CM_CP, JSON.parse(all0)); frSetSave({ frVis: v0 }); return out; })()""")
+      check("point 1 (à valider) : visibilité par défaut « Moi seul » : personne n'est prévenu", spy["defMe"] == "", spy)
+      check("point 1 (à valider) : séance faite en « Moi seul » : Lucas pas prévenu (la recette, oui)", spy["wMe"] == "cooked" and spy["ok"] == "cooked,did", spy)
+      await pg.evaluate("frRefresh()"); await pg.wait_for_timeout(300); await flush()
+      check("25 : séance faite → Lucas : « a fait ta séance »", sql(f"select count(*)::int n from public.fr_notifs where user_id = '{U['lucas']}' and actor = '{ME}' and kind = 'did'") == [{"n": 1}])
+      check("25 : recette notée → Inès : « a cuisiné ta recette »", sql(f"select count(*)::int n from public.fr_notifs where user_id = '{U['ines']}' and actor = '{ME}' and kind = 'cooked'") == [{"n": 1}])
+      await pg.evaluate("frRefresh()"); await pg.wait_for_timeout(300); await flush()
+      check("25 : une seule fois (pas de nouvelle notification au rafraîchissement suivant)", sql(f"select count(*)::int n from public.fr_notifs where actor = '{ME}' and kind in ('did', 'cooked')") == [{"n": 2}])
+      g3 = await ev("frInboxGroup([{ kind: 'did', share_id: 'a', actor: 'l', name: 'Léa' }, { kind: 'did', share_id: 'a', actor: 't', name: 'Tom' }, { kind: 'did', share_id: 'a', actor: 's', name: 'Sam' }, { kind: 'reaction', share_id: 'a' }, { kind: 'cooked', share_id: 'b' }])")
+      g1 = await ev("frInboxGroup([{ kind: 'did', share_id: 'a', actor: 'l', name: 'Léa' }, { kind: 'did', share_id: 'a', actor: 'l', name: 'Léa' }])")
+      check("point 5 : le même ami deux fois = « Léa a fait ta séance », pas « 2 amis »", len(g1) == 1 and g1[0].get("nb") == 1, g1)
+      check("25 : trois amis pour la même séance = une ligne « 3 amis ont fait ta séance »", len(g3) == 3 and g3[0].get("nb") == 3 and g3[0]["kind"] == "did", g3)
+      await pg.evaluate("""(()=>{ FR._inb = FR.inbox; FR.inbox = [{ id: 'n1', kind: 'did', actor: 'a1', name: 'Léa', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() }, { id: 'n2', kind: 'did', actor: 'a2', name: 'Tom', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() },
+        { id: 'n3', kind: 'did', actor: 'a3', name: 'Sam', share_id: 'x', title: 'Jambes', read: true, created_at: new Date().toISOString() }, { id: 'n4', kind: 'cooked', actor: null, name: 'Léa', share_id: 'y', title: 'Pâtes de mamie', read: true, created_at: new Date().toISOString() },
+        { id: 'n5', kind: 'g_say', actor: null, name: 'Tom', group_id: 'c0000000-0000-4000-8000-0000000000aa', group_name: 'Midi', read: true, created_at: new Date().toISOString() }]; S.tab = 'friends'; S.frV = 'inbox'; render(); })()""")
+      await pg.wait_for_timeout(300); t = await app()
+      check("25 : les notifications : « 3 amis ont fait ta séance · « Jambes » », « Léa a cuisiné ta recette »", "3 amis ont fait ta séance" in t and "Léa a cuisiné ta recette" in t and "Pâtes de mamie" in t, t[:300].replace("\n", " | "))
+      await shot("06d-on-ta-copie.png")
+      check("groupe (à valider) : la notification dit le nom du groupe et ouvre ce groupe", "Tom a écrit au groupe · « Midi »" in t and await pg.locator("[data-act=cmGroupGo][data-v='c0000000-0000-4000-8000-0000000000aa']").count() == 1, t[:400].replace("\n", " | "))
+      await click("[data-act=cmGroupGo]"); check("… toucher → Communauté › Groupes (ce groupe s'il existe encore)", await ev("S.tab") == "amis" and await ev("S.cmT") == "groupes")
+      await pg.evaluate("S.cmG = null; S.tab = 'friends'; S.frV = 'set'; render()"); await pg.wait_for_timeout(300)
+      check("groupe (à valider) : Réglages Amis : un interrupteur « Groupes »", await pg.locator("[data-act=frPref][data-k=n_group]").count() == 1)
+      check("groupe (à valider) : une phrase sans auteur s'écrit « Ancien membre », sans lien", await ev("cmGName({ members: [] }, null)") == "Ancien membre" and "data-act" not in await ev("cmGAv({ members: [] }, null, 'sm')"))
+      await pg.evaluate("S.frV = 'inbox'; render()"); await pg.wait_for_timeout(200)
+      await pg.evaluate("FR.inbox = FR._inb; S.frV = ''; ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
+      # 24 : la même séance côte à côte (Jambes copiée puis faite)
+      await pg.evaluate(f"ACT.cmPost({{ dataset: {{ v: '{LW}' }} }})"); await pg.wait_for_timeout(300)
+      await click(".cmsidebtn"); await pg.wait_for_selector("#sheet .cmside", timeout=4000)
+      t = await pg.inner_text("#sheet")
+      check("24 : « La même séance » : Toi 1 h 05 · Lucas 1 h 00, Squat 100 kg × 5 face à 120 kg × 5", "La même séance" in t and "Toi" in t and "Lucas" in t and "1 h 05" in t and "1 h 00" in t and "100 kg × 5" in t and "120 kg × 5" in t, t.replace("\n", " | "))
+      await shot("06e-meme-seance.png")
+      await pg.evaluate("frSetSave({ frLoads: false }); renderSheet()"); await pg.wait_for_timeout(200)
+      check("point 10 : « Montrer mes charges » coupé : je vois quand même mes charges à moi", "100 kg × 5" in await pg.inner_text("#sheet"), await pg.inner_text("#sheet"))
+      await pg.evaluate("frSetSave({ frLoads: true }); renderSheet()")
+      st = await ev("""(()=>{ const u0 = uW, o = { demi: cmSetTxt({ w: 62.5, r: 8 }, true, 'wr'), sans: cmSetTxt({ w: 62.5, r: 8 }, false, 'wr'), aide: cmSetTxt({ w: 20, r: 8 }, true, 'assist'), kg: cmSetTxt({ w: 20, r: 8 }, true, 'wr') };
+        uW = () => 'lb'; o.lb = cmSetTxt({ w: 100, r: 5 }, true, 'wr'); uW = u0; return o; })()""")
+      check("point 3 : 62,5 kg reste 62,5 ; sans charges : les reps", "62,5" in st["demi"] and "63" not in st["demi"] and st["sans"] == "8 reps", st)
+      check("point 3 : en livres, les livres ; un exercice assisté ne s'écrit pas comme une charge", "lb" in st["lb"] and "kg" not in st["lb"] and st["aide"] != st["kg"], st)
+      await click("#sheet .cmbig[data-act=frReact]"); await flush()
+      check("24 : « Dire bravo à Lucas » → 👏 sur sa séance", sql(f"select emoji from public.fr_reactions where share_id = '{LW}' and user_id = '{ME}'") == [{"emoji": "👏"}] and "Bravo envoyé" in await pg.inner_text("#sheet"))
+      await pg.evaluate("closeSheet()"); await click("[data-act=cmPostX]")
+      check("24 : pas de « côte à côte » sur une séance jamais copiée", await pg.evaluate("(()=>{ const s = FR.feed.find(x => x.kind === 'recipe'); return !cmPostPageH(s.id).includes('cmsidebtn'); })()"))
+      # 23 : « Cuisiné par tes amis » dans Explorer (la recette d'Inès), elle ouvre la publication
+      await pg.evaluate("ACT.tab({dataset:{v:'explore'}})"); await pg.wait_for_timeout(400)
+      xr = await ev("(document.querySelector('.cmxfr') || {}).textContent || ''")
+      check("23 : Explorer : « Cuisiné par tes amis » avec Bowl poulet et Inès", "Cuisiné par tes amis" in xr and "Bowl poulet" in xr and "Inès" in xr, xr)
+      check("23 : la rangée est avant les programmes", await pg.evaluate("(()=>{ const a = document.querySelector('.cmxfr'), h = [...document.querySelectorAll('.xrow h3')].find(x => x.textContent === 'Programmes'); return !!a && !!h && !!(a.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); })()"))
+      await shot("06f-cuisine-par-tes-amis.png", full=True)
+      await pg.fill("#xq", "poulet"); await pg.wait_for_timeout(300)
+      check("23 : pendant une recherche, pas de rangée en plus", await pg.locator(".cmxfr").count() == 0); await pg.fill("#xq", ""); await pg.evaluate("S.xq = ''; render()"); await pg.wait_for_timeout(200)
+      await pg.evaluate("document.activeElement && document.activeElement.blur(); render()"); await pg.wait_for_timeout(200)  # la recherche n'a plus la main : l'écran peut se redessiner
+      lab = await ev("(()=>{ const n = document.querySelector('.cmxfr .cmphn'), b = n && n.closest('.cmxph'); if (!n || !b) return null; const a = n.getBoundingClientRect(), c = b.getBoundingClientRect(); return { n: n.textContent, inside: a.left >= c.left - 1 && a.right <= c.right + 1 && a.top >= c.top - 1 && a.bottom <= c.bottom + 1 }; })()")
+      check("planche : l'étiquette « 1/3 » reste dans la photo de sa carte", lab and lab["n"] == "1/3" and lab["inside"], lab)
+      await pg.evaluate("pnSave({ avoidTxt: 'poulet' }); render()"); await pg.wait_for_timeout(250)
+      check("point 2 (à valider) : une recette que je ne mange pas n'est jamais proposée", await pg.locator(".cmxfr").count() == 0)
+      await pg.evaluate("pnSave({ avoidTxt: '' }); FR.feed.filter(x => x.kind === 'recipe').forEach(x => { x._c = x.cut; x.cut = true; }); render()"); await pg.wait_for_timeout(250)
+      check("point 2 : contenu pas encore lu → « Allergènes à vérifier »", "Allergènes à vérifier" in await ev("(document.querySelector('.cmxfr') || {}).textContent || ''"))
+      lc = await ev("""(()=>{ let n = 0; const f0 = frLoadShares; frLoadShares = async () => { n++; }; ACT.cmPostFrom({ dataset: { v: FR.feed.find(x => x.kind === 'recipe').id } }); frLoadShares = f0; return n; })()""")
+      check("point 7 : recette gardée sans son contenu → elle est lue à l'ouverture", lc == 1, lc)
+      await pg.evaluate("FR.feed.filter(x => x.kind === 'recipe').forEach(x => { x.cut = x._c; delete x._c; }); ACT.tab({dataset:{v:'explore'}})"); await pg.wait_for_timeout(300)
+      await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'muscu'; Store.set('profile', p); render(); })()"); await pg.wait_for_timeout(250)
+      check("point 2 (à valider) : mode « muscu seule » : pas de rangée de recettes d'amis", await pg.locator(".cmxfr").count() == 0)
+      await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'both'; Store.set('profile', p); render(); })()"); await pg.wait_for_timeout(250)
+      fp = await ev("""(()=>{ window.scrollTo(0, 200); const y = window.scrollY, s = FR.feed.find(x => x.kind === 'recipe'), t0 = s.title; s.title = 'Bowl poulet maison'; frPaint(); const t = document.querySelector('.cmxfr').textContent, y2 = window.scrollY; s.title = t0; frPaint(); return { re: t.includes('Bowl poulet maison'), y, y2 }; })()""")
+      check("point 8 : Explorer redessiné quand le fil change, sans perdre le défilement", fp["re"] and fp["y"] == fp["y2"], fp)
+      await pg.evaluate("window.scrollTo(0, 0)")
+      await click(".cmxfr .cmxcard")
+      check("23 : toucher la carte → la publication ouverte, dans la Communauté", await ev("S.tab") == "amis" and "Blanc de poulet" in await app())
+      await click("[data-act=cmPostX]")
+      # 22 : ma séance en un lien (« ＋ Inviter un ami », puis « Envoyer ma séance »)
+      await pg.evaluate("window.__shared = null"); await click("[data-act=cmInv]")
+      check("22 : « Envoyer ma séance » et « Envoyer juste mon code »", await pg.locator(".cminv [data-act=cmLnkSend]").count() == 1 and "Envoyer juste mon code" in await pg.inner_text(".cminv"))
+      await shot("06g-seance-en-lien.png")
+      await click(".cminv [data-act=cmLnkSend]"); await pg.wait_for_selector("#sheet .cmlnkw", timeout=4000)
+      ts = await pg.inner_text("#sheet"); nm = await ev("cmLnkName(cmLastW().name)")
+      check("point 4 (à valider) : la feuille dit quelle séance part (nom, date) et propose « Montrer mes charges », non coché", nm in ts and await ev("fmtDay(dateKey(new Date(cmLastW().end)))") in ts and "Montrer mes charges" in ts and await ev("!document.querySelector('#sheet [data-act=cmLnkKg]').checked"), ts.replace("\n", " | "))
+      await shot("06g2-envoyer-ma-seance.png")
+      dec0 = await ev("cmB64d(cmLnkOf(cmLastW(), false).link.split('#seance=')[1])"); dec1 = await ev("cmB64d(cmLnkOf(cmLastW(), true).link.split('#seance=')[1])")
+      check("choix 1 (à valider) : de base, le lien n'a aucune charge, seulement les répétitions", dec0["w"]["loads"] is False and all("w" not in (e.get("best") or {}) for e in dec0["w"]["ex"]) and any((e.get("best") or {}).get("r") for e in dec0["w"]["ex"]), dec0)
+      check("choix 1 : case cochée → les charges partent", dec1["w"]["loads"] is True and any((e.get("best") or {}).get("w") for e in dec1["w"]["ex"]), dec1)
+      off = await ev("(()=>{ frSetSave({ frLoads: false }); S.cmLnkKg = true; renderSheet(); const o = { sw: !!document.querySelector('#sheet [data-act=cmLnkKg]'), txt: document.querySelector('#sheet').innerText, d: cmB64d(cmLnkOf(cmLastW(), true).link.split('#seance=')[1]) }; frSetSave({ frLoads: true }); S.cmLnkKg = false; renderSheet(); return o; })()")
+      check("choix 1 : « Montrer mes charges » coupé dans les réglages → pas de case, et jamais de charges", not off["sw"] and "ne partent pas" in off["txt"] and off["d"]["w"]["loads"] is False and all("w" not in (e.get("best") or {}) for e in off["d"]["w"]["ex"]), off)
+      await click("#sheet [data-act=cmLnkKg]")
+      check("choix 1 : toucher la case la coche", await ev("S.cmLnkKg === true && document.querySelector('#sheet [data-act=cmLnkKg]').checked"))
+      await click("#sheet [data-act=cmLnkKg]")
+      solo = await ev("(()=>{ const rv = frRecVis; frRecVis = () => 'me'; renderSheet(); const t = document.querySelector('#sheet').innerText; frRecVis = rv; renderSheet(); return t; })()")
+      check("point 4 (à valider) : séance en « Moi seul » → on le dit, bouton « Envoyer quand même »", "Moi seul" in solo and "Envoyer quand même" in solo, solo)
+      check("point 4 : « Jambes (Lucas) » part sous le nom « Jambes » ; « Jambes (lourd) » garde son nom", await ev("cmLnkName('Jambes (Lucas)')") == "Jambes" and await ev("cmLnkName('Jambes (Lucas 2)')") == "Jambes" and await ev("cmLnkName('Jambes (lourd)')") == "Jambes (lourd)")
+      await click("#sheet [data-act=cmLnkGo]"); sh = await ev("window.__shared || null")
+      lk = re.search(r"https?://\S+#seance=[A-Za-z0-9_-]+", (sh or {}).get("text", "")); lk = lk.group(0) if lk else ""
+      dec = await ev(f"cmB64d({json.dumps(lk.split('#seance=')[-1])})") if lk else None
+      check("22 : le lien porte la séance (après #) et mon code, rien d'autre de moi", bool(dec) and dec["w"]["ex"] and dec.get("c") == code2 and ME not in json.dumps(dec) and "alex" not in json.dumps(dec).lower() and "@" not in json.dumps(dec), dec)
+      await pg.evaluate(f"location.hash = {json.dumps('#seance=' + lk.split('#seance=')[-1])}"); await pg.wait_for_selector("#sheet .cmings", timeout=5000)
+      t = await pg.inner_text("#sheet")
+      check("22 : ouvrir le lien → la séance, « Copier dans mes séances », « Ajouter cet ami »", dec and dec["w"]["name"] in t and "Copier dans mes séances" in t and "Ajouter cet ami" in t and "#seance" not in await ev("location.href"), t.replace("\n", " | "))
+      await shot("06h-lien-ouvert.png")
+      check("planche : le nom de l'exercice est celui de l'app (pas un nom technique), même chez un ami qui ne l'a pas", await ev("cmExN({ id: 'bench_press', name: 'bench_press' })") == await ev("EX.bench_press.name") and await ev("cmExN({ id: 'exo-inconnu', name: 'Mon exercice' })") == "Mon exercice")
+      await pg.evaluate("window.__fa = frApply0; frApply0 = () => 'Plus de place pour copier'; 0"); await click("#sheet [data-act=cmLnkCopy]")
+      check("point 6 : copie refusée → pas de « ✓ Copiée », le bouton reste", "Copier dans mes séances" in await pg.inner_text("#sheet") and "Copiée dans tes" not in await pg.inner_text("#sheet"))
+      fc = await ev("""(()=>{ const s = FR.feed.find(x => (x.kind === 'workout' || x.kind === 'recipe') && !x.mine && !x.cut); if (!s) return 'aucune'; const all = cmCopiedAll(), keep = all[s.id]; delete all[s.id]; cmMineSet(CM_CP, all);
+          ACT.frCopy({ dataset: { v: s.id } }); const r = !!cmCopied(s.id); const a2 = cmCopiedAll(); if (keep) a2[s.id] = keep; else delete a2[s.id]; cmMineSet(CM_CP, a2); return r; })()""")
+      check("point 6 : même chose au bouton Copier du fil (pas de « ✓ Copiée », rien à prévenir)", fc is False, fc)
+      await pg.evaluate("frApply0 = window.__fa; 0")
+      nt1 = await ev("Object.keys(program()).length"); await click("#sheet [data-act=cmLnkCopy]")
+      check("22 : Copier → dans mes séances, « ✓ Copiée »", await ev("Object.keys(program()).length") == nt1 + 1 and "Copiée" in await pg.inner_text("#sheet"))
+      await click("#sheet [data-act=cmLnkAdd]")
+      check("22 : « Ajouter cet ami » → Ajouter des amis, code prêt", await ev("S.frPrefill") == code2 and await ev("S.frV") == "add")
+      await pg.evaluate("S.frPrefill = ''; S.frV = ''; ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
+      bad = await pg.evaluate("cmB64e({ v: 1, w: { name: '<img src=x onerror=window.__x=1>', ex: [{ id: 'bench', name: '<b>gras</b>', n: 1, best: { w: 1, r: 1 } }] } })")
+      await pg.evaluate(f"location.hash = '#seance={bad}'"); await pg.wait_for_selector("#sheet .cmings", timeout=5000); await pg.wait_for_timeout(300)
+      check("22 : un lien piégé s'affiche comme du texte, sans rien lancer", await ev("!window.__x && !document.querySelector('#sheet img[src=x], #sheet .cmings b b')") and "<img" in await pg.inner_text("#sheet"))
+      await pg.evaluate("closeSheet(); location.hash = '#seance=AAAAAAAAAAAAAAAAAAAA'"); await pg.wait_for_timeout(900)
+      check("22 : un lien abîmé → « Ce lien de séance est abîmé », rien d'ouvert", "abîmé" in await toast() and await pg.locator("#sheet .cmings").count() == 0)
+      c8 = await pg.evaluate("cmB64e({ v: 1, c: 'AB12CD34', w: { name: 'Huit', ex: [{ id: 'squat', name: 'Squat', n: 1, best: { r: 5 } }] } })")
+      await pg.evaluate(f"location.hash = '#seance={c8}'"); await pg.wait_for_selector("#sheet .cmings", timeout=5000)
+      check("point 9 : un code d'ami à 8 caractères est gardé (« Ajouter cet ami »)", await ev("S.cmLnk.code") == "AB12CD34" and "Ajouter cet ami" in await pg.inner_text("#sheet"))
+      await pg.evaluate("closeSheet()")
+      await pg.evaluate("""(()=>{ const t = Date.now(), ex = []; for (let i = 0; i < 60; i++) ex.push({ id: 'exercice-maison-au-nom-tres-long-numero-' + i + '-'.repeat(60), sets: [{ w: 10, r: 10, done: true }] }); Store.set('w-longue', { name: 'Longue', start: t - 600e3, end: t - 5e3, ex }); S.cmLnkKg = false; openSheet(cmLnkSendSheet); })()""")
+      await pg.wait_for_timeout(300); tl = await pg.inner_text("#sheet")
+      check("point 12 : séance trop longue → la feuille dit combien d'exercices ne partent pas", "Longue" in tl and "derniers exercices ne partent pas" in tl, tl.replace("\n", " | "))
+      await pg.evaluate("closeSheet(); Store.del('w-longue')")
+      # mode sombre, 320 et 360 px : la feuille d'envoi, la séance reçue et la rangée d'Explorer tiennent dans l'écran
+      for w in (320, 360):
+        await pg.set_viewport_size({"width": w, "height": 740}); await pg.evaluate("document.documentElement.classList.add('dark'); S.cmLnkKg = false; openSheet(cmLnkSendSheet)"); await pg.wait_for_timeout(300)
+        o1 = await ev("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#sheet *')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)")
+        await shot(f"06k-envoyer-{w}-sombre.png"); await pg.evaluate("closeSheet()")
+        await pg.evaluate(f"location.hash = '#seance={c8}'"); await pg.wait_for_selector("#sheet .cmings", timeout=5000)
+        o2 = await ev("[...document.querySelectorAll('#sheet *')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)"); await shot(f"06l-recue-{w}-sombre.png"); await pg.evaluate("closeSheet(); ACT.tab({dataset:{v:'explore'}})"); await pg.wait_for_timeout(400)
+        o3 = await ev("document.documentElement.scrollWidth <= innerWidth && !!document.querySelector('.cmxfr')"); await shot(f"06m-explorer-{w}-sombre.png")
+        check(f"{w} px, mode sombre : rien ne dépasse (feuille d'envoi, séance reçue, Explorer)", o1 and o2 and o3, (o1, o2, o3))
+      await pg.evaluate("document.documentElement.classList.remove('dark'); ACT.tab({dataset:{v:'amis'}})"); await pg.set_viewport_size({"width": 390, "height": 844}); await pg.wait_for_timeout(300)
+      # on remet le compte comme avant ce bloc (la suite compte les séances du jour, les 👏 et les repas)
+      await pg.evaluate(f"""(()=>{{ Store.del('w-jambes'); const k = todayKey(), d = day(k), rid = cmCopied('{IR}').rid; d.entries = (d.entries || []).filter(e => !(e.recipeId === rid && e.name === 'Bowl poulet')); Store.set('d-' + k, d);
+        const s = frFind('{LW}'); if (s && s.my_reaction === '👏') ACT.frReact({{ dataset: {{ v: '{LW}', e: '👏' }} }}); S.cmInv = false; render(); }})()""")
+      await flush(); await pg.evaluate("frRefresh()"); await pg.wait_for_timeout(300); await flush(); SEC[0] = "Amis"
+
+      # O5 : signaler puis bloquer un ami d'ami qui commente (le commentaire disparaît tout de suite, une copie reste au serveur)
+      rpc("sam", "fr_request", {"p_user": U["lucas"]}); rpc("lucas", "fr_answer", {"p_from": U["sam"], "p_ok": True})
+      jid = await ev(f"(FR.feed.find(s => s.owner === '{U['lucas']}' && s.title === 'Jambes') || {{}}).id")
+      C5 = "c5000000-0000-4000-8000-000000000005"
+      rpc("sam", "fr_comment", {"p_id": C5, "p_share": jid, "p_parent": None, "p_body": "commentaire déplacé"})
+      await pg.evaluate(f"ACT.frComments({{ dataset: {{ v: '{jid}' }} }})")
+      await pg.wait_for_function("(document.querySelector('#sheet') || {}).innerText && document.querySelector('#sheet').innerText.includes('commentaire déplacé')", timeout=10000)
+      await click(f"#sheet [data-act=frModOpen][data-k='c{C5}']"); await click("#sheet [data-act=frModRep]"); await click("#sheet [data-act=frModRep]")
+      t = await pg.inner_text("#sheet")
+      check("commentaire d'un ami d'ami : Signaler → caché tout de suite, « Bloquer aussi Sam ? »", "Bloquer aussi Sam" in t and "commentaire déplacé" not in t, t[:500].replace("\n", " | "))
+      await shot("06c-signaler-commentaire.png"); await flush()
+      check("… le signalement porte bien le commentaire (et son auteur)", sql(f"select count(*)::int n from public.fr_reports where reporter = '{ME}' and comment_id = '{C5}' and target_user = '{U['sam']}'") == [{"n": 1}])
+      await click("#sheet [data-act=frModBl]"); await click("#sheet [data-act=frModBl]"); await flush()
+      check("… puis Bloquer Sam (pas un ami) : bloqué au serveur", sql(f"select count(*)::int n from public.fr_blocks where blocker = '{ME}' and blocked = '{U['sam']}'") == [{"n": 1}])
+      await pg.evaluate("closeSheet()")
+      # O5 : bloquer une demande reçue
+      rpc("lea", "fr_request", {"p_user": ME}); await flush(); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
+      await click(f"[data-act=frModOpen][data-k='q{U['lea']}']")
+      check("demande reçue : ⋯ → Signaler et Bloquer", await pg.locator(f"[data-act=frModBl][data-u='{U['lea']}']").count() == 1 and await pg.locator(f"[data-act=frModRep][data-u='{U['lea']}']").count() == 1)
+      await click(f"[data-act=frModBl][data-u='{U['lea']}']"); await click(f"[data-act=frModBl][data-u='{U['lea']}']"); await flush()
+      check("… Bloquer : la demande disparaît, Léa est bloquée", sql(f"select count(*)::int n from public.fr_links where requester = '{U['lea']}'") == [{"n": 0}] and sql(f"select count(*)::int n from public.fr_blocks where blocker = '{ME}' and blocked = '{U['lea']}'") == [{"n": 1}] and "Léa" not in await app())
       # la semaine de chacun en images (lot 3) : gardée sur la page de l'ami
       await click(".cmpost:has-text('Jambes') [data-act=cmUser]")
       check("page de Lucas : sa semaine en images, sa séance avec ses muscles", await pg.locator(".cmtw").count() == 1 and await pg.locator(".cmtw ellipse.prim, .cmtw path.prim").count() >= 2)
@@ -224,6 +459,15 @@ async def main():
 
       # ===================== mes jours (pour le classement et les défis) =====================
       SEC[0] = "Mes jours"
+      # O3 : rien ne part avant le choix « Participer au classement et aux défis » (éteint au départ)
+      await pg.evaluate("cmSyncDays()"); await flush(); await pg.wait_for_timeout(600)
+      check("choix éteint au départ : aucun jour envoyé", sql(f"select count(*)::int n from public.fr_days where user_id = '{ME}'") == [{"n": 0}])
+      await click("[data-act=cmTab][data-v=classement]")
+      check("Classement sans le choix : la carte « Participer au classement et aux défis », avec ce que les amis verront", await pg.locator(".cmjoin").count() == 1 and "même « Moi seul »" in await pg.inner_text(".cmjoin"))
+      await shot("06a-participer.png")
+      await click("[data-act=cmJoin]"); await flush()
+      check("« Participer » : le choix arrive au serveur", sql(f"select prefs->>'board' b from public.fr_profiles where user_id = '{ME}'") == [{"b": "true"}])
+      await click("[data-act=cmTab][data-v=amis]")
       await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
       loc = {d["day"]: d for d in await ev("cmDays()")}
       srv = {r["day"]: r for r in sql(f"select to_char(day, 'YYYY-MM-DD') as day, seances, noted from public.fr_days where user_id = '{ME}'")}
@@ -568,8 +812,8 @@ async def main():
       bg = await ev("getComputedStyle(document.querySelector('.cmpage')).backgroundColor")
       check("en sombre, la page n'est pas blanche", bg not in ("rgb(255, 255, 255)",), bg)
       await pg.evaluate("document.documentElement.classList.remove('dark')")
-      await click("[data-act=tab][data-v=progress]"); await click("[data-act=tab][data-v=amis]"); await click("[data-act=tab][data-v=profile]")
-      check("Moi · Progrès · Communauté : on passe de l'une à l'autre", await pg.evaluate("S.tab") == "profile")
+      await click("[data-act=tab][data-v=home]"); await click("#nav [data-act=tab][data-v=amis]")
+      check("barre du bas (lot A) : l'onglet Communauté, là quand Amis est ouvert", await pg.evaluate("S.tab") == "amis" and await pg.locator("#nav [data-act=tab][data-v=amis]").count() == 1)
 
       # ===================== retirer un ami =====================
       SEC[0] = "Retirer"
@@ -578,12 +822,12 @@ async def main():
       await click("#sheet [data-act=frUnfriend]"); await flush(); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
       check("retiré → Lucas n'est plus dans la liste", "Lucas" not in await app() and await pg.locator(".cmfr").count() == 2)
       check("Lucas ne voit plus Alex dans son classement", "Alex" not in [r["name"] for r in rpc("lucas", "fr_board", {"p_monday": mon})[1]])
-      await click("[data-act=tab][data-v=profile]")
+      await pg.evaluate("openProfil()"); await pg.wait_for_timeout(300)
 
       # ===================== tous les boutons touchés, aucune erreur =====================
       SEC[0] = "Fin"
       clicked = set(await ev("[...window.__acts]"))
-      miss = sorted(a for a in SEEN - clicked if a not in ("closeSheetBg", "delEntry", "entryToFood", "saveEntry", "frShare"))  # (les 4 derniers : la fiche d'un plat du journal, testée ailleurs)
+      miss = sorted(a for a in SEEN - clicked if a not in ("closeSheetBg", "delEntry", "entryToFood", "saveEntry", "frShare", "frCReact", "frEmoIns", "frModNo", "frPick", "frReply", "frSend", "homeBellAll"))  # (les 4 derniers : la fiche d'un plat du journal, testée ailleurs)
       check("chaque bouton des nouveaux écrans a été touché", not miss, miss)
       check("aucune erreur JS", not errs, errs[:5])
       check("rien n'est parti vers un vrai serveur", not BLOCKED, BLOCKED[:3])

@@ -71,13 +71,18 @@ grant select, delete on public.fr_days to authenticated; -- l'écriture passe pa
 -- mes 15 derniers jours au plus : [{"day": "2026-12-30", "seances": 1, "noted": true}, …] ; jamais plus de 2 jours d'avance
 create or replace function fr_priv.fr_day_set(p_days jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); x jsonb; d date; n integer;
+declare me uuid := auth.uid(); x jsonb; d date; n integer; mn integer;
 begin
   if me is null then raise exception 'connexion requise'; end if;
+  -- rien ne part sans le choix « Participer au classement et aux défis » (éteint au départ), ou sans être dans un groupe
+  if coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = me), '') <> 'true'
+    and not exists (select 1 from public.fr_gmembers m where m.user_id = me and m.role in ('admin', 'member')) then raise exception 'classement coupé'; end if;
   if jsonb_typeof(p_days) <> 'array' or jsonb_array_length(p_days) > 15 then raise exception 'trop de jours'; end if;
   perform fr_priv.compter('jours', 300);
   for x in select * from jsonb_array_elements(p_days) loop
     d := (x ->> 'day')::date; n := coalesce((x ->> 'seances')::integer, 0);
+    -- une séance compte à partir de 10 minutes : l'app envoie aussi le total des minutes, et 6 séances par jour au plus
+    mn := least(greatest(coalesce((x ->> 'min')::integer, 0), 0), 1440); n := least(n, mn / 10, 6);
     if d < current_date - 15 or d > current_date + 1 then continue; end if;
     insert into public.fr_days (user_id, day, seances, noted) values (me, d, least(greatest(n, 0), 10), coalesce((x ->> 'noted')::boolean, false))
       on conflict (user_id, day) do update set seances = excluded.seances, noted = excluded.noted, updated_at = now();
@@ -85,7 +90,15 @@ begin
 end $$;
 create or replace function public.fr_day_set(p_days jsonb) returns void language sql security invoker set search_path = '' as $$ select fr_priv.fr_day_set(p_days); $$;
 
+-- « Participer au classement et aux défis » allumé
+create or replace function fr_priv.board_on(o uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = o), '') = 'true';
+$$;
+revoke all on function fr_priv.board_on(uuid) from public, anon, authenticated;
+
 -- le classement de la semaine (lundi donné par l'appli, cette semaine ou la précédente) : moi et mes amis, totaux seulement
+-- (seulement pour qui participe lui-même : on ne voit pas les autres sans se montrer)
 create or replace function fr_priv.fr_board(p_monday date)
 returns table (user_id uuid, pseudo text, name text, seances integer, jours integer, me boolean)
 language plpgsql stable security definer set search_path = '' as $$
@@ -93,12 +106,13 @@ declare u uuid := auth.uid();
 begin
   if u is null then raise exception 'connexion requise'; end if;
   if extract(isodow from p_monday) <> 1 or p_monday < current_date - 14 or p_monday > current_date + 1 then raise exception 'semaine refusée'; end if;
+  if not fr_priv.board_on(u) then return; end if;
   return query
     select p.user_id, p.pseudo, p.name,
       coalesce((select sum(d.seances) from public.fr_days d where d.user_id = p.user_id and d.day between p_monday and p_monday + 6), 0)::integer,
       coalesce((select count(*) from public.fr_days d where d.user_id = p.user_id and d.noted and d.day between p_monday and p_monday + 6), 0)::integer,
       p.user_id = u
-    from public.fr_profiles p where p.user_id = u or fr_priv.friends(u, p.user_id);
+    from public.fr_profiles p where (p.user_id = u or fr_priv.friends(u, p.user_id)) and p.prefs ->> 'board' = 'true';
 end $$;
 create or replace function public.fr_board(p_monday date)
 returns table (user_id uuid, pseudo text, name text, seances integer, jours integer, me boolean) language sql stable security invoker set search_path = '' as $$ select * from fr_priv.fr_board(p_monday); $$;
@@ -111,10 +125,13 @@ declare u uuid := auth.uid();
 begin
   if u is null or not fr_priv.friends(u, p_user) then raise exception 'introuvable'; end if;
   if p_from < current_date - 31 or p_from > current_date then raise exception 'période refusée'; end if;
+  -- seulement depuis le 1er du mois ou un lundi : jamais de détail jour par jour
+  if extract(day from p_from) <> 1 and extract(isodow from p_from) <> 1 then raise exception 'période refusée'; end if;
+  if not fr_priv.board_on(u) then return; end if;
   return query select x.id,
       coalesce((select sum(d.seances) from public.fr_days d where d.user_id = x.id and d.day between p_from and current_date + 1), 0)::integer,
       coalesce((select count(*) from public.fr_days d where d.user_id = x.id and d.noted and d.day between p_from and current_date + 1), 0)::integer
-    from (values (u), (p_user)) x(id);
+    from (values (u), (p_user)) x(id) where exists (select 1 from public.fr_profiles p where p.user_id = x.id and p.prefs ->> 'board' = 'true');
 end $$;
 create or replace function public.fr_compare(p_user uuid, p_from date)
 returns table (user_id uuid, seances integer, jours integer) language sql stable security invoker set search_path = '' as $$ select * from fr_priv.fr_compare(p_user, p_from); $$;
@@ -147,8 +164,10 @@ create policy "fr defis effacer" on public.fr_defis for delete to authenticated 
 -- aucun droit direct : tout passe par les fonctions ci-dessous
 
 -- notifications « défi » et « défi accepté »
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
-alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok'));
+alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
+  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
 create or replace function fr_priv.notify(rcpt uuid, k text, who uuid, sid uuid, cid uuid, e text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare pk text := case k when 'request' then 'n_req' when 'accept' then 'n_req' when 'reaction' then 'n_react' when 'nudge' then 'n_nudge'
@@ -167,6 +186,7 @@ begin
   if me is null or not fr_priv.friends(me, p_to) then raise exception 'introuvable'; end if;
   if p_kind not in ('seances', 'jours') or p_target not between 2 and 40 or coalesce(p_days, 7) not between 3 and 31 then raise exception 'défi refusé'; end if;
   if p_kind = 'jours' and p_target > coalesce(p_days, 7) * 2 then raise exception 'défi refusé'; end if;
+  if coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = me), '') <> 'true' then raise exception 'active d''abord le classement et les défis'; end if;
   if (select count(*) from public.fr_defis d where me in (d.a, d.b) and (d.status = 'pending' and d.created_at > now() - interval '7 days'
       or d.status = 'active' and d.starts + d.days > current_date)) >= 10 then raise exception 'trop de défis en cours'; end if;
   perform fr_priv.compter('defi', 20);
@@ -225,7 +245,9 @@ create function public.fr_feed(p_before timestamptz default null, p_limit intege
 returns table (id uuid, owner uuid, pseudo text, name text, kind text, section text, ref text, title text, summary text, payload jsonb, photo text,
   created_at timestamptz, updated_at timestamptz, reactions jsonb, my_reaction text, comments integer, photos text[])
 language sql stable security invoker set search_path = '' as $$
-  select s.id, s.owner, p.pseudo, p.name, s.kind, s.section, s.ref, s.title, s.summary, s.payload, s.photo, s.created_at, s.updated_at,
+  select s.id, s.owner, p.pseudo, p.name, s.kind, s.section, s.ref, s.title, s.summary,
+    case when p_owner is null and s.owner <> auth.uid() and octet_length(s.payload::text) > 15000 then '{"_cut": true}'::jsonb else s.payload end, -- fil : sans les très gros contenus (lus à l'ouverture)
+    s.photo, s.created_at, s.updated_at,
     coalesce((select jsonb_object_agg(x.emoji, x.n) from (select r.emoji, count(*) n from public.fr_reactions r where r.share_id = s.id group by r.emoji) x), '{}'::jsonb),
     (select r.emoji from public.fr_reactions r where r.share_id = s.id and r.user_id = auth.uid()),
     (select count(*)::int from public.fr_comments c where c.share_id = s.id),
@@ -253,6 +275,7 @@ declare me uuid := auth.uid(); d public.fr_defis;
 begin
   select * into d from public.fr_defis where id = p_id and b = me and status = 'pending' and created_at > now() - interval '7 days';
   if d.id is null or not fr_priv.friends(d.a, d.b) then raise exception 'introuvable'; end if;
+  if p_ok and coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = me), '') <> 'true' then raise exception 'active d''abord le classement et les défis'; end if;
   if p_ok then update public.fr_defis set status = 'active', starts = case when p_day between current_date - 1 and current_date + 1 then p_day else current_date end where id = p_id; perform fr_priv.notify(d.a, 'defi_ok', me, null, null, null);
   else update public.fr_defis set status = 'declined' where id = p_id; end if;
 end $$;
@@ -262,10 +285,24 @@ create or replace function public.fr_defi_answer(p_id uuid, p_ok boolean, p_day 
 create or replace function fr_priv.fr_defi_stop(p_id uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  update public.fr_defis set status = 'cancelled' where id = p_id and auth.uid() in (a, b) and status in ('pending', 'active');
+  update public.fr_defis set status = 'cancelled' where id = p_id and auth.uid() in (a, b)
+    and (status in ('pending', 'active') or (status = 'declined' and a = auth.uid())); -- refusé : celui qui l'a lancé le voit « en attente » et peut l'annuler (le refus ne se devine pas)
   if not found then raise exception 'introuvable'; end if;
 end $$;
 create or replace function public.fr_defi_stop(p_id uuid) returns void language sql security invoker set search_path = '' as $$ select fr_priv.fr_defi_stop(p_id); $$;
+-- plus amis (retrait, blocage, départ) : leurs défis s'arrêtent tout de suite (ils ne comptent plus et ne reviennent pas)
+create or replace function fr_priv.defis_fin() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.status = 'accepted' then
+    update public.fr_defis set status = 'cancelled' where status in ('pending', 'active', 'declined')
+      and ((a = old.requester and b = old.target) or (a = old.target and b = old.requester));
+  end if;
+  return null;
+end $$;
+revoke all on function fr_priv.defis_fin() from public, anon, authenticated;
+drop trigger if exists fr_links_defis on public.fr_links;
+create trigger fr_links_defis after delete on public.fr_links for each row execute function fr_priv.defis_fin();
 
 -- mes défis : en attente (7 jours), en cours, finis depuis 3 jours au plus ; avec l'avancée de chacun
 -- un défi refusé reste « en attente » pour celui qui l'a lancé, puis disparaît (le refus n'est jamais annoncé)
@@ -282,10 +319,10 @@ begin
              when d.status = 'active' and d.starts + d.days <= current_date then 'done' else d.status end st
       from public.fr_defis d where u in (d.a, d.b))
     select l.id, l.o, p.pseudo, p.name, l.kind, l.target::integer, l.days::integer, l.starts, l.st, l.a = u,
-      case when l.starts is null then 0 when l.kind = 'seances'
+      case when l.starts is null or not fr_priv.board_on(u) or not fr_priv.board_on(l.o) then 0 when l.kind = 'seances'
         then coalesce((select sum(x.seances) from public.fr_days x where x.user_id = u and x.day >= l.starts and x.day < l.starts + l.days), 0)
         else coalesce((select count(*) from public.fr_days x where x.user_id = u and x.noted and x.day >= l.starts and x.day < l.starts + l.days), 0) end::integer,
-      case when l.starts is null then 0 when l.kind = 'seances'
+      case when l.starts is null or not fr_priv.board_on(u) or not fr_priv.board_on(l.o) then 0 when l.kind = 'seances'
         then coalesce((select sum(x.seances) from public.fr_days x where x.user_id = l.o and x.day >= l.starts and x.day < l.starts + l.days), 0)
         else coalesce((select count(*) from public.fr_days x where x.user_id = l.o and x.noted and x.day >= l.starts and x.day < l.starts + l.days), 0) end::integer
     from l join public.fr_profiles p on p.user_id = l.o

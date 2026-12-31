@@ -64,6 +64,8 @@ Fichiers partagés (`ui.js`, `core.js`, `actions.js`, `data.js`, `build.py`, `st
 Compiler, lancer son test + `dev/testscenarios.py`, captures 390×844 avant/après, pousser sa branche, mettre à jour sa ligne dans `docs/ETAT.md`, rapport à Vuthy : fait / retiré ou replié (**vérifié dans `.private/projet/mes-idees.md` et accepté par Vuthy**) / d'où vient l'idée / tests / questions. Dire « prêt à fusionner ».
 
 ## Publier (Coordination seulement) — voir la skill `publier`
+**Essai d'Amis (31/12, accord du propriétaire du projet)** : tant que l'essai dure, publier avec `AMIS_ESSAI=1 python3 build.py --pwa`. Une publication sans `AMIS_ESSAI=1` referme Amis pour tous les comptes de la liste. `build.py` dit le mode à la fin (« Amis : normal / essai / ouvert / test ») et l'écrit dans `version.json` (`amis`) : ne jamais publier `test`.
+
 Travail fini, testé et vérifié par un autre agent : fusionner dans `main`, tous les tests, `build.py --pwa`, copier `dev/dist/*` à la racine, vérifier le site en ligne, ajouter une entrée dans `docs/journal.md`, mettre à jour `docs/ETAT.md`, puis montrer à Vuthy ce qui est en ligne.
 
 ## Délégation à Gemini

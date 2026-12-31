@@ -37,6 +37,8 @@ async def main():
   try:
     # ---------- les autres comptes (inventés) ----------
     sql("insert into auth.users (id) values " + ",".join(f"('{u}')" for u in U.values()))
+    sql("insert into fr_priv.ages (user_id) select id from auth.users on conflict do nothing")  # comptes d'essai : tous ont l'âge pour Amis (testé dans testcommunaute.py)
+    sql("insert into fr_priv.acces (user_id) select id from auth.users on conflict do nothing")  # et tous dans la liste d'accès de l'essai (testée dans testamis_sql.mjs et testessai.py)
     for n, ps, nm, ct in [("lucas", "lucas", "Lucas", "Lyon"), ("ines", "ines.fit", "Inès", "Lyon"), ("karim", "karim92", "Karim", None), ("zoe", "zoe_run", "Zoé", "Lille")]:
       rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": ct})
     rpc("lucas", "fr_request", {"p_user": U["ines"]}); rpc("ines", "fr_answer", {"p_from": U["lucas"], "p_ok": True})
@@ -76,9 +78,9 @@ async def main():
       # depuis le lot 3 (30/12), Amis s'active depuis Profil › Communauté (communaute.js), plus depuis une carte de Moi
       await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
       card = await pg.locator(".cmhello").inner_text()
-      check("Profil › Communauté : Amis désactivé par défaut", "Invite ton premier ami" in card and await pg.evaluate("frOn()") is False, card.replace("\n", " "))
+      check("Profil › Communauté : Amis désactivé par défaut", "Ajoute ton premier ami" in card and await pg.evaluate("frOn()") is False, card.replace("\n", " "))
       await shot("01-profil-amis-desactive.png")
-      await click("[data-act=cmStart]"); await pg.wait_for_selector("#frPs", timeout=8000)
+      await click("[data-act=cmStartGo][data-v=code]"); await pg.wait_for_selector("#frPs", timeout=8000)
       check("Activer → écran « Crée ton profil Amis »", "Crée ton profil Amis" in await pg.inner_text("#app"))
       await pg.fill("#frName", "Alex"); await pg.fill("#frPs", "lucas"); await pg.wait_for_timeout(900)
       check("pseudo déjà pris signalé pendant la frappe", "Déjà pris" in await pg.inner_text("#frPsChk"))
@@ -105,11 +107,13 @@ async def main():
       check("accepter → amis sur le serveur", sql(f"select status from public.fr_links where requester = '{U['ines']}' and target = '{ME}'") == [{"status": "accepted"}])
       await go("add"); await pg.fill("#frQ", "luc"); await pg.wait_for_function("S.frRes && S.frRes.length > 0", timeout=6000); await pg.wait_for_timeout(200)
       txt = await pg.inner_text("#frRes")
-      check("recherche « luc » → Lucas, @lucas · Lyon · 1 ami en commun", "Lucas" in txt and "@lucas" in txt and "1 ami en commun" in txt, txt.replace("\n", " "))
+      check("recherche « luc » → @lucas · 1 ami en commun, sans son prénom (O6 : on cherche par l'identifiant seulement)", "Lucas" not in txt and "@lucas" in txt and "1 ami en commun" in txt, txt.replace("\n", " "))
+      check("l'écran de recherche ne parle plus de prénom", "prénom" not in (await pg.get_attribute("#frQ", "placeholder") or ""))
       await pg.wait_for_function("Array.isArray(S.frSug)", timeout=6000); await pg.evaluate("render()")
       sug = await ev("S.frSug.map(x => x.pseudo + ':' + x.mutual)")
       check("suggestions = amis d'amis avec « amis en commun »", "karim92:1" in sug and "lucas:1" in sug and not any(s.startswith("zoe") for s in sug), sug)
-      check("contacts : « bientôt sur iPhone » quand le téléphone ne les donne pas", "bientôt sur iPhone" in await pg.inner_text("#app"))
+      t = await pg.inner_text("#app")
+      check("contacts : partie fermée pour l'instant (ni bouton ni promesse « chiffrés »)", "tes contacts" not in t and "chiffr" not in t)
       await shot("05-ajouter-amis.png", full=True)
       await click("#frRes [data-act=frRequest]"); await flush()
       check("Ajouter → demande envoyée (serveur)", sql(f"select status from public.fr_links where requester = '{ME}' and target = '{U['lucas']}'") == [{"status": "pending"}])
@@ -211,6 +215,17 @@ async def main():
       ph = sql(f"select photo from public.fr_shares where id = '{wid}'")[0]["photo"]
       check("Lucas (ami) voit la séance et sa photo", any(s["id"] == wid for s in rpc("lucas", "fr_feed")[1]) and http("GET", f"/storage/v1/object/authenticated/fr-photos/{ph}", None, "lucas", ctype="image/jpeg")[0] == 200)
       check("Zoé (pas amie) ne voit ni la séance ni la photo", not any(s["id"] == wid for s in rpc("zoe", "fr_feed")[1]) and http("GET", f"/storage/v1/object/authenticated/fr-photos/{ph}", None, "zoe", ctype="image/jpeg")[0] != 200)
+      # O4 : un record suit la visibilité de sa séance (« Moi seul » → le record aussi)
+      def lrec(): return any(s.get("kind") == "record" and s.get("owner") == ME for s in rpc("lucas", "fr_feed")[1])
+      async def attendre(v):
+        for _ in range(30):
+          if lrec() == v: return
+          await pg.evaluate("frSoon(0)"); await pg.wait_for_timeout(500)
+      await pg.evaluate(f"frPostVis('{wid}', 'me')"); await attendre(False)
+      check("séance passée en « Moi seul » : ses records aussi, et Lucas ne les voit plus", await pg.evaluate("frPosts().filter(p => p.kind === 'record' && p.auto).every(p => p.vis === 'me')") and not lrec())
+      check("nouveau record d'une séance « Moi seul » : créé en « Moi seul »", await pg.evaluate(f"frRecVis(frPost('{wid}').ref)") == "me")
+      await pg.evaluate(f"frPostVis('{wid}', 'friends')"); await attendre(True)
+      check("… remise « Amis » : ses records reviennent chez Lucas", lrec() and await pg.evaluate("frPosts().filter(p => p.kind === 'record' && p.auto).every(p => p.vis === 'friends')"))
       pay = json.dumps(sql(f"select payload from public.fr_shares where id = '{wid}'"))
       check("jamais partagé : poids du corps, calories, notes", not any(k in pay for k in ['"bw"', "kcal", "notes", "weight"]))
       await go(""); txt = await pg.inner_text("#app")
@@ -344,6 +359,31 @@ async def main():
       await go(""); check("… elle est marquée « ⚠️ Pas envoyée » dans Mon profil", "Pas envoyée" in await pg.inner_text("#app"))
       await pg.evaluate(f"frPostDel('{bad}')"); await flush()
 
+      SEC[0] = "Fil léger"
+      # O9 : rien de nouveau → pas de rechargement complet ; très grosse diète : sans son contenu dans le fil, lue à la copie
+      await flush(); n0 = await pg.evaluate("FR.at")
+      await pg.wait_for_timeout(50); await flush()
+      check("rien de nouveau (même empreinte) : le fil n'est pas rechargé", await pg.evaluate("FR.at") == n0)
+      LD = "d9000000-0000-4000-8000-000000000009"
+      big = {"days": [{"day": f"Jour {d + 1}", "meals": [{"meal": "Déjeuner", "name": f"Plat {d}-{m}", "steps": "x" * 2500, "kcal": 600, "p": 40, "c": 60, "f": 20,
+             "ingredients": [{"name": "Riz", "g": 100}]} for m in range(4)]} for d in range(3)]}
+      rpc("lucas", "fr_publish", {"p": {"id": LD, "section": "food", "kind": "diet", "ref": "d1", "title": "Diète de Lucas", "summary": "3 jours", "payload": big, "vis": "friends"}})
+      await flush()
+      check("un ami publie : l'empreinte change, le fil est rechargé", await pg.evaluate("FR.at") != n0 and await pg.evaluate(f"!!FR.feed.find(s => s.id === '{LD}')"))
+      check("très grosse diète : dans le fil sans son contenu", await pg.evaluate(f"FR.feed.find(s => s.id === '{LD}').cut === true"))
+      await pg.evaluate(f"ACT.frCopy({{ dataset: {{ v: '{LD}' }} }})"); await pg.wait_for_timeout(1500)
+      if await pg.evaluate(f"S.frConfirm === 'copy{LD}'"): await pg.evaluate(f"ACT.frCopy({{ dataset: {{ v: '{LD}' }} }})"); await pg.wait_for_timeout(800)
+      check("… Copier : le contenu complet est lu, la diète est copiée", await pg.evaluate(f"!(frFind('{LD}') || {{}}).cut") and "Plat 0-0" in json.dumps(await pg.evaluate("Store.get('mealplan', null)"), ensure_ascii=False))
+
+      mp = await pg.evaluate("Store.get('mealplan', null)")
+      check("M9 et M13 : diète copiée telle quelle (mêmes calories), sans le texte d'image de l'ami", mp["days"][0]["meals"][0]["kcal"] == 600 and not any("photo_en" in m for d in mp["days"] for m in d["meals"]))
+      check("M11 : notifications de défi avec un texte, et un réglage pour les couper", await pg.evaluate("!!(FR_NTXT.defi && FR_NTXT.defi_ok)") and await pg.evaluate("(()=>{ S.frV = 'set'; render(); return !!document.querySelector('[data-k=n_defi]'); })()"))
+      plein = await pg.evaluate("""(()=>{ const old = Store.get('program', {}); Store.set('program', Object.assign({}, old, { pad: 'x'.repeat(820000) }));
+        const s = FR.feed.find(x => x.kind === 'workout') || { kind: 'workout', payload: { name: 'S', ex: [] }, owner: '' }; const r = frApply(Object.assign({}, s, { cut: false }));
+        Store.set('program', old); return r; })()""")
+      check("M15 : document des séances presque plein : la copie est refusée avec une explication", "Plus de place" in plein, plein)
+      await pg.evaluate("S.frV = ''; render()")
+
       SEC[0] = "Désactiver"
       # désactivé sans internet, puis réactivé tout de suite : au retour d'internet tout est quand même retiré du serveur
       await ctx.route(re.compile(rf"127\.0\.0\.1:{FAKE}"), cut)
@@ -357,7 +397,24 @@ async def main():
       check("Désactiver Amis → profil et publications retirés du serveur", sql(f"select count(*)::int n from public.fr_profiles where user_id = '{ME}'") == [{"n": 0}] and sql(f"select count(*)::int n from public.fr_shares where owner = '{ME}'") == [{"n": 0}])
       check("… mes publications restent dans l'app, en « Moi seul »", await pg.evaluate("frPosts().length > 0 && frPosts().every(p => p.vis === 'me')"))
       await pg.evaluate("ACT.tab({dataset:{v:'amis'}})"); await pg.wait_for_timeout(300)
-      check("Profil › Communauté : de nouveau « Invite ton premier ami » (désactivé)", await pg.evaluate("frOn()") is False and "Invite ton premier ami" in await pg.locator(".cmhello").inner_text())
+      check("Profil › Communauté : de nouveau « Ajoute ton premier ami » (désactivé)", await pg.evaluate("frOn()") is False and "Ajoute ton premier ami" in await pg.locator(".cmhello").inner_text())
+
+      # M12 : une photo qui n'a pas pu être retirée du serveur n'est pas oubliée : elle est retentée plus tard
+      PH = f"{ME}/abcdef01-0000-4000-8000-000000000012.jpg"
+      sql(f"insert into storage.objects (bucket_id, name, owner) values ('fr-photos', '{PH}', '{ME}')")
+      async def ko(route): await route.fulfill(status=500, body="{}")
+      await ctx.route(re.compile(r"/storage/v1/object/fr-photos/"), ko)
+      left = await pg.evaluate(f"frPhDelAll(['{PH}'])")
+      await pg.evaluate(f"frSetSave({{ frPhLeft: {json.dumps(left)} }})")
+      check("M12 : photo pas retirée (erreur du serveur) : gardée pour plus tard", left == [PH])
+      await ctx.unroute(re.compile(r"/storage/v1/object/fr-photos/")); await pg.evaluate("frPhRetry()"); await pg.wait_for_timeout(500)
+      check("… retentée ensuite : retirée du serveur, plus rien en attente", sql(f"select count(*)::int n from storage.objects where name = '{PH}'") == [{"n": 0}] and await pg.evaluate("(frSet().frPhLeft || []).length") == 0)
+
+      # « effacer cet appareil » : les trois photos de chaque publication partent (pas seulement la première)
+      gone = await pg.evaluate("""(async()=>{ const id = frRandUuid(); frPostPut({ id, kind: 'workout', section: 'sport', ref: 'w-ph3', title: 'Trois photos', summary: '', payload: {}, vis: 'me', created: Date.now() }, true);
+        for (const n of ['', '-2', '-3']) await frPhSet(id + n, 'data:image/jpeg;base64,/9j/'); await frForget(true);
+        const r = []; for (const n of ['', '-2', '-3']) r.push(await frPhGet(id + n)); return r.every(x => !x); })()""")
+      check("effacer cet appareil : les 3 photos d'une publication sont effacées", gone)
 
       SEC[0] = "Sécurité"
       check("aucune requête vers le vrai Supabase", not BLOCKED, BLOCKED[:3])

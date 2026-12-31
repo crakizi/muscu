@@ -93,9 +93,10 @@ end $$;
 
 -- notifications de groupe (kind + group_id) ; coupées par le réglage « n_group » ou par groupe (mute_until)
 alter table public.fr_notifs add column if not exists group_id uuid references public.fr_groups on delete cascade;
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
 alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
-  'g_inv', 'g_meet', 'g_defi', 'g_say'));
+  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
 
 create or replace function fr_priv.gin(g uuid, u uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -195,9 +196,9 @@ begin
   if me is null then raise exception 'connexion requise'; end if;
   perform fr_priv.compter('code', 30);
   select * into g from public.fr_groups where code = c and code_until > now();
-  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and fr_priv.blocked(m.user_id, me)) then return null; end if;
+  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and exists (select 1 from public.fr_blocks k where (k.blocker = m.user_id and k.blocked = me) or (k.blocker = me and k.blocked = m.user_id))) then return null; end if;
   return json_build_object('id', g.id, 'name', g.name, 'color', g.color,
-    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by),
+    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by and not fr_priv.blocked(me, p.user_id)),
     'n', (select count(*) from public.fr_gmembers m where m.group_id = g.id and m.role in ('admin', 'member')),
     'in', fr_priv.gin(g.id, me));
 end $$;
@@ -210,7 +211,7 @@ begin
   if me is null or not exists (select 1 from public.fr_profiles where user_id = me) then raise exception 'crée d''abord ton profil Amis'; end if;
   perform fr_priv.compter('code', 30);
   select * into g from public.fr_groups where code = c and code_until > now();
-  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and fr_priv.blocked(m.user_id, me)) then raise exception 'code inconnu ou périmé'; end if;
+  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and exists (select 1 from public.fr_blocks k where (k.blocker = m.user_id and k.blocked = me) or (k.blocker = me and k.blocked = m.user_id))) then return null; end if; -- une erreur annulerait le compteur des 30 essais
   if fr_priv.gin(g.id, me) then return g.id; end if;
   if (select count(*) from public.fr_gmembers where group_id = g.id) >= 50 then raise exception 'groupe complet'; end if;
   if (select count(*) from public.fr_gmembers where user_id = me and role in ('admin', 'member')) >= 20 then raise exception 'trop de groupes'; end if;
@@ -223,7 +224,7 @@ end $$;
 create or replace function fr_priv.fr_groups_mine() returns json
 language sql stable security definer set search_path = '' as $$
   select coalesce(json_agg(json_build_object('id', g.id, 'name', g.name, 'color', g.color, 'role', m.role, 'mute_until', m.mute_until,
-    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = coalesce(m.invited_by, g.created_by)),
+    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = coalesce(m.invited_by, g.created_by) and not fr_priv.blocked(auth.uid(), p.user_id)),
     'n', (select count(*) from public.fr_gmembers x where x.group_id = g.id and x.role in ('admin', 'member')))
     order by (m.role = 'invited') desc, g.created_at desc), '[]'::json)
   from public.fr_gmembers m join public.fr_groups g on g.id = m.group_id where m.user_id = auth.uid();
@@ -240,21 +241,21 @@ begin
   select * into d from public.fr_gdefis where group_id = p_group and status = 'active' and starts + days > td - 3 order by created_at desc limit 1;
   return json_build_object(
     'id', p_group, 'role', case when adm then 'admin' else 'member' end,
-    'group', (select json_build_object('name', g.name, 'color', g.color, 'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by)) from public.fr_groups g where g.id = p_group),
+    'group', (select json_build_object('name', g.name, 'color', g.color, 'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by and not fr_priv.blocked(me, p.user_id))) from public.fr_groups g where g.id = p_group),
     'mute_until', (select m.mute_until from public.fr_gmembers m where m.group_id = p_group and m.user_id = me),
     'members', (select coalesce(json_agg(json_build_object('user_id', m.user_id, 'pseudo', p.pseudo, 'name', p.name, 'role', m.role, 'me', m.user_id = me,
-        'week', (select coalesce(sum(least(x.seances, 1)), 0) from public.fr_days x where x.user_id = m.user_id and x.day between mon and td))
+        'week', case when m.role <> 'invited' then (select coalesce(sum(least(x.seances, 1)), 0) from public.fr_days x where x.user_id = m.user_id and x.day between mon and td) end)
         order by (m.role = 'invited'), m.joined_at), '[]'::json)
       from public.fr_gmembers m join public.fr_profiles p on p.user_id = m.user_id
       where m.group_id = p_group and (m.role <> 'invited' or adm) and not fr_priv.blocked(me, m.user_id)),
-    'meet', case when mt.id is null then null else json_build_object('id', mt.id, 'day', fr_priv.gnext(mt.day, mt.weekly, td), 'at', to_char(mt.at, 'HH24:MI'), 'session', mt.session, 'place', mt.place, 'weekly', mt.weekly,
-      'answers', (select coalesce(json_agg(json_build_object('user_id', r.user_id, 'answer', r.answer)), '[]'::json) from public.fr_grsvp r where r.meet_id = mt.id and r.day = fr_priv.gnext(mt.day, mt.weekly, td) and fr_priv.gin(p_group, r.user_id))) end,
+    'meet', case when mt.id is null then null else json_build_object('id', mt.id, 'day', fr_priv.gnext(mt.day, mt.weekly, td), 'at', to_char(mt.at, 'HH24:MI'), 'session', case when not fr_priv.blocked(me, mt.created_by) then mt.session end, 'place', case when not fr_priv.blocked(me, mt.created_by) then mt.place end, 'weekly', mt.weekly,
+      'answers', (select coalesce(json_agg(json_build_object('user_id', r.user_id, 'answer', r.answer)), '[]'::json) from public.fr_grsvp r where r.meet_id = mt.id and r.day = fr_priv.gnext(mt.day, mt.weekly, td) and fr_priv.gin(p_group, r.user_id) and not fr_priv.blocked(me, r.user_id))) end,
     'defi', case when d.id is null then null else json_build_object('id', d.id, 'kind', d.kind, 'target', d.target, 'days', d.days, 'starts', d.starts,
       'people', (select coalesce(json_agg(json_build_object('user_id', i.user_id, 'ok', i.ok,
           'n', case when not i.ok then 0 when d.kind = 'repas5' then (select count(*) from public.fr_days x where x.user_id = i.user_id and x.noted and x.day >= d.starts and x.day < d.starts + d.days and x.day <= td)
             else (select coalesce(sum(least(x.seances, 1)), 0) from public.fr_days x where x.user_id = i.user_id and x.day >= d.starts and x.day < d.starts + d.days and x.day <= td) end)), '[]'::json)
-        from public.fr_gdefi_in i where i.defi_id = d.id and fr_priv.gin(p_group, i.user_id))) end,
-    'says', (select coalesce(json_agg(json_build_object('user_id', s.user_id, 'k', s.k, 'at', s.created_at) order by s.created_at desc), '[]'::json)
+        from public.fr_gdefi_in i where i.defi_id = d.id and fr_priv.gin(p_group, i.user_id) and not fr_priv.blocked(me, i.user_id))) end,
+    'says', (select coalesce(json_agg(json_build_object('user_id', case when fr_priv.gin(p_group, s.user_id) then s.user_id end, 'k', s.k, 'at', s.created_at) order by s.created_at desc), '[]'::json) -- ancien membre : sans son identifiant
       from (select * from public.fr_gsays s where s.group_id = p_group and not fr_priv.blocked(me, s.user_id) order by s.created_at desc limit 20) s));
 end $$;
 
@@ -275,13 +276,15 @@ begin
   delete from public.fr_gdefi_in i using public.fr_gdefis d where d.id = i.defi_id and d.group_id = p_group and i.user_id = me;
 end $$;
 
--- responsable : retirer (pas prévenu), nommer responsable, annuler une invitation
+-- responsable : retirer (pas prévenu), nommer responsable, annuler une invitation ; le créateur du groupe ne peut pas être retiré (il peut partir seul)
 create or replace function fr_priv.fr_group_kick(p_group uuid, p_user uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not fr_priv.gadmin(p_group, auth.uid()) or p_user = auth.uid() then raise exception 'introuvable'; end if;
+  if exists (select 1 from public.fr_groups g where g.id = p_group and g.created_by = p_user) then raise exception 'le créateur ne peut pas être retiré'; end if;
   delete from public.fr_gmembers where group_id = p_group and user_id = p_user;
   delete from public.fr_gdefi_in i using public.fr_gdefis d where d.id = i.defi_id and d.group_id = p_group and i.user_id = p_user;
+  update public.fr_groups set code_until = now() where id = p_group; -- l'ancien code ne fait plus rentrer personne
 end $$;
 create or replace function fr_priv.fr_group_admin(p_group uuid, p_user uuid) returns void
 language plpgsql security definer set search_path = '' as $$

@@ -1,4 +1,4 @@
-import sys, base64, os, shutil, json, hashlib
+import sys, base64, os, shutil, json, hashlib, re
 
 # Visionneuse 3D de l'app iPhone (fiche exercice) : une page autonome, hors ligne, avec les MÊMES fichiers 3D que l'app web.
 #   python3 build.py --viewer  →  dist-viewer/viewer.html + dist-viewer/body2.bin (copiés ensuite dans mobile/assets/viewer/)
@@ -31,8 +31,24 @@ plat=['comptes.js','moncompte.js','platform_pwa.js','spotify.js'] if target=='pw
 # Amis (lot 2 et communauté, lot 3) : PAS dans l'app publiée tant que Vuthy n'a pas dit oui. Seuls les tests le mettent :
 # AMIS_TEST=1 python3 build.py --pwa (ou --local). Sans cette variable, la page publiée n'a aucun écran ni aucun appel d'Amis (il reste des styles et des noms qui ne servent pas).
 AMIS=os.environ.get('AMIS_TEST')=='1'
-AMIS1=['friendsclean.js','friends.js','friendsview.js'] if AMIS else []
-AMIS2=['communaute.js','mangepareil.js'] if AMIS else ['communautebientot.js']  # sans Amis : l'onglet Communauté dit « Bientôt » (31/12)
+# la page de test d'Amis ne doit jamais pouvoir partir en ligne : avec --pwa, seulement si les tests le demandent (AMIS_TEST_PWA=1)
+if AMIS and target=='pwa' and os.environ.get('AMIS_TEST_PWA')!='1':
+  sys.exit("AMIS_TEST ne se compile pas pour la mise en ligne (--pwa). Pour les tests seulement : AMIS_TEST_PWA=1 en plus. Pour l'essai d'Amis : AMIS_ESSAI=1.")
+# Ouvrir Amis à tous, plus tard et avec le oui du propriétaire du projet : AMIS_OPEN=1. Refusé tant que l'adresse des signalements est fictive.
+if os.environ.get('AMIS_OPEN')=='1':
+  _c=re.search(r'const FR_CONTACT = "([^"]*)"',open(src+'friendsclean.js',encoding='utf-8').read())
+  if not _c or not re.fullmatch(r'[^@\s]+@[^@\s]+\.[a-z]{2,}',_c.group(1)) or re.search(r'@(.*\.)?example\.(com|org|net)$|\.(test|invalid|localhost|example)$',_c.group(1)):
+    sys.exit("Amis ne peut pas s'ouvrir : l'adresse des signalements (FR_CONTACT, dev/src/friendsclean.js) est encore fictive.")
+  AMIS=True
+# Essai d'Amis avec une liste de comptes (oui du propriétaire du projet, 31/12) : AMIS_ESSAI=1. Le code d'Amis est dans la page, mais Amis ne
+# s'ouvre que si le serveur répond « ouvert » pour le compte connecté (liste fr_priv.acces) ; sinon, la page « Bientôt » (amisessai.js).
+# L'adresse fictive ne bloque pas cet essai ; elle bloque toujours AMIS_OPEN. Jamais avec AMIS_TEST ni AMIS_OPEN.
+ESSAI=os.environ.get('AMIS_ESSAI')=='1'
+if ESSAI and AMIS: sys.exit("AMIS_ESSAI ne va ni avec AMIS_TEST ni avec AMIS_OPEN.")
+# le mode, dit à la fin de chaque compilation et écrit dans version.json : une publication ordinaire (sans AMIS_ESSAI) referme l'essai d'Amis
+MODE='ouvert' if os.environ.get('AMIS_OPEN')=='1' else 'test' if AMIS else 'essai' if ESSAI else 'normal'
+AMIS1=['friendsclean.js','friends.js','friendsview.js'] if AMIS or ESSAI else []
+AMIS2=['communaute.js','mangepareil.js'] if AMIS else ['communaute.js','mangepareil.js','amisessai.js','communautebientot.js'] if ESSAI else ['communautebientot.js']  # sans Amis : l'onglet Communauté dit « Bientôt » (31/12)
 js='\n'.join(open(src+f).read() for f in ['phone.js','i18n.js','unites.js','data.js','exlib.js','exfiches.js','exnoms.js','exbesoins.js','extips.js','exsearch.js','measure.js','exhist.js','seanceedit.js','seanceend.js','progrules.js','seancerules.js','coachdata.js','core.js','iactx.js','dishimg.js',*plat,'scene3d.js','body3d.js','anim.js','scanner.js','ui.js','conservation.js','prixpays.js','fridge.js','frigo.js','nutrition.js','nutri2.js','recipes.js','cuisine2.js','moteur.js','semaine.js','fiche.js','extras.js','energy.js','activite.js','program.js','salle.js','photos.js','bilan.js','fatigue.js','actions.js','theme.js','accueil.js','progs.js','seancec.js','reglmuscu.js','progres.js','douleurs.js','conseil.js','remplacer.js','salleimg.js','sallevue.js','salleens.js','sallemat.js','montee.js','seancerows.js','seancetab.js','aliments.js','profilnut.js','huile.js','ecart.js','complements.js','donnees.js','recuperer.js','sons.js','unitesvue.js','recupvue.js','modifseance.js','cartes.js','cartetirage.js','cartedessin.js','cartedisque.js','cartecouverture.js','cartephoto.js','souvenirs.js','kettleimg.js','finvue.js','finseance.js','frigovue.js','frigogestes.js','monsport.js','langue.js','reglages.js',*AMIS1,'profilonglet.js','rangs.js','profilpage.js',*AMIS2,'pendant.js','echauf.js','legere.js','expert.js','monteevue.js','rangement.js'])
 # langues (17/12, refait le 27/12) : dictionnaires « texte français → texte traduit », dev/i18n/<langue>.json (textes de l'app)
 # et <langue>.contenu.json (exercices, fiches, aliments). Fichiers à part, chargés seulement par qui choisit la langue.
@@ -109,7 +125,7 @@ if target=='pwa':
   json.dump({"name":"Muscu & Nutrition","short_name":"Muscu","start_url":"./","scope":"./","display":"standalone","background_color":"#0b1a3f","theme_color":"#1d4ed8","lang":"fr",
     "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},open(d+'/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
   ver=BV
-  json.dump({'v':BV},open(d+'/version.json','w'))
+  json.dump({'v':BV,'amis':MODE},open(d+'/version.json','w')) # « amis » : normal, essai, ouvert ou test (la publication vérifie : jamais test)
   files=['./','index.html','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png','vendor/three.min.js','vendor/OrbitControls.js','vendor/chart.umd.min.js','vendor/zxing.min.js']
   open(d+'/sw.js','w').write(f'''const C = "muscu-{ver}";
 const FILES = {json.dumps(files)};
@@ -132,6 +148,6 @@ self.addEventListener("fetch", e => {{
 }});
 ''')
   open(d+'/.nojekyll','w').write('')
-  print('pwa built', ver)
+  print('pwa built', ver, '· Amis :', MODE)
 else:
-  open('index.local.html' if target=='local' else 'index.html','w').write(html); print(target,'built')
+  open('index.local.html' if target=='local' else 'index.html','w').write(html); print(target,'built','· Amis :',MODE)

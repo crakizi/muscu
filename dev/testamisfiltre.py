@@ -70,7 +70,10 @@ async def main():
 
       print("\n===== 1. les vraies publications ne perdent rien ====="); await sync([post(i, k, v) for i, (k, v) in enumerate(VRAI.items())])
       got = {x["kind"]: x["payload"] for x in await J("FR.feed")}
-      for k, v in VRAI.items(): check(f"{k} : reçu tel quel", got.get(k) == v, {"reçu": got.get(k), "envoyé": v})
+      ATT = json.loads(json.dumps(VRAI))  # attendu : tel quel, sauf le texte d'image d'une diète (jamais gardé : relecture sécurité, M13)
+      for d in ATT["diet"]["days"]:
+        for m in d["meals"]: m.pop("photo_en", None)
+      for k, v in ATT.items(): check(f"{k} : reçu tel quel" + (" (sans le texte d'image)" if k == "diet" else ""), got.get(k) == v, {"reçu": got.get(k), "envoyé": v})
       await pg.evaluate("S.tab = 'amis'; S.cmFeed = true; render()"); check("les 6 publications s'affichent", await J("document.querySelectorAll('#app .fr-post').length") >= 5, await J("document.querySelectorAll('#app .fr-post').length"))
       for k in ("program", "recipe", "diet", "workout"): await pg.evaluate("k => frApply(FR.feed.find(x => x.kind === k))", k)
       t = await J("Object.values(Store.get('program').progs || {}).find(p => /Son programme/.test(p.name))"); check("programme copié : séances, séries, superset, plan gardés", t and t["sessions"]["A"]["sets"] == {"bench_press": 4} and t["sessions"]["A"]["ss"]["c_ami"] == "A" and len(t["sessions"]["A"]["plan"]["bench_press"]) == 2, t)

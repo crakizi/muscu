@@ -782,6 +782,7 @@ end $$;
 create or replace function public.fr_nudge(p_to uuid) returns void language sql security invoker set search_path = '' as $$ select fr_priv.fr_nudge(p_to); $$;
 
 -- Mes notifications (avec le nom de la personne et le titre de la publication).
+drop function if exists public.fr_inbox(integer); drop function if exists fr_priv.fr_inbox(integer); -- recréées plus bas avec le groupe (sécurité, 31/12) : ce fichier reste relançable
 create or replace function fr_priv.fr_inbox(p_limit integer default 50)
 returns table (id uuid, kind text, actor uuid, pseudo text, name text, share_id uuid, title text, comment_id uuid, emoji text, read boolean, created_at timestamptz)
 language sql stable security definer set search_path = '' as $$
@@ -1048,13 +1049,18 @@ grant select, delete on public.fr_days to authenticated; -- l'écriture passe pa
 -- mes 15 derniers jours au plus : [{"day": "2026-12-30", "seances": 1, "noted": true}, …] ; jamais plus de 2 jours d'avance
 create or replace function fr_priv.fr_day_set(p_days jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); x jsonb; d date; n integer;
+declare me uuid := auth.uid(); x jsonb; d date; n integer; mn integer;
 begin
   if me is null then raise exception 'connexion requise'; end if;
+  -- rien ne part sans le choix « Participer au classement et aux défis » (éteint au départ), ou sans être dans un groupe
+  if coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = me), '') <> 'true'
+    and not exists (select 1 from public.fr_gmembers m where m.user_id = me and m.role in ('admin', 'member')) then raise exception 'classement coupé'; end if;
   if jsonb_typeof(p_days) <> 'array' or jsonb_array_length(p_days) > 15 then raise exception 'trop de jours'; end if;
   perform fr_priv.compter('jours', 300);
   for x in select * from jsonb_array_elements(p_days) loop
     d := (x ->> 'day')::date; n := coalesce((x ->> 'seances')::integer, 0);
+    -- une séance compte à partir de 10 minutes : l'app envoie aussi le total des minutes, et 6 séances par jour au plus
+    mn := least(greatest(coalesce((x ->> 'min')::integer, 0), 0), 1440); n := least(n, mn / 10, 6);
     if d < current_date - 15 or d > current_date + 1 then continue; end if;
     insert into public.fr_days (user_id, day, seances, noted) values (me, d, least(greatest(n, 0), 10), coalesce((x ->> 'noted')::boolean, false))
       on conflict (user_id, day) do update set seances = excluded.seances, noted = excluded.noted, updated_at = now();
@@ -1062,7 +1068,15 @@ begin
 end $$;
 create or replace function public.fr_day_set(p_days jsonb) returns void language sql security invoker set search_path = '' as $$ select fr_priv.fr_day_set(p_days); $$;
 
+-- « Participer au classement et aux défis » allumé
+create or replace function fr_priv.board_on(o uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = o), '') = 'true';
+$$;
+revoke all on function fr_priv.board_on(uuid) from public, anon, authenticated;
+
 -- le classement de la semaine (lundi donné par l'appli, cette semaine ou la précédente) : moi et mes amis, totaux seulement
+-- (seulement pour qui participe lui-même : on ne voit pas les autres sans se montrer)
 create or replace function fr_priv.fr_board(p_monday date)
 returns table (user_id uuid, pseudo text, name text, seances integer, jours integer, me boolean)
 language plpgsql stable security definer set search_path = '' as $$
@@ -1070,12 +1084,13 @@ declare u uuid := auth.uid();
 begin
   if u is null then raise exception 'connexion requise'; end if;
   if extract(isodow from p_monday) <> 1 or p_monday < current_date - 14 or p_monday > current_date + 1 then raise exception 'semaine refusée'; end if;
+  if not fr_priv.board_on(u) then return; end if;
   return query
     select p.user_id, p.pseudo, p.name,
       coalesce((select sum(d.seances) from public.fr_days d where d.user_id = p.user_id and d.day between p_monday and p_monday + 6), 0)::integer,
       coalesce((select count(*) from public.fr_days d where d.user_id = p.user_id and d.noted and d.day between p_monday and p_monday + 6), 0)::integer,
       p.user_id = u
-    from public.fr_profiles p where p.user_id = u or fr_priv.friends(u, p.user_id);
+    from public.fr_profiles p where (p.user_id = u or fr_priv.friends(u, p.user_id)) and p.prefs ->> 'board' = 'true';
 end $$;
 create or replace function public.fr_board(p_monday date)
 returns table (user_id uuid, pseudo text, name text, seances integer, jours integer, me boolean) language sql stable security invoker set search_path = '' as $$ select * from fr_priv.fr_board(p_monday); $$;
@@ -1088,10 +1103,13 @@ declare u uuid := auth.uid();
 begin
   if u is null or not fr_priv.friends(u, p_user) then raise exception 'introuvable'; end if;
   if p_from < current_date - 31 or p_from > current_date then raise exception 'période refusée'; end if;
+  -- seulement depuis le 1er du mois ou un lundi : jamais de détail jour par jour
+  if extract(day from p_from) <> 1 and extract(isodow from p_from) <> 1 then raise exception 'période refusée'; end if;
+  if not fr_priv.board_on(u) then return; end if;
   return query select x.id,
       coalesce((select sum(d.seances) from public.fr_days d where d.user_id = x.id and d.day between p_from and current_date + 1), 0)::integer,
       coalesce((select count(*) from public.fr_days d where d.user_id = x.id and d.noted and d.day between p_from and current_date + 1), 0)::integer
-    from (values (u), (p_user)) x(id);
+    from (values (u), (p_user)) x(id) where exists (select 1 from public.fr_profiles p where p.user_id = x.id and p.prefs ->> 'board' = 'true');
 end $$;
 create or replace function public.fr_compare(p_user uuid, p_from date)
 returns table (user_id uuid, seances integer, jours integer) language sql stable security invoker set search_path = '' as $$ select * from fr_priv.fr_compare(p_user, p_from); $$;
@@ -1124,8 +1142,10 @@ create policy "fr defis effacer" on public.fr_defis for delete to authenticated 
 -- aucun droit direct : tout passe par les fonctions ci-dessous
 
 -- notifications « défi » et « défi accepté »
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
-alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok'));
+alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
+  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
 create or replace function fr_priv.notify(rcpt uuid, k text, who uuid, sid uuid, cid uuid, e text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare pk text := case k when 'request' then 'n_req' when 'accept' then 'n_req' when 'reaction' then 'n_react' when 'nudge' then 'n_nudge'
@@ -1144,6 +1164,7 @@ begin
   if me is null or not fr_priv.friends(me, p_to) then raise exception 'introuvable'; end if;
   if p_kind not in ('seances', 'jours') or p_target not between 2 and 40 or coalesce(p_days, 7) not between 3 and 31 then raise exception 'défi refusé'; end if;
   if p_kind = 'jours' and p_target > coalesce(p_days, 7) * 2 then raise exception 'défi refusé'; end if;
+  if coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = me), '') <> 'true' then raise exception 'active d''abord le classement et les défis'; end if;
   if (select count(*) from public.fr_defis d where me in (d.a, d.b) and (d.status = 'pending' and d.created_at > now() - interval '7 days'
       or d.status = 'active' and d.starts + d.days > current_date)) >= 10 then raise exception 'trop de défis en cours'; end if;
   perform fr_priv.compter('defi', 20);
@@ -1202,7 +1223,9 @@ create function public.fr_feed(p_before timestamptz default null, p_limit intege
 returns table (id uuid, owner uuid, pseudo text, name text, kind text, section text, ref text, title text, summary text, payload jsonb, photo text,
   created_at timestamptz, updated_at timestamptz, reactions jsonb, my_reaction text, comments integer, photos text[])
 language sql stable security invoker set search_path = '' as $$
-  select s.id, s.owner, p.pseudo, p.name, s.kind, s.section, s.ref, s.title, s.summary, s.payload, s.photo, s.created_at, s.updated_at,
+  select s.id, s.owner, p.pseudo, p.name, s.kind, s.section, s.ref, s.title, s.summary,
+    case when p_owner is null and s.owner <> auth.uid() and octet_length(s.payload::text) > 15000 then '{"_cut": true}'::jsonb else s.payload end, -- fil : sans les très gros contenus (lus à l'ouverture)
+    s.photo, s.created_at, s.updated_at,
     coalesce((select jsonb_object_agg(x.emoji, x.n) from (select r.emoji, count(*) n from public.fr_reactions r where r.share_id = s.id group by r.emoji) x), '{}'::jsonb),
     (select r.emoji from public.fr_reactions r where r.share_id = s.id and r.user_id = auth.uid()),
     (select count(*)::int from public.fr_comments c where c.share_id = s.id),
@@ -1230,6 +1253,7 @@ declare me uuid := auth.uid(); d public.fr_defis;
 begin
   select * into d from public.fr_defis where id = p_id and b = me and status = 'pending' and created_at > now() - interval '7 days';
   if d.id is null or not fr_priv.friends(d.a, d.b) then raise exception 'introuvable'; end if;
+  if p_ok and coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = me), '') <> 'true' then raise exception 'active d''abord le classement et les défis'; end if;
   if p_ok then update public.fr_defis set status = 'active', starts = case when p_day between current_date - 1 and current_date + 1 then p_day else current_date end where id = p_id; perform fr_priv.notify(d.a, 'defi_ok', me, null, null, null);
   else update public.fr_defis set status = 'declined' where id = p_id; end if;
 end $$;
@@ -1239,10 +1263,24 @@ create or replace function public.fr_defi_answer(p_id uuid, p_ok boolean, p_day 
 create or replace function fr_priv.fr_defi_stop(p_id uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  update public.fr_defis set status = 'cancelled' where id = p_id and auth.uid() in (a, b) and status in ('pending', 'active');
+  update public.fr_defis set status = 'cancelled' where id = p_id and auth.uid() in (a, b)
+    and (status in ('pending', 'active') or (status = 'declined' and a = auth.uid())); -- refusé : celui qui l'a lancé le voit « en attente » et peut l'annuler (le refus ne se devine pas)
   if not found then raise exception 'introuvable'; end if;
 end $$;
 create or replace function public.fr_defi_stop(p_id uuid) returns void language sql security invoker set search_path = '' as $$ select fr_priv.fr_defi_stop(p_id); $$;
+-- plus amis (retrait, blocage, départ) : leurs défis s'arrêtent tout de suite (ils ne comptent plus et ne reviennent pas)
+create or replace function fr_priv.defis_fin() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.status = 'accepted' then
+    update public.fr_defis set status = 'cancelled' where status in ('pending', 'active', 'declined')
+      and ((a = old.requester and b = old.target) or (a = old.target and b = old.requester));
+  end if;
+  return null;
+end $$;
+revoke all on function fr_priv.defis_fin() from public, anon, authenticated;
+drop trigger if exists fr_links_defis on public.fr_links;
+create trigger fr_links_defis after delete on public.fr_links for each row execute function fr_priv.defis_fin();
 
 -- mes défis : en attente (7 jours), en cours, finis depuis 3 jours au plus ; avec l'avancée de chacun
 -- un défi refusé reste « en attente » pour celui qui l'a lancé, puis disparaît (le refus n'est jamais annoncé)
@@ -1259,10 +1297,10 @@ begin
              when d.status = 'active' and d.starts + d.days <= current_date then 'done' else d.status end st
       from public.fr_defis d where u in (d.a, d.b))
     select l.id, l.o, p.pseudo, p.name, l.kind, l.target::integer, l.days::integer, l.starts, l.st, l.a = u,
-      case when l.starts is null then 0 when l.kind = 'seances'
+      case when l.starts is null or not fr_priv.board_on(u) or not fr_priv.board_on(l.o) then 0 when l.kind = 'seances'
         then coalesce((select sum(x.seances) from public.fr_days x where x.user_id = u and x.day >= l.starts and x.day < l.starts + l.days), 0)
         else coalesce((select count(*) from public.fr_days x where x.user_id = u and x.noted and x.day >= l.starts and x.day < l.starts + l.days), 0) end::integer,
-      case when l.starts is null then 0 when l.kind = 'seances'
+      case when l.starts is null or not fr_priv.board_on(u) or not fr_priv.board_on(l.o) then 0 when l.kind = 'seances'
         then coalesce((select sum(x.seances) from public.fr_days x where x.user_id = l.o and x.day >= l.starts and x.day < l.starts + l.days), 0)
         else coalesce((select count(*) from public.fr_days x where x.user_id = l.o and x.noted and x.day >= l.starts and x.day < l.starts + l.days), 0) end::integer
     from l join public.fr_profiles p on p.user_id = l.o
@@ -1363,9 +1401,10 @@ end $$;
 
 -- notifications de groupe (kind + group_id) ; coupées par le réglage « n_group » ou par groupe (mute_until)
 alter table public.fr_notifs add column if not exists group_id uuid references public.fr_groups on delete cascade;
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
 alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
-  'g_inv', 'g_meet', 'g_defi', 'g_say'));
+  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
 
 create or replace function fr_priv.gin(g uuid, u uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -1465,9 +1504,9 @@ begin
   if me is null then raise exception 'connexion requise'; end if;
   perform fr_priv.compter('code', 30);
   select * into g from public.fr_groups where code = c and code_until > now();
-  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and fr_priv.blocked(m.user_id, me)) then return null; end if;
+  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and exists (select 1 from public.fr_blocks k where (k.blocker = m.user_id and k.blocked = me) or (k.blocker = me and k.blocked = m.user_id))) then return null; end if;
   return json_build_object('id', g.id, 'name', g.name, 'color', g.color,
-    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by),
+    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by and not fr_priv.blocked(me, p.user_id)),
     'n', (select count(*) from public.fr_gmembers m where m.group_id = g.id and m.role in ('admin', 'member')),
     'in', fr_priv.gin(g.id, me));
 end $$;
@@ -1480,7 +1519,7 @@ begin
   if me is null or not exists (select 1 from public.fr_profiles where user_id = me) then raise exception 'crée d''abord ton profil Amis'; end if;
   perform fr_priv.compter('code', 30);
   select * into g from public.fr_groups where code = c and code_until > now();
-  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and fr_priv.blocked(m.user_id, me)) then raise exception 'code inconnu ou périmé'; end if;
+  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and exists (select 1 from public.fr_blocks k where (k.blocker = m.user_id and k.blocked = me) or (k.blocker = me and k.blocked = m.user_id))) then return null; end if; -- une erreur annulerait le compteur des 30 essais
   if fr_priv.gin(g.id, me) then return g.id; end if;
   if (select count(*) from public.fr_gmembers where group_id = g.id) >= 50 then raise exception 'groupe complet'; end if;
   if (select count(*) from public.fr_gmembers where user_id = me and role in ('admin', 'member')) >= 20 then raise exception 'trop de groupes'; end if;
@@ -1493,7 +1532,7 @@ end $$;
 create or replace function fr_priv.fr_groups_mine() returns json
 language sql stable security definer set search_path = '' as $$
   select coalesce(json_agg(json_build_object('id', g.id, 'name', g.name, 'color', g.color, 'role', m.role, 'mute_until', m.mute_until,
-    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = coalesce(m.invited_by, g.created_by)),
+    'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = coalesce(m.invited_by, g.created_by) and not fr_priv.blocked(auth.uid(), p.user_id)),
     'n', (select count(*) from public.fr_gmembers x where x.group_id = g.id and x.role in ('admin', 'member')))
     order by (m.role = 'invited') desc, g.created_at desc), '[]'::json)
   from public.fr_gmembers m join public.fr_groups g on g.id = m.group_id where m.user_id = auth.uid();
@@ -1510,21 +1549,21 @@ begin
   select * into d from public.fr_gdefis where group_id = p_group and status = 'active' and starts + days > td - 3 order by created_at desc limit 1;
   return json_build_object(
     'id', p_group, 'role', case when adm then 'admin' else 'member' end,
-    'group', (select json_build_object('name', g.name, 'color', g.color, 'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by)) from public.fr_groups g where g.id = p_group),
+    'group', (select json_build_object('name', g.name, 'color', g.color, 'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by and not fr_priv.blocked(me, p.user_id))) from public.fr_groups g where g.id = p_group),
     'mute_until', (select m.mute_until from public.fr_gmembers m where m.group_id = p_group and m.user_id = me),
     'members', (select coalesce(json_agg(json_build_object('user_id', m.user_id, 'pseudo', p.pseudo, 'name', p.name, 'role', m.role, 'me', m.user_id = me,
-        'week', (select coalesce(sum(least(x.seances, 1)), 0) from public.fr_days x where x.user_id = m.user_id and x.day between mon and td))
+        'week', case when m.role <> 'invited' then (select coalesce(sum(least(x.seances, 1)), 0) from public.fr_days x where x.user_id = m.user_id and x.day between mon and td) end)
         order by (m.role = 'invited'), m.joined_at), '[]'::json)
       from public.fr_gmembers m join public.fr_profiles p on p.user_id = m.user_id
       where m.group_id = p_group and (m.role <> 'invited' or adm) and not fr_priv.blocked(me, m.user_id)),
-    'meet', case when mt.id is null then null else json_build_object('id', mt.id, 'day', fr_priv.gnext(mt.day, mt.weekly, td), 'at', to_char(mt.at, 'HH24:MI'), 'session', mt.session, 'place', mt.place, 'weekly', mt.weekly,
-      'answers', (select coalesce(json_agg(json_build_object('user_id', r.user_id, 'answer', r.answer)), '[]'::json) from public.fr_grsvp r where r.meet_id = mt.id and r.day = fr_priv.gnext(mt.day, mt.weekly, td) and fr_priv.gin(p_group, r.user_id))) end,
+    'meet', case when mt.id is null then null else json_build_object('id', mt.id, 'day', fr_priv.gnext(mt.day, mt.weekly, td), 'at', to_char(mt.at, 'HH24:MI'), 'session', case when not fr_priv.blocked(me, mt.created_by) then mt.session end, 'place', case when not fr_priv.blocked(me, mt.created_by) then mt.place end, 'weekly', mt.weekly,
+      'answers', (select coalesce(json_agg(json_build_object('user_id', r.user_id, 'answer', r.answer)), '[]'::json) from public.fr_grsvp r where r.meet_id = mt.id and r.day = fr_priv.gnext(mt.day, mt.weekly, td) and fr_priv.gin(p_group, r.user_id) and not fr_priv.blocked(me, r.user_id))) end,
     'defi', case when d.id is null then null else json_build_object('id', d.id, 'kind', d.kind, 'target', d.target, 'days', d.days, 'starts', d.starts,
       'people', (select coalesce(json_agg(json_build_object('user_id', i.user_id, 'ok', i.ok,
           'n', case when not i.ok then 0 when d.kind = 'repas5' then (select count(*) from public.fr_days x where x.user_id = i.user_id and x.noted and x.day >= d.starts and x.day < d.starts + d.days and x.day <= td)
             else (select coalesce(sum(least(x.seances, 1)), 0) from public.fr_days x where x.user_id = i.user_id and x.day >= d.starts and x.day < d.starts + d.days and x.day <= td) end)), '[]'::json)
-        from public.fr_gdefi_in i where i.defi_id = d.id and fr_priv.gin(p_group, i.user_id))) end,
-    'says', (select coalesce(json_agg(json_build_object('user_id', s.user_id, 'k', s.k, 'at', s.created_at) order by s.created_at desc), '[]'::json)
+        from public.fr_gdefi_in i where i.defi_id = d.id and fr_priv.gin(p_group, i.user_id) and not fr_priv.blocked(me, i.user_id))) end,
+    'says', (select coalesce(json_agg(json_build_object('user_id', case when fr_priv.gin(p_group, s.user_id) then s.user_id end, 'k', s.k, 'at', s.created_at) order by s.created_at desc), '[]'::json) -- ancien membre : sans son identifiant
       from (select * from public.fr_gsays s where s.group_id = p_group and not fr_priv.blocked(me, s.user_id) order by s.created_at desc limit 20) s));
 end $$;
 
@@ -1545,13 +1584,15 @@ begin
   delete from public.fr_gdefi_in i using public.fr_gdefis d where d.id = i.defi_id and d.group_id = p_group and i.user_id = me;
 end $$;
 
--- responsable : retirer (pas prévenu), nommer responsable, annuler une invitation
+-- responsable : retirer (pas prévenu), nommer responsable, annuler une invitation ; le créateur du groupe ne peut pas être retiré (il peut partir seul)
 create or replace function fr_priv.fr_group_kick(p_group uuid, p_user uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not fr_priv.gadmin(p_group, auth.uid()) or p_user = auth.uid() then raise exception 'introuvable'; end if;
+  if exists (select 1 from public.fr_groups g where g.id = p_group and g.created_by = p_user) then raise exception 'le créateur ne peut pas être retiré'; end if;
   delete from public.fr_gmembers where group_id = p_group and user_id = p_user;
   delete from public.fr_gdefi_in i using public.fr_gdefis d where d.id = i.defi_id and d.group_id = p_group and i.user_id = p_user;
+  update public.fr_groups set code_until = now() where id = p_group; -- l'ancien code ne fait plus rentrer personne
 end $$;
 create or replace function fr_priv.fr_group_admin(p_group uuid, p_user uuid) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -1720,9 +1761,10 @@ create index if not exists fr_meals_from_idx on public.fr_meals (from_u, to_u, a
 alter table public.fr_meals enable row level security;
 revoke all on public.fr_meals from public, anon, authenticated;
 
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
 alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
 alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
-  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal'));
+  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
 
 -- envoyer : p_to = [{ "u": <ami>, "g": <grammes> }, …] (1 à 5)
 create or replace function fr_priv.fr_meal_send(p_id uuid, p_day date, p_meal integer, p_dish jsonb, p_to jsonb) returns void
@@ -1805,7 +1847,7 @@ begin
   if length(b) < 2 then return '[]'::json; end if;
   foreach c in array array[b || '.lift', b || '_squat', b || '.fit', b || '_run', b || '.gym', b || '_' || (10 + floor(random() * 89))::int, b || (100 + floor(random() * 899))::int] loop
     exit when cardinality(out) >= 3;
-    if c ~ '^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$' and not exists (select 1 from public.fr_profiles p where lower(p.pseudo) = c) then out := out || c; end if;
+    if c ~ '^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$' and not fr_priv.pseudo_reserve(c) and not exists (select 1 from public.fr_profiles p where lower(p.pseudo) = c) then out := out || c; end if;
   end loop;
   return (select coalesce(json_agg(json_build_object('p', x)), '[]'::json) from unnest(out) x);
 end $$;
@@ -1814,3 +1856,655 @@ revoke all on function fr_priv.fr_pseudo_ideas(text) from public, anon;
 grant execute on function fr_priv.fr_pseudo_ideas(text) to authenticated;
 revoke all on function public.fr_pseudo_ideas(text) from public, anon;
 grant execute on function public.fr_pseudo_ideas(text) to authenticated;
+
+-- ============================================================================
+-- AMIS : corrections de sécurité et de vie privée avant toute ouverture (31/12/2026).
+-- PAS INSTALLÉ : à installer seulement avec l'accord du propriétaire du projet, après 2026-12-31-amis-identifiants.sql. Relançable.
+-- La même chose est à la fin de ../schema.sql. Testé : ../testamis_sql.mjs (partie « sécurité »).
+-- ============================================================================
+
+-- « Désactiver Amis » retire tout ce que la personne a mis dans Amis : aussi ses jours, ses défis, ses repas envoyés ou reçus,
+-- et sa place dans les groupes (un groupe dont elle était la seule responsable passe au membre le plus ancien ; un groupe
+-- où il ne reste personne disparaît).
+-- « compte caché » (hors liste ou sans l'âge) : la vraie fonction est dans 2026-12-31-amis-acces.sql, installé après.
+-- Ici, seulement si elle n'existe pas encore (relancer ce fichier ne l'écrase pas) : personne n'est caché.
+do $$ begin
+  if to_regprocedure('fr_priv.masque(uuid)') is null then
+    execute 'create function fr_priv.masque(u uuid) returns boolean language sql stable security definer set search_path = '''' as $f$ select false; $f$';
+    execute 'revoke all on function fr_priv.masque(uuid) from public, anon, authenticated';
+  end if;
+end $$;
+
+create or replace function fr_priv.fr_leave() returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); g uuid;
+begin
+  if me is null then return; end if;
+  for g in select m.group_id from public.fr_gmembers m where m.user_id = me loop
+    if not exists (select 1 from public.fr_gmembers m where m.group_id = g and m.user_id <> me and m.role in ('admin', 'member')) then
+      delete from public.fr_groups where id = g;
+    elsif not exists (select 1 from public.fr_gmembers m where m.group_id = g and m.user_id <> me and m.role = 'admin') then
+      update public.fr_gmembers set role = 'admin' where group_id = g and user_id = (select m.user_id from public.fr_gmembers m
+        where m.group_id = g and m.user_id <> me and m.role = 'member' order by fr_priv.masque(m.user_id), m.joined_at, m.user_id limit 1);
+    end if;
+  end loop;
+  delete from public.fr_gmembers where user_id = me;
+  delete from public.fr_gmeets where created_by = me; -- le lieu et la séance écrits à la main partent avec la personne
+  update public.fr_groups set created_by = null where created_by = me;
+  update public.fr_gdefis set created_by = null where created_by = me;
+  update public.fr_gmembers set invited_by = null where invited_by = me;
+  delete from public.fr_gdefi_in where user_id = me;
+  delete from public.fr_grsvp where user_id = me;
+  delete from public.fr_gsays where user_id = me;
+  delete from public.fr_meals where from_u = me or to_u = me;
+  delete from public.fr_defis where a = me or b = me;
+  delete from public.fr_days where user_id = me;
+  delete from public.fr_comment_reactions where user_id = me;
+  delete from public.fr_reactions where user_id = me;
+  delete from public.fr_comments where user_id = me;
+  delete from public.fr_shares where owner = me;
+  delete from public.fr_links where requester = me or target = me;
+  delete from public.fr_nudges where from_user = me or to_user = me;
+  delete from public.fr_notifs where user_id = me or actor = me;
+  delete from public.fr_phones where user_id = me;
+  delete from public.fr_contacts where user_id = me;
+  delete from public.fr_push_subs where user_id = me;
+  delete from public.fr_profiles where user_id = me;
+  delete from fr_priv.notif_vu where user_id = me or actor = me;
+  delete from fr_priv.refus where user_id = me or actor = me;
+end $$;
+revoke all on function fr_priv.fr_leave() from public, anon;
+grant execute on function fr_priv.fr_leave() to authenticated;
+
+-- éteindre « Participer au classement et aux défis » efface tout de suite mes jours chez les autres (sauf si je suis dans un groupe :
+-- le groupe voit toujours mes séances par jour, comme dit à l'entrée) et arrête mes défis à deux
+create or replace function fr_priv.board_off() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if coalesce(old.prefs ->> 'board', '') = 'true' and coalesce(new.prefs ->> 'board', '') <> 'true'
+    and not exists (select 1 from public.fr_gmembers m where m.user_id = new.user_id and m.role in ('admin', 'member')) then
+    delete from public.fr_days where user_id = new.user_id;
+  end if;
+  if coalesce(old.prefs ->> 'board', '') = 'true' and coalesce(new.prefs ->> 'board', '') <> 'true' then
+    update public.fr_defis set status = 'cancelled' where status in ('pending', 'active', 'declined') and new.user_id in (a, b);
+  end if;
+  return new;
+end $$;
+revoke all on function fr_priv.board_off() from public, anon, authenticated;
+drop trigger if exists fr_board_off on public.fr_profiles;
+create trigger fr_board_off after update of prefs on public.fr_profiles for each row execute function fr_priv.board_off();
+
+-- supprimer son compte : passe d'abord par « quitter Amis » (même texte que dev/supprimer-compte.sql, à relancer avec lui)
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+create or replace function private.supprimer_mon_compte(confirmer boolean)
+returns boolean
+language plpgsql
+security definer          -- une personne n'a pas le droit de toucher à auth.users : la fonction le fait pour elle, et seulement sur son compte
+set search_path = ''
+as $$
+declare moi uuid := auth.uid();
+begin
+  if moi is null then raise exception 'non connecté' using errcode = '28000'; end if;
+  if confirmer is not true then return false; end if;
+  -- mot de passe tapé il y a moins de 10 minutes : un téléphone déverrouillé ou un jeton volé ne suffit pas
+  if not exists (
+    select 1 from jsonb_array_elements(coalesce(auth.jwt() -> 'amr', '[]'::jsonb)) as a
+    where a ->> 'method' = 'password' and (a ->> 'timestamp')::bigint > extract(epoch from now()) - 600
+  ) then raise exception 'mot de passe à redonner' using errcode = '28000'; end if;
+  -- photos d'Amis : l'app les efface avant ; effacer le compte les laisserait sur le serveur sans propriétaire
+  if exists (select 1 from storage.objects o where o.bucket_id = 'fr-photos' and o.name like moi::text || '/%') then raise exception 'photos à effacer d''abord' using errcode = '55000'; end if;
+  -- Amis : comme « Désactiver Amis » d'abord (un groupe passe au membre le plus ancien, un groupe vide est effacé, traces effacées)
+  if to_regprocedure('fr_priv.fr_leave()') is not null then execute 'select fr_priv.fr_leave()'; end if;
+  delete from auth.users where id = moi;
+  return true;
+end
+$$;
+revoke all on function private.supprimer_mon_compte(boolean) from public, anon, authenticated;
+grant execute on function private.supprimer_mon_compte(boolean) to authenticated;
+
+-- signaler : une copie de ce qui est signalé est gardée au moment du signalement (le contenu peut être supprimé ensuite,
+-- ou effacé par un blocage). La copie n'est lue par aucun compte, seulement par l'équipe, dans le tableau du serveur.
+alter table public.fr_reports add column if not exists evidence jsonb;
+alter table public.fr_reports add column if not exists target_name text;
+revoke insert on public.fr_reports from authenticated;
+revoke select on public.fr_reports from authenticated;
+grant select (id, reporter, target_user, share_id, comment_id, reason, created_at) on public.fr_reports to authenticated;
+-- effacement automatique des copies de signalement (durées à valider) : 6 mois après l'examen (reviewed_at, rempli par l'équipe),
+-- 12 mois au plus après le signalement. Sans extension ni tâche planifiée : lancé au plus une fois par jour, par un signalement
+-- ou par une notification (il y en a chaque jour dès qu'Amis sert). On vide la copie et le pseudo gardé ; la ligne reste.
+alter table public.fr_reports add column if not exists reviewed_at timestamptz;
+create table if not exists fr_priv.purges (k text primary key, at timestamptz not null);
+alter table fr_priv.purges enable row level security;
+revoke all on fr_priv.purges from public, anon, authenticated;
+create or replace function fr_priv.purge_signalements(p_force boolean default false) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare n integer := 0;
+begin
+  if not p_force and exists (select 1 from fr_priv.purges x where x.k = 'signalements' and x.at > now() - interval '1 day') then return 0; end if;
+  insert into fr_priv.purges (k, at) values ('signalements', now()) on conflict (k) do update set at = excluded.at;
+  update public.fr_reports r set evidence = null, target_name = null
+   where (r.evidence is not null or r.target_name is not null)
+     and ((r.reviewed_at is not null and r.reviewed_at < now() - interval '6 months') or r.created_at < now() - interval '12 months');
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function fr_priv.purge_signalements(boolean) from public, anon, authenticated;
+create or replace function fr_priv.fr_report(p_user uuid, p_share uuid, p_comment uuid, p_reason text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); u uuid := p_user; sh uuid := p_share; ev jsonb := '{}'::jsonb; o uuid; c public.fr_comments%rowtype; s public.fr_shares%rowtype;
+begin
+  if me is null then raise exception 'impossible'; end if;
+  perform fr_priv.purge_signalements();
+  if p_comment is not null then
+    select * into c from public.fr_comments x where x.id = p_comment;
+    select x.owner into o from public.fr_shares x where x.id = c.share_id;
+    if c.id is null or o is null or not fr_priv.can_see(o) then raise exception 'introuvable'; end if;
+    u := c.user_id; sh := c.share_id;
+    ev := jsonb_build_object('comment', jsonb_build_object('body', c.body, 'at', c.created_at, 'share', c.share_id));
+  elsif p_share is not null then
+    select * into s from public.fr_shares x where x.id = p_share;
+    if s.id is null or not fr_priv.can_see(s.owner) then raise exception 'introuvable'; end if;
+    u := s.owner;
+    ev := jsonb_build_object('share', jsonb_build_object('kind', s.kind, 'title', s.title, 'summary', s.summary, 'payload', s.payload,
+      'photo', s.photo, 'photos', to_jsonb(s.photos), 'at', s.created_at));
+  elsif p_user is null and coalesce(p_reason, '') !~ '^groupe ' then raise exception 'impossible';
+  end if;
+  if u = me then raise exception 'impossible'; end if;
+  if u is not null and not exists (select 1 from public.fr_profiles p where p.user_id = u) then raise exception 'introuvable'; end if;
+  -- déjà signalé par moi : rien de plus (pas de copie en double)
+  if (p_comment is not null and exists (select 1 from public.fr_reports r where r.reporter = me and r.comment_id = p_comment))
+    or (p_comment is null and p_share is not null and exists (select 1 from public.fr_reports r where r.reporter = me and r.share_id = p_share and r.comment_id is null)) then return; end if;
+  -- copie de 20 Ko au plus : au-delà, le contenu détaillé n'est pas gardé
+  if octet_length(ev::text) > 20000 then ev := jsonb_set(ev, '{share,payload}', jsonb_build_object('_cut', true, 'octets', octet_length(ev::text))); end if;
+  insert into public.fr_reports (reporter, target_user, share_id, comment_id, reason, evidence, target_name)
+    values (me, u, sh, p_comment, left(p_reason, 300), ev,
+      (select left(coalesce(p.pseudo, '') || ' · ' || coalesce(p.name, ''), 80) from public.fr_profiles p where p.user_id = u));
+end $$;
+revoke all on function fr_priv.fr_report(uuid, uuid, uuid, text) from public, anon;
+grant execute on function fr_priv.fr_report(uuid, uuid, uuid, text) to authenticated;
+create or replace function public.fr_report(p_user uuid, p_share uuid, p_comment uuid, p_reason text) returns void
+language sql security invoker set search_path = '' as $$ select fr_priv.fr_report(p_user, p_share, p_comment, p_reason); $$;
+revoke all on function public.fr_report(uuid, uuid, uuid, text) from public, anon;
+grant execute on function public.fr_report(uuid, uuid, uuid, text) to authenticated;
+
+-- notifications : une seule par personne et par sujet en 24 h (demande, réaction, relance, défi), même si on annule et recommence ;
+-- après un refus, une nouvelle demande de la même personne n'envoie plus de notification pendant 30 jours (elle reste dans la liste)
+create table if not exists fr_priv.notif_vu (
+  user_id uuid not null references auth.users on delete cascade, kind text not null, actor uuid not null references auth.users on delete cascade, sujet uuid not null, at timestamptz not null default now(),
+  primary key (user_id, kind, actor, sujet)
+);
+create table if not exists fr_priv.refus (
+  user_id uuid not null references auth.users on delete cascade, actor uuid not null references auth.users on delete cascade, at timestamptz not null default now(),
+  primary key (user_id, actor)
+);
+alter table fr_priv.notif_vu enable row level security;
+alter table fr_priv.refus enable row level security;
+revoke all on fr_priv.notif_vu, fr_priv.refus from public, anon, authenticated;
+create or replace function fr_priv.notif_une() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare s uuid := coalesce(new.share_id, new.comment_id, '00000000-0000-0000-0000-000000000000'::uuid);
+begin
+  perform fr_priv.purge_signalements();
+  if new.actor is null or new.kind not in ('request', 'accept', 'reaction', 'nudge', 'defi', 'defi_ok', 'did', 'cooked') then return new; end if;
+  if new.kind = 'request' and exists (select 1 from fr_priv.refus r where r.user_id = new.user_id and r.actor = new.actor and r.at > now() - interval '30 days') then return null; end if;
+  if exists (select 1 from fr_priv.notif_vu v where v.user_id = new.user_id and v.kind = new.kind and v.actor = new.actor and v.sujet = s and v.at > now() - interval '24 hours') then return null; end if;
+  insert into fr_priv.notif_vu (user_id, kind, actor, sujet, at) values (new.user_id, new.kind, new.actor, s, now())
+    on conflict (user_id, kind, actor, sujet) do update set at = excluded.at;
+  delete from fr_priv.notif_vu v where v.user_id = new.user_id and v.at < now() - interval '2 days';
+  return new;
+end $$;
+revoke all on function fr_priv.notif_une() from public, anon, authenticated;
+drop trigger if exists fr_notifs_une on public.fr_notifs;
+create trigger fr_notifs_une before insert on public.fr_notifs for each row execute function fr_priv.notif_une();
+create or replace function fr_priv.note_refus() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.status = 'pending' and auth.uid() = old.target then
+    insert into fr_priv.refus (user_id, actor, at) values (old.target, old.requester, now()) on conflict (user_id, actor) do update set at = excluded.at;
+  end if;
+  return null;
+end $$;
+revoke all on function fr_priv.note_refus() from public, anon, authenticated;
+drop trigger if exists fr_links_refus on public.fr_links;
+create trigger fr_links_refus after delete on public.fr_links for each row execute function fr_priv.note_refus();
+
+-- photos : une place limitée par compte (50 Mo et 200 photos au plus), et une photo de 500 Ko au plus
+-- (l'app compresse chaque photo à environ 450 Ko au plus avant l'envoi ; remplacer une photo déjà là reste possible)
+update storage.buckets set file_size_limit = 512000 where id = 'fr-photos';
+create or replace function fr_priv.photo_ok(p_name text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select auth.uid() is not null and p_name ~ ('^' || auth.uid()::text || '/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(-[23])?\.jpg$')
+    and (exists (select 1 from storage.objects o where o.bucket_id = 'fr-photos' and o.name = p_name)
+      or (select count(*) < 200 and coalesce(sum(coalesce((o.metadata ->> 'size')::bigint, 512000)), 0) < 52428800
+          from storage.objects o where o.bucket_id = 'fr-photos' and o.name like auth.uid()::text || '/%'));
+$$;
+revoke all on function fr_priv.photo_ok(text) from public, anon;
+grant execute on function fr_priv.photo_ok(text) to authenticated;
+
+-- empreinte du fil : l'app ne recharge amis, fil et notifications que si quelque chose a changé (au lieu de tout, chaque minute)
+create or replace function fr_priv.fr_stamp() returns text
+language sql stable security definer set search_path = '' as $$
+  with f as (
+    select auth.uid() id
+    union select case when l.requester = auth.uid() then l.target else l.requester end from public.fr_links l
+      where l.status = 'accepted' and auth.uid() in (l.requester, l.target)
+        and not fr_priv.blocked(l.requester, l.target)),
+  sh as (select s.id, s.updated_at from public.fr_shares s join f on s.owner = f.id)
+  select md5(concat_ws('|',
+    (select count(*) || ':' || coalesce(max(sh.updated_at)::text, '') from sh),
+    (select count(*) || ':' || coalesce(max(r.created_at)::text, '') from public.fr_reactions r join sh on sh.id = r.share_id),
+    (select count(*) || ':' || coalesce(max(c.created_at)::text, '') from public.fr_comments c join sh on sh.id = c.share_id),
+    (select count(*) || ':' || count(*) filter (where n.read) || ':' || coalesce(max(n.created_at)::text, '') from public.fr_notifs n where n.user_id = auth.uid()),
+    (select count(*) || ':' || count(*) filter (where l.status = 'accepted') from public.fr_links l where l.requester = auth.uid() or l.target = auth.uid()),
+    (select count(*) from public.fr_blocks k where k.blocker = auth.uid()), -- mes blocages seulement : être bloqué par un inconnu ne se devine pas
+    (select p.updated_at::text from public.fr_profiles p where p.user_id = auth.uid())));
+$$;
+revoke all on function fr_priv.fr_stamp() from public, anon;
+grant execute on function fr_priv.fr_stamp() to authenticated;
+create or replace function public.fr_stamp() returns text language sql stable security invoker set search_path = '' as $$ select fr_priv.fr_stamp(); $$;
+revoke all on function public.fr_stamp() from public, anon;
+grant execute on function public.fr_stamp() to authenticated;
+
+-- pseudos réservés (relecture sécurité) : personne ne peut se faire passer pour l'équipe (« admin », « support »…)
+create or replace function fr_priv.pseudo_reserve(p text) returns boolean
+language sql immutable set search_path = '' as $$
+  select l ~ r or translate(l, '013457', 'oieast') ~ r
+  from (select lower(coalesce(p, '')) l, '^(admin|administrat[a-z]*|support|staff|modo|moderat[a-z]*|officiel|official|equipe|team|root|system|systeme|securite|security|service|muscu|app)([._0-9].*)?$' r) x;
+$$;
+revoke all on function fr_priv.pseudo_reserve(text) from public, anon;
+grant execute on function fr_priv.pseudo_reserve(text) to authenticated;
+create or replace function fr_priv.pseudo_garde() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if (tg_op = 'INSERT' or new.pseudo is distinct from old.pseudo) and fr_priv.pseudo_reserve(new.pseudo) then raise exception 'pseudo réservé'; end if;
+  return new;
+end $$;
+revoke all on function fr_priv.pseudo_garde() from public, anon, authenticated;
+drop trigger if exists fr_pseudo_garde on public.fr_profiles;
+create trigger fr_pseudo_garde before insert or update of pseudo on public.fr_profiles for each row execute function fr_priv.pseudo_garde();
+
+-- « est-il libre ? » répond non pour un pseudo réservé (fr_priv.pseudo_reserve : 2026-12-31-amis-identifiants.sql, installé avant)
+create or replace function fr_priv.fr_pseudo_free(p_pseudo text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform fr_priv.compter('pseudo', 300);
+  return lower(btrim(p_pseudo)) ~ '^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$' and not fr_priv.pseudo_reserve(btrim(p_pseudo))
+    and not exists (select 1 from public.fr_profiles p where lower(p.pseudo) = lower(btrim(p_pseudo)) and p.user_id <> auth.uid());
+end $$;
+
+-- mes commentaires restent lisibles par moi, donc effaçables, même chez quelqu'un qui n'est plus mon ami
+drop policy if exists "fr commentaires les miens" on public.fr_comments;
+create policy "fr commentaires les miens" on public.fr_comments for select to authenticated using (user_id = (select auth.uid()));
+
+-- mes notifications : le titre d'une publication seulement tant que je peux la voir (plus d'ami : plus de titre) ;
+-- pour un groupe, son nom et son identifiant seulement si j'y suis encore (membre ou invité)
+drop function if exists public.fr_inbox(integer);
+drop function if exists fr_priv.fr_inbox(integer);
+create function fr_priv.fr_inbox(p_limit integer default 50)
+returns table (id uuid, kind text, actor uuid, pseudo text, name text, share_id uuid, title text, comment_id uuid, emoji text, read boolean, created_at timestamptz, group_id uuid, group_name text)
+language sql stable security definer set search_path = '' as $$
+  select n.id, n.kind, n.actor, p.pseudo, p.name, case when v.ok then n.share_id end, case when v.ok then s.title end, n.comment_id, n.emoji, n.read, n.created_at,
+    case when gm.ok then n.group_id end, case when gm.ok then g.name end
+  from public.fr_notifs n left join public.fr_profiles p on p.user_id = n.actor left join public.fr_shares s on s.id = n.share_id
+    left join public.fr_groups g on g.id = n.group_id
+    cross join lateral (select s.id is not null and fr_priv.can_see(s.owner) ok) v
+    cross join lateral (select g.id is not null and exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.user_id = auth.uid()) ok) gm
+  where n.user_id = auth.uid() and not fr_priv.blocked(auth.uid(), n.actor)
+  order by n.created_at desc limit least(greatest(coalesce(p_limit, 50), 1), 100);
+$$;
+revoke all on function fr_priv.fr_inbox(integer) from public, anon;
+grant execute on function fr_priv.fr_inbox(integer) to authenticated;
+create function public.fr_inbox(p_limit integer default 50)
+returns table (id uuid, kind text, actor uuid, pseudo text, name text, share_id uuid, title text, comment_id uuid, emoji text, read boolean, created_at timestamptz, group_id uuid, group_name text)
+language sql stable security invoker set search_path = '' as $$ select * from fr_priv.fr_inbox(p_limit); $$;
+revoke all on function public.fr_inbox(integer) from public, anon;
+grant execute on function public.fr_inbox(integer) to authenticated;
+
+-- recherche : seulement par l'identifiant (décision du 3e tour, redite le 31/12) ; plus par le prénom, et le prénom n'est plus renvoyé
+create or replace function fr_priv.fr_search(p_q text)
+returns table (user_id uuid, pseudo text, name text, city text, mutual integer, status text)
+language plpgsql security definer set search_path = '' as $$
+declare q text := lower(btrim(ltrim(btrim(coalesce(p_q, '')), '@'))); me uuid := auth.uid();
+begin
+  if me is null or char_length(q) < 3 then return; end if;
+  perform fr_priv.compter('recherche', 500); -- sinon un compte pourrait relever tous les pseudos
+  return query
+    select p.user_id, p.pseudo, null::text, fr_priv.ville(p.user_id), fr_priv.mutual(me, p.user_id), fr_priv.status(me, p.user_id)
+    from public.fr_profiles p
+    where p.user_id <> me and not fr_priv.blocked(me, p.user_id) and left(lower(p.pseudo), char_length(q)) = q
+    order by (lower(p.pseudo) = q) desc, fr_priv.mutual(me, p.user_id) desc, p.pseudo
+    limit 10;
+end $$;
+
+-- ============================================================================
+-- AMIS : « savoir qu'on t'a copié » (idée 25 du 3e tour, 31/12/2026).
+-- PAS INSTALLÉ : à installer seulement avec l'accord du propriétaire du projet, après 2026-12-31-amis-securite.sql. Relançable.
+-- La même chose est à la fin de ../schema.sql. Testé : ../testamis_sql.mjs (partie « copies »).
+-- ============================================================================
+
+-- deux nouvelles notifications : un ami a fait ma séance, a cuisiné ma recette (pas au moment de la copie : seulement quand c'est fait)
+-- une seule liste des sortes, la même dans chaque fichier (relancer un fichier plus ancien ne refuse pas les sortes ajoutées après)
+alter table public.fr_notifs drop constraint if exists fr_notifs_kind_check;
+alter table public.fr_notifs add constraint fr_notifs_kind_check check (kind in ('request', 'accept', 'reaction', 'comment', 'reply', 'nudge', 'defi', 'defi_ok',
+  'g_inv', 'g_meet', 'g_defi', 'g_say', 'meal', 'did', 'cooked'));
+
+-- une seule notification par personne, par sujet et par sorte en 24 h (« a fait », « a cuisiné » compris)
+create or replace function fr_priv.notif_une() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare s uuid := coalesce(new.share_id, new.comment_id, '00000000-0000-0000-0000-000000000000'::uuid);
+begin
+  perform fr_priv.purge_signalements();
+  if new.actor is null or new.kind not in ('request', 'accept', 'reaction', 'nudge', 'defi', 'defi_ok', 'did', 'cooked') then return new; end if;
+  if new.kind = 'request' and exists (select 1 from fr_priv.refus r where r.user_id = new.user_id and r.actor = new.actor and r.at > now() - interval '30 days') then return null; end if;
+  if exists (select 1 from fr_priv.notif_vu v where v.user_id = new.user_id and v.kind = new.kind and v.actor = new.actor and v.sujet = s and v.at > now() - interval '24 hours') then return null; end if;
+  insert into fr_priv.notif_vu (user_id, kind, actor, sujet, at) values (new.user_id, new.kind, new.actor, s, now())
+    on conflict (user_id, kind, actor, sujet) do update set at = excluded.at;
+  delete from fr_priv.notif_vu v where v.user_id = new.user_id and v.at < now() - interval '2 days';
+  return new;
+end $$;
+revoke all on function fr_priv.notif_une() from public, anon, authenticated;
+
+-- prévenir l'auteur que j'ai fait sa séance ou cuisiné sa recette : seulement pour une publication que je vois (donc d'un ami), pas la mienne, de la bonne sorte ;
+-- 60 par jour au plus ; l'auteur peut couper ces notifications avec « Commentaires et autres » (n_com)
+create or replace function fr_priv.fr_copied(p_share uuid, p_what text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); s public.fr_shares;
+begin
+  if me is null then raise exception 'connexion requise'; end if;
+  if p_what not in ('did', 'cooked') then raise exception 'impossible'; end if;
+  select * into s from public.fr_shares x where x.id = p_share;
+  if s.id is null or s.owner = me or not fr_priv.can_see(s.owner) then raise exception 'introuvable'; end if;
+  if (p_what = 'did' and s.kind not in ('workout', 'program')) or (p_what = 'cooked' and s.kind <> 'recipe') then raise exception 'impossible'; end if;
+  perform fr_priv.compter('copie', 60);
+  perform fr_priv.notify(s.owner, p_what, me, s.id, null, null);
+end $$;
+revoke all on function fr_priv.fr_copied(uuid, text) from public, anon;
+grant execute on function fr_priv.fr_copied(uuid, text) to authenticated;
+create or replace function public.fr_copied(p_share uuid, p_what text) returns void
+language sql security invoker set search_path = '' as $$ select fr_priv.fr_copied(p_share, p_what); $$;
+revoke all on function public.fr_copied(uuid, text) from public, anon;
+grant execute on function public.fr_copied(uuid, text) to authenticated;
+
+-- ============================================================================
+-- AMIS : l'âge (questions O6 réglées le 31/12/2026). Amis s'ouvre dès 16 ans, ou à l'âge du pays s'il est plus haut.
+-- PAS INSTALLÉ : à installer seulement avec l'accord du propriétaire du projet, après 2026-12-31-amis-copies.sql, juste avant 2026-12-31-amis-acces.sql (le dernier).
+-- À relancer aussi après tout autre fichier d'Amis relancé (il remet le contrôle de l'âge dans les portes recréées). Relançable.
+-- La même chose est à la fin de ../schema.sql. Testé : ../testamis_sql.mjs (partie « âge »).
+--
+-- Ce qui est gardé, et seulement ça (fr_priv.ages) :
+--   · 16 ans ou plus (ou l'âge du pays) au moment de la réponse : une ligne sans date (« ok_from » vide). Ni la date de naissance, ni l'âge, ni le pays.
+--   · plus jeune : le jour où Amis s'ouvrira (« ok_from »), le 1er du mois après l'anniversaire, pour l'ouvrir tout seul ce jour-là.
+--     Arrondi au mois : il ne redonne pas la date de naissance.
+-- La date de naissance sert au calcul puis n'est gardée nulle part (ni ici, ni dans l'app). Le pays sert à choisir l'âge, il n'est pas gardé.
+-- ============================================================================
+
+-- l'âge par pays : 16 par défaut ; une ligne seulement pour un pays qui demande plus (ou à surveiller). Facile à changer :
+--   insert into fr_priv.age_pays values ('XX', 18, 'source') on conflict (pays) do update set age = excluded.age, source = excluded.source;
+create table if not exists fr_priv.age_pays (
+  pays text primary key check (pays ~ '^[A-Z]{2}$'),
+  age integer not null check (age between 16 and 21),
+  source text not null default ''
+);
+alter table fr_priv.age_pays enable row level security;
+revoke all on fr_priv.age_pays from public, anon, authenticated;
+-- relevé du 31/12/2026 : aucun pays connu n'impose plus de 16 ans pour un réseau entre amis (voir .private/securite/age-par-pays-2026-12-31.md).
+-- Les lignes ci-dessous valent 16 et disent seulement d'où vient le chiffre ; à mettre à jour si une loi change.
+insert into fr_priv.age_pays (pays, age, source) values
+  ('AU', 16, 'Online Safety Amendment (Social Media Minimum Age) Act 2024, en vigueur le 10/12/2025'),
+  ('MY', 16, 'Online Safety Act 2025, codes de la MCMC, 01/06/2026'),
+  ('ID', 16, 'PP 17/2025 (PP Tunas), 28/03/2026 : 16-17 ans avec accord d''un parent pour les services à haut risque, à vérifier'),
+  ('BR', 16, 'Lei 15.211/2025 (ECA Digital), art. 24 : compte des moins de 16 ans lié à un responsable')
+on conflict (pays) do nothing;
+
+create or replace function fr_priv.age_min(p_pays text) returns integer
+language sql stable security definer set search_path = '' as $$
+  select greatest(16, coalesce((select a.age from fr_priv.age_pays a where a.pays = upper(left(coalesce(p_pays, ''), 2))), 16));
+$$;
+revoke all on function fr_priv.age_min(text) from public, anon, authenticated;
+
+create table if not exists fr_priv.ages (
+  user_id uuid primary key references auth.users on delete cascade,
+  ok_from date -- vide : l'âge est atteint ; sinon : le jour où Amis s'ouvre
+);
+alter table fr_priv.ages enable row level security;
+revoke all on fr_priv.ages from public, anon, authenticated;
+
+create or replace function fr_priv.age_ok(u uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from fr_priv.ages a where a.user_id = u and (a.ok_from is null or a.ok_from <= current_date));
+$$;
+revoke all on function fr_priv.age_ok(uuid) from public, anon, authenticated;
+
+-- la porte : chaque fonction d'Amis commence par elle (voir plus bas) ; le tableau de bord (pas de compte) passe
+create or replace function fr_priv.age_gate() returns void
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is not null and not fr_priv.age_ok(auth.uid()) then raise exception 'amis_age'; end if;
+end $$;
+revoke all on function fr_priv.age_gate() from public, anon;
+grant execute on function fr_priv.age_gate() to authenticated;
+
+-- donner sa date de naissance : renvoie l'âge calculé, l'âge demandé, et le jour d'ouverture si c'est trop tôt.
+-- Corriger une erreur : la redonner (5 fois par jour au plus). Rien d'autre n'est gardé.
+create or replace function fr_priv.fr_age_set(p_birth date, p_pays text) returns json
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); m integer; a integer; f date;
+begin
+  if me is null then raise exception 'impossible'; end if;
+  if p_birth is null or p_birth > current_date or p_birth < date '1900-01-01' then raise exception 'date impossible'; end if;
+  perform fr_priv.compter('age', 5);
+  m := fr_priv.age_min(p_pays);
+  a := extract(year from age(current_date, p_birth))::integer;
+  -- trop jeune : Amis s'ouvre le 1er du mois qui suit l'anniversaire. Arrondi exprès : le jour gardé ne redonne pas la date de naissance.
+  f := case when a >= m then null else (date_trunc('month', p_birth + make_interval(years => m)) + interval '1 month')::date end;
+  insert into fr_priv.ages (user_id, ok_from) values (me, f) on conflict (user_id) do update set ok_from = excluded.ok_from;
+  return json_build_object('ok', f is null, 'age', a, 'min', m, 'from', f);
+end $$;
+revoke all on function fr_priv.fr_age_set(date, text) from public, anon;
+grant execute on function fr_priv.fr_age_set(date, text) to authenticated;
+create or replace function public.fr_age_set(p_birth date, p_pays text) returns json
+language sql security invoker set search_path = '' as $$ select fr_priv.fr_age_set(p_birth, p_pays); $$;
+revoke all on function public.fr_age_set(date, text) from public, anon;
+grant execute on function public.fr_age_set(date, text) to authenticated;
+
+-- où j'en suis (sans rien révéler de plus que ce que j'ai donné) : { set, ok, from, min }
+create or replace function fr_priv.fr_age_state(p_pays text) returns json
+language sql stable security definer set search_path = '' as $$
+  select json_build_object('set', a.user_id is not null, 'ok', fr_priv.age_ok(auth.uid()), 'from', a.ok_from, 'min', fr_priv.age_min(p_pays))
+  from (select 1) x left join fr_priv.ages a on a.user_id = auth.uid();
+$$;
+revoke all on function fr_priv.fr_age_state(text) from public, anon;
+grant execute on function fr_priv.fr_age_state(text) to authenticated;
+create or replace function public.fr_age_state(p_pays text) returns json
+language sql stable security invoker set search_path = '' as $$ select fr_priv.fr_age_state(p_pays); $$;
+revoke all on function public.fr_age_state(text) from public, anon;
+grant execute on function public.fr_age_state(text) to authenticated;
+
+-- écrire directement dans les tables d'Amis (sans passer par une fonction) : même contrôle. Les fonctions du serveur, elles, sont contrôlées à leur porte.
+create or replace function fr_priv.age_trg() returns trigger
+language plpgsql security invoker set search_path = '' as $$
+begin
+  if current_user = 'authenticated' then perform fr_priv.age_gate(); end if;
+  return new;
+end $$;
+revoke all on function fr_priv.age_trg() from public, anon;
+grant execute on function fr_priv.age_trg() to authenticated;
+do $$ declare t text; begin
+  foreach t in array array['fr_profiles', 'fr_shares', 'fr_reactions', 'fr_comment_reactions', 'fr_comments', 'fr_push_subs'] loop
+    execute format('drop trigger if exists %I on public.%I', t || '_age', t);
+    execute format('create trigger %I before insert or update on public.%I for each row execute function fr_priv.age_trg()', t || '_age', t);
+  end loop;
+end $$;
+
+-- chaque porte d'Amis (fonctions public.fr_…) commence par le contrôle de l'âge, sauf : donner son âge, savoir où on en est, quitter Amis,
+-- et « suis-je dans la liste d'accès ? » (fichier 2026-12-31-amis-acces.sql).
+-- Relancer ce fichier après un autre fichier d'Amis remet le contrôle dans les portes que celui-ci a recréées.
+do $$ declare r record; d text; i integer; j integer; begin
+  for r in select p.oid, l.lanname from pg_proc p join pg_namespace n on n.oid = p.pronamespace join pg_language l on l.oid = p.prolang
+           where n.nspname = 'public' and p.proname like 'fr\_%' and p.proname not in ('fr_age_set', 'fr_age_state', 'fr_leave', 'fr_acces_state') loop
+    d := pg_get_functiondef(r.oid);
+    if position('fr_priv.age_gate()' in d) > 0 then continue; end if;
+    i := position('$function$' in d); if i = 0 then raise exception 'porte sans corps lisible : %', r.oid::regprocedure; end if;
+    if r.lanname = 'sql' then
+      d := left(d, i + 9) || ' select fr_priv.age_gate();' || substr(d, i + 10);
+    elsif r.lanname = 'plpgsql' then
+      j := regexp_instr(d, '\mbegin\M', i + 10, 1, 0, 'i'); -- le premier mot « begin » du corps
+      if j = 0 then raise exception 'porte sans begin : %', r.oid::regprocedure; end if;
+      d := left(d, j + 4) || ' perform fr_priv.age_gate();' || substr(d, j + 5);
+    else raise exception 'porte d''un langage inconnu : %', r.oid::regprocedure;
+    end if;
+    execute d;
+  end loop;
+end $$;
+
+-- ============================================================================
+-- AMIS : l'essai avec une liste de comptes (accord du propriétaire du projet, 31/12/2026). Amis s'ouvre seulement aux comptes de la liste.
+-- PAS INSTALLÉ : à installer seulement avec l'accord du propriétaire du projet, TOUT À LA FIN, après 2026-12-31-amis-age.sql.
+-- À relancer aussi après tout autre fichier d'Amis relancé (il remet le contrôle dans les portes recréées). Relançable.
+-- La même chose est à la fin de ../schema.sql. Testé : ../testamis_sql.mjs (partie « liste d'accès »).
+--
+-- La liste (fr_priv.acces) : l'identifiant du compte, la date d'ajout, une note courte. Personne ne la lit ni ne l'écrit depuis l'app :
+-- seule l'équipe, dans l'éditeur SQL du serveur. Liste vide = Amis fermé pour tout le monde.
+-- Hors liste, tout est refusé : chaque porte public.fr_… (sauf « quitter Amis » et « suis-je dans la liste ? »), chaque écriture directe
+-- dans les tables d'Amis, chaque lecture directe de ces tables, et les photos d'Amis (lire, envoyer, remplacer ; effacer les siennes reste
+-- possible, pour pouvoir supprimer son compte).
+--
+-- Ajouter quelqu'un (équipe seulement, éditeur SQL) :  select fr_priv.acces_ajouter('adresse@du.compte', 'note');
+--   ou par identifiant de compte :                     select fr_priv.acces_ajouter('00000000-0000-0000-0000-000000000000', 'note');
+-- Retirer :                                             select fr_priv.acces_retirer('adresse@du.compte');
+-- Voir la liste :                                       select a.user_id, a.added_at, a.note from fr_priv.acces a order by a.added_at;
+-- ============================================================================
+
+create table if not exists fr_priv.acces (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  added_at timestamptz not null default now(),
+  note text not null default '' check (length(note) <= 80)
+);
+alter table fr_priv.acces enable row level security;
+revoke all on fr_priv.acces from public, anon, authenticated;
+
+-- le compte connecté est-il dans la liste ? (jamais pour un autre compte : on ne peut pas savoir si quelqu'un d'autre y est)
+create or replace function fr_priv.acces_moi() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select auth.uid() is not null and exists (select 1 from fr_priv.acces a where a.user_id = auth.uid());
+$$;
+revoke all on function fr_priv.acces_moi() from public, anon;
+grant execute on function fr_priv.acces_moi() to authenticated;
+
+create or replace function fr_priv.acces_gate() returns void
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is not null and not fr_priv.acces_moi() then raise exception 'amis_ferme'; end if;
+end $$;
+revoke all on function fr_priv.acces_gate() from public, anon;
+grant execute on function fr_priv.acces_gate() to authenticated;
+
+-- la seule porte de plus : « Amis est-il ouvert pour moi ? » (oui / non, rien d'autre)
+create or replace function public.fr_acces_state() returns json
+language sql stable security invoker set search_path = '' as $$ select json_build_object('ok', fr_priv.acces_moi()); $$;
+revoke all on function public.fr_acces_state() from public, anon;
+grant execute on function public.fr_acces_state() to authenticated;
+
+-- la liste et l'âge ensemble : ce que demandent les règles des tables et des photos (la porte, elle, contrôle les deux à la suite)
+create or replace function fr_priv.acces_age_moi() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select fr_priv.acces_moi() and fr_priv.age_ok(auth.uid());
+$$;
+revoke all on function fr_priv.acces_age_moi() from public, anon;
+grant execute on function fr_priv.acces_age_moi() to authenticated;
+
+-- un compte retiré de la liste, ou sans l'âge (pas donné, trop jeune, corrigé en mineur), est caché à tout le monde, comme un blocage :
+-- recherche, suggestions, demandes, amis, fil, groupes, défis, repas. Rien n'est effacé : remis dans la liste, il réapparaît.
+create or replace function fr_priv.masque(u uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select u is not null and (not exists (select 1 from fr_priv.acces a where a.user_id = u) or not fr_priv.age_ok(u));
+$$;
+revoke all on function fr_priv.masque(uuid) from public, anon, authenticated;
+-- fr_priv.blocked (base du 25/12) : le même blocage, plus les comptes cachés. À garder dans ce fichier, qui passe en dernier.
+create or replace function fr_priv.blocked(a uuid, b uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.fr_blocks k where (k.blocker = a and k.blocked = b) or (k.blocker = b and k.blocked = a))
+    or fr_priv.masque(a) or fr_priv.masque(b);
+$$;
+
+-- équipe seulement : ajouter ou retirer un compte, par adresse e-mail ou par identifiant de compte
+create or replace function fr_priv.acces_qui(p_qui text) returns uuid
+language plpgsql stable security definer set search_path = '' as $$
+declare u uuid; q text := btrim(coalesce(p_qui, ''));
+begin
+  if q ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then select x.id into u from auth.users x where x.id = q::uuid;
+  elsif position('@' in q) > 1 then select x.id into u from auth.users x where lower(x.email) = lower(q);
+  end if;
+  if u is null then raise exception 'compte introuvable'; end if;
+  return u;
+end $$;
+revoke all on function fr_priv.acces_qui(text) from public, anon, authenticated;
+create or replace function fr_priv.acces_ajouter(p_qui text, p_note text default '') returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare u uuid := fr_priv.acces_qui(p_qui);
+begin
+  insert into fr_priv.acces (user_id, note) values (u, left(coalesce(p_note, ''), 80)) on conflict (user_id) do update set note = excluded.note;
+  return u;
+end $$;
+revoke all on function fr_priv.acces_ajouter(text, text) from public, anon, authenticated;
+create or replace function fr_priv.acces_retirer(p_qui text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare u uuid := fr_priv.acces_qui(p_qui);
+begin
+  delete from fr_priv.acces a where a.user_id = u;
+  return found;
+end $$;
+revoke all on function fr_priv.acces_retirer(text) from public, anon, authenticated;
+
+-- écritures directes dans les tables d'Amis : refusées hors liste (les portes, qui écrivent avec les droits du serveur, ne sont pas visées)
+create or replace function fr_priv.acces_trg() returns trigger
+language plpgsql security invoker set search_path = '' as $$
+begin
+  if current_user = 'authenticated' then perform fr_priv.acces_gate(); end if;
+  return new;
+end $$;
+revoke all on function fr_priv.acces_trg() from public, anon;
+grant execute on function fr_priv.acces_trg() to authenticated;
+
+-- toutes les tables public.fr_… : une règle « restrictive » (elle s'ajoute aux autres, ne peut qu'enlever) et le déclencheur
+do $$ declare t text; begin
+  for t in select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+           where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'fr\_%' loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists "fr acces" on public.%I', t);
+    execute format('create policy "fr acces" on public.%I as restrictive for all to authenticated using ((select fr_priv.acces_age_moi())) with check ((select fr_priv.acces_age_moi()))', t);
+    execute format('drop trigger if exists %I on public.%I', t || '_acces', t);
+    execute format('create trigger %I before insert or update on public.%I for each row execute function fr_priv.acces_trg()', t || '_acces', t);
+  end loop;
+end $$;
+
+-- photos d'Amis : lire, envoyer, remplacer seulement dans la liste ; effacer les siennes reste possible (suppression du compte)
+drop policy if exists "fr photos acces lecture" on storage.objects;
+create policy "fr photos acces lecture" on storage.objects as restrictive for select to authenticated using (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi())
+  or (storage.foldername(name))[1] = (select auth.uid())::text); -- ses propres photos restent visibles pour soi : sans ça, on ne pourrait pas les effacer
+drop policy if exists "fr photos acces envoi" on storage.objects;
+create policy "fr photos acces envoi" on storage.objects as restrictive for insert to authenticated with check (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi()));
+drop policy if exists "fr photos acces remplacer" on storage.objects;
+create policy "fr photos acces remplacer" on storage.objects as restrictive for update to authenticated using (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi())) with check (bucket_id <> 'fr-photos' or (select fr_priv.acces_age_moi()));
+
+-- chaque porte d'Amis (fonctions public.fr_…) commence par le contrôle de la liste, sauf : quitter Amis, savoir si on est dans la liste.
+-- Il passe avant le contrôle de l'âge. Relancer ce fichier après un autre fichier d'Amis remet le contrôle dans les portes recréées.
+do $$ declare r record; d text; i integer; j integer; begin
+  for r in select p.oid, l.lanname from pg_proc p join pg_namespace n on n.oid = p.pronamespace join pg_language l on l.oid = p.prolang
+           where n.nspname = 'public' and p.proname like 'fr\_%' and p.proname not in ('fr_acces_state', 'fr_leave') loop
+    d := pg_get_functiondef(r.oid);
+    if position('fr_priv.acces_gate()' in d) > 0 then continue; end if;
+    i := position('$function$' in d); if i = 0 then raise exception 'porte sans corps lisible : %', r.oid::regprocedure; end if;
+    if r.lanname = 'sql' then
+      d := left(d, i + 9) || ' select fr_priv.acces_gate();' || substr(d, i + 10);
+    elsif r.lanname = 'plpgsql' then
+      j := regexp_instr(d, '\mbegin\M', i + 10, 1, 0, 'i'); -- le premier mot « begin » du corps
+      if j = 0 then raise exception 'porte sans begin : %', r.oid::regprocedure; end if;
+      d := left(d, j + 4) || ' perform fr_priv.acces_gate();' || substr(d, j + 5);
+    else raise exception 'porte d''un langage inconnu : %', r.oid::regprocedure;
+    end if;
+    execute d;
+  end loop;
+end $$;

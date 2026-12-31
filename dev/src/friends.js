@@ -53,11 +53,16 @@ async function frCall(fn, body) {
   return r.status === 204 ? null : frClean(fn, await r.json().catch(() => null)); // tout ce qui vient d'un autre compte est filtré ici (friendsclean.js)
 }
 function frRpc(fn, body) { return frCall(fn, body); } // nom du lot 1
-const frKeep = e => !!(e && (e.net || !e.st || e.st >= 500 || e.st === 401 || e.st === 408 || e.st === 429)); // réessayer plus tard ?
+const frKeep = e => !!(e && (e.net || !e.st || e.st >= 500 || e.st === 401 || e.st === 408 || e.st === 429 || /amis_ferme|amis_age/.test(String(e.message)))); // réessayer plus tard ? (Amis fermé pour ce compte, pas encore 16 ans : la file attend, sans message)
+// un lien d'ami, de groupe ou de séance : tout de suite ; pendant l'essai d'Amis, seulement quand le serveur a dit « ouvert » (amisessai.js)
+function frGate(fn) { return fn(); }
 function frErr(e) {
   const m = String((e && e.message) || e || "");
   if (e && e.net || /Failed to fetch|NetworkError|Load failed|^connexion$/.test(m)) return "Pas de connexion : réessaie avec internet.";
   if ((e && e.code === "PGRST202") || /Could not find the function|does not exist/.test(m)) return "Amis n'est pas encore installé sur le serveur.";
+  if (/amis_ferme/.test(m)) return "Amis n'est pas encore ouvert pour ton compte."; // hors de la liste d'accès (essai du 31/12)
+  if (/amis_age/.test(m)) { if (typeof FR !== "undefined") FR.ageNo = true; return "Amis s'ouvre à 16 ans."; } // le serveur refuse : âge pas donné ou pas atteint
+  if (/pseudo réservé/.test(m)) return "Ce pseudo est réservé. Choisis-en un autre.";
   if (/fr_profiles_pseudo|duplicate key|unique/.test(m)) return "Ce pseudo est déjà pris.";
   if (/fr_pseudo_ok/.test(m)) return "Pseudo : 3 à 20 caractères (lettres minuscules, chiffres, point, tiret bas).";
   if (/fr_name_ok/.test(m)) return "Écris ton prénom (40 caractères au plus).";
@@ -88,8 +93,13 @@ function frCacheLoad() {
 }
 // texte coupé avant l'envoi (limites du serveur) ; ce qui arrive des autres passe par frClean (friendsclean.js)
 function frCut(t, n) { const a = Array.from(String(t == null ? "" : t)); return a.length > n ? a.slice(0, n - 1).join("") + "…" : a.join(""); }
+// ce que j'ai signalé disparaît de chez moi tout de suite (gardé sur cet appareil, par compte)
+function frHidKey() { return "muscu_fr_hid:" + (frMeId() || ""); }
+function frHid() { return new Set(frLS.get(frHidKey(), [])); }
+function frHidAdd(id) { if (!id) return; const L = frLS.get(frHidKey(), []).filter(x => x !== id); L.push(id); frLS.set(frHidKey(), L.slice(-500)); }
 function frIndex() {
-  const me = frMeId(), sh = {}; FR.people = {};
+  const me = frMeId(), sh = {}, hid = frHid(); FR.people = {};
+  if (hid.size) { FR.feed = (FR.feed || []).filter(s => !hid.has(s.id)); Object.keys(FR.own).forEach(u => { FR.own[u] = FR.own[u].filter(x => !hid.has(x.id)); }); }
   (FR.list || []).forEach(p => { FR.people[p.user_id] = p; });
   (FR.feed || []).forEach(s => { if (s.owner !== me) (sh[s.owner] = sh[s.owner] || []).push(s); });
   Object.keys(FR.own).forEach(u => { const ids = new Set((sh[u] || []).map(x => x.id)); sh[u] = (sh[u] || []).concat(FR.own[u].filter(x => !ids.has(x.id))).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))); });
@@ -120,9 +130,13 @@ function frPublish(kind, ref, opt) {
     vis: opt.vis || (old && old.vis) || frDefVis(), created: (old && old.created) || opt.created || b.created || Date.now(), del: false, gone: false });
   const phs = (opt.photos || (opt.photo ? [opt.photo] : [])).filter(Boolean).slice(0, 3); // trois photos au plus (lot D du rangement)
   if (phs.length) { frPhSet(id, phs[0]); p.photo = { path: `${me}/${id}.jpg`, local: true }; p.more = phs.slice(1).map((d, i) => { const k = `${id}-${i + 2}`; frPhSet(k, d); return { path: `${me}/${k}.jpg`, local: true, k }; }); }
-  return frPostPut(p);
+  const r = frPostPut(p); frRecSync(p); return r;
 }
-function frPostVis(id, vis) { const p = frPost(id); if (!p || p.gone) return; p.vis = vis === "me" ? "me" : "friends"; frPostPut(p); }
+function frPostVis(id, vis) { const p = frPost(id); if (!p || p.gone) return; p.vis = vis === "me" ? "me" : "friends"; frPostPut(p);
+  frRecSync(p); }
+function frRecSync(p) { if (p && p.kind === "workout") frPosts().filter(r => r.kind === "record" && r.auto && !r.del && String(r.ref).split(":")[0] === p.ref && r.vis !== p.vis).forEach(r => { r.vis = p.vis; frPostPut(r); }); } // un record suit sa séance
+// un record automatique a la visibilité de sa séance : « Moi seul » reste « Moi seul » (relecture sécurité, O4)
+function frRecVis(wid) { const w = frPost(frUuid(`${frMeId()}:w:${wid}`)); return w && !w.gone && !w.del ? (w.vis === "me" ? "me" : "friends") : frDefVis(); }
 // retirer une publication : elle part de chez les amis (la séance reste dans mon historique)
 function frPostDel(id) { const p = frPost(id); if (!p || p.gone) return; p.del = true; frPostPut(p); }
 function frPending() { return Store.ids(FR_FP).map(k => Store.get(k)).filter(p => frBon(p) && (p.sent || 0) < (p.upd || 0) && (p.failU || 0) < (p.upd || 0)); }
@@ -189,18 +203,20 @@ function frPostsHome() {
 async function frPause(on) { FR.stop = on; for (let i = 0; on && FR.busy && i < 100; i++) await new Promise(r => setTimeout(r, 100)); }
 // compte supprimé (moncompte.js) : l'appareil oublie l'état d'Amis de CE compte ; les autres comptes de l'appareil ne bougent pas
 async function frForget(wipe) {
-  const me = frMeId(), st = frSet(); clearTimeout(frT);
-  if (wipe) for (const k of Store.ids(FR_FP)) await frPhDel(k.slice(FR_FP.length)); else frPostsHome();
+  const me = frMeId(), st = frSet(); clearTimeout(frT); FR.stamp = null;
+  if (wipe) for (const k of Store.ids(FR_FP)) { const id = k.slice(FR_FP.length); for (const n of ["", "-2", "-3"]) await frPhDel(id + n); } else frPostsHome(); // les trois photos de chaque publication
   if (st.friendsOn || st.frLeave) frSetSave({ friendsOn: false, frLeave: false, frLeavePh: [] });
   const q = frLS.get(FR_OUT, []); if (q.length) frLS.set(FR_OUT, q.filter(x => !frMine(x)));
   const c = frLS.get("muscu_fr_cache", null); if (c && (!c.u || c.u === me)) frLS.del("muscu_fr_cache");
+  if (typeof cmForgetMine === "function") cmForgetMine(); // jours envoyés, « Copiée », pastilles : effacés avec le compte
   const n = frLS.get("muscu_fr_nudged", null); if (n) { Object.keys(n).forEach(k => { if (k.startsWith(me + ":")) delete n[k]; }); frLS.set("muscu_fr_nudged", n); }
 }
 
 // ---------- file d'attente des petites actions (réagir, commenter, accepter, relancer…) : propre à cet appareil ----------
 var FR_OUT = "muscu_fr_out";
-const frMine = x => !!x && (!x.u || x.u === frMeId()); // les actions d'un autre compte de cet appareil attendent son retour
+const frMine = x => !!x && !!x.u && x.u === frMeId(); // les actions d'un autre compte de cet appareil attendent son retour (sans compte : à personne)
 function frQueue(fn, args, key, say) {
+  if (!frMeId()) return; // pas de compte chargé : rien en attente (sinon l'action partirait sous le prochain compte)
   let q = frLS.get(FR_OUT, []); if (key) q = q.filter(x => x.key !== key || !frMine(x));
   q.push({ i: uid(), u: frMeId(), fn, args: args || {}, key: key || null, say: say !== false });
   if (!frLS.set(FR_OUT, q)) toast("Stockage du téléphone plein : cette action partira seulement si l'app reste ouverte"); // (gardée en mémoire par l'écran en cours)
@@ -216,6 +232,11 @@ async function frSendOut() {
   }
 }
 
+// photos à retirer du serveur : celles qui n'ont pas pu l'être sont gardées et retentées plus tard (jamais oubliées en silence)
+async function frPhDelAll(L) { const left = []; for (const ph of L) { try { await frStorage("DELETE", ph); } catch (e) { if (e && e.net) throw e; left.push(ph); } } return left.slice(0, 300); }
+async function frPhRetry() { const st = frSet(), L = st.frPhLeft || [], me = frMeId(); if (!L.length || !frAvail() || !me) return;
+  const mine = L.filter(p => String(p).startsWith(me + "/")), autres = L.filter(p => !String(p).startsWith(me + "/")); // celles d'un autre compte attendent son retour
+  if (!mine.length) return; try { frSetSave({ frPhLeft: autres.concat(await frPhDelAll(mine)).slice(0, 300) }); } catch (e) {} }
 // ---------- envoi + mise à jour (toute seule) ----------
 var frT = null;
 function frSoon(ms) { clearTimeout(frT); frT = setTimeout(frFlush, ms == null ? 800 : ms); }
@@ -225,9 +246,10 @@ async function frFlush() {
   const st = frSet(), online = typeof navigator === "undefined" || navigator.onLine !== false;
   if (st.frLeave) { // désactivé (peut-être hors ligne) : on finit de tout retirer du serveur avant toute autre chose, même après une réactivation
     if (!frAvail() || !online) return;
-    try { for (const ph of st.frLeavePh || []) await frStorage("DELETE", ph).catch(() => {}); await frCall("fr_leave"); frSetSave({ frLeave: false, frLeavePh: [] }); }
+    try { const left = await frPhDelAll(st.frLeavePh || []); await frCall("fr_leave"); frSetSave({ frLeave: false, frLeavePh: [], frPhLeft: left }); }
     catch (e) { return; }
   }
+  if (online && (st.frPhLeft || []).length) await frPhRetry();
   if (!frOn()) return;
   try { frAutoRecords(); } catch (e) {} // mes records vont dans MON profil tout de suite, même hors ligne
   if (!online) { if (FR.net) { FR.net = false; frPaint(); } return; }
@@ -235,16 +257,20 @@ async function frFlush() {
   try {
     if (FR.me === undefined || !FR.me) FR.me = (await frCall("fr_me")) || null;
     if (FR.me) {
-      for (const p of frPending()) { try { await frSendPost(p); } catch (e) { if (frKeep(e)) throw e; frPostFail(p, e); } } // refusée (ex. trop longue) : marquée « pas envoyée », les autres partent
+      for (const p of frPending()) { try { await frSendPost(p); } catch (e) { if (frKeep(e)) throw e; await frCall("fr_me"); frPostFail(p, e); } } // refusée (ex. trop longue) : marquée « pas envoyée », les autres partent ; mais d'abord, Amis encore ouvert ? (une photo refusée par le stockage ne le dit pas : fermé ou trop jeune, fr_me répond amis_ferme ou amis_age et la file attend)
       await frSendOut();
     }
     await frRefresh(); FR.net = true; FR.err = "";
     if (typeof frAfterFlush === "function") await frAfterFlush(); // écran ouvert (commentaires, profil d'un ami) : à jour aussi
-  } catch (e) { if (e && e.net) FR.net = false; else { FR.net = true; FR.err = frErr(e); } }
+  } catch (e) { if (e && e.net) FR.net = false; else { FR.net = true; FR.err = frErr(e); if (/amis_ferme|amis_age/.test(String(e && e.message))) FR.err = ""; } } // fermé ou trop jeune : rien à dire, la file attend
   FR.busy = false; frPaint();
   if (FR.again) { FR.again = false; frSoon(300); }
 }
 async function frRefresh() {
+  // rien de nouveau (même empreinte) : on ne recharge pas tout ; au moins une fois toutes les 10 minutes quand même
+  let st = null; try { st = await frCall("fr_stamp"); } catch (e) { if (e && e.net) throw e; }
+  if (st && typeof st === "string" && st === FR.stamp && FR.loaded && FR.me && Date.now() - (FR.at || 0) < 600000) return;
+  FR.stamp = typeof st === "string" ? st : null;
   FR.me = (await frCall("fr_me")) || null;
   if (FR.me) {
     const [list, feed, inbox] = await Promise.all([frCall("fr_friends"), frCall("fr_feed", { p_limit: 60 }), frCall("fr_inbox", { p_limit: 50 })]);
@@ -256,7 +282,8 @@ async function frRefresh() {
 // tout ce qu'un ami a publié (son profil) ; lot 1 : frLoadShares(uid)
 async function frLoadShares(u) {
   if (!frOn() || !u) return;
-  try { FR.own[u] = (await frCall("fr_feed", { p_owner: u, p_limit: 100 })) || []; frIndex(); } catch (e) { if (!FR.own[u]) FR.own[u] = []; }
+  try { FR.own[u] = (await frCall("fr_feed", { p_owner: u, p_limit: 100 })) || [];
+    FR.feed = (FR.feed || []).map(x => x.cut && x.owner === u ? (FR.own[u].find(y => y.id === x.id && !y.cut) || x) : x); frIndex(); } catch (e) { if (!FR.own[u]) FR.own[u] = []; } // le contenu complet remplace celui du fil
   frPaint();
 }
 async function frLoad() { return frFlush(); } // nom du lot 1
@@ -264,6 +291,7 @@ function frPaint() {
   if (typeof render !== "function") return;
   const editing = typeof isEditing === "function" && isEditing();
   if (["friends", "amis", "home", "profile", "progress"].includes(S.tab)) render();
+  else if (S.tab === "explore" && !editing) { const y = window.scrollY, xs = [...document.querySelectorAll(".xscroll")].map(e => e.scrollLeft); render(); window.scrollTo(0, y); document.querySelectorAll(".xscroll").forEach((e, i) => { if (xs[i]) e.scrollLeft = xs[i]; }); } // « Cuisiné par tes amis » : la photo arrivée s'affiche (recherche et défilement gardés)
   if (S.sheet && !editing && typeof renderSheet === "function") renderSheet();
 }
 
@@ -348,7 +376,7 @@ function frAutoRecords() {
   const sig = done.map(w => w._id + (w.end || 0)).join(); if (FR._recSig === sig) return; FR._recSig = sig;
   done.forEach(w => frWorkoutRecs(w._id).forEach(e => {
     const id = frUuid(`${me}:r:${e.wid}:${e.exId}`); if (Store.get(FR_FP + id)) return; // déjà publié, ou retiré à la main : jamais recréé
-    frPostPut(Object.assign({ id, kind: "record", section: "sport", ref: `${e.wid}:${e.exId}`, vis: "friends", created: w.end || e.date, auto: true }, frRecordBuild(e)), true);
+    frPostPut(Object.assign({ id, kind: "record", section: "sport", ref: `${e.wid}:${e.exId}`, vis: frRecVis(e.wid), created: w.end || e.date, auto: true }, frRecordBuild(e)), true);
   }));
 }
 
@@ -387,35 +415,42 @@ function frAddCustom(custom) {
   Store.set("program", doc);
 }
 const FR_CUT = "Il faut internet pour copier cette publication";
-function frApply(s) {
+// frApply.ok : true seulement si la copie est vraiment faite (sinon pas de « ✓ Copiée », ni de notification plus tard)
+function frApply(s) { frApply.ok = false; const m = frApply0(s); frApply.ok = frApply0.ok === true; frApply0.ok = false; return m; }
+function frApply0(s) {
   if (s.cut) return FR_CUT; // gardée hors ligne sans son contenu : la copier remplacerait ma diète par du vide
   const P = s.payload || {}, from = frName(FR.people[s.owner]) || "un ami";
+  // un document de l'app ne dépasse pas 1 Mo (synchro) : passé 800 Ko, on ne copie plus dedans (relecture sécurité)
+  const plein = k => { try { return JSON.stringify(Store.get(k, {}) || {}).length + JSON.stringify(P).length > 800000; } catch (e) { return true; } };
+  const PLEIN = "Plus de place pour copier : retire d'abord d'anciennes séances, programmes ou recettes";
+  if ((s.kind === "workout" || s.kind === "program") && plein("program")) return PLEIN;
+  if (s.kind === "recipe" && plein("recipes")) return PLEIN;
   if (s.kind === "workout") {
     const custom = {}; (P.ex || []).forEach(e => { if (!(typeof EX !== "undefined" && EX[e.id])) custom[e.id] = { name: e.name, cat: e.cat, prim: e.prim, sec: e.sec, eq: e.eq, mt: e.mt }; }); frAddCustom(custom);
     const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {};
     let name = P.name || "Séance"; const all = program(); if (all[name]) name = `${P.name} (${from})`; let i = 2; while (all[name]) name = `${P.name} (${from} ${i++})`;
     doc.templates[name] = { warmup: false, ex: (P.ex || []).map(e => e.id) }; Store.set("program", doc);
-    return `« ${name} » ajoutée à tes séances`;
+    frApply0.ok = true; return `« ${name} » ajoutée à tes séances`;
   }
   if (s.kind === "program") {
     if (typeof progCreate !== "function") return "Les programmes ne sont pas disponibles ici";
     frAddCustom(P.custom); progCreate(`${P.name} (${from})`, clone(P.sessions || {}), false);
-    return `Programme « ${P.name} » ajouté à tes programmes`;
+    frApply0.ok = true; return `Programme « ${P.name} » ajouté à tes programmes`;
   }
   if (s.kind === "recipe") {
     const doc = clone(Store.get("recipes", { items: [] })); doc.items = doc.items || [];
     doc.items.unshift({ id: uid(), name: P.name, portions: P.portions, cookedG: P.cookedG, ings: clone(P.ings || []) }); Store.set("recipes", doc);
-    return `« ${P.name} » ajoutée à tes recettes`;
+    frApply0.ok = true; return `« ${P.name} » ajoutée à tes recettes`;
   }
   if (s.kind === "meal") {
     updDay(d => (P.items || []).forEach(x => d.entries.push(makeEntry({ name: x.name, brand: x.brand, per100: x.per100, unit: x.unit, src: "ami" }, x.g, P.meal || null))));
-    return `Repas noté le ${fmtDay(S.day)}`;
+    frApply0.ok = true; return `Repas noté le ${fmtDay(S.day)}`;
   }
   if (s.kind === "diet") {
-    const T = targets(); const k = P.kcal > 0 ? Math.min(1.6, Math.max(0.6, T.kcal / P.kcal)) : 1;
-    const days = clone(P.days || []).map(d => Object.assign(d, { meals: d.meals.map(m => Object.assign(m, { kcal: r0(m.kcal * k), p: r0(m.p * k), c: r0(m.c * k), f: r0(m.f * k), ingredients: (m.ingredients || []).map(i => Object.assign(i, { g: r0(i.g * k) })) })) }));
+    // copiée telle quelle (le cahier) ; sans le texte d'image de l'ami : la photo du plat se fait depuis son nom, chez moi
+    const days = clone(P.days || []).map(d => Object.assign(d, { meals: d.meals.map(m => { const o = Object.assign({}, m); delete o.photo_en; return o; }) }));
     Store.set("mealplan", { days, shopping: clone(P.shopping || []), created: Date.now(), from });
-    return `Diète copiée, portions ajustées à tes ${T.kcal} kcal`;
+    frApply0.ok = true; return "Diète copiée telle quelle";
   }
   return "Rien à copier";
 }
@@ -453,7 +488,7 @@ function frNudge(u) {
   frQueue("fr_nudge", { p_to: u }, "nudge:" + u); return true;
 }
 
-// ---------- contacts : seulement si les deux l'ont activé ; numéros normalisés et chiffrés (empreinte) sur l'appareil ----------
+// ---------- contacts : seulement si les deux l'ont activé ; numéros normalisés puis réduits à une empreinte sur l'appareil (fermé pour l'instant : FR_CONTACTS_OPEN) ----------
 function frContactsAvail() { return typeof navigator !== "undefined" && !!(navigator.contacts && navigator.contacts.select); }
 // numéro → format international (+33…, +34…) ; « 06 12 34 56 78 » = France, « 612 345 678 » = Espagne (à valider)
 function frPhoneNorm(t) {

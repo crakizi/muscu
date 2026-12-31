@@ -4,6 +4,10 @@
 // frClean(fonction, réponse), et l'affichage de mes publications passe par frPay (elles peuvent venir d'une sauvegarde).
 // L'affichage garde en plus esc() partout. Nouveau champ partagé = une ligne ici, sinon il n'arrive pas. Test : testamisfiltre.py.
 
+// Adresse pour les signalements graves (décision du propriétaire du projet, 31/12) : FICTIVE pour l'instant, le domaine example.com est réservé
+// et aucun message n'y arrive. Seul endroit du code où elle est écrite. À remplacer par une vraie adresse lue par quelqu'un avant d'ouvrir Amis :
+// build.py refuse AMIS_OPEN=1 tant qu'elle est fictive.
+const FR_CONTACT = "contact@example.com";
 const FR_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FR_BADKEY = { __proto__: null, prototype: 1, constructor: 1, hasOwnProperty: 1, toString: 1, valueOf: 1 };
 const FR_N = { kcal: [0, 20000], p: [0, 2000], c: [0, 3000], f: [0, 2000] }; // valeurs d'un repas ou d'une journée
@@ -64,7 +68,7 @@ const FR_PAY = {
   meal(P) { const items = frArr(P.items, 60).map(frFood).filter(Boolean); return items.length ? { meal: MEALS.includes(P.meal) ? P.meal : "", items } : null; },
   diet(P) {
     const days = frArr(P.days, 14).map(frObj).map((d, i) => ({ day: frTx(d.day, 30) || `Jour ${i + 1}`, meals: frArr(d.meals, 10).map(frObj).map(m => {
-      const o = { meal: frTx(m.meal, 40), name: frTx(m.name, 120) || "Repas", steps: frTx(m.steps, 3000, true), photo_en: frTx(m.photo_en, 160), ingredients: frArr(m.ingredients, 40).map(frObj).map(x => ({ name: frTx(x.name, 120), g: frNb(x.g, 0, 5000, 1) || 0 })).filter(x => x.name) };
+      const o = { meal: frTx(m.meal, 40), name: frTx(m.name, 120) || "Repas", steps: frTx(m.steps, 3000, true), ingredients: frArr(m.ingredients, 40).map(frObj).map(x => ({ name: frTx(x.name, 120), g: frNb(x.g, 0, 5000, 1) || 0 })).filter(x => x.name) };
       Object.keys(FR_N).forEach(k => { o[k] = frNb(m[k], FR_N[k][0], FR_N[k][1], 1) || 0; }); return frPut(o, m, { prep_min: [0, 1440, 0] }); }) })).filter(d => d.meals.length);
     if (!days.length) return null;
     const shopping = frArr(P.shopping, 30).map(frObj).map(a => ({ aisle: frTx(a.aisle, 60), items: frArr(a.items, 100).map(frObj).map(x => ({ name: frTx(x.name, 120), qty: frTx(x.qty, 40) })).filter(x => x.name) })).filter(a => a.items.length);
@@ -82,12 +86,13 @@ const frWho = x => ({ pseudo: typeof x.pseudo === "string" && /^[a-z0-9._]{3,20}
 const FR_ROW = {
   person(x) { const id = frU(x.user_id); return id && Object.assign({ user_id: id }, frWho(x), { city: frTx(x.city, 60), mutual: frNb(x.mutual, 0, 1e5, 0) || 0, status: ["friends", "received", "sent", "none", "blocked", "accepted", "pending"].includes(x.status) ? x.status : null,
     why: ["contact", "mutual"].includes(x.why) ? x.why : "", last_active: frIso(x.last_active), since: frIso(x.since) }); },
-  post(x, ici) { const id = frU(x.id), owner = frU(x.owner), payload = id && owner && Object.prototype.hasOwnProperty.call(FR_KIND, x.kind) ? (ici && x.cut === true ? {} : frPay(x.kind, x.payload)) : null; if (!payload) return null; // cut : gardée hors ligne sans son contenu (seulement depuis la mémoire de cet appareil)
+  post(x, ici) { const cut = (ici && x.cut === true) || !!(x.payload && typeof x.payload === "object" && x.payload._cut === true); // cut : sans son contenu (gardée hors ligne, ou très grosse dans le fil : lue à l'ouverture)
+    const id = frU(x.id), owner = frU(x.owner), payload = id && owner && Object.prototype.hasOwnProperty.call(FR_KIND, x.kind) ? (cut ? {} : frPay(x.kind, x.payload)) : null; if (!payload) return null;
     const at = frIso(x.created_at) || new Date(0).toISOString();
     return Object.assign({ id, owner }, frWho(x), { kind: x.kind, section: FR_KIND[x.kind][1], ref: frTx(x.ref, 200), title: frTx(x.title, 120), summary: frTx(x.summary, 200), payload,
-      photo: x.photo === `${owner}/${id}.jpg` ? x.photo : null, photos: x.photo === `${owner}/${id}.jpg` ? [...new Set(frArr(x.photos, 3).filter(v => ["", "-2", "-3"].some(n => v === `${owner}/${id}${n}.jpg`)))] : [], created_at: at, updated_at: frIso(x.updated_at) || at, reactions: frReac(x.reactions), my_reaction: frEmo(x.my_reaction), comments: frNb(x.comments, 0, 1e6, 0) || 0 }, ici && x.cut === true ? { cut: true } : {}); },
+      photo: x.photo === `${owner}/${id}.jpg` ? x.photo : null, photos: x.photo === `${owner}/${id}.jpg` ? [...new Set(frArr(x.photos, 3).filter(v => ["", "-2", "-3"].some(n => v === `${owner}/${id}${n}.jpg`)))] : [], created_at: at, updated_at: frIso(x.updated_at) || at, reactions: frReac(x.reactions), my_reaction: frEmo(x.my_reaction), comments: frNb(x.comments, 0, 1e6, 0) || 0 }, cut ? { cut: true } : {}); },
   comment(x) { const id = frU(x.id); return id && Object.assign({ id, parent_id: frU(x.parent_id), user_id: frU(x.user_id) }, frWho(x), { body: frTx(x.body, 1000, true), created_at: frIso(x.created_at), mine: x.mine === true, can_delete: x.can_delete === true, reactions: frReac(x.reactions), my_reaction: frEmo(x.my_reaction) }); },
-  note(x) { const id = frU(x.id); return id && ["request", "accept", "reaction", "comment", "reply", "nudge", "defi", "defi_ok", "g_inv", "g_meet", "g_defi", "g_say", "meal"].includes(x.kind) ? Object.assign({ id, kind: x.kind, actor: frU(x.actor) }, frWho(x), { share_id: frU(x.share_id), title: frTx(x.title, 120), comment_id: frU(x.comment_id), emoji: frEmo(x.emoji), read: x.read === true, created_at: frIso(x.created_at) }) : null; },
+  note(x) { const id = frU(x.id); return id && ["request", "accept", "reaction", "comment", "reply", "nudge", "defi", "defi_ok", "g_inv", "g_meet", "g_defi", "g_say", "meal", "did", "cooked"].includes(x.kind) ? Object.assign({ id, kind: x.kind, actor: frU(x.actor) }, frWho(x), { share_id: frU(x.share_id), title: frTx(x.title, 120), comment_id: frU(x.comment_id), emoji: frEmo(x.emoji), read: x.read === true, created_at: frIso(x.created_at), group_id: frU(x.group_id), group_name: frTx(x.group_name, 40) }) : null; },
   me(x) { const p = FR_ROW.person(x); if (!p) return null; const prefs = {}; Object.entries(frObj(x.prefs)).slice(0, 30).forEach(([k, v]) => { if (typeof v === "boolean" && /^[a-z_]{1,30}$/i.test(k) && !(k in FR_BADKEY)) prefs[k] = v; }); return { user_id: p.user_id, pseudo: p.pseudo, name: p.name, city: p.city, code: typeof x.code === "string" && /^[A-Z0-9]{4,16}$/.test(x.code) ? x.code : "", prefs }; }
 };
 // lot 3 (30/12) : classement de la semaine, défis à deux, comparaison avec un ami (nombres seulement)
@@ -110,11 +115,17 @@ FR_ROW.group = x => {
     answers: frArr(mt.answers, 60).map(a => { a = frObj(a); const u = frU(a.user_id); return u && ["yes", "maybe", "no"].includes(a.answer) ? { user_id: u, answer: a.answer } : null; }).filter(Boolean) } : null;
   const df = x.defi && typeof x.defi === "object" ? frObj(x.defi) : null, D = df && frU(df.id) && ["ensemble", "chacun3", "repas5", "plus"].includes(df.kind) && frDay(df.starts) ? { id: frU(df.id), kind: df.kind, target: frNb(df.target, 1, 200, 0) || 1, days: frNb(df.days, 7, 31, 0) || 7, starts: df.starts,
     people: frArr(df.people, 60).map(q => { q = frObj(q); const u = frU(q.user_id); return u && { user_id: u, ok: q.ok === true, n: frNb(q.n, 0, 62, 0) || 0 }; }).filter(Boolean) } : null;
-  const says = frArr(x.says, 20).map(q => { q = frObj(q); const u = frU(q.user_id), k = frNb(q.k, 1, 6, 0); return u && k ? { user_id: u, k, at: frIso(q.at) } : null; }).filter(Boolean);
+  const says = frArr(x.says, 20).map(q => { q = frObj(q); const u = frU(q.user_id), k = frNb(q.k, 1, 6, 0); return k ? { user_id: u || null, k, at: frIso(q.at) } : null; /* sans auteur : un ancien membre */ }).filter(Boolean);
   return { id, role: x.role === "admin" ? "admin" : "member", group: { name: frTx(g.name, 40), color: frGCol(g.color), by: frTx(g.by, 40) }, mute_until: frFut(x.mute_until), members, meet: M, defi: D, says };
 };
-const FR_STR = { fr_code_new: /^[A-HJ-NP-Z]{6}$/, fr_defi_new: FR_UUID, fr_group_new: FR_UUID, fr_group_join: FR_UUID, fr_group_meet: FR_UUID, fr_group_defi_new: FR_UUID }; // réponses d'un seul texte
+const FR_STR = { fr_stamp: /^[0-9a-f]{32}$/, fr_code_new: /^[A-HJ-NP-Z]{6}$/, fr_defi_new: FR_UUID, fr_group_new: FR_UUID, fr_group_join: FR_UUID, fr_group_meet: FR_UUID, fr_group_defi_new: FR_UUID }; // réponses d'un seul texte
 const FR_OUTS = { fr_groups_mine: ["glist", 50], fr_group_get: ["group"], fr_group_code: ["gcode"], fr_group_peek: ["gpeek"], fr_board: ["board", 2001], fr_defis: ["defi", 100], fr_compare: ["cmp", 2], fr_me: ["me"], fr_save_profile: ["me"], fr_add: ["person"], fr_request: ["person"], fr_friends: ["person", 2000], fr_search: ["person", 100], fr_suggest: ["person", 100], fr_blocked: ["person", 2000], fr_feed: ["post", 100], fr_thread: ["comment", 2000], fr_inbox: ["note", 100], fr_meal_inbox: ["mealinv", 50], fr_pseudo_ideas: ["psidea", 3] };
+// l'âge pour Amis (O6) : seulement oui / non, l'âge calculé, l'âge demandé, le jour d'ouverture
+FR_ROW.age = x => ({ ok: x.ok === true, set: x.set === true, age: frNb(x.age, 0, 130, 0), min: frNb(x.min, 16, 21, 16) || 16, from: typeof x.from === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.from) ? x.from : null });
+Object.assign(FR_OUTS, { fr_age_set: ["age"], fr_age_state: ["age"] });
+// liste d'accès (essai du 31/12) : seulement oui / non
+FR_ROW.acces = x => ({ ok: x.ok === true });
+Object.assign(FR_OUTS, { fr_acces_state: ["acces"] });
 // « On a mangé pareil » : une invitation reçue (le plat, ses valeurs pour 100 g, ma quantité, le jour, le moment du repas)
 FR_ROW.mealinv = x => {
   const id = frU(x.id), from = frU(x.from), d = frObj(x.dish), p = frObj(d.per100), name = frTx(d.name, 80), g = frNb(x.g, 1, 3000, 0), meal = frNb(x.meal, 0, 4, 0);

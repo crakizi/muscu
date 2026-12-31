@@ -9,8 +9,8 @@ RES = {"ok": 0, "bad": 0}
 def check(name, cond, info=""):
   RES["ok" if cond else "bad"] += 1; print(("OK   " if cond else "FAIL ") + name + (f"  ({info})" if info else ""), flush=True)
 def build(target, amis):
-  env = dict(os.environ); env.pop("AMIS_TEST", None)
-  if amis: env["AMIS_TEST"] = "1"
+  env = dict(os.environ); env.pop("AMIS_TEST", None); env.pop("AMIS_ESSAI", None)
+  if amis: env["AMIS_TEST"] = "1"; env["AMIS_TEST_PWA"] = "1"
   subprocess.run([PY, "-X", "utf8", "build.py", target], cwd=D, env=env, check=True, stdout=subprocess.DEVNULL)
 MOTS = ["frCall", "fr_friends", "cmView", "fr_group_", "cmGroupPageH", "frClean", "fr_publish", "fr_meal_", "mpCardH"]
 # 1. avec Amis (essais) : ces mots sont bien là (sinon le test ne prouverait rien), et frOpen n'est défini qu'une fois
