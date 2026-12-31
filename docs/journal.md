@@ -3,6 +3,14 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 31/12/2026 — Amis : installé sur le vrai serveur, essai sur liste (Coordination, **en ligne**, version `1798731947`)
+- **Accord du propriétaire du projet, 31/12.** Sauvegarde complète vérifiée d'abord, puis les 8 fichiers de `dev/migrations/` d'un coup (migration `amis_essai_sur_liste`). Résultat identique à la répétition : 530 objets, 0 différence.
+- **Qui voit Amis** : seulement les comptes d'une liste tenue sur le serveur. Tous les autres, et les visiteurs, voient « Bientôt, ajoute tes amis ».
+- **Six comptes de test** sans mot de passe, avec des noms et des adresses inventés. Essayés sur le vrai serveur : amis, publications, réactions, commentaires, copies, classement, défi, groupe, « On a mangé pareil », signaler, bloquer, 15 et 16 ans, arrêter Amis, supprimer un compte. Aucun compte n'a vu ce qu'il ne doit pas voir.
+- **Pas encore essayé en vrai** : l'envoi d'une photo depuis l'app et l'écran sur un iPhone avec un compte connecté.
+- **Pour tout le monde** : publier avec `AMIS_ESSAI=1` tant que l'essai dure, sinon Amis se referme pour la liste.
+- **Bloquant avant d'inviter des amis** : une vraie adresse de contact, le filtre des photos et des textes, l'Indonésie et le Brésil, les phrases de confidentialité, les traductions.
+
 ## 31/12/2026 — L'onglet Communauté se voit toujours (Coordination, **en ligne**, version `1798718023`)
 - **Corrigé par Vuthy** : il n'a jamais demandé de cacher cet onglet. La barre a toujours cinq onglets : Accueil, Nutrition, Séance, Communauté, Explorer. En nutrition seule ou sport seul, seul l'onglet de l'autre partie manque.
 - **Avant l'ouverture d'Amis** : Amis, Classement, Défis et Groupes en haut, Kettle, « Bientôt, ajoute tes amis », une phrase par onglet, aucun bouton mort. Fichier `dev/src/communautebientot.js`, mis dans la page seulement sans la partie Amis : toujours aucun appel d'Amis.
