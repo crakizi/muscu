@@ -143,22 +143,22 @@ export function FinSeanceEcran() {
         )}
       </ScrollView>
       {!!cur.full && (
-        <View style={[s.undo, relief.repos(L), { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
-          <Text style={[s.undoT, { color: L.reposTexte }]}>{tt('Pas encore enregistrée')}{'\n'}<Text style={{ fontSize: 14, fontWeight: '600' }}>{tt('Le stockage de l’appareil est plein. Fais de la place, puis réessaie.')}</Text></Text>
-          <Pressable onPress={retry} style={[s.undoB, { backgroundColor: L.rondFond, borderColor: L.bulleTrait }]} accessibilityRole="button"><Text style={[s.undoBT, { color: L.accent }]}>{tt('Réessayer')}</Text></Pressable>
+        <View style={[s.undo, relief.repos(L), relief.bulle(L), { backgroundColor: L.panneauPlein }, W.width < 375 && s.undoP, { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
+          <Text style={[s.undoT, { color: L.texte }]}>{tt('Pas encore enregistrée')}{'\n'}<Text style={{ fontSize: 14, fontWeight: '600' }}>{tt('Le stockage de l’appareil est plein. Fais de la place, puis réessaie.')}</Text></Text>
+          <Pressable onPress={retry} style={[s.undoB, W.width < 375 && s.undoBP, { backgroundColor: L.rondFond, borderColor: L.bulleTrait }]} accessibilityRole="button"><Text style={[s.undoBT, { color: L.accent }]}>{tt('Réessayer')}</Text></Pressable>
         </View>
       )}
       {ote && (
-        <View style={[s.undo, relief.repos(L), { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
-          <Text style={[s.undoT, { color: L.reposTexte }]}>{tt('Photo retirée')}</Text>
-          <Pressable onPress={remettre} style={[s.undoB, { backgroundColor: L.rondFond, borderColor: L.bulleTrait }]} accessibilityRole="button"><Text style={[s.undoBT, { color: L.accent }]}>{tt('Annuler')}</Text></Pressable>
+        <View style={[s.undo, relief.repos(L), relief.bulle(L), { backgroundColor: L.panneauPlein }, W.width < 375 && s.undoP, { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
+          <Text style={[s.undoT, { color: L.texte }]}>{tt('Photo retirée')}</Text>
+          <Pressable onPress={remettre} style={[s.undoB, W.width < 375 && s.undoBP, { backgroundColor: L.rondFond, borderColor: L.bulleTrait }]} accessibilityRole="button"><Text style={[s.undoBT, { color: L.accent }]}>{tt('Annuler')}</Text></Pressable>
         </View>
       )}
       {undo && !ote && !cur.full && (
-        <View style={[s.undo, relief.repos(L), { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
+        <View style={[s.undo, relief.repos(L), relief.bulle(L), { backgroundColor: L.panneauPlein }, W.width < 375 && s.undoP, { bottom: ins.bottom + 92 }]} accessibilityRole="alert">
           <View style={[s.ok, { backgroundColor: L.fait }]}><Coche color={L.surFait} size={16} /></View>
-          <Text style={[s.undoT, { color: L.reposTexte }]}>{tt('Séance enregistrée')}</Text>
-          <Pressable onPress={cancel} style={[s.undoB, { backgroundColor: L.rondFond, borderColor: L.bulleTrait }]} accessibilityRole="button"><Text style={[s.undoBT, { color: L.accent }]}>{tt('Annuler')}</Text></Pressable>
+          <Text style={[s.undoT, { color: L.texte }]}>{tt('Séance enregistrée')}</Text>
+          <Pressable onPress={cancel} style={[s.undoB, W.width < 375 && s.undoBP, { backgroundColor: L.rondFond, borderColor: L.bulleTrait }]} accessibilityRole="button"><Text style={[s.undoBT, { color: L.accent }]}>{tt('Annuler')}</Text></Pressable>
           <Animated.View style={[s.undoBar, { backgroundColor: L.accent, width: bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
         </View>
       )}
@@ -186,6 +186,7 @@ const s = StyleSheet.create({
   undo: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingLeft: 16, paddingRight: 12, paddingVertical: 9, borderRadius: 22, overflow: 'hidden' },
   ok: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, undoT: { flex: 1, fontSize: 17, fontWeight: '800' },
   undoB: { minHeight: 46, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1, justifyContent: 'center' }, undoBT: { fontSize: 17, fontWeight: '800' },
+  undoP: { gap: 8, paddingLeft: 12, paddingRight: 9 }, undoBP: { paddingHorizontal: 11 }, // petits écrans : « Abbrechen » tient
   undoBar: { position: 'absolute', left: 0, bottom: 0, height: 4 },
   foot: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 10 },
   sous: { fontSize: 17, fontWeight: '600', textAlign: 'center', marginTop: -10 },
