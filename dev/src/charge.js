@@ -68,7 +68,7 @@ function cdRef(sets) {
   const W = sets.filter(s => !s.wu && s.k !== "d"), A = W.length ? W : sets, V = A.map(mRecView).filter(Boolean), L = V.length ? V : A, kg = s => +s.w || 0, top = Math.max(...L.map(kg)), at = L.filter(s => kg(s) === top);
   return { top, ref: at.map(s => +s.r || 0), all: A.map(s => +(mRecView(s) || s).r || 0) };
 }
-const cdMin = (exId, top) => { const b = typeof mtBarKg === "function" ? mtBarKg(exId) : null; return b > 0 && b <= top + 0.01 ? b : 0; }; // une charge sous la barre supposée : la barre est plus légère, pas de plancher
+const cdMin = (exId, top) => { const b = typeof mtBarKg === "function" ? mtBarKg(exId) : null; return b > 0 && b <= top + 0.5 ? Math.min(b, top) : 0; }; // (45 lb = 20,4 kg : une barre notée 20 kg reste une barre) une charge sous la barre supposée : la barre est plus légère, pas de plancher
 // le conseil pour la fois d'après ces séries (aussi « La prochaine fois », pendant.js) ; w : la séance, pour la règle propre à un programme
 function cdAdvise(exId, sets, rr, days, w) {
   const R = cdRef(sets), P = w ? program()[wSes(w)] : null;
@@ -78,15 +78,26 @@ function cdAdvise(exId, sets, rr, days, w) {
 const cdOnce = H => H.filter((h, i) => !i || h.wid !== H[i - 1].wid); // un exercice mis deux fois dans une séance ne compte qu'une fois
 function cdQuiet(exId, H, w) { const c = (profile().cdStag || {})[exId]; if (!c || (w && c.t === w.start && c.v !== "keep")) return false; /* choix d'aujourd'hui parti (exercice remplacé puis remis) */ return cdOnce(H).filter(h => h.date >= c.t).length < (c.v === "keep" ? 2 : 4); }
 function cdStalled(exId, H) { const bw = bwNow(); return CHG.stalled(cdOnce(H).slice(0, 4).map(h => { const R = cdRef(h.sets); return { d: cdDay(h.date), top: R.top, best: Math.max(...h.sets.map(s => setScore(s, "wr", bw))), sum: R.ref.reduce((a, b) => a + b, 0), n: R.ref.length }; })); }
+// la séance de référence date de plus de 5 semaines et l'exercice a été fait ailleurs depuis : jamais plus que ce que ces séances récentes
+// permettent (même force, avec les reps visées ici), et on ne monte pas. La plus basse des deux charges gagne.
+const CD_OLD = 35;
+function cdFrais(exId, A, all, h, now) {
+  if (all[0].wid === h.wid || cdDay(now) - cdDay(h.date) <= CD_OLD) return A;
+  const reps = A.reps.map(r => (A.kind === "up" ? A.hi : Math.min(r, A.hi))), m = Math.max(...reps), days = cdPause(exId, all[0].date, now), k = days < 14 ? 1 : days < 28 ? 0.9 : days <= 90 ? 0.8 : 0.7;
+  const cap = Math.max(...all.filter(x => x.date > h.date && cdDay(all[0].date) - cdDay(x.date) <= 28).map(x => { const R = cdRef(x.sets), st = incOf(exId, R.top), v = CHG.forReps(R.top, Math.max(1, ...R.ref), m, st, cdMin(exId, R.top)); return k < 1 ? Math.max(cdMin(exId, v), CHG.near(v, v * k, st)) : v; }));
+  if (!(cap > 0)) return A; const w = A.kind === "up" ? A.top : A.w;
+  if (cap >= w - 0.01) return A.kind === "up" ? Object.assign({}, A, { kind: "keep", up: false, w, reps }) : A;
+  return Object.assign({}, A, { kind: A.kind === "back" && days >= 14 ? "back" : "old", up: false, w: cap, reps, days });
+}
 // appelée par suggestion() (core.js) pour les exercices en kilos
 function cdSug(exId, wid, rr) {
   const [lo, hi] = rr, all = exerciseHistory(exId, wid), w = wid ? Store.get(wid) : null, put = s => { s.text = s.kind === "off" ? "" : sugPill(s).goal; return s; };
   if (!all.length) return put({ w: null, kind: "first", lo, hi }); const H = cdHist(all, w), h = H[0], now = w ? w.start : Date.now();
   if (!cdOn()) { const R = cdRef(h.sets); return put({ w: null, kind: "off", top: R.top, lo, hi, reps: R.all }); }
-  const A = cdAdvise(exId, h.sets, rr, cdPause(exId, h.date, now), w), e = w && w.live ? (w.ex || []).find(x => x.id === exId && x.cdL && x.cdL.id === exId) : null;
+  const A = cdFrais(exId, cdAdvise(exId, h.sets, rr, cdPause(exId, h.date, now), w), all, h, now), old = all[0].wid !== h.wid && cdDay(now) - cdDay(h.date) > CD_OLD, e = w && w.live ? (w.ex || []).find(x => x.id === exId && x.cdL && x.cdL.id === exId) : null;
   if (e) return put({ kind: "less", w: e.cdL.w, reps: A.reps.map(() => e.cdL.r), r: e.cdL.r, top: A.top, lo, hi });
   if (A.kind === "up" && A.n > 1) { const o = (Store.get(h.wid) || { ex: [] }).ex.find(x => x.id === exId && x.nx > 0); if (o && Math.abs(o.nx - A.w) < 0.05) A.said = true; } // déjà dit par « La prochaine fois » : la petite flèche suffit
-  if (w && w.live && !w.past && (A.kind === "keep" || A.kind === "under" || A.kind === "more") && !isDeload() && !cdQuiet(exId, H, w) && cdStalled(exId, H)) A.stag = true; // jamais en semaine légère
+  if (w && w.live && !w.past && !old && (A.kind === "keep" || A.kind === "under" || A.kind === "more") && !isDeload() && !cdQuiet(exId, H, w) && cdStalled(exId, H)) A.stag = true; // jamais en semaine légère
   return put(A);
 }
 const cdKg = v => (typeof svWTxt === "function" ? svWTxt(v) : `${fmtKg(v)} kg`);

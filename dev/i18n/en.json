@@ -6818,6 +6818,7 @@
 "Toutes tes séries à {0} lb ont atteint {1} reps : on monte d'un cran et on repart à {2}.": "All your sets at {0} lb reached {1} reps: we go up one step and start again at {2}.",
 "Toutes tes séries au poids du corps ont atteint {0} reps : on monte d'un cran et on repart à {1}.": "All your bodyweight sets reached {0} reps: we go up one step and start again at {1}.",
 "Aucune série n'a atteint {0} reps la dernière fois : on baisse un peu et on vise {1} à {2} reps.": "No set reached {0} reps last time: we go down a little and aim for {1} to {2} reps.",
+"Pas refait ici depuis longtemps : on part de ce que tu soulèves en ce moment.": "Not done here for a long time: we start from what you're lifting right now.",
 "Tu reprends après une pause : on repart plus léger, puis on remonte.": "You're back after a break: we start lighter, then build back up.",
 "D'abord les reps, puis la charge : on monte quand toutes tes séries font {0} reps.": "Reps first, then weight: we go up when all your sets reach {0} reps.",
 "Tu as changé l'objectif aujourd'hui, pour mieux progresser ensuite.": "You changed the target today, to progress better afterwards.",

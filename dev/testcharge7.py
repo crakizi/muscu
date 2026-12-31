@@ -63,6 +63,17 @@ async def main():
       # 4) première série de travail : la ligne a servi ; la charge du jour est suivie
       await start(); await J("(updW(o => { o.ex[0].sets.push({ w: 85, r: 6, t: Date.now() }); }), render(), 1)"); await pg.wait_for_timeout(200)
       check("une série faite : plus de ligne, les suivantes reprennent 85 kg", len(await J(LINE)) == 3 and (await J("gris(0)")).startswith("85×6 85×"), await J("gris(0)"))
+      # 4 bis) « Cocher » et « Je les ai faites » (bilan) : enregistré = affiché, série par série (relecture du 31/12)
+      REST, DONE = "svRows(%d).filter(r => !r.logged && r.kind !== 'w').map(r => r.vals.w + '×' + r.vals.r)", "%s.ex.find(e => e.id === IDS[%d]).sets.filter(z => !z.wu).slice(1).map(z => z.w + '×' + z.r)"
+      CAS = [("− 10 %", 0, "ACT.cdLess({ dataset: { i: '0' } })"), ("reps changées", 0, "CDX.pick(0, 'reps')"), ("charge suivie (85 tapé)", 0, "updW(o => { o.ex[0].pend = [{ k: 'n', w: 85 }, { k: 'n' }, { k: 'n' }]; })"), ("conseil coupé en route", 1, "setProfileKeys({ cdOff: true })")]
+      for nom, i, act in CAS:
+        for ou in ("Cocher", "bilan"):
+          await start(); await J("(updW(o => { o.start -= 40 * 6e4; }), render(), 1)"); await J(f"({act}, render(), 1)"); await pg.wait_for_timeout(200); await tap(f"[data-act=svOk][data-i='{i}'][data-r='0']"); vu = await J(REST % i)
+          if ou == "Cocher":
+            await tap(f"[data-act=svOk][data-i='{i + 1}'][data-r='0']", 900); await tap(".koubli [data-act=koOk]", 300); fait = await J(DONE % ("liveWorkout()", i))
+          else:
+            sid = await J("liveWorkout()._id"); await J("(fsGo(), 1)"); await pg.wait_for_timeout(700); await J(f"(fsTogKey('done:' + IDS[{i}]), 1)"); fait = await J(DONE % (f"Store.get('{sid}')", i))
+          check(f"{ou}, {nom} : enregistré = affiché", len(vu) == 2 and fait == vu, [vu, fait])
       # 5) barre vide : rien de plus léger, pas de bouton qui ne fait rien
       await start("{ top: 20 }"); check("barre vide : seulement « Autres choix »", await pg.locator(".cdl .cdgo").count() == 0 and await pg.locator(".cdl .cdmo").count() == 1)
       # 6) superset : une ligne par exercice, avec son nom

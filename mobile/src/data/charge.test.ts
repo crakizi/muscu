@@ -79,7 +79,7 @@ test('conseil coupé : la dernière séance, aucune ligne', () => {
 test('séance de référence : la même séance, ou toutes', () => {
   const H: [number, Set2[], string?][] = [[2, s(60, 8, 8, 8), 'B'], [5, s(80, 7, 7, 7), 'A']];
   assert.equal(cas(H).g, '80×8 80×8 80×8'); assert.equal(cas(H, "{ p: { cdRef: 'all' } }").g, '62.5×6 62.5×6 62.5×6');
-  assert.equal(cas([[2, s(60, 8, 8, 8), 'B'], [50, s(80, 7, 7, 7), 'A']]).g, '65×7 65×7 65×7', 'ancienne, avec une pause : sa charge à elle, baissée');
+  assert.equal(cas([[2, s(60, 8, 8, 8), 'B'], [50, s(80, 7, 7, 7), 'A']]).g, '62.5×7 62.5×7 62.5×7', 'plus de 5 semaines : pas plus que ce que permet la séance récente');
   assert.equal(cas([[2, s(60, 8, 8, 8), 'B'], [12, s(60, 8, 8, 8), 'B'], [22, s(60, 8, 8, 8), 'B'], [32, s(80, 7, 7, 7), 'A']]).g, '80×8 80×8 80×8', 'ancienne, sans pause');
 });
 test('« La prochaine fois » dit la même charge que la séance d’après, et la ligne ne la redit pas', () => {
@@ -118,6 +118,27 @@ test('une pause finie depuis plus de 4 semaines ne compte plus', () => {
   const suite = (n: number) => Array.from({ length: n }, (_, i) => [2 + 3 * i, s(80, 8, 7, 7), 'B'] as [number, Set2[], string]);
   assert.deepEqual(cas([...suite(12), [100, s(80, 8, 8, 7), 'A']]), { g: '80×8 80×8 80×8', l: null });
   assert.match(cas([...suite(3), [100, s(80, 8, 8, 7), 'A']]).l || '', /Reprise/);
+});
+test('« Cocher » et le bilan notent ce qui est affiché, série par série', () => {
+  const vu = () => j(`svRows(0).filter(r => !r.logged && r.kind !== 'w').map(r => r.vals.w + '×' + r.vals.r)`), note = () => j('uncheckedInfo().items[0].vals.filter(q => q.ok).map(q => q.w + "×" + q.r)');
+  const H: [number, Set2[], string?][] = [3, 6, 9, 12].map(d => [d, s(80, 7, 6, 6)]);
+  for (const act of ["CDX.pick(0, 'less')", "CDX.pick(0, 'reps')", 'LOG(85, 6)', 'setProfileKeys({ cdOff: true })', "updW(o => { o.ex[0].pend = [{ k: 'n', w: 70, r: 9 }, { k: 'n' }, { k: 'd' }]; })", "updW(o => { o.ex[0].pend = [{ k: 'rp', r: 11, rp: [6, 3, 2] }, { k: 'n' }]; })"]) {
+    cas(H); B.run('exDraft(liveWorkout(), liveWorkout().ex[0], 0); 1'); B.run(`${act}; 1`); assert.ok(vu().length >= 2, act); assert.deepEqual(note(), vu(), act);
+  }
+  assert.deepEqual(j('uncheckedInfo().items[0].vals[0].rp'), [6, 3, 2], 'rest-pause : les mini-séries restent');
+});
+test('séance pas refaite depuis plus de 5 semaines : jamais plus que ce qui a été soulevé depuis', () => {
+  const B60 = (n: number, k: number, r = 8) => Array.from({ length: n }, (_, i) => [3 + k * i, s(60, r, r, r), 'B'] as [number, Set2[], string]);
+  assert.deepEqual(cas([...B60(9, 3), [200, s(100, 8, 8, 8), 'A']]), { g: '60×8 60×8 60×8', l: null }, 'longue pause, reprise en B');
+  assert.deepEqual(cas([...B60(15, 7), [108, s(110, 8, 8, 8), 'A']]), { g: '60×8 60×8 60×8', l: null }, 'aucune pause');
+  assert.deepEqual(cas([[3, s(100, 5, 5, 5), 'B'], [10, s(100, 5, 5, 5), 'B'], [17, s(100, 5, 5, 5), 'B'], [24, s(100, 5, 5, 5), 'B'], [31, s(100, 5, 5, 5), 'B'], [40, s(60, 12, 12, 12), 'A']], '{ rr: [10, 12] }'), { g: '60×12 60×12 60×12', l: null }, 'la plus légère des deux, sans monter');
+  assert.equal(j('SG().up || false'), false);
+  assert.match(cas([[20, s(60, 8, 8, 8), 'B'], [27, s(60, 8, 8, 8), 'B'], [200, s(100, 8, 8, 8), 'A']]).g, /^55×/, 'pause en cours : baissée encore');
+  // chacune faite chaque semaine : rien ne change
+  assert.equal(cas([[2, s(60, 12, 11, 11), 'B'], [5, s(100, 5, 5, 5), 'A'], [9, s(60, 12, 11, 11), 'B'], [12, s(100, 5, 5, 5), 'A']], '{ rr: [4, 6] }').g, '100×6 100×6 100×6');
+});
+test('barre vide en livres après une pause : jamais sous la barre', () => {
+  assert.equal(cas([[42, s(20, 8, 8, 8)]], "{ p: { uW: 'lb' } }").g.split('×')[0], String(j('uWSnap(20)'))); assert.equal(j('Math.round(uWSnap(20) / U_LB)'), 45);
 });
 test('« Annuler » ne remet que ce que le choix avait changé', () => {
   cas(STAG); j(`CDX.pick(0, 'reps')`); j(`(() => { const d = clone(Store.get('program')); d.templates.A.ex.push(DB); d.ranges[DB] = [10, 15]; Store.set('program', d); setProfileKeys({ cdStag: Object.assign({}, profile().cdStag, { [DB]: { t: 1, v: 'keep' } }) }); })()`); j('CDX.undo()');

@@ -285,6 +285,7 @@ function sugPill(s) {
   // conseil de charge du 31/12 (charge.js) : baisser, reprendre après une pause, d'abord les reps, choix du jour
   if (s.kind === "down") return { up: false, goal: `Objectif ${kg(s.w)} × ${s.lo}-${s.hi}`, why: `Aucune série n'a atteint ${s.lo} reps la dernière fois : on baisse un peu et on vise ${s.lo} à ${s.hi} reps.` };
   if (s.kind === "back") return { up: false, goal: `Objectif ${kg(s.w)} × ${s.lo}-${s.hi}`, why: "Tu reprends après une pause : on repart plus léger, puis on remonte." };
+  if (s.kind === "old") return { up: false, goal: `Objectif ${kg(s.w)} × ${s.lo}-${s.hi}`, why: "Pas refait ici depuis longtemps : on part de ce que tu soulèves en ce moment." };
   if (s.kind === "more") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.to}` : `Objectif ${s.to} reps`, why: `D'abord les reps, puis la charge : on monte quand toutes tes séries font ${s.to} reps.` };
   if (s.kind === "less") return { up: false, goal: `Objectif ${kg(s.w)} × ${s.r}`, why: "Tu as changé l'objectif aujourd'hui, pour mieux progresser ensuite." };
   // semaine légère, ou « Séance légère » aujourd'hui (legere.js) : mêmes kilos (ou 40 % en moins), sans forcer

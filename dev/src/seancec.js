@@ -52,17 +52,19 @@ function sxPlanOf(w) {
     if (src && src !== id) n -= (w.ex || []).filter(x => x.swapped && x.id === src).reduce((s, x) => s + (x.sets || []).filter(z => !z.wu).length, 0); // remplacé en cours de route : seulement le reste
     return Math.max(0, n) + ((w.extra && w.extra[id]) || 0); };
 }
+// les valeurs des séries pas cochées sont celles des lignes affichées (même tableau que l'écran, svRowsOf), jamais le vieux brouillon de la carte :
+// il était rempli à l'ouverture et ne suivait ni le conseil de charge, ni la charge du jour (relecture du 31/12)
+const uncheckedRows = (w, i) => svL(() => svRowsOf(svEx(w, i)))().filter(r => !r.logged && r.kind !== "w");
+const uncheckedSet = (q, t) => Object.assign({ w: q.w, r: q.r, sec: q.sec || undefined, km: q.km || undefined, rir: q.rir ?? null, wu: false, t, filled: true }, q.k ? { k: q.k } : {}, q.rp ? { rp: q.rp.slice() } : {}); // la série à noter
 function uncheckedInfo() {
   const w = liveWorkout(); if (!w || w.name === "Séance libre") return null;
   const L = sxUnchecked(w.ex, sxPlanOf(w)); if (!L.length) return null;
-  return { n: L.reduce((t, x) => t + x.miss, 0), items: L.map(x => { const e = w.ex[x.i], dr = typeof exDraft === "function" ? exDraft(w, e, x.i) || {} : {}, mt = mtOf(x.id);
-    const good = q => (mt === "time" ? q.sec > 0 : mt === "dist" ? q.km > 0 : q.r > 0 && (mt !== "wr" || q.w > 0)), v = { w: +dr.w || 0, r: +dr.r || 0, km: +dr.km || 0, sec: mt === "dist" ? Math.round((+dr.min || 0) * 60) : +dr.sec || 0 };
-    // séance iPhone : ce qui est écrit dans la ligne à faire (chrono arrêté, kg ou reps tapés) passe avant le brouillon du web
-    const P = (Array.isArray(e.pend) ? e.pend : []).filter(p => p && p.k !== "w");
-    const vals = Array.from({ length: x.miss }, (_, k) => { const p = P[k] || {}, q = Object.assign({}, v); ["w", "r", "sec", "km"].forEach(f => { if (p[f] != null) q[f] = +p[f] || 0; });
-      if (p.rir != null) q.rir = p.rir; if (p.k === "d" || p.k === "f") q.k = p.k; q.ok = good(q); return q; }), L1 = vals.filter(q => q.ok), ok = L1.length > 0;
+  return { n: L.reduce((t, x) => t + x.miss, 0), items: L.map(x => { const mt = mtOf(x.id);
+    const good = q => (mt === "time" ? q.sec > 0 : mt === "dist" ? q.km > 0 : q.r > 0 && (mt !== "wr" || q.w > 0));
+    const vals = uncheckedRows(w, x.i).slice(0, x.miss).map(r => { const q = { w: +r.vals.w || 0, r: +r.vals.r || 0, km: +r.vals.km || 0, sec: +r.vals.sec || 0 };
+      if (r.rir != null) q.rir = r.rir; if (r.kind !== "n") q.k = r.kind; if (r.vals.rp) q.rp = r.vals.rp.slice(); q.ok = good(q); return q; }), L1 = vals.filter(q => q.ok), ok = L1.length > 0, f = vals[0] || {};
     // good : valeurs affichées utilisables (jamais « 0 kg × 8 » inventé pour un exercice sans charge connue)
-    return Object.assign({}, x, v, { mt, ok, vals, name: getEx(x.id).name, txt: [...new Set(L1.map(q => fmtSet(Object.assign({ wu: false }, q), mt)))].join(" · ") }); }) };
+    return Object.assign({}, x, { w: f.w || 0, r: f.r || 0, km: f.km || 0, sec: f.sec || 0, mt, ok, vals, name: getEx(x.id).name, txt: [...new Set(L1.map(q => fmtSet(Object.assign({ wu: false }, q), mt)))].join(" · ") }); }) };
 }
 // question de fin : un superset ajouté ou retiré compte comme un changement (« Terminer et garder » le met dans le modèle)
 (function () {
@@ -83,7 +85,7 @@ function uncheckedInfo() {
   finishLive = function (keep, opt) {
     const w = liveWorkout(); if (!w) return fl0.apply(this, arguments); if (Array.isArray(keep) && !keep.length) keep = false; // aucune case cochée
     const U = uncheckedInfo();
-    if (U && opt === "done") updW(o => U.items.forEach(x => { const e = o.ex[x.i]; if (!e || !x.ok) return; /* sans valeur affichée : pas noté */ x.vals.forEach(q => { if (q.ok) e.sets.push(Object.assign({ w: q.w, r: q.r, sec: q.sec || undefined, km: q.km || undefined, rir: q.rir ?? null, wu: false, t: Date.now(), filled: true }, q.k ? { k: q.k } : {})); }); }));
+    if (U && opt === "done") updW(o => U.items.forEach(x => { const e = o.ex[x.i]; if (!e || !x.ok) return; /* sans valeur affichée : pas noté */ x.vals.forEach(q => { if (q.ok) e.sets.push(uncheckedSet(q, Date.now())); }); }));
     // seulement les séries du plan de base manquées (celles reprises de la dernière fois ne s'accumulent pas)
     if (U && opt === "keep") updW(o => { const c = {}; U.items.forEach(x => { const m = x.miss - ((o.extra && o.extra[x.id]) || 0); if (m > 0) c[x.id] = m; }); if (Object.keys(c).length) o.carryOut = c; else delete o.carryOut; });
     const r = keep ? liveChanges() : null, K = keptOf(r, keep), KS = K.filter(c => c.k === "ss");

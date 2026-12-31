@@ -157,7 +157,7 @@ export function buildRows(x: RowsIn): Row[] {
     const pv = h.prev ? valsOf(h.prev) : null;
     if (mt === 'time') return { w: 0, r: 0, sec: pv?.sec || above?.sec || 30, km: null };
     if (mt === 'dist') return { w: 0, r: 0, km: pv?.km || above?.km || 1, sec: pv?.sec || above?.sec || 600 };
-    const kgL = (x.sug?.kind === 'light' && !!x.sug.kg) || x.sug?.kind === 'back' || x.sug?.kind === 'less'; // semaine légère en kilos, reprise, − 10 % choisi : échauffement et dégressives baissent aussi
+    const kgL = (x.sug?.kind === 'light' && !!x.sug.kg) || x.sug?.kind === 'back' || x.sug?.kind === 'old' || x.sug?.kind === 'less'; // semaine légère en kilos, reprise, − 10 % choisi : échauffement et dégressives baissent aussi
     const repsNext = (r0: number | null | undefined) => (r0 ? (x.off && !x.light ? r0 : x.light ? Math.min(r0, Math.max(r0 - 3, lo)) : mt === 'r' ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
     if (h.cls === 'w') {
       if (pv && !kgL) return { w: pv.w, r: pv.r };

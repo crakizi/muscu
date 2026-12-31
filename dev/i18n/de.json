@@ -6818,6 +6818,7 @@
 "Toutes tes séries à {0} lb ont atteint {1} reps : on monte d'un cran et on repart à {2}.": "Alle deine Sätze mit {0} lb haben {1} Wdh. erreicht: Wir gehen eine Stufe hoch und starten wieder bei {2}.",
 "Toutes tes séries au poids du corps ont atteint {0} reps : on monte d'un cran et on repart à {1}.": "Alle deine Sätze mit Körpergewicht haben {0} Wdh. erreicht: Wir gehen eine Stufe hoch und starten wieder bei {1}.",
 "Aucune série n'a atteint {0} reps la dernière fois : on baisse un peu et on vise {1} à {2} reps.": "Letztes Mal hat kein Satz {0} Wdh. erreicht: Wir gehen etwas runter und peilen {1} bis {2} Wdh. an.",
+"Pas refait ici depuis longtemps : on part de ce que tu soulèves en ce moment.": "Hier lange nicht gemacht: Wir gehen von dem aus, was du zurzeit hebst.",
 "Tu reprends après une pause : on repart plus léger, puis on remonte.": "Du steigst nach einer Pause wieder ein: Wir starten leichter und steigern dann.",
 "D'abord les reps, puis la charge : on monte quand toutes tes séries font {0} reps.": "Erst die Wdh., dann das Gewicht: Wir steigern, wenn alle Sätze {0} Wdh. haben.",
 "Tu as changé l'objectif aujourd'hui, pour mieux progresser ensuite.": "Du hast das Ziel heute geändert, um danach besser voranzukommen.",

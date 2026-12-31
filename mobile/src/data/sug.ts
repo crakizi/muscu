@@ -4,7 +4,7 @@
 import { fmtKg } from './history.ts';
 import { isLb, wTxt } from './unites.ts';
 
-export type SugKind = 'first' | 'up' | 'under' | 'keep' | 'light' | 'down' | 'back' | 'more' | 'less' | 'off'; // les cinq derniers : conseil de charge du 31/12 (web : charge.js)
+export type SugKind = 'first' | 'up' | 'under' | 'keep' | 'light' | 'down' | 'back' | 'old' | 'more' | 'less' | 'off'; // les six derniers : conseil de charge du 31/12 (web : charge.js)
 export type Sug = { w: number | null; kind: SugKind; top?: number; lo: number; hi: number; start?: number | null; kg?: boolean; up?: boolean; n?: number; pct?: number; to?: number; r?: number; reps?: number[] }; // reps : visées, série par série
 export type Pill = { up: boolean; goal: string; why: string };
 
@@ -17,6 +17,7 @@ export function sugPill(s: Sug): Pill {
   // conseil de charge du 31/12 : baisser, reprendre après une pause, d'abord les reps, choix du jour
   if (s.kind === 'down') return { up: false, goal: `Objectif ${kg(s.w ?? 0)} × ${s.lo}-${s.hi}`, why: `Aucune série n'a atteint ${s.lo} reps la dernière fois : on baisse un peu et on vise ${s.lo} à ${s.hi} reps.` };
   if (s.kind === 'back') return { up: false, goal: `Objectif ${kg(s.w ?? 0)} × ${s.lo}-${s.hi}`, why: 'Tu reprends après une pause : on repart plus léger, puis on remonte.' };
+  if (s.kind === 'old') return { up: false, goal: `Objectif ${kg(s.w ?? 0)} × ${s.lo}-${s.hi}`, why: 'Pas refait ici depuis longtemps : on part de ce que tu soulèves en ce moment.' };
   if (s.kind === 'more') return { up: false, goal: top > 0 ? `Objectif ${kg(top)} × ${s.to}` : `Objectif ${s.to} reps`, why: `D'abord les reps, puis la charge : on monte quand toutes tes séries font ${s.to} reps.` };
   if (s.kind === 'less') return { up: false, goal: `Objectif ${kg(s.w ?? 0)} × ${s.r}`, why: "Tu as changé l'objectif aujourd'hui, pour mieux progresser ensuite." };
   // semaine légère, ou « Séance légère » aujourd'hui (legere.js) : mêmes kilos (ou 40 % en moins), sans forcer

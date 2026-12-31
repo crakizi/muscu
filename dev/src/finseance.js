@@ -80,7 +80,7 @@ function fsReplay() {
   try {
     fsRestore(J); if (!liveWorkout() || liveWorkout()._id !== f.id) return;
     const D = L.filter(l => l.k === "done" && on[l.key]); // « je les ai faites » : comptées, avec les valeurs affichées
-    if (D.length) updW(o => D.forEach(l => { const e = o.ex[l.i]; if (!e || e.id !== l.id) return; l.vals.forEach(q => e.sets.push(Object.assign({ w: q.w, r: q.r, sec: q.sec || undefined, km: q.km || undefined, rir: q.rir ?? null, wu: false, t: f.end, filled: true }, q.k ? { k: q.k } : {}))); }));
+    if (D.length) updW(o => D.forEach(l => { const e = o.ex[l.i]; if (!e || e.id !== l.id) return; l.vals.forEach(q => e.sets.push(uncheckedSet(q, f.end))); }));
     const K = L.filter(l => l.k === "ch" && on[l.key]).map(l => l.ch), C = {}, G = []; L.forEach(l => { if (l.k !== "keep" || !on[l.key]) return; if (l.all) G.push({ id: l.id, n: l.n }); else C[l.id] = l.n; }); // exercice entier : proposé le lendemain (pendant.js) ; quelques séries : elles s'ajoutent à la prochaine séance du même nom
     finishLive(K.length ? K : false, "rm");
     const o = clone(Store.get(f.id)); if (o && !o.live) { o.end = f.end; (o.pauses || []).forEach(p => { if (p.b > f.end) p.b = Math.max(p.a, f.end); }); if (Object.keys(C).length) o.carryOut = C; else delete o.carryOut; if (G.length) o.kept = { ex: G }; else delete o.kept; Store.set(f.id, o); }
@@ -149,7 +149,7 @@ function koShow(j) {
   koHide(); KO.cur = { i: j, id: x.id };
   const el = document.createElement("div"); el.className = "koubli"; el.dataset.i = String(j); el.setAttribute("role", "status");
   el.innerHTML = `${fsImg("content", "kok")}<div class="kob"><span class="grow"><b>${koNums(fsWork(w.ex[j]), n)}</b><span>${esc(getEx(x.id).name)}</span></span><button data-act="koOk">Cocher</button></div>`;
-  const rb = document.getElementById("restBar"); if (rb) el.style.bottom = Math.round(window.innerHeight - rb.getBoundingClientRect().top + 8) + "px"; // au-dessus de la barre de repos, qui vient de partir
+  const tops = ["restBar", "svUndo"].map(k => document.getElementById(k)).filter(Boolean).map(x => x.getBoundingClientRect()).filter(r => r.height).map(r => r.top); if (tops.length) el.style.bottom = Math.round(window.innerHeight - Math.min(...tops) + 8) + "px"; // au-dessus de la barre de repos, qui vient de partir, et d'« Annuler »
   document.body.appendChild(el); KO.t = setTimeout(koHide, FS.askMs); // il part tout seul
 }
 // faute de frappe (décision 7 du 18/12) : un chiffre énorme n'est jamais noté sans « C'est bon ? », même par un raccourci (« Cocher », « Je les ai faites »)
@@ -171,7 +171,7 @@ function fsTogKey(key, okd) {
 function koOk(okd) {
   const c = KO.cur, w = liveWorkout(), U = c && w && uncheckedInfo(), x = U && U.items.find(z => z.i === c.i && z.id === c.id); koHide(); if (!x) return null;
   const big = okd ? null : fsBig(w, x.i, x.vals.filter(q => q.ok)); if (big) return big;
-  updW(o => { const e = o.ex[x.i]; if (!e) return; x.vals.forEach(q => { if (q.ok) e.sets.push(Object.assign({ w: q.w, r: q.r, sec: q.sec || undefined, km: q.km || undefined, rir: q.rir ?? null, wu: false, t: Date.now(), filled: true }, q.k ? { k: q.k } : {})); });
+  updW(o => { const e = o.ex[x.i]; if (!e) return; x.vals.forEach(q => { if (q.ok) e.sets.push(uncheckedSet(q, Date.now())); });
     if (Array.isArray(e.pend)) { let n = x.vals.length; e.pend = e.pend.filter(p => !(p && p.k !== "w" && n-- > 0)); if (!e.pend.length) delete e.pend; } }); // les lignes à faire qui viennent d'être cochées ne restent pas en double
   render(); return null;
 }
