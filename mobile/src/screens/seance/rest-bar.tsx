@@ -47,8 +47,8 @@ export function RestBar({ L, bottom, next, onHeight, onMenu, undo }: { L: Look; 
       {!!next && (
         <View style={[s.next, { borderTopColor: L.reposTrait }]}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={[s.nextTxt, { color: fg }]} numberOfLines={1}>{tr('Ensuite :')} <Text style={s.nextName}>{next}</Text></Text>
-            {!!undo && !r.over && <Text style={[s.pass, { color: fg }]} numberOfLines={1}>{tr(`${undo.name} passe après`)}</Text>}
+            <Text style={[s.nextTxt, { color: fg }]} numberOfLines={3}>{tr('Ensuite :')} <Text style={s.nextName}>{next}</Text></Text>
+            {!!undo && !r.over && <Text style={[s.pass, { color: fg }]} numberOfLines={2}>{tr(`${undo.name} passe après`)}</Text>}
           </View>
           {!r.over && (undo ? <Pressable onPress={undo.run} style={s.dots} hitSlop={6} accessibilityRole="button"><Text style={[s.nextTxt, s.nextName, { color: fg }]}>{tr('Annuler')}</Text></Pressable>
             : onMenu ? <Pressable onPress={onMenu} style={s.dots} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr("C'est pris ?")}><Text style={[s.dotsT, { color: fg }]}>⋯</Text></Pressable> : null)}

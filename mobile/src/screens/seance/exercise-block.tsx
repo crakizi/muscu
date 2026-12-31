@@ -74,7 +74,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
       accessibilityRole="button" accessibilityLabel={`${ex.name}, fini, ${worked.length} série${worked.length > 1 ? 's' : ''}. Rouvrir`}>
       <View style={[s.okDot, relief.fait(L)]}><Coche color={L.surFait} size={14} /></View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[s.name, { color: L.texte }]} numberOfLines={1}>{ex.name}</Text>
+        <Text style={[s.name, { color: L.texte }]} numberOfLines={3}>{ex.name}</Text>
         <Text style={[s.subTxt, { color: L.faitTexte }]} numberOfLines={1}>{worked.length} série{worked.length > 1 ? 's' : ''} · {worked.map(z => fmt(z as never)).join(' · ')}</Text>
       </View>
       <Text style={[s.subTxt, { color: L.accent, fontWeight: '700' }]}>Modifier</Text>
@@ -86,7 +86,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
       <View style={s.head}>
         <Pressable onPress={A.openSheet} style={s.headMain} accessibilityRole="button" accessibilityLabel={`${ex.name} : ouvrir la fiche`}>
           <ExThumb size={44} uri={ex.img} exId={ex.id} t={t} />
-          <Text style={[s.name, { color: L.accent }]} numberOfLines={2}>{ex.name}</Text>
+          <Text style={[s.name, { color: L.accent }]}>{ex.name}</Text>
         </Pressable>
         {onPd ? (<>
           <Carnet L={L} on={!!ex.pd?.book} onPress={() => onPd('book')} />

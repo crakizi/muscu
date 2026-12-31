@@ -18,7 +18,7 @@ async def main():
       async def J(x): return json.loads(await pg.evaluate(f"JSON.stringify({x})"))
       await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
       check("squat 3 × 10 à 100 kg, 80 kg de corps ≈ 72 kcal", round(await J("3 * setKcal('squat', 100, 10, 80, 175)")) == 72, await J("3 * setKcal('squat', 100, 10, 80, 175)"))
-      fs = await J("ensureVariant('squat', exVariants('squat').find(v => v.name === 'Front squat').key)")
+      fs = await J("ensureVariant('squat', exVariants('squat').find(v => v.key === 'v_squat_front_squat').key)")
       check("variante créée « Front squat » → calcul du squat", await J(f"JSON.stringify(enInfo('{fs}')) === JSON.stringify(enInfo('squat'))"), fs)
       check("mêmes calories que le squat pour la même série", await J(f"Math.abs(setKcal('{fs}', 60, 8, 80, 175) - setKcal('squat', 60, 8, 80, 175)) < 1e-9"))
       check("exercice inconnu : calcul par défaut", await J("enInfo('inconnu_xyz').m") == "isoUp")

@@ -61,8 +61,7 @@ function salleChercheMateriel(q) {
 // les noms des exercices reliés, sans doublon (trois variantes « Dips machine » = un seul nom à l'écran)
 function salleExNoms(ids) { const cu = customEx(), vu = new Set(), out = [];
   (ids || []).forEach(id => { if (cu[id] && cu[id].deleted) return; const n = salleExNom(id); if (!n || n === id || vu.has(n)) return; vu.add(n); out.push({ id, nom: n }); }); return out; }
-// le nom à montrer : pour une variante, celui de sa fiche (« Squat à la Smith » plutôt que « Au Smith »)
-function salleExNom(id) { const x = exAny(id); if (!x) return ""; const f = x.parent && typeof exFicheOf === "function" ? exFicheOf(id) : null; return (f && f.nom) || x.name || ""; }
+function salleExNom(id) { return (exAny(id) || {}).name || ""; } // toujours le nom complet (exnoms.js)
 // créer ou modifier une ligne ajoutée. d = { id (pour modifier), nom, onglet, ex, img ("" = sans photo), k (clé d'un objet connu) } ;
 // lieu = le lieu affiché : à la création, la ligne y est cochée (et nulle part ailleurs)
 function salleMatSave(d, lieu) {

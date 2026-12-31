@@ -35,8 +35,7 @@
     },
     {
       "id": "v_lat_raise_db_assis",
-      "name": "Assis",
-      "sub": "variante de Élévation latérale haltères",
+      "name": "Élévation latérale assis (haltères)",
       "en": [
         "Seated Side Lateral Raise"
       ],
@@ -48,7 +47,8 @@
       "img": null,
       "anim": true,
       "kind": "muscu",
-      "mine": true
+      "mine": true,
+      "va": true
     },
     {
       "id": "f_Front_Cable_Raise",
@@ -429,11 +429,11 @@
         "tab": "all"
       },
       "ids": [
-        "v_lat_raise_db_assis",
         "f_Crunches",
         "f_Barbell_Curl",
         "hammer_rope",
         "f_Front_Cable_Raise",
+        "v_lat_raise_db_assis",
         "lat_raise_db",
         "lat_raise_cable",
         "f_Hamstring_Stretch",
@@ -686,7 +686,7 @@
         ]
       },
       {
-        "why": "recherche : à pertinence égale, le plus populaire d'abord, ceux sans rang après",
+        "why": "recherche : à pertinence égale, les exercices créés par la personne, puis le plus populaire, ceux sans rang après",
         "f": {
           "q": "developpe couche",
           "eq": null,
@@ -694,8 +694,8 @@
           "tab": "all"
         },
         "ids": [
-          "a_bench",
           "c_dc_halt",
+          "a_bench",
           "e_old"
         ]
       },
@@ -1057,6 +1057,553 @@
           "e3"
         ]
       ]
+    ]
+  },
+  "ordre": {
+    "_": "Ordre des résultats et une seule ligne par exercice (31/12) : noms complets, familles, doublons.",
+    "items": [
+      {
+        "id": "bench",
+        "name": "Développé couché (barre)",
+        "en": [
+          "Barbell Bench Press"
+        ],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "barre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": true,
+        "pop": 1,
+        "tr": "Bankdrücken (Langhantel)",
+        "fam": "bench",
+        "base": [
+          "Développé couché",
+          "Bench press",
+          "Bankdrücken"
+        ],
+        "meme": 1,
+        "prem": true,
+        "mus": [
+          "Brust"
+        ],
+        "alt": [
+          "Développé couché barre"
+        ]
+      },
+      {
+        "id": "f_bench",
+        "name": "Développé couché à la barre, prise moyenne",
+        "en": [
+          "Barbell Bench Press - Medium Grip"
+        ],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "barre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": false,
+        "pop": 1,
+        "tr": "Bankdrücken mit Langhantel, mittlerer Griff",
+        "fam": "bench",
+        "meme": 1,
+        "mus": [
+          "Brust"
+        ]
+      },
+      {
+        "id": "v_bench_h",
+        "name": "Développé couché (haltères)",
+        "en": [
+          "Dumbbell Bench Press"
+        ],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "halteres",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": true,
+        "pop": 4,
+        "tr": "Bankdrücken (Kurzhanteln)",
+        "fam": "bench",
+        "mus": [
+          "Brust"
+        ],
+        "va": true
+      },
+      {
+        "id": "floor",
+        "name": "Floor press (haltères)",
+        "en": [
+          "Dumbbell Floor Press"
+        ],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "halteres",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": true,
+        "pop": 90,
+        "tr": "Floor Press (Kurzhanteln)",
+        "fam": "bench",
+        "mus": [
+          "Brust"
+        ]
+      },
+      {
+        "id": "dc_inc",
+        "name": "Développé couché incliné (barre)",
+        "en": [
+          "Incline Bench Press"
+        ],
+        "syn": [],
+        "prim": [
+          "pec_mid"
+        ],
+        "eq": "barre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": true,
+        "pop": 6,
+        "tr": "Schrägbankdrücken (Langhantel)",
+        "mus": [
+          "Brust"
+        ]
+      },
+      {
+        "id": "row",
+        "name": "Rowing buste penché (barre)",
+        "en": [
+          "Bent Over Row"
+        ],
+        "syn": [],
+        "prim": [
+          "lats"
+        ],
+        "eq": "barre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": true,
+        "pop": 7,
+        "tr": "Vorgebeugtes Rudern (Langhantel)",
+        "fam": "row",
+        "base": [
+          "Rowing",
+          "Row",
+          "Rudern"
+        ],
+        "mus": [
+          "Rücken"
+        ]
+      },
+      {
+        "id": "row_h",
+        "name": "Rowing un bras (haltère)",
+        "en": [
+          "One Arm Dumbbell Row"
+        ],
+        "syn": [],
+        "prim": [
+          "lats"
+        ],
+        "eq": "halteres",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": true,
+        "pop": 9,
+        "tr": "Einarmiges Kurzhantelrudern",
+        "fam": "row",
+        "mus": [
+          "Rücken"
+        ]
+      },
+      {
+        "id": "erg",
+        "name": "Rameur",
+        "en": [
+          "Rower"
+        ],
+        "syn": [],
+        "prim": [
+          "lats"
+        ],
+        "eq": "machine",
+        "img": null,
+        "anim": false,
+        "kind": "cardio",
+        "mine": true,
+        "pop": 3,
+        "tr": "Rudergerät",
+        "mus": [
+          "Rücken"
+        ]
+      },
+      {
+        "id": "lat",
+        "name": "Tirage vertical (poulie)",
+        "en": [
+          "Lat Pulldown"
+        ],
+        "syn": [],
+        "prim": [
+          "lats"
+        ],
+        "eq": "poulie",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": true,
+        "pop": 5,
+        "tr": "Latziehen (Kabelzug)",
+        "mus": [
+          "Rücken"
+        ]
+      },
+      {
+        "id": "etir_dos",
+        "name": "Étirement du dos",
+        "en": [
+          "Back Stretch"
+        ],
+        "syn": [],
+        "prim": [
+          "lats"
+        ],
+        "eq": "corps",
+        "img": null,
+        "anim": false,
+        "kind": "etirement",
+        "mine": true,
+        "pop": 2,
+        "tr": "Dehnung für den Rücken",
+        "mus": [
+          "Rücken"
+        ]
+      },
+      {
+        "id": "dos_nom",
+        "name": "Curl derrière le dos (poulie)",
+        "en": [
+          "Behind the Back Curl"
+        ],
+        "syn": [],
+        "prim": [
+          "biceps_long"
+        ],
+        "eq": "poulie",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": true,
+        "pop": 2,
+        "tr": "Curl hinter dem Rücken (Kabelzug)",
+        "mus": [
+          "Bizeps"
+        ]
+      },
+      {
+        "id": "squat",
+        "name": "Squat (barre)",
+        "en": [
+          "Barbell Squat"
+        ],
+        "syn": [],
+        "prim": [
+          "quads"
+        ],
+        "eq": "barre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": true,
+        "pop": 2,
+        "tr": "Kniebeugen (Langhantel)",
+        "fam": "squat",
+        "base": [
+          "Squat",
+          "Kniebeugen"
+        ],
+        "mus": [
+          "Quadrizeps"
+        ]
+      },
+      {
+        "id": "hack",
+        "name": "Hack squat (machine)",
+        "en": [
+          "Hack Squat"
+        ],
+        "syn": [],
+        "prim": [
+          "quads"
+        ],
+        "eq": "machine",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": true,
+        "pop": 8,
+        "tr": "Hackenschmidt-Kniebeugen (Maschine)",
+        "mus": [
+          "Quadrizeps"
+        ]
+      },
+      {
+        "id": "c_moi",
+        "name": "Mon squat du lundi",
+        "en": [],
+        "syn": [],
+        "prim": [
+          "quads"
+        ],
+        "eq": "barre",
+        "img": null,
+        "anim": false,
+        "kind": "muscu",
+        "mine": true,
+        "mus": [
+          "Quadrizeps"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "why": "le mouvement de base d'abord, puis ses versions, puis les autres noms ; une seule ligne pour le même exercice",
+        "f": {
+          "q": "développé couché",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {},
+        "ids": [
+          "bench",
+          "v_bench_h",
+          "floor",
+          "dc_inc"
+        ]
+      },
+      {
+        "why": "nom complet exact d'une version : elle passe devant",
+        "f": {
+          "q": "développé couché haltères",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {},
+        "ids": [
+          "v_bench_h"
+        ]
+      },
+      {
+        "why": "autre nom (anglais) : même exercice en premier",
+        "f": {
+          "q": "dumbbell bench press",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {},
+        "ids": [
+          "v_bench_h"
+        ]
+      },
+      {
+        "why": "même exercice : celui déjà fait remplace l'autre, une seule ligne",
+        "f": {
+          "q": "développé couché",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {
+          "f_bench": {
+            "n": 5,
+            "last": 9
+          }
+        },
+        "ids": [
+          "f_bench",
+          "v_bench_h",
+          "floor",
+          "dc_inc"
+        ]
+      },
+      {
+        "why": "même exercice fait des deux façons : les deux lignes restent, rien n'est fusionné",
+        "f": {
+          "q": "développé couché",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {
+          "bench": {
+            "n": 1,
+            "last": 3
+          },
+          "f_bench": {
+            "n": 5,
+            "last": 9
+          }
+        },
+        "ids": [
+          "f_bench",
+          "bench",
+          "v_bench_h",
+          "floor",
+          "dc_inc"
+        ]
+      },
+      {
+        "why": "mot allemand collé : « rudern » trouve « Kurzhantelrudern » ; le rameur (« Rudergerät ») ne passe pas devant",
+        "f": {
+          "q": "rudern",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {},
+        "ids": [
+          "row",
+          "row_h",
+          "erg"
+        ]
+      },
+      {
+        "why": "« row » ne met pas le rameur (« Rower ») en premier",
+        "f": {
+          "q": "row",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {},
+        "ids": [
+          "row",
+          "row_h",
+          "erg"
+        ]
+      },
+      {
+        "why": "singulier ou pluriel : « Kniebeuge » = « Kniebeugen »",
+        "f": {
+          "q": "kniebeuge",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {},
+        "ids": [
+          "squat",
+          "hack"
+        ]
+      },
+      {
+        "why": "un muscle tapé : ses exercices d'abord, pas le nom où le mot est là par hasard ; les étirements à la fin",
+        "f": {
+          "q": "rücken",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {},
+        "ids": [
+          "erg",
+          "lat",
+          "row",
+          "row_h",
+          "bench",
+          "dos_nom",
+          "v_bench_h",
+          "dc_inc",
+          "etir_dos"
+        ]
+      },
+      {
+        "why": "un matériel tapé seul : les plus populaires",
+        "f": {
+          "q": "haltères",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {},
+        "ids": [
+          "v_bench_h",
+          "row_h",
+          "floor"
+        ]
+      },
+      {
+        "why": "les étirements seulement s'ils sont demandés",
+        "f": {
+          "q": "étirement dos",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {},
+        "ids": [
+          "etir_dos"
+        ]
+      },
+      {
+        "why": "« squat » : la base, puis l'exercice de la personne, puis les autres",
+        "f": {
+          "q": "squat",
+          "eq": null,
+          "mus": null,
+          "tab": "recent"
+        },
+        "stats": {},
+        "ids": [
+          "squat",
+          "c_moi",
+          "hack"
+        ]
+      },
+      {
+        "why": "Populaires : une seule ligne pour le même exercice",
+        "f": {
+          "q": "",
+          "eq": null,
+          "mus": null,
+          "tab": "all"
+        },
+        "stats": {},
+        "ids": [
+          "bench",
+          "dos_nom",
+          "etir_dos",
+          "squat",
+          "erg",
+          "v_bench_h",
+          "lat",
+          "dc_inc",
+          "row",
+          "hack",
+          "row_h",
+          "floor",
+          "c_moi"
+        ]
+      }
     ]
   }
 }

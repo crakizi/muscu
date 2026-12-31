@@ -327,7 +327,8 @@ const EX_BODY = {
     ["Ischios", ["hamstrings"], [[34, 104, 13, 38], [53, 104, 13, 38]]], ["Mollets", ["calves"], [[36, 148, 10, 32], [54, 148, 10, 32]]]],
 };
 const EX_EQ_TXT = { poulie: "poulie", halteres: "haltères", machine: "machine", barre: "barre", corps: "poids du corps", autre: "autre matériel", kettlebell: "kettlebell", elastique: "élastique" };
-function exAddData() { if (!S.exItems) { S.exItems = exPickItems(); S.exStats = exUseStats(); } return { items: S.exItems, stats: S.exStats }; }
+// la liste se refait quand la langue change ou que ses noms viennent d'arriver (exnoms.js : noms traduits)
+function exAddData() { const lg = I18N.lang + Object.keys(I18N.loaded).length; if (!S.exItems || S.exItemsLg !== lg) { S.exItemsLg = lg; S.exItems = exPickItems(); S.exStats = exUseStats(); } return { items: S.exItems, stats: S.exStats }; }
 // tri de la liste (bouton ⇅, maquette B validée par Vuthy le 09/12, idée d'autres applis) : « Populaires » (défaut) ou « A → Z » ; retenu sur l'appareil
 const exAddSort = () => { try { return localStorage.getItem("muscu_exsort") === "az" ? "az" : "pop"; } catch (e) { return "pop"; } };
 const exAddAz = () => exAddSort() === "az" && !(S.exQ || "").trim() && ((S.exTab || "recent") === "all" || exAddFiltering()); // liste A → Z avec lettres (jamais pendant une recherche tapée)
@@ -350,7 +351,8 @@ function exAddListHTML(list) {
     return `<p class="sm mut c exnone" style="margin:24px 8px">${exAddFiltering() ? "Aucun exercice. Vérifie l'orthographe, ou crée-le avec « Créer + »." : (S.exTab || "recent") === "recent" ? `Tes exercices récents apparaîtront ici. Cherche un exercice, ou ouvre « ${exAddSort() === "az" ? "A → Z" : "Populaires"} ».` : "Aucun exercice pour l'instant."}</p>`; }
   if (S.exPickFor === "cx" && S.cx?.id) list = list.filter(x => x.id !== S.cx.id); // pas son propre modèle
   const row = x => { const n = stats[x.id]?.n || 0;
-    const sub = x.sub || [MUSCLES[x.prim[0]]?.[1] || "", EX_EQ_TXT[exEqOf(x)] || ""].filter(Boolean).join(" · ") + (n ? ` · utilisé ${n} fois` : "");
+    // sous le nom : le muscle, le matériel seulement s'il n'est pas déjà dans le nom, et l'usage (31/12)
+    const sub = [MUSCLES[x.prim[0]]?.[1] || "", x.eqn ? "" : EX_EQ_TXT[exEqOf(x)] || "", n ? `fait ${n} fois` : ""].filter(Boolean).join(" · ");
     // « ★ populaire » : exercices essentiels du catalogue (popNiv 0), maquette B1 du 09/12
     const star = x.popNiv === 0 ? ` · <span class="expop">★ populaire</span>` : "";
     return `<div class="entry exrow" data-act="pickEx" data-v="${esc(x.id)}" data-eq="${esc(exEqOf(x))}" data-mode="add">${x.img ? `<div class="exvt"><img src="${esc(exThumb(x.img))}" loading="lazy" alt="" data-imgko=""></div>` : `<div class="exvt"></div>`}

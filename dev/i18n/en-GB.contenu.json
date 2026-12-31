@@ -628,7 +628,7 @@
 "Pompes avec élastique": "Banded Press-Up",
 "Pompes sur haltères / poignées": "Press-Up on Handles",
 "Pompes aux anneaux": "Ring Press-Up",
-"Pompes (sangles TRX)": "Suspension Press-Up",
+"Pompes (sangles TRX)": "Press-Up (TRX)",
 "Pompes sur Swiss ball": "Stability Ball Press-Up",
 "Pompes archer": "Archer Press-Up",
 "Pompes claquées": "Clap Press-Up",
@@ -1547,5 +1547,6 @@
 "Caviar d'aubergine, préemballé": "Aubergine spread, packaged",
 "Lait de croissance infantile, liquide (aliment lacté destiné aux enfants en bas âge)": "Growing-up milk, liquid",
 "Dessert infantile lacté type crème dessert": "Baby dairy dessert, custard-style",
-"Biscuit pour bébé": "Baby biscuit"
+"Biscuit pour bébé": "Baby biscuit",
+"§Pompes (sangles TRX)": "Suspension Press-Up"
 }

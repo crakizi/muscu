@@ -52,7 +52,7 @@ function altLineText(last, guess, bodyOnly) {
 
 // ---------- données de la fenêtre Remplacer (C6) : web (remplacer.js) et iPhone (pont, « replaceView ») ----------
 // matériel précis (Smith d'après le nom) ; guidé = machine, poulie, Smith
-const eqKeyOf = id => { const x = exAny(id), n = x.name || ""; if (/smith/i.test(n)) return "smith"; if (/kettlebell/i.test(n)) return "kettlebell";
+const eqKeyOf = id => { const x = exAny(id), n = exNomCalc(x); if (/smith/i.test(n)) return "smith"; if (/kettlebell/i.test(n)) return "kettlebell";
   return x.eq || ((typeof EX_EQ !== "undefined" && EX_EQ[id]) || "autre"); };
 const GUIDED_EQ = { machine: 1, poulie: 1, smith: 1 };
 // dernière fois : séries de travail au meilleur poids → { n, txt « 36 kg × 8 » }, ou null ; + le poids le plus haut
@@ -66,7 +66,7 @@ function altLast(id) {
 const CABLE_HAND = /unilat|un bras|une main|vis-à-vis|crois|deux bras|double|développé|écarté/i;
 // une variante pas encore créée (« Câble derrière le dos ») n'a ni fiche ni nom parlant : elle se lit comme son exercice de départ à la poulie
 const loadKeyOf = id => { const k = eqKeyOf(id); if (k !== "poulie") return k;
-  const hand = x => { const f = typeof exFicheOf === "function" ? exFicheOf(x) : null; return !!((f && f.uni) || CABLE_HAND.test((getEx(x).name || "") + " " + ((f && f.nom) || ""))); };
+  const hand = x => { const f = typeof exFicheOf === "function" ? exFicheOf(x) : null; return !!((f && f.uni) || CABLE_HAND.test(exNomCalc(getEx(x)) + " " + ((f && f.nom) || ""))); };
   const r = moveRoot(id); return hand(id) || (r !== id && eqKeyOf(r) === "poulie" && hand(r)) ? "poulie1" : "poulie"; };
 const eqBase = k => (k === "poulie1" ? "poulie" : k);
 // même mouvement = une variante de la fiche (même famille du catalogue) ou une variante du même exercice de départ
@@ -151,8 +151,7 @@ function replaceView(i, all) {
   const w = liveWorkout(), e = w && w.ex[i]; if (!e) return null; const cur = e.id, x = getEx(cur), P = pains();
   const L = lieuDuJour(), T = lieuTxt(L), inW = w.ex.map(q => q.id), from = altFrom(cur), r = rankFor(cur, inW, false, L), o = all ? rankFor(cur, inW, true, L) : null, bestOut = o && !r.best ? o.best : null;
   r.risky = r.risky.slice(0, 8); // avec les variantes pas encore prises, la section ⚠ garde les 8 plus proches
-  // nom : celui de la fiche du catalogue pour une variante (« Développé couché (Smith machine) », pas « Smith »)
-  const nom = id => { const y = exAny(id), f = y.parent && typeof exFicheOf === "function" ? exFicheOf(id) : null; return (f && f.nom) || y.name; };
+  const nom = id => exAny(id).name; // toujours le nom complet (exnoms.js)
   const row = c => ({ id: c.id, name: nom(c.id), img: exImgOf(c.id), line: altLine(c.id, from), why: c === r.best ? (c.why || "") : null, risk: c.risk[0] || null });
   const rowOut = c => ({ id: c.id, name: nom(c.id), img: exImgOf(c.id), line: [altLine(c.id, from), T.hors].filter(Boolean).join(" · "), why: c === bestOut ? (c.why || "") : null, risk: null, out: true });
   const zones = [...new Set(r.risky.flatMap(c => c.risk))];

@@ -100,6 +100,7 @@ def find_dups(fiches, repo):
   ours = {k for k, _, _ in ex if not k.startswith(('f_', 'v_'))}
   for fid, k in NOS_EXERCICES.items():
     if k in ours and any(f['id'] == fid for f in fiches): dup[fid] = k
+  for fid in PAS_LES_MEMES: dup.pop(fid, None)
   return dup, len(ex)
 
 
@@ -125,6 +126,10 @@ NOS_EXERCICES = {
   'adduction_assise_machine': 'adductor_machine',
   'abduction_assise_machine': 'abductor_machine',
 }
+
+
+# Même nom anglais, mais pas le même exercice (31/12) : « Air Bike » de free-exercise-db est un crunch au sol, pas le vélo à hélice.
+PAS_LES_MEMES = ('velo_a_air_assault_echo_bike',)
 
 
 if __name__ == '__main__':
