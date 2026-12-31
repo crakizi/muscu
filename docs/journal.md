@@ -3,6 +3,10 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 31/12/2026 — Langues : relecture des textes de la nuit (branche `claude/langues-3` `238115f`, **en ligne**, version `1798708826`)
+- 159 textes des rangements A à E relus, 64 corrigés, puis 4 repris par un deuxième agent : rang, reps et « non noté » dits pareil partout, « Kilos » du graphique traduit par « Volume », équilibre musculaire, mots mexicains. En anglais, la cloche dit « To check » (« For you » est déjà une section de l'Accueil).
+- **Contrôle** : langues 48, scénarios 83/83, accueil 114, profil 145, rangement 92, Journal 320 px 96. Pas relu par des personnes dont c'est la langue.
+
 ## 31/12/2026 — Rangement, lots D et E : communauté et groupes, cachés ; photo d'une recette (branche `claude/profil-communaute` `38db041`, **en ligne**, version `1798707116`)
 - **Communauté et groupes** : le code est dans `main`, mais la page publiée n'en contient rien (`AMIS_TEST` éteint) et l'onglet ne s'affiche pas. Rien n'a été changé dans la vraie base : 4 fichiers SQL prêts dans `dev/migrations/`. Pour essayer : `AMIS_TEST=1 python3 build.py --local`.
 - **Visible : une photo pour une recette à soi.** Elle reste sur le téléphone, réduite, sans le lieu. Corrigé avant de publier, chaque défaut vu en échec d'abord (`testrecettephoto.py`) : une erreur d'affichage n'efface plus la photo ; supprimer la recette efface sa photo (sauf si une autre recette porte le même nom) ; « Supprimer mon compte » en effaçant l'appareil efface aussi ces photos.
