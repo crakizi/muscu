@@ -118,7 +118,7 @@ function banEx(id) { const doc = clone(Store.get("program", {})); doc.banned = [
 const EX_MT = { pull_up: "lest", dips: "lest" };
 function mtOf(exId, depth) {
   const x = getEx(exId); if (x.mt) return asMt(x.mt); if (EX_MT[exId]) return EX_MT[exId];
-  if (x.parent && (depth || 0) < 5) { if (/assist/i.test(x.name || "")) return "assist";
+  if (x.parent && (depth || 0) < 5) { if (/assist/i.test(exNomCalc(x))) return "assist";
     const v = (EX_DB[x.parent]?.[2] || []).find(t => varKey(x.parent, t) === exId); if (v && v[0] !== "libre") return "wr";
     return mtOf(x.parent, (depth || 0) + 1); }
   return "wr";
@@ -252,15 +252,16 @@ function exPickMeta(o) {
 function exPickItems() {
   const EN = typeof EX_EN !== "undefined" ? EX_EN : {}, EQ = typeof EX_EQ !== "undefined" ? EX_EQ : {}, cust = customEx(), seen = new Set();
   const item = (x, extra) => exPickMeta(Object.assign({ id: x.id, name: x.name, en: [x.en].concat(EN[x.id] || []).filter(Boolean), syn: x.syn || [], prim: x.prim || [],
-    eq: x.eq || EQ[x.id] || "autre", img: exImgOf(x.id), anim: hasAnim(x.id), kind: x.kind || "muscu", mine: !x.lib, mt: x.mt || null }, extra || {}));
+    eq: x.eq || EQ[x.id] || "autre", img: exImgOf(x.id), anim: hasAnim(x.id), kind: x.kind || "muscu", mine: !x.lib, mt: x.mt || null }, x.anc ? { anc: x.anc } : {}, extra || {}));
   const out = [];
   Object.values(EX).forEach(x => { seen.add(x.id); out.push(item(x)); });
   // exercice perso supprimé : ni listé, ni repris plus bas comme « variante pas encore prise »
-  Object.values(cust).forEach(x => { if (seen.has(x.id)) return; seen.add(x.id); if (x.deleted) return; out.push(item(x, x.parent ? { sub: "variante de " + getEx(x.parent).name } : {})); });
+  // va : variante de nos exercices (exnoms.js : son nom complet ; plus de ligne « variante de … », 31/12)
+  Object.values(cust).forEach(x => { if (seen.has(x.id)) return; seen.add(x.id); if (x.deleted) return; out.push(item(exNomme(x), x.parent ? { va: true } : {})); });
   Object.keys(EX_DB).forEach(root => EX_DB[root][2].forEach(v => { const key = varKey(root, v); if (v[3] || seen.has(key)) return; seen.add(key);
-    out.push(exPickMeta({ id: key, name: v[1], sub: "variante de " + getEx(root).name, en: EN[key] || [], syn: [], prim: getEx(root).prim, eq: EQ[key] || "autre",
+    out.push(exPickMeta({ id: key, name: EX_NOM[key] || v[1], anc: [v[1]], va: true, en: EN[key] || [], syn: [], prim: getEx(root).prim, eq: EQ[key] || "autre",
       img: v[4] || null, anim: !!EX_ANIM[root], kind: "muscu", mine: true })); }));
-  return out;
+  return exPickPlus(out);
 }
 // usage de chaque exercice (séances où il a au moins une série) : { id: { n: nombre de séances, last: date de la dernière } }
 function exUseStats() {
@@ -311,7 +312,7 @@ function saveCustomEx(d) {
   if (!prim.length) return { error: "Choisis un exercice proche, ou le muscle principal sur la silhouette." };
   const sec = (Array.isArray(d.sec) ? d.sec : like ? m.sec : []).filter((x, k, a) => MUSCLES[x] && !prim.includes(x) && a.indexOf(x) === k);
   const id = old ? old.id : "c_" + uid();
-  const x = Object.assign({}, old || {}, { id, name, cat: EX_CAT_OF[prim[0]] || "Jambes", prim, sec, focus: like ? (m.focus && m.focus.length ? m.focus.slice() : [prim[0]]) : [prim[0]],
+  const x = Object.assign({}, old || {}, { id, name: old && exNomme(old).name === name ? old.name : name, cat: EX_CAT_OF[prim[0]] || "Jambes", prim, sec, focus: like ? (m.focus && m.focus.length ? m.focus.slice() : [prim[0]]) : [prim[0]],
     eq: d.eq || (like && (m.eq || (typeof EX_EQ !== "undefined" && (EX_EQ[src] || EX_EQ[like])))) || "autre", mt: d.mt || (like && (m.mt || getEx(like).mt)) || "wr", note: String(d.note || "").trim(), created: (old && old.created) || Date.now() });
   if (like) x.like = like; else delete x.like;
   delete x.deleted;
@@ -329,7 +330,7 @@ function deleteCustomEx(id) { const doc = clone(Store.get("program", {})); if (!
   Store.set("program", doc); if (typeof S !== "undefined") S.exItems = null; return true; }
 // champs du formulaire « Modifier l'exercice »
 function customExForm(id) { const x = customEx()[id]; if (!x) return null;
-  return { id, name: x.name, like: x.like || null, likeName: x.like ? getEx(x.like).name : "", eq: x.eq || "autre", prim: x.prim || [], sec: x.sec || [], mt: x.mt || "wr", note: x.note || "" }; }
+  return { id, name: exNomme(x).name, like: x.like || null, likeName: x.like ? getEx(x.like).name : "", eq: x.eq || "autre", prim: x.prim || [], sec: x.sec || [], mt: x.mt || "wr", note: x.note || "" }; }
 const EQ_LABEL = { libre: "Poids libre", machine: "Machine", poulie: "Poulie" };
 // id : [matériel, photo, variantes [matériel, nom, ce que ça change (par rapport à l'exercice), exercice de l'app, photo]]
 const EX_DB = {
@@ -497,7 +498,7 @@ function exVariants(exId) {
   const rx = getEx(root);
   const out = [{ key: root, eq: db[0], name: rx.name, desc: "Version de départ", id: root, img: db[1] || null, current: root === exId }];
   db[2].forEach(v => { const key = varKey(root, v), id = v[3] || (customEx()[key] ? key : null);
-    out.push({ key, eq: v[0], name: v[1], desc: v[2], id, img: v[4] || null, current: key === exId }); });
+    out.push({ key, eq: v[0], name: id ? getEx(id).name : EX_NOM[key] || v[1], desc: v[2], id, img: v[4] || null, current: key === exId }); });
   const seen = new Set(); return out.filter(v => !seen.has(v.key) && seen.add(v.key));
 }
 // crée l'exercice d'une variante « sans fiche » (idempotent) ; renvoie son id
@@ -515,48 +516,37 @@ function ensureVariant(parentId, key) {
 // « L'essentiel d'abord, le reste replié » : aussi appelé · description · étapes · astuces ✓ · erreurs fréquentes (celles validées
 // le 06/12 d'abord, sinon celles de la fiche) · « Variantes et alternatives » replié · « Pourquoi ça marche » replié.
 // Sans fiche du catalogue (exercice perso…) : rien de nouveau ne s'affiche.
-// exercice, ou variante pas encore créée (« v_… »), → { id, name, img, sub } ; inconnu ou supprimé → null
+// exercice, ou variante pas encore créée (« v_… »), → { id, name, img } ; inconnu ou supprimé → null
 // variante pas encore prise vue comme un exercice (« Ma salle », 11/12), pour la proposer dans Remplacer comme les autres : muscles de son
-// exercice de départ ; nom de sa fiche du catalogue (« Développé couché (haltères) »), sinon « <famille> – <variante> »
+// exercice de départ ; son nom complet (exnoms.js)
 let _varStubs = null;
 function varStubs() {
   if (_varStubs) return _varStubs; _varStubs = {};
-  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/s\b/g, "");
   Object.keys(EX_DB).forEach(r => (EX_DB[r][2] || []).forEach(v => { const k = varKey(r, v), px = EX[r]; if (v[3] || !px || EX[k]) return;
-    const f = typeof exFicheOf === "function" ? exFicheOf(k) : null, fam = px.fam || px.name;
-    _varStubs[k] = { id: k, name: (f && f.nom) || (norm(v[1]).includes(norm(fam)) ? v[1] : fam + " – " + v[1]), cat: px.cat, prim: px.prim, sec: px.sec, focus: px.focus, parent: r,
+    const f = typeof exFicheOf === "function" ? exFicheOf(k) : null;
+    _varStubs[k] = { id: k, name: EX_NOM[k] || (f && f.nom) || v[1], anc: [v[1]], cat: px.cat, prim: px.prim, sec: px.sec, focus: px.focus, parent: r,
       img: v[4] || null, eq: (typeof EX_EQ !== "undefined" && EX_EQ[k]) || undefined, stub: true, fiche: !!(f && f.nom) }; }));
   return _varStubs;
 }
 // un exercice ou, à défaut, une variante pas encore prise
-const exAny = id => EX[id] || customEx()[id] || varStubs()[id] || getEx(id);
+const exAny = id => EX[id] || exNomme(customEx()[id]) || varStubs()[id] || getEx(id);
 function exRefOf(id) {
   if (EX[id] || customEx()[id]) { const x = getEx(id); if (x.deleted) return null;
-    return { id, name: x.name, img: exImgOf(id), sub: x.parent && EX_DB[x.parent] ? "variante de " + getEx(x.parent).name : "" }; }
+    return { id, name: x.name, img: exImgOf(id) }; }
   if (!/^v_/.test(id)) return null;
   for (const r of Object.keys(EX_DB)) { if (!id.startsWith("v_" + r + "_")) continue;
-    const v = EX_DB[r][2].find(z => varKey(r, z) === id); if (v) return { id, name: v[1], img: v[4] || null, sub: "variante de " + getEx(r).name }; }
+    const v = EX_DB[r][2].find(z => varKey(r, z) === id); if (v) return { id, name: EX_NOM[id] || v[1], img: v[4] || null }; }
   return null;
-}
-// nom court d'une variante (pastille) : la précision entre parenthèses, ou ce qui diffère du nom de la famille ; sinon le nom complet
-function exShortName(fam, name) {
-  const n = String(name || ""), base = String(fam || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
-  if (!base || n.toLowerCase().indexOf(base.toLowerCase()) !== 0 || !/^[\s(–-]/.test(n.slice(base.length))) return n;
-  let rest = n.slice(base.length).trim().replace(/^[–-]\s*/, "");
-  const par = rest.match(/^\(([^)]+)\)$/); if (par) rest = par[1];
-  return rest && rest.length <= 28 ? rest.charAt(0).toUpperCase() + rest.slice(1) : n;
 }
 // textes de la fiche pour l'écran : null sans fiche du catalogue
 function exInstrInfo(exId) {
-  const f = typeof exFicheOf === "function" ? exFicheOf(exId) : null; if (!f) return null;
+  const f = typeof exFicheOf === "function" ? exFicheMeme(exId) : null; if (!f) return null;
   const x = getEx(exId), norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   const nm = norm(x.name), seen = new Set([nm]), syn = [];
   (f.syn || []).forEach(s => { const k = norm(s); if (k && !seen.has(k) && nm.indexOf(k) < 0 && syn.length < 4) { seen.add(k); syn.push(s); } });
-  const fam = id => (EX[id] && EX[id].fam) || (typeof EX_CAT !== "undefined" && EX_CAT[id] && EX_CAT[id][0]) || "";
-  const used = new Set([exId]), refs = ids => (ids || []).filter(id => !used.has(id) && used.add(id)).map(exRefOf).filter(Boolean);
-  const vars = refs(f.vars).map(r => Object.assign(r, { short: /^v_/.test(r.id) && !EX[r.id] ? r.name : exShortName(fam(exId) || fam(r.id), r.name) }));
-  // alternatives : le nom de leur fiche du catalogue (« Développé incliné (barre) »), jamais l'ancien nom de variante ni « variante de … »
-  const alts = refs(f.alts).map(r => Object.assign(r, { name: (exFicheOf(r.id) || {}).nom || r.name, sub: "" }));
+  const used = new Set(exJumeaux(exId)), refs = ids => (ids || []).filter(id => !used.has(id) && used.add(id)).map(exRefOf).filter(Boolean);
+  // variantes et alternatives : toujours le nom complet (31/12), jamais « Haltères » tout seul
+  const vars = refs(f.vars).map(r => Object.assign(r, { short: r.name })), alts = refs(f.alts);
   return { desc: f.desc || "", tips: f.tips || [], errs: f.errs || [], syn, vars, alts };
 }
 // le HTML du bloc « Bien le faire » ajouté par la maquette B (i : place dans la séance en cours si la fiche y est ouverte)

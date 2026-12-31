@@ -107,7 +107,7 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
     ...v.risky.map((a, n) => ({ k: 'r' + a.id, a, dim: true, head: n === 0 ? '⚠ ' + v.riskTitle.toUpperCase() : undefined })),
   ];
   const rowsList = searching || tab !== 'sug'
-    ? list.map(x => ({ k: 'l' + x.id, a: { id: x.id, name: x.name, img: x.img, line: extra[x.id]?.line || [MUSCLE_GROUP[x.prim[0]] || '', EQ_PILLS.find(p => p.key === eqOf(x))?.label || ''].filter(Boolean).join(' · '), why: null, risk: extra[x.id]?.risk || null } as Alt }))
+    ? list.map(x => ({ k: 'l' + x.id, a: { id: x.id, name: x.tr || x.name, img: x.img, line: extra[x.id]?.line || [MUSCLE_GROUP[x.prim[0]] || '', EQ_PILLS.find(p => p.key === eqOf(x))?.label || ''].filter(Boolean).join(' · '), why: null, risk: extra[x.id]?.risk || null } as Alt }))
     : rowsSug;
   const empty = searching ? 'Aucun exercice. Enlève un filtre ou change la recherche.' : tab === 'recent' ? 'Pas encore d’exercice récent.'
     : v.gym == null ? `Aucun autre exercice de ta salle pour ces muscles${v.risky.length ? ' qui ménage ta douleur' : ''}. Cherche dans « Tous ».`
@@ -119,7 +119,7 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
         <ExThumb size={44} uri={v.img} exId={v.id} t={t} />
         <View style={{ flex: 1 }}>
           <Text style={[s.small, { color: t.muted }]}>Remplacer</Text>
-          <Text style={[s.title, { color: t.text }]} numberOfLines={2}>{v.name}</Text>
+          <Text style={[s.title, { color: t.text }]} numberOfLines={3}>{v.name}</Text>
         </View>
         <Pressable onPress={() => (onCancel ? onCancel() : router.back())} hitSlop={10} accessibilityRole="button"><Text style={[s.link, { color: t.accent }]}>Annuler</Text></Pressable>
       </View>

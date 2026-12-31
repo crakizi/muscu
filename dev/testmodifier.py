@@ -18,7 +18,7 @@ def module_part():
   js = open(path, encoding="utf-8").read() + "\nconst C = " + json.dumps(cases) + """;
 console.log(JSON.stringify({ visible: C.visible.map(c => visibleIdx(c.ex)), order: C.order.map(c => orderAfterMove(c.ex, c.from, c.to)),
   remove: C.remove.map(c => removeInfo(c.e)), text: C.text.map(c => removeText(c.name, c.n)) }));"""
-  r = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
+  r = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, encoding="utf-8")
   if r.returncode: print(r.stderr[-800:]); check("seanceedit.js se charge dans Node", False); return
   o = json.loads(r.stdout)
   for c, got in zip(cases["visible"], o["visible"]): check(c["why"], got == c["got"], got)

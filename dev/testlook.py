@@ -141,12 +141,12 @@ try:
     check("« Retirer » reste caché tant qu'on ne glisse pas la ligne", J("getComputedStyle(document.querySelector('.svrw .svdel')).opacity") == "0")
     A("document.querySelector('[data-act=svCell][data-i=\"1\"][data-r=\"0\"]').click()", 300)
     check("pavé : mêmes touches qu'avant (12 + fermer, −, +, →)", N(".svpad .svkey") == 16, N(".svpad .svkey")); A("ACT.svPadClose()")
-    # --- retouches du 28/12 au soir : nom court dans les tours, « PDC », « 6 à 8 reps visées », durée arrondie vers le bas ---
+    # --- retouches du 28/12 au soir : noms des tours, « PDC », « 6 à 8 reps visées », durée arrondie vers le bas ---
     check("carte normale : « N à M reps visées »", bool(re.search(r"\d+ à \d+ reps visées", J("document.querySelector('#app .svblk .svsub').innerText"))), J("document.querySelector('#app .svblk .svsub').innerText"))
     check("durée de l'écran de séance : 9:31 donne « 9 min », la durée gardée ailleurs ne change pas (« 10 min »)", J("[svDurTxt(571000), fmtDurMin(571000), svDurTxt(59000)]") == ["9 min", "10 min", "0 min"], J("[svDurTxt(571000), fmtDurMin(571000), svDurTxt(59000)]"))
     A("updW(o => { o.ex[0] = { id: 'lat_pulldown_pron', sets: [], ss: 'A' }; o.ex[1] = { id: 'dips', sets: [], ss: 'A' }; }); S._svC = null; render()", 300)
     full = J("getEx('lat_pulldown_pron').name")
-    check("tour d'un superset : nom court (avant « – »), nom complet gardé pour les lecteurs d'écran", " – " in full and J("document.querySelector('.svss .svtl[data-i=\"0\"] .svtln b').textContent") == full.split(" – ")[0] and full in J("document.querySelector('.svss .svtl[data-i=\"0\"] .svtlx').getAttribute('aria-label')"), full)
+    check("tour d'un superset : nom entier, aussi pour les lecteurs d'écran (31/12)", "(poulie)" in full and J("document.querySelector('.svss .svtl[data-i=\"0\"] .svtln b').textContent") == full and full in J("document.querySelector('.svss .svtl[data-i=\"0\"] .svtlx').getAttribute('aria-label')"), full)
     check("« Ensuite : » prend le même nom court", J("svShort(liveWorkout(), 0)") == full.split(" – ")[0])
     check("deux exercices du même superset qui auraient le même nom court : nom complet gardé", J("svShort({ ex: [{ id: 'lat_pulldown_pron', ss: 'A' }, { id: 'lat_pulldown_pron', ss: 'A' }] }, 0)") == full)
     check("poids du corps sans lest : la case montre « PDC »", J("document.querySelector('.svss [data-act=svCell][data-i=\"1\"][data-f=w] .svbox').textContent.trim()") == "PDC" and "poids du corps" in J("document.querySelector('.svss [data-act=svCell][data-i=\"1\"][data-f=w]').getAttribute('aria-label')"))

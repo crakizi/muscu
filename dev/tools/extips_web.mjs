@@ -3,10 +3,10 @@
 // « --check » : vérifie seulement que dev/src/extips.js est à jour (utilisé par testcatalogue.py).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { EX_TIPS } = await import(join(here, '..', '..', 'mobile', 'src', 'data', 'ex-tips.ts'));
+const { EX_TIPS } = await import(pathToFileURL(join(here, '..', '..', 'mobile', 'src', 'data', 'ex-tips.ts')).href);
 const out = join(here, '..', 'src', 'extips.js');
 const js = `// « Erreurs fréquentes » et « Pourquoi ça marche » validés le 06/12. GÉNÉRÉ par dev/tools/extips_web.mjs depuis
 // mobile/src/data/ex-tips.ts (la source) : ne pas modifier ici.

@@ -45,7 +45,7 @@ def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({info})" if info != "" else ""))
   if cond: RES["ok"] += 1
   else: RES["bad"].append(name)
-r = subprocess.run([NODE, "-e", code], capture_output=True, text=True)
+r = subprocess.run([NODE, "-"], input=code, capture_output=True, text=True, encoding="utf-8")
 if r.returncode: print(r.stderr[-1500:]); sys.exit(1)
 o = json.loads(r.stdout)
 check("charge « e3c2p1 » lue", o["parse"] == {"epaule": 3, "coude": 2, "poignet": 1}, o["parse"])

@@ -22,7 +22,7 @@ console.log(JSON.stringify({
   f: [prFixed({A:[0,3],B:[1]}, ['A','B'], 0), prFixed({A:[0,3],B:[1]}, ['A','B'], 2), prFixed({}, ['A'], 2)],
   r: [prRangeStep([6,8],1), prRangeStep([6,8],-1), prRangeStep([7,9],1), prRangeStep([15,20],1), prRangeStep([3,5],-1)]
 }));"""
-  r = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
+  r = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, encoding="utf-8")
   if r.returncode: print(r.stderr[-600:]); check("progrules.js se charge dans Node", False); return
   o = json.loads(r.stdout)
   check("semaine du programme : 1 la semaine d'activation, 2 le lundi suivant", o["w"] == [1, 1, 2, 2, None], o["w"])

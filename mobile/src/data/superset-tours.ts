@@ -15,6 +15,8 @@ export function sxShort(ex: ({ name?: string | null; ss?: string | null } | null
   const e = ex[i], full = String((e && e.name) || ''), s = sxCut(full); if (!e || s === full) return full;
   return ex.some((o, k) => !!o && k !== i && (e.ss ? o.ss === e.ss : true) && sxCut(o.name) === s) ? full : s;
 }
+// Un nom trop long pour la colonne prend sa propre ligne, au-dessus des cases (jugé dans la langue affichée ; même règle que svNomLong, dev/src/seancetab.js)
+export const sxNomLong = (nom: string): boolean => nom.length > 30 || nom.split(/[\s-]+/).some(m => m.length > 11);
 // Poids du corps (maquette 07) : exercice lesté sans charge ajoutée → la case montre « PDC » ; la valeur gardée reste 0.
 export const sxPdc = (mt: string | null | undefined, f: string, v: number | null | undefined): boolean => mt === 'lest' && f === 'w' && !((v ?? 0) > 0);
 export const sxWorkN = (e: TourEx | null | undefined): number => ((e && e.sets) || []).filter(s => !s.wu).length;

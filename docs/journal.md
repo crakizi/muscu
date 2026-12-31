@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 31/12/2026 — Muscu et Langues : noms complets des exercices et ordre des résultats, lot 1 (branche `claude/noms-exercices`, **pas publié**)
+- **Noms** : « Développé couché (haltères) » partout, le matériel entre parenthèses, dans les 8 langues. Plus de nom court seul (« Assis », « Haltères ») ni de « variante de … ». Noms changés : français 293, anglais 576, espagnol 571 (Mexique 575), allemand 352, italien 289, portugais 286.
+- **Recherche** : 116 recherches comparées, 76 bonnes avant, 115 après (la dernière est une erreur de la liste d'essai). Une seule ligne par exercice. Même ordre sur le web et l'iPhone (328 listes comparées).
+- **Inchangé** : identifiants, historique, records, programmes, noms donnés par la personne, calculs. Anciens noms toujours trouvés, et reconnus à l'import.
+- **Pour les autres domaines** : le nom affiché vient de `getEx(id).name` ; un calcul qui lit le matériel dans le nom utilise `exNomCalc`. Détails : `docs/domaines/muscu.md` § 48.
+
 ## 31/12/2026 — Accueil : nouvel accueil, lot 2 (branche `claude/accueil-2`, **en ligne**, version `1798680835`)
 - **Contrôle de la Coordination** : code relu, séance faite depuis la carte de l'Accueil. Corrigé avant la publication : Kettle annonçait une charge différente de celle de la séance (il lit maintenant la même proposition). `testaccueilc.py` ne dépend plus de l'heure. Tests : accueil 62 + 57 + 88 + 95, pendant 123, mode 51, fin de séance 117, langues 48, scénarios 83/83, hors ligne.
 - **La série à cocher depuis l'Accueil** : pendant une séance, la carte montre la série à faire et ✓ ; elle passe par `svCur` et `svLog` de l'onglet Séance (une seule séance, rien de recopié). Repos avec « Passer », − et + puis « Valider », exercice fini et « Continuer », tout fait et « Terminer », séance libre. Trois points : « Changer de séance ».

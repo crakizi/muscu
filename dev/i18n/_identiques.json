@@ -7,7 +7,7 @@
  "en-US": [
   "vibration"
  ],
- "*": [
+ "*": ["kettlebell", 
   "kg",
   "g",
   "kcal",
@@ -338,7 +338,8 @@
   "~{0} min"
  ],
  "en": [
-  "reps",
+   "machine",
+   "reps",
   "Bronze",
   "record",
   "Alternatives",
@@ -522,7 +523,7 @@
   "{0} reps ({1})",
   "{0} min, de {s}"
  ],
- "es-MX": [
+ "es-MX": ["Curl (kettlebell)", "Hip thrust (kettlebell)", "Pull-over (kettlebell)", "Turkish get-up (kettlebell)", 
   "Tortilla española",
   "Windmill (kettlebell)",
   "Thruster (kettlebells)",

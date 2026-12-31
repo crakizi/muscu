@@ -889,5 +889,6 @@
 "{0} €": "€{0}",
 "{0} ingrédient retiré du frigo": "{0} {0|one:ingrediente sacado|other:ingredientes sacados} del refri",
 "{0} ingrédients retirés du frigo": "{0} {0|one:ingrediente sacado|other:ingredientes sacados} del refri",
-"{0} ingrédient(s) retiré(s) du frigo": "{0} {0|one:ingrediente sacado|other:ingredientes sacados} del refri"
+"{0} ingrédient(s) retiré(s) du frigo": "{0} {0|one:ingrediente sacado|other:ingredientes sacados} del refri",
+"kettlebell": "kettlebell"
 }

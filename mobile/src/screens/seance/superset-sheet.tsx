@@ -33,7 +33,7 @@ export function SupersetSheet({ L, t, list, onLink, onClose }: { L: Look; t: Tok
                 accessibilityLabel={`${ex.name}, ${n} série${n > 1 ? 's' : ''}`}>
                 <ExThumb size={48} uri={ex.img} exId={ex.id} t={t} />
                 <View style={s.itemTxt}>
-                  <Text style={[s.name, { color: L.texte }]} numberOfLines={2}>{ex.name}</Text>
+                  <Text style={[s.name, { color: L.texte }]} numberOfLines={3}>{ex.name}</Text>
                   <Text style={[s.sets, { color: L.doux }]}>{tr(`${n} série${n > 1 ? 's' : ''}`)}</Text>
                 </View>
                 <View style={[s.round, on ? { backgroundColor: L.boutonBas, borderColor: L.boutonBas } : { borderColor: L.rondTexte }]}>{on && <Coche color={L.surBouton} size={13} />}</View>
