@@ -18,6 +18,7 @@ import { exlibInject } from './exlib-inject';
 import EXFICHES from './exfiches.json';
 import { exfichesInject } from './exfiches-inject';
 import { INSTR_JS } from './instr-inject';
+import { nomsJs } from './noms-inject';
 import { recordPriorJs } from './record-inject';
 import { StartLieu } from './start-lieu';
 import { setUnits } from './unites';
@@ -100,7 +101,8 @@ export function webLoading() { ready = false; snap = { vm, ready }; } // la page
 // Code ajouté dans la page web (après chargement) : expose __mb.vm() / __mb.act() et
 // envoie les clics sur « Séance » vers l'écran natif.
 export const INJECT = `(function(){
-  var send = function(o){ try { window.ReactNativeWebView.postMessage(JSON.stringify(o)); } catch(e){} };
+  var send = function(o){ try { window.ReactNativeWebView.postMessage(JSON.stringify(o, nomTr)); } catch(e){} };
+  ${nomsJs} /* noms d'exercices dans la langue de l'app (noms-inject.ts) */
   var recPrior = ${recordPriorJs}; /* maxima des séries d'avant pour « 🏆 Nouveau record : … » (record-inject.ts) */
   if (window.__mb) { send({ type: 'ready' }); return true; }
   try {
@@ -385,7 +387,7 @@ export const INJECT = `(function(){
       }) };
       return out;
     },
-    send: function(id){ try { send({ type: 'vm', id: id, vm: this.vm() }); } catch(e) { send({ type: 'vm', id: id, error: String(e) }); } },
+    send: function(id){ nomAttend(); try { send({ type: 'vm', id: id, vm: this.vm() }); } catch(e) { send({ type: 'vm', id: id, error: String(e) }); } },
     act: function(k, a){
       var lw = liveWorkout();
       // marqueur : ce pont sait dire « pas faite » (skip) ; sans lui (app iPhone plus ancienne), une ligne disparue ne réduit jamais le programme

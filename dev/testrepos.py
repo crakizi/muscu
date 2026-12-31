@@ -29,7 +29,7 @@ async def main():
       check("petits exercices : 1 min 45", petits == [105] * 8, petits)
       vb = await J("ensureVariant('incline_press_machine', exVariants('incline_press_machine').find(v => v.key === 'v_incline_press_machine_barre_inclinee').key)")
       vc = await J("ensureVariant('bayesian_curl', exVariants('bayesian_curl').find(v => v.key === 'v_bayesian_curl_curl_machine').key)")
-      vp = await J("ensureVariant('lat_pulldown_pron', exVariants('lat_pulldown_pron').find(v => /pull-over/.test(v.name)).key)")
+      vp = await J("ensureVariant('lat_pulldown_pron', exVariants('lat_pulldown_pron').find(v => /pull_over$/.test(v.key)).key)")
       check("variante d'un gros (barre inclinée) : 2 min 30", await J(f"restDefault('{vb}')") == 150)
       check("variante d'un petit (curl machine) : 1 min 45", await J(f"restDefault('{vc}')") == 105)
       check("pull-over (variante du tirage) : 1 min 45", await J(f"restDefault('{vp}')") == 105)

@@ -366,9 +366,9 @@ async def main():
 
       # ---------- lot E : dans Remplacer, « Pas cette machine ici ? Décocher › » (§ 8.6 ; exemples 13, 14, 15) ----------
       await boot(); await seance()
-      ki = await ev("liveWorkout().ex.findIndex(e => /Développé incliné machine/.test(getEx(e.id).name))")
+      ki = await ev("liveWorkout().ex.findIndex(e => e.id === 'incline_press_machine')")
       if ki < 0:
-        await ev("updW(w => { const x = allEx().find(y => /Développé incliné machine/.test(y.name)); w.ex.unshift({ id: x.id, sets: [] }); })"); await wait(200); ki = 0
+        await ev("updW(w => { const x = EX.incline_press_machine; w.ex.unshift({ id: x.id, sets: [] }); })"); await wait(200); ki = 0
       await ev(f"rpOpen({ki})"); await wait(300); v0 = await ev(f"replaceView({ki})"); doc0 = await ev("JSON.stringify(Store.get('salle', null))")
       lig = await ev("document.querySelector('.rpdec') ? document.querySelector('.rpdec').innerText.replace(/\\s+/g, ' ').trim() : null")
       check("ex. 13 : on remplace « Développé incliné machine » → la ligne nomme « Développé incliné »", v0["dec"] and v0["dec"]["id"] == "m_dev_incline" and lig == "Pas cette machine ici ? Décoche « Développé incliné » dans ta salle. Décocher ›", (v0["dec"], lig))

@@ -916,3 +916,4 @@ _Demande et décisions de Vuthy : `docs/questions-tranchees.md`, bloc Muscu, 31/
 - **Tests** : `dev/testnoms.py` (8 langues, sans réseau, 360 px, agrandi), `testexsearch.py`. Les tests qui passaient leur code à Node par la ligne de commande passent maintenant par l'entrée (Windows).
 - **Reste** : lot 2, autres noms en espagnol, allemand et italien, et les 77 groupes de noms identiques ; lot 3, noms où le matériel est encore hors des parenthèses.
 - **À valider** : V552 à V556.
+- **App iPhone, noms dans la langue choisie (31/12)** : la séance, les supersets et « Ensuite : » montraient les noms en français dans les autres langues (ancien défaut). Ils sont traduits au seul point de sortie de la page web (`mobile/src/data/noms-inject.ts`) : rien d'enregistré ne change, le nom donné par la personne et les programmes ne sont jamais traduits.
