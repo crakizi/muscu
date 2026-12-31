@@ -250,7 +250,7 @@ async def main():
       check("records : exercice sans photo → la lettre « M », pas d'image, toujours la médaille", await J(UNK) == [False, True, True], await J(UNK))
       NW = "(() => { const e = [...document.querySelectorAll('.hrw .hrec-t span span')].find(x => x.textContent.startsWith('avant')); return e ? [e.textContent, getComputedStyle(e).whiteSpace] : null; })()"
       check("records : « avant : 100 kg » d'un seul morceau (pas coupé en fin de ligne)", await J(NW) == ["avant : 100 kg", "nowrap"], await J(NW))
-      await click(".hrw"); check("records : toucher une ligne → la fiche de l'exercice", await J("[!!S.sheet, S.bodyEx]") == [True, "bench_press"], await J("[!!S.sheet, S.bodyEx]"))
+      await click(".hrw"); check("records : toucher une ligne → la page de l'exercice (lot B, 31/12)", await J("[S.progSub, S.ppExId]") == ["ex", "bench_press"], await J("[S.progSub, S.ppExId]"))
       await home(); await click(".hrecsec [data-act=homeRecs]"); check("records : « Tout voir › » → écran Records", await J("[S.tab, S.progSub]") == ["progress", "records"])
       # Communauté et Explorer l'app (sans amis)
       await home()
