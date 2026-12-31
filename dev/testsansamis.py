@@ -12,7 +12,7 @@ def build(target, amis):
   env = dict(os.environ); env.pop("AMIS_TEST", None)
   if amis: env["AMIS_TEST"] = "1"
   subprocess.run([PY, "-X", "utf8", "build.py", target], cwd=D, env=env, check=True, stdout=subprocess.DEVNULL)
-MOTS = ["frCall", "fr_friends", "cmView", "fr_group_", "cmGroupPageH", "frClean", "fr_publish"]
+MOTS = ["frCall", "fr_friends", "cmView", "fr_group_", "cmGroupPageH", "frClean", "fr_publish", "fr_meal_", "mpCardH"]
 # 1. avec Amis (essais) : ces mots sont bien là (sinon le test ne prouverait rien), et frOpen n'est défini qu'une fois
 build("--pwa", True)
 h = open(f"{D}/dist/index.html", encoding="utf-8").read()

@@ -87,7 +87,7 @@ const FR_ROW = {
     return Object.assign({ id, owner }, frWho(x), { kind: x.kind, section: FR_KIND[x.kind][1], ref: frTx(x.ref, 200), title: frTx(x.title, 120), summary: frTx(x.summary, 200), payload,
       photo: x.photo === `${owner}/${id}.jpg` ? x.photo : null, photos: x.photo === `${owner}/${id}.jpg` ? [...new Set(frArr(x.photos, 3).filter(v => ["", "-2", "-3"].some(n => v === `${owner}/${id}${n}.jpg`)))] : [], created_at: at, updated_at: frIso(x.updated_at) || at, reactions: frReac(x.reactions), my_reaction: frEmo(x.my_reaction), comments: frNb(x.comments, 0, 1e6, 0) || 0 }, ici && x.cut === true ? { cut: true } : {}); },
   comment(x) { const id = frU(x.id); return id && Object.assign({ id, parent_id: frU(x.parent_id), user_id: frU(x.user_id) }, frWho(x), { body: frTx(x.body, 1000, true), created_at: frIso(x.created_at), mine: x.mine === true, can_delete: x.can_delete === true, reactions: frReac(x.reactions), my_reaction: frEmo(x.my_reaction) }); },
-  note(x) { const id = frU(x.id); return id && ["request", "accept", "reaction", "comment", "reply", "nudge", "defi", "defi_ok", "g_inv", "g_meet", "g_defi", "g_say"].includes(x.kind) ? Object.assign({ id, kind: x.kind, actor: frU(x.actor) }, frWho(x), { share_id: frU(x.share_id), title: frTx(x.title, 120), comment_id: frU(x.comment_id), emoji: frEmo(x.emoji), read: x.read === true, created_at: frIso(x.created_at) }) : null; },
+  note(x) { const id = frU(x.id); return id && ["request", "accept", "reaction", "comment", "reply", "nudge", "defi", "defi_ok", "g_inv", "g_meet", "g_defi", "g_say", "meal"].includes(x.kind) ? Object.assign({ id, kind: x.kind, actor: frU(x.actor) }, frWho(x), { share_id: frU(x.share_id), title: frTx(x.title, 120), comment_id: frU(x.comment_id), emoji: frEmo(x.emoji), read: x.read === true, created_at: frIso(x.created_at) }) : null; },
   me(x) { const p = FR_ROW.person(x); if (!p) return null; const prefs = {}; Object.entries(frObj(x.prefs)).slice(0, 30).forEach(([k, v]) => { if (typeof v === "boolean" && /^[a-z_]{1,30}$/i.test(k) && !(k in FR_BADKEY)) prefs[k] = v; }); return { user_id: p.user_id, pseudo: p.pseudo, name: p.name, city: p.city, code: typeof x.code === "string" && /^[A-Z0-9]{4,16}$/.test(x.code) ? x.code : "", prefs }; }
 };
 // lot 3 (30/12) : classement de la semaine, défis à deux, comparaison avec un ami (nombres seulement)
@@ -114,7 +114,14 @@ FR_ROW.group = x => {
   return { id, role: x.role === "admin" ? "admin" : "member", group: { name: frTx(g.name, 40), color: frGCol(g.color), by: frTx(g.by, 40) }, mute_until: frFut(x.mute_until), members, meet: M, defi: D, says };
 };
 const FR_STR = { fr_code_new: /^[A-HJ-NP-Z]{6}$/, fr_defi_new: FR_UUID, fr_group_new: FR_UUID, fr_group_join: FR_UUID, fr_group_meet: FR_UUID, fr_group_defi_new: FR_UUID }; // réponses d'un seul texte
-const FR_OUTS = { fr_groups_mine: ["glist", 50], fr_group_get: ["group"], fr_group_code: ["gcode"], fr_group_peek: ["gpeek"], fr_board: ["board", 2001], fr_defis: ["defi", 100], fr_compare: ["cmp", 2], fr_me: ["me"], fr_save_profile: ["me"], fr_add: ["person"], fr_request: ["person"], fr_friends: ["person", 2000], fr_search: ["person", 100], fr_suggest: ["person", 100], fr_blocked: ["person", 2000], fr_feed: ["post", 100], fr_thread: ["comment", 2000], fr_inbox: ["note", 100] };
+const FR_OUTS = { fr_groups_mine: ["glist", 50], fr_group_get: ["group"], fr_group_code: ["gcode"], fr_group_peek: ["gpeek"], fr_board: ["board", 2001], fr_defis: ["defi", 100], fr_compare: ["cmp", 2], fr_me: ["me"], fr_save_profile: ["me"], fr_add: ["person"], fr_request: ["person"], fr_friends: ["person", 2000], fr_search: ["person", 100], fr_suggest: ["person", 100], fr_blocked: ["person", 2000], fr_feed: ["post", 100], fr_thread: ["comment", 2000], fr_inbox: ["note", 100], fr_meal_inbox: ["mealinv", 50] };
+// « On a mangé pareil » : une invitation reçue (le plat, ses valeurs pour 100 g, ma quantité, le jour, le moment du repas)
+FR_ROW.mealinv = x => {
+  const id = frU(x.id), from = frU(x.from), d = frObj(x.dish), p = frObj(d.per100), name = frTx(d.name, 80), g = frNb(x.g, 1, 3000, 0), meal = frNb(x.meal, 0, 4, 0);
+  if (!id || !from || !name || !g || meal == null || !frDay(x.day)) return null;
+  const per100 = {}; for (const k of ["kcal", "p", "c", "f"]) { const v = frNb(p[k], 0, FR_100[k], 1); if (v == null) return null; per100[k] = v; }
+  return { id, from, day: x.day, meal, g, dish: { name, per100 }, created_at: frIso(x.created_at) };
+};
 // la porte : réponse d'une fonction du serveur → réponse propre (fonction inconnue : rien ne passe, sauf oui/non et nombres)
 function frClean(fn, v, ici) {
   if (Object.prototype.hasOwnProperty.call(FR_STR, fn)) return typeof v === "string" && FR_STR[fn].test(v) ? v : null;

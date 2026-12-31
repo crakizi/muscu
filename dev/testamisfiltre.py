@@ -132,6 +132,13 @@ async def main():
       check("publication piégée venue d'une sauvegarde : pas envoyée si elle est inutilisable", await J("frPending().map(p => p.id)") == [U(77)], await J("frPending().map(p => p.id)"))
       check("et l'écran, l'image à partager tiennent bon", await pg.evaluate("async a => { try { frMineItem(frPost(a)); const b = await frStoryPNG(a); return !!b; } catch (e) { return e.message; } }", U(77)) is True, await pg.evaluate("async a => { try { frMineItem(frPost(a)); await frStoryPNG(a); return 1; } catch (e) { return e.message; } }", U(77)))
       check("pseudo qui n'est pas du texte : vide", await J("frClean('fr_friends', [{ user_id: '" + AMI + "', pseudo: ['abc'] }])[0].pseudo") == "")
+      # « On a mangé pareil » : une invitation reçue ne garde que le plat, ses 4 valeurs pour 100 g bornées, la quantité, le jour, le moment
+      mi = await J("frClean('fr_meal_inbox', [{ id: '" + U(91) + "', from: '" + AMI + "', day: '2026-12-31', meal: 3, g: 350, dish: { name: '<b>Curry</b>', per100: { kcal: 148, p: 6, c: 19, f: 5, salt: 99 }, x: 1 }, piege: 1 },"
+        + " { id: '" + U(92) + "', from: '" + AMI + "', day: '2026-12-31', meal: 3, g: 350, dish: { name: 'Trop', per100: { kcal: 5000, p: 6, c: 19, f: 5 } } },"
+        + " { id: '" + U(93) + "', from: 'pas-un-id', day: '2026-12-31', meal: 3, g: 350, dish: { name: 'X', per100: { kcal: 1, p: 1, c: 1, f: 1 } } },"
+        + " { id: '" + U(94) + "', from: '" + AMI + "', day: 'demain', meal: 9, g: 99999, dish: { name: 'X', per100: { kcal: 1, p: 1, c: 1, f: 1 } } }])")
+      check("invitation repas : seuls les champs prévus passent ; valeurs folles, mauvais id, mauvais jour : refusées", len(mi) == 1 and set(mi[0]) == {"id", "from", "day", "meal", "g", "dish", "created_at"}
+        and mi[0]["dish"] == {"name": "<b>Curry</b>", "per100": {"kcal": 148, "p": 6, "c": 19, "f": 5}}, mi)
       await b.close()
   finally: srv.terminate()
   print(f"\n{RES['ok']} OK, {len(RES['bad'])} KO"); [print("  KO :", x) for x in RES["bad"]]; sys.exit(1 if RES["bad"] else 0)

@@ -452,6 +452,54 @@ async def main():
       check("‹ : retour à la liste des groupes", await pg.evaluate("S.cmG") is None and "Repas" in await app()); await shot("35-groupes-liste.png")
       await click(f"[data-act=cmGOpen][data-v='{GN}']"); await click("[data-act=cmGBack]")
 
+      # ===================== « On a mangé pareil » (lot D, maquettes 13 à 15 du 3e tour) =====================
+      SEC[0] = "Mangé pareil"
+      await pg.evaluate("""(()=>{ S.day = todayKey(); updDay(d => { d.entries = d.entries.map(e => e.n ? e : makeEntry({ name: e.name, per100: { kcal: 130, p: 2.7, c: 28, f: 0.3, fib: 0, sugar: 0, satfat: 0, salt: 0 } }, e.g, '')); d.entries.forEach(e => { if (e.name === 'Riz') e.t = 0; }); }); /* le « Riz » d'essai du début, sans valeurs */
+        updDay(d => d.entries.push(Object.assign(makeEntry({ name: 'Curry de pois chiches', per100: { kcal: 148, p: 6.2, c: 19, f: 4.8, fib: 0, sugar: 0, satfat: 0, salt: 0 } }, 350, 'Dîner'), { id: 'mpcurry' })));
+        ACT.tab({ dataset: { v: 'today' } }); })()"""); await pg.wait_for_timeout(500)
+      check("13 : juste après avoir noté le plat, « Quelqu'un a mangé pareil ? » sous le plat, avec des amis à toucher",
+        await pg.locator("#app .mpcard").count() == 1 and await pg.locator("#app .mpcard .mpav").count() >= 3, await pg.locator("#app .mpcard").count())
+      check("13 : pas de bouton « Envoyer » tant que personne n'est choisi", await pg.locator("#app .mpcard [data-act=mpSendCard]").count() == 0)
+      await pg.locator("#app .mpcard .mpav:has-text('Lucas')").click(); await pg.wait_for_timeout(300)
+      check("13 : Lucas coché → « Envoyer à Lucas »", "Envoyer à Lucas" in await pg.locator("#app .mpcard").inner_text())
+      await shot("36-mange-pareil-carte.png")
+      await click("#app [data-act=mpSendCard]"); await flush()
+      row = sql(f"select to_u, g::int g, meal, dish->>'name' n, status from public.fr_meals where from_u = '{ME}'")
+      check("13 : envoyé : Lucas reçoit le curry, 350 g, au dîner (en attente de son oui)", row == [{"to_u": U["lucas"], "g": 350, "meal": 3, "n": "Curry de pois chiches", "status": "wait"}], row)
+      check("13 : la carte disparaît après l'envoi", await pg.locator("#app .mpcard").count() == 0, await ev("(() => { const r = mpRecent(S.day); return [r && r.name, frFriends().map(frName)]; })()"))
+      # 15 puis 14 : depuis le plat dans le journal, « À table ! » avec la quantité de chacun
+      await pg.evaluate("ACT.editEntry({ dataset: { v: 'mpcurry' } })"); await pg.wait_for_timeout(300)
+      check("15 : dans la fiche du plat, « Quelqu'un a mangé pareil »", await pg.locator("#sheet [data-act=mpOpen]").count() == 1)
+      await click("#sheet [data-act=mpOpen]")
+      check("14 : « À table ! » et « Qui mange avec toi ? »", "À table !" in await pg.inner_text("#sheet") and "Qui mange avec toi ?" in await pg.inner_text("#sheet"))
+      await pg.locator("#sheet .mpav:has-text('Inès')").click(); await pg.wait_for_timeout(200)
+      await pg.locator("#sheet .mpav:has-text('Malik')").click(); await pg.wait_for_timeout(200)
+      await pg.fill(f"#sheet [data-mpg='{U['ines']}']", "300"); await pg.fill(f"#sheet [data-mpg='{U['malik']}']", "420")
+      sh = await pg.inner_text("#sheet")
+      check("14 : Toi, Inès, Malik avec leur quantité ; « Noter pour nous trois » ; « … n'auront plus qu'à dire oui »", "Noter pour nous trois" in sh and "plus qu'à dire oui" in sh and await pg.input_value("#mpMe") == "350", sh[-200:])
+      await shot("37-a-table.png")
+      await click("#sheet [data-act=mpTableGo]"); await flush()
+      rows = sql(f"select to_u, g::int g from public.fr_meals where from_u = '{ME}' and to_u <> '{U['lucas']}' order by g")
+      check("14 : Inès 300 g et Malik 420 g reçoivent l'invitation", rows == [{"to_u": U["ines"], "g": 300}, {"to_u": U["malik"], "g": 420}], rows)
+      # côté de celui qui reçoit : Lucas invite Alex
+      rpc("lucas", "fr_meal_send", {"p_id": "d1000000-0000-4000-8000-000000000001", "p_day": today(), "p_meal": 1, "p_dish": {"name": "Bowl poulet", "per100": {"kcal": 160, "p": 14, "c": 15, "f": 4}}, "p_to": [{"u": ME, "g": 380}]})
+      n0 = await ev("(day(todayKey()).entries || []).length")
+      await pg.evaluate("mpLoad(true)"); await pg.wait_for_timeout(800); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
+      check("invitation reçue : « Lucas a noté un repas avec toi » en haut du journal", "Lucas" in await pg.locator("#app .mpinvc").inner_text() if await pg.locator("#app .mpinvc").count() else False)
+      await click("#app .mpinvc"); await pg.wait_for_timeout(400)
+      check("l'invitation : le plat, le moment, la quantité ; rien sans mon oui", "Bowl poulet" in await pg.inner_text("#sheet") and "380 g" in await pg.inner_text("#sheet") and await ev("(day(todayKey()).entries || []).length") == n0)
+      await shot("38-invitation-repas.png")
+      await click("#sheet [data-act=mpYes]"); await flush()
+      e = await ev("(day(todayKey()).entries || []).find(x => x.name === 'Bowl poulet')")
+      check("« Ajouter à mon journal » : 380 g au déjeuner, 608 kcal", e and e["g"] == 380 and e["meal"] == "Déjeuner" and round(e["n"]["kcal"]) == 608, e)
+      check("la réponse arrive au serveur (oui)", sql("select status from public.fr_meals where to_u = '" + ME + "'") == [{"status": "yes"}])
+      rpc("ines", "fr_meal_send", {"p_id": "d1000000-0000-4000-8000-000000000002", "p_day": today(), "p_meal": 3, "p_dish": {"name": "Pizza", "per100": {"kcal": 260, "p": 11, "c": 32, "f": 9}}, "p_to": [{"u": ME, "g": 250}]})
+      await pg.evaluate("mpLoad(true)"); await pg.wait_for_timeout(800)
+      await click("#sheet [data-act=mpNo]"); await flush()
+      check("« Non merci » : rien dans mon journal, réponse « non » au serveur", await ev("!(day(todayKey()).entries || []).some(x => x.name === 'Pizza')")
+        and sql("select status from public.fr_meals where from_u = '" + U["ines"] + "'") == [{"status": "no"}])
+      await pg.evaluate("closeSheet(); ACT.tab({ dataset: { v: 'amis' } })"); await pg.wait_for_timeout(400)
+
       # ===================== page d'un ami =====================
       SEC[0] = "Page d'un ami"
       await click("[data-act=cmTab][data-v=amis]"); await click(".cmfr:has-text('Lucas') [data-act=cmUser]"); await pg.wait_for_timeout(800); await pg.evaluate("render()"); await pg.wait_for_timeout(300)
@@ -524,7 +572,7 @@ async def main():
       # ===================== tous les boutons touchés, aucune erreur =====================
       SEC[0] = "Fin"
       clicked = set(await ev("[...window.__acts]"))
-      miss = sorted(a for a in SEEN - clicked if a not in ("closeSheetBg",))
+      miss = sorted(a for a in SEEN - clicked if a not in ("closeSheetBg", "delEntry", "entryToFood", "saveEntry", "frShare"))  # (les 4 derniers : la fiche d'un plat du journal, testée ailleurs)
       check("chaque bouton des nouveaux écrans a été touché", not miss, miss)
       check("aucune erreur JS", not errs, errs[:5])
       check("rien n'est parti vers un vrai serveur", not BLOCKED, BLOCKED[:3])

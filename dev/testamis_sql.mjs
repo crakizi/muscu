@@ -59,7 +59,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   const def = await q("select p.proname n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace");
   check("aucune fonction aux pleins pouvoirs dans la partie exposée", def.length === 0, def);
   const FNS = await q("select p.oid, n.nspname s, p.proname n, p.prosecdef d, p.proconfig c, has_function_privilege('anon', p.oid, 'execute') a, has_function_privilege('authenticated', p.oid, 'execute') u from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'fr_priv' or (n.nspname = 'public' and p.proname like 'fr\\_%')");
-  check("Amis : 57 portes et 45 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun)", FNS.filter(f => f.s === "public").length === 57 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 45, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
+  check("Amis : 60 portes et 48 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 chacun)", FNS.filter(f => f.s === "public").length === 60 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 48, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
   check("visiteur : aucune fonction Amis", !FNS.some(f => f.a), FNS.filter(f => f.a).map(f => f.n));
   check("toutes ont un search_path vide", FNS.every(f => (f.c || []).some(c => /^search_path=(""|'')?$/.test(c))), FNS.filter(f => !(f.c || []).length).map(f => f.n));
   const inter = ["friends", "status", "notify", "ask", "compter", "limite_jour", "limite_partages", "not_future", "on_link", "on_react", "on_comment", "on_nudge", "check_comment"];
@@ -560,6 +560,59 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   const tb = (await L.query(`select c.relname n from pg_class c where c.relnamespace = 'public'::regnamespace and c.relname in ('fr_groups','fr_gmembers','fr_gmeets','fr_grsvp','fr_gsays','fr_gdefis','fr_gdefi_in') and (not c.relrowsecurity or has_table_privilege('authenticated', c.oid, 'select') or has_table_privilege('anon', c.oid, 'select'))`)).rows;
   const pr = (await L.query(`select p.proname n from pg_proc p where p.pronamespace = 'fr_priv'::regnamespace and p.proname in ('gin','gadmin','gnotify') and has_function_privilege('authenticated', p.oid, 'execute')`)).rows;
   check("lot E : portes « invoker » fermées aux visiteurs, tables sans droit direct, petites fonctions fermées", bad.length === 0 && tb.length === 0 && pr.length === 0, { bad, tb, pr });
+}
+
+// ===================== lot D du rangement : « On a mangé pareil » =====================
+{
+  const L = await fresh(); await L.exec(schema);
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  const as6 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
+    try { const r = await L.query(sql); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
+  const r6 = (who, fn, args = "") => as6(who, `select * from public.${fn}(${args})`);
+  const v6 = async (who, fn, args = "") => { const r = await r6(who, fn, args); return r.err ? { err: r.err } : Object.values(r.rows[0] || {})[0]; };
+  for (const n of ["alex", "lucas", "ines", "karim", "zoe"]) await as6(n, `select public.fr_save_profile('${n}x', '${n}', null)`);
+  const friends = async (a, b) => { await r6(a, "fr_request", `'${U[b]}'`); await r6(b, "fr_answer", `'${U[a]}', true`); };
+  await friends("alex", "lucas"); await friends("alex", "ines"); await friends("alex", "karim");
+  const dish = `'{"name":"Curry de pois chiches","per100":{"kcal":148,"p":6.2,"c":19,"f":4.8},"extra":"x"}'::jsonb`;
+  const to = a => `'${JSON.stringify(a.map(([u, g]) => ({ u: U[u], g })))}'::jsonb`;
+  const id1 = "c1000000-0000-4000-8000-000000000001", id2 = "c1000000-0000-4000-8000-000000000002", id3 = "c1000000-0000-4000-8000-000000000003";
+  check("repas : visiteur refusé", !!(await r6("anon", "fr_meal_send", `'${id1}', current_date, 3, ${dish}, ${to([["lucas", 300]])}`)).err && !!(await r6("anon", "fr_meal_inbox")).err);
+  check("repas : seulement à des amis", !!(await r6("alex", "fr_meal_send", `'${id1}', current_date, 3, ${dish}, ${to([["zoe", 300]])}`)).err
+    && (await L.query("select count(*)::int n from public.fr_meals")).rows[0].n === 0);
+  check("repas : 6 amis, quantité folle, jour lointain, plat sans nom ou valeurs folles : refusés",
+    !!(await r6("alex", "fr_meal_send", `'${id1}', current_date, 3, ${dish}, ${to([["lucas", 1], ["ines", 1], ["karim", 1], ["lucas", 2], ["ines", 2], ["karim", 2]])}`)).err
+    && !!(await r6("alex", "fr_meal_send", `'${id1}', current_date, 3, ${dish}, ${to([["lucas", 5000]])}`)).err
+    && !!(await r6("alex", "fr_meal_send", `'${id1}', current_date - 10, 3, ${dish}, ${to([["lucas", 300]])}`)).err
+    && !!(await r6("alex", "fr_meal_send", `'${id1}', current_date, 3, '{"name":" ","per100":{"kcal":1,"p":1,"c":1,"f":1}}'::jsonb, ${to([["lucas", 300]])}`)).err
+    && !!(await r6("alex", "fr_meal_send", `'${id1}', current_date, 3, '{"name":"X","per100":{"kcal":5000,"p":1,"c":1,"f":1}}'::jsonb, ${to([["lucas", 300]])}`)).err);
+  check("repas : envoyé à Lucas (300 g) et Inès (420 g)", !(await r6("alex", "fr_meal_send", `'${id1}', current_date, 3, ${dish}, ${to([["lucas", 300], ["ines", 420]])}`)).err);
+  const inb = await v6("lucas", "fr_meal_inbox");
+  check("repas : Lucas le voit (plat, 300 g, dîner), sans rien d'autre que ce qui est prévu", inb.length === 1 && inb[0].g === 300 && inb[0].meal === 3 && inb[0].dish.name === "Curry de pois chiches"
+    && !("extra" in inb[0].dish) && inb[0].from === U.alex, inb);
+  check("repas : Lucas est prévenu une fois", (await L.query(`select count(*)::int n from public.fr_notifs where user_id = '${U.lucas}' and kind = 'meal'`)).rows[0].n === 1);
+  check("repas : un renvoi du même envoi ne fait pas de doublon", !(await r6("alex", "fr_meal_send", `'${id1}', current_date, 3, ${dish}, ${to([["lucas", 300]])}`)).err
+    && (await v6("lucas", "fr_meal_inbox")).length === 1);
+  check("repas : Karim et un autre compte ne voient rien ; pas de lecture directe", (await v6("karim", "fr_meal_inbox")).length === 0 && (await v6("zoe", "fr_meal_inbox")).length === 0
+    && !!(await as6("lucas", "select * from public.fr_meals")).err);
+  check("repas : un autre ne peut pas répondre à la place de Lucas", !!(await r6("karim", "fr_meal_answer", `'${id1}', '${U.alex}', true`)).err);
+  check("repas : Lucas dit oui → l'invitation disparaît", !(await r6("lucas", "fr_meal_answer", `'${id1}', '${U.alex}', true`)).err && (await v6("lucas", "fr_meal_inbox")).length === 0
+    && !!(await r6("lucas", "fr_meal_answer", `'${id1}', '${U.alex}', false`)).err);
+  check("repas : Inès dit non ; Alex n'en sait rien (aucune notification pour lui)", !(await r6("ines", "fr_meal_answer", `'${id1}', '${U.alex}', false`)).err
+    && (await L.query(`select count(*)::int n from public.fr_notifs where user_id = '${U.alex}' and kind = 'meal'`)).rows[0].n === 0);
+  check("repas : après un non, un nouvel envoi n'arrive pas chez Inès pendant 7 jours (sans erreur pour Alex)", !(await r6("alex", "fr_meal_send", `'${id2}', current_date, 1, ${dish}, ${to([["ines", 200], ["lucas", 200]])}`)).err
+    && (await v6("ines", "fr_meal_inbox")).length === 0 && (await v6("lucas", "fr_meal_inbox")).length === 1);
+  check("repas : une seule notification par personne et par 24 h", (await L.query(`select count(*)::int n from public.fr_notifs where user_id = '${U.lucas}' and kind = 'meal'`)).rows[0].n === 1);
+  await L.exec(`update public.fr_meals set created_at = now() - interval '4 days' where id = '${id2}'`);
+  check("repas : une invitation de plus de 3 jours disparaît", (await v6("lucas", "fr_meal_inbox")).length === 0);
+  await r6("alex", "fr_meal_send", `'${id3}', current_date, 0, ${dish}, ${to([["karim", 100]])}`);
+  await r6("karim", "fr_block", `'${U.alex}'`);
+  check("repas : bloqué → l'invitation ne s'affiche plus, et plus d'envoi possible", (await v6("karim", "fr_meal_inbox")).length === 0
+    && !!(await r6("alex", "fr_meal_send", `'${id3}', current_date, 0, ${dish}, ${to([["karim", 100]])}`)).err);
+  await L.exec(`insert into fr_priv.compteurs values ('${U.alex}', 'repas', current_date, 20) on conflict (user_id, k) do update set n = 20, jour = current_date`);
+  check("repas : 21e envoi du jour refusé", /limite du jour/.test((await r6("alex", "fr_meal_send", `'${id1}', current_date, 3, ${dish}, ${to([["ines", 300]])}`)).err || ""));
+  const bad = (await L.query(`select p.proname n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'fr_meal%' and (p.prosecdef or has_function_privilege('anon', p.oid, 'execute'))`)).rows;
+  const tb = (await L.query(`select 1 from information_schema.role_table_grants where table_name = 'fr_meals' and grantee in ('anon', 'authenticated', 'PUBLIC')`)).rows;
+  check("repas : portes « invoker » fermées aux visiteurs, table sans droit direct", bad.length === 0 && tb.length === 0, { bad, tb });
 }
 
 console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);
