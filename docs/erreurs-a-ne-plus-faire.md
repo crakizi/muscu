@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_65 règles au 29/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_69 règles au 31/12/2026. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -95,3 +95,7 @@ _65 règles au 29/12/2026. Une règle par erreur déjà faite. Fichier public : 
 | 28/12 | Une étiquette d'allergène lue une fois doit suivre l'aliment partout : noté, revu en « récent », copié, sorti du frigo, refait par photo | Un produit scanné perdait son étiquette une fois noté : revenu en « récent », il n'alertait plus |
 | 28/12 | Avant de retirer une fausse alerte, vérifier que l'étiquette du produit passe avant l'exception | La première version de « Crème de sésame » effaçait l'alerte lait d'un produit scanné qui en contient ; vue par la deuxième vérification, jamais en ligne |
 | 29/12 | Tester une liste de mots d'allergie aussi au pluriel, avec une ponctuation au milieu, et avec le nom court que les gens tapent, pas seulement avec les noms de la base | « Camemberts », « Courge, spaghetti et pesto » et « Mimolette » n'alertaient pas dans la version en ligne, alors que toutes les fiches de la base alertaient |
+| 31/12 | Ne jamais cacher un onglet ou une fonction sans que Vuthy l'ait demandé : montrer « Bientôt » si ce n'est pas prêt | L'onglet Communauté avait été caché ; il ne l'avait jamais demandé |
+| 31/12 | Quand on touche aux couleurs de la séance, ouvrir aussi « Modifier une séance terminée » et mesurer la couleur du bouton choisi | Le RIR choisi y était devenu transparent, même mode expert éteint ; vu par le relecteur, jamais en ligne |
+| 31/12 | Un test ne doit pas dépendre de l'heure ni du jour où on le lance | `testscenarios.py` échouait le jeudi après 18 h 30 : la séance d'exemple avait plus de 7 jours |
+| 31/12 | Quand un SQL est installé, marquer tout de suite les anciennes consignes « à exécuter » comme remplacées | Deux documents demandaient encore de relancer un ancien fichier sur la vraie base |

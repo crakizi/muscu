@@ -396,4 +396,4 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 31/12 — L'âge pour Amis : la date de naissance (pas une case à cocher), demandée quand on active Amis tant que l'inscription ne la demande pas ; l'âge calculé est montré avant de valider, avec « Corriger » ; contrôle sur le serveur ; garder le moins possible
 - 31/12 — Avant 16 ans : Amis reste fermé, tout le reste marche ; l'onglet reste visible, avec « Amis s'ouvre à 16 ans. »
 - 31/12 — Chercher un ami : seulement par l'identifiant, le code, le QR code ou le lien ; plus jamais par le prénom
-- 31/12 — La vraie base et l'ouverture d'Amis attendent son oui
+- 31/12 — Vraie base : son oui donné le 31/12, Amis installé et ouvert à une liste (son compte et des comptes de test). Inviter de vraies personnes attend encore son oui
