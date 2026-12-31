@@ -117,7 +117,7 @@ async def main():
       SP = lambda x: x.replace(" ", " ").replace(" ", " ") if isinstance(x, str) else x
       async def txt(sel="#app"): return SP(await pg.inner_text(sel)).strip() if await pg.locator(sel).count() else ""
       async def click(sel, wait=300): await pg.click(sel); await pg.wait_for_timeout(wait)
-      async def home(): await A("closeSheet(); S.tab = 'home'; S.homeSub = null; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(150)
+      async def home(): await A("closeSheet(); S.homeDayOpen = null; S.homeMove = null; S.hstSheet = null; S.tab = 'home'; S.homeSub = null; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(150)
       async def col(k): return [await txt(f".hst-c[data-k={k}] .hst-v"), await txt(f".hst-c[data-k={k}] .hst-l"), await J(f"document.querySelector('.hst-c[data-k={k}] .hst-bar i')?.style.width")]
       FMT = "(n => Math.round(n).toLocaleString('fr-FR').replace(/[\\u202f\\u00a0]/g, ' '))"
       OVER = "(() => { const W = innerWidth; return [document.documentElement.scrollWidth > W, [...document.querySelectorAll('#app *')].filter(e => e.getBoundingClientRect().right > W + 1 && !e.closest('.hpt')).map(e => e.className).slice(0, 4)]; })()"
@@ -131,13 +131,14 @@ async def main():
       await A(f"T_reset(); T_plan({PLAN_MUSCU}); T_w(todayKey(), 9, 52); T_d(todayKey(), {{ steps: 6240, health: {{ active: 520, at: Date.now() - 5 * 60000 }} }})"); await home()
       check("la carte est sous la séance et les raccourcis (nouvel accueil, 29/12)", await J("(() => { const s = document.querySelector('#app .hstat'), c = document.querySelector('#app .hcal'); return !!s && !!c && !!(c.compareDocumentPosition(s) & 4) && ['hsc', 'hsea'].some(k => s.previousElementSibling && s.previousElementSibling.classList.contains(k)); })()"))
       check("titre « Stats du jour » et « Voir plus › »", [await txt(".hstat .hsect"), await txt(".hstat .hlink")] == ["Stats du jour", "Voir plus ›"], [await txt(".hstat .hsect"), await txt(".hstat .hlink")])
+      await J("(() => { Store.set('homeStats', ['pas', 'kcal', 'seance']); render(); return 1; })()")  # lot 3 : la case séance se choisit (au départ : l'eau)
       check("3 cases : pas, kcal, séance", await J("[...document.querySelectorAll('.hst-c')].map(e => e.dataset.k)") == ["pas", "kcal", "seance"], await J("[...document.querySelectorAll('.hst-c')].map(e => e.dataset.k)"))
       check("pas : 6 240 / 10 000, barre 62 %", await col("pas") == ["6 240", "pas · / 10 000", "62%"], await col("pas"))
       tot = await J(f"{FMT}(actBurn(todayKey()).total)")
       check("kcal brûlées = le calcul (base + montre)", (await col("kcal"))[:2] == [tot, "kcal · brûlées"], [await col("kcal"), tot])
       check("séance faite : 52 min, barre pleine", await col("seance") == ["52", "min · séance", "100%"], await col("seance"))
       check("source : « Depuis Santé · il y a 5 min »", await txt(".hst-src") == "Depuis Santé · il y a 5 min", await txt(".hst-src"))
-      check("la carte se lit d'un coup (VoiceOver)", "6 240 pas" in SP(await J("document.querySelector('.hst-card')?.getAttribute('aria-label')") or ""), await J("document.querySelector('.hst-card')?.getAttribute('aria-label')"))
+      check("chaque case se lit (VoiceOver)", "6 240 pas" in SP(await J("document.querySelector('.hst-c[data-k=pas]')?.getAttribute('aria-label')") or ""), await J("document.querySelector('.hst-c[data-k=pas]')?.getAttribute('aria-label')"))
       await shot("accueil-sante.png")
       # 2. pas à la main, jour de repos
       await A(f"T_reset(); T_plan({PLAN_REPOS}); T_d(todayKey(), {{ steps: 6240 }})"); await home()
@@ -200,7 +201,8 @@ async def main():
       await A("window.adaptiveTDEE = window.__ad; render()")
       await click(".hst-scr .amback")
       check("‹ revient à l'Accueil", await J("S.homeSub") is None and await pg.locator("#app .hcal").count() == 1)
-      await click(".hstat .hst-card"); check("toucher la carte ouvre aussi « Voir plus »", await J("S.homeSub") == "stats")
+      await click(".hstat .hst-c[data-k=pas]"); check("toucher une case ouvre sa feuille (lot 3)", await J("[!!S.sheet, S.hstSheet]") == [True, "pas"])
+      await click(".hsh [data-act=statsOpen]"); check("« Toutes mes stats » ouvre « Voir plus »", await J("S.homeSub") == "stats")
       await click("#nav button[data-v]:not([data-v=home])", 400); await click("#nav [data-v=home]", 400)
       check("changer d'onglet puis Accueil : on revient sur l'Accueil", await J("S.homeSub") is None and await pg.locator("#app .hcal").count() == 1, await J("S.homeSub"))
 

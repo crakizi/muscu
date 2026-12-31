@@ -727,7 +727,7 @@ Object.assign(ACT, {
   },
   homeCheer: el => { try { frCheer(el.dataset.uid, el.dataset.v); } catch (e) {} },
   // Stats du jour : l'écran « Voir plus », sa période, et « ＋ Ajouter mes pas » (Suivi du jour, toujours aujourd'hui)
-  statsOpen: () => { S.homeSub = "stats"; window.scrollTo(0, 0); render(); },
+  statsOpen: () => { if (S.sheet) closeSheet(); S.hstSheet = null; S.homeSub = "stats"; window.scrollTo(0, 0); render(); },
   statsBack: () => { S.homeSub = null; render(); window.scrollTo(0, 0); },
   statsPer: el => { S.statsPer = el.dataset.v; render(); },
   statsAddSteps: () => { S.day = todayKey(); openSheet(dailySheet); }
@@ -888,13 +888,15 @@ function homeDayRows(k, M) {
       R.push({ k: "w", id, t: w.name, s: [min ? `${min} min` : "", `${sets} série${sets > 1 ? "s" : ""}`, rec ? `${rec} record${rec > 1 ? "s" : ""}` : ""].filter(Boolean).join(", "), act: `data-act="homeDayW" data-v="${esc(id)}"` }); });
     ((day(k).acts) || []).forEach(a => R.push({ k: "a", t: a.type || "Sport", s: a.min ? `${a.min} min` : "" }));
   }
+  // dans l'app iPhone, le Journal natif s'ouvre toujours sur aujourd'hui : la ligne d'un autre jour n'y mène pas (elle ouvrirait le mauvais jour)
+  const jOk = x => x === tk || !window.ReactNativeWebView;
   if (M !== "muscu" && k <= tk && (day(k).entries || []).length) {
-    const T = dayTotals(k); R.push({ k: "n", t: `${nbFr(Math.round(T.kcal || 0))} kcal`, s: `${Math.round(T.p || 0)} g de protéines`, act: `data-act="homeDayJ" data-v="${k}"` });
+    const T = dayTotals(k); R.push({ k: "n", t: `${nbFr(Math.round(T.kcal || 0))} kcal`, s: `${Math.round(T.p || 0)} g de protéines`, act: jOk(k) ? `data-act="homeDayJ" data-v="${k}"` : "" });
   }
   if (k > tk) {
     if (M !== "nutri" && homeDayType(k) === "muscu") { const nx = homeNextSession(), first = homeDayFirstPlan(k);
       R.push({ k: "p", t: first && nx ? nx.name : "Séance prévue", s: first && nx && nx.min ? `prévue, environ ${nx.min} min` : "prévue", act: first && nx ? `data-act="homeSeaFold" data-v="${esc(nx.name)}"` : "" }); }
-    if (M !== "muscu") { let T = null; try { T = dayTargets(k); } catch (e) {} if (T && T.kcal) R.push({ k: "o", t: `${nbFr(Math.round(T.kcal))} kcal`, s: "objectif de ce jour-là", act: `data-act="homeDayJ" data-v="${k}"` }); }
+    if (M !== "muscu") { let T = null; try { T = dayTargets(k); } catch (e) {} if (T && T.kcal) R.push({ k: "o", t: `${nbFr(Math.round(T.kcal))} kcal`, s: "objectif de ce jour-là", act: jOk(k) ? `data-act="homeDayJ" data-v="${k}"` : "" }); }
   }
   return R;
 }
