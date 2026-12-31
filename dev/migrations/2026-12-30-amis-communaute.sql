@@ -71,7 +71,7 @@ grant select, delete on public.fr_days to authenticated; -- l'écriture passe pa
 -- mes 15 derniers jours au plus : [{"day": "2026-12-30", "seances": 1, "noted": true}, …] ; jamais plus de 2 jours d'avance
 create or replace function fr_priv.fr_day_set(p_days jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); x jsonb; d date; n integer;
+declare me uuid := auth.uid(); x jsonb; d date; n integer; mn integer;
 begin
   if me is null then raise exception 'connexion requise'; end if;
   -- rien ne part sans le choix « Participer au classement et aux défis » (éteint au départ), ou sans être dans un groupe
@@ -81,6 +81,8 @@ begin
   perform fr_priv.compter('jours', 300);
   for x in select * from jsonb_array_elements(p_days) loop
     d := (x ->> 'day')::date; n := coalesce((x ->> 'seances')::integer, 0);
+    -- une séance compte à partir de 10 minutes : l'app envoie aussi le total des minutes, et 6 séances par jour au plus
+    mn := least(greatest(coalesce((x ->> 'min')::integer, 0), 0), 1440); n := least(n, mn / 10, 6);
     if d < current_date - 15 or d > current_date + 1 then continue; end if;
     insert into public.fr_days (user_id, day, seances, noted) values (me, d, least(greatest(n, 0), 10), coalesce((x ->> 'noted')::boolean, false))
       on conflict (user_id, day) do update set seances = excluded.seances, noted = excluded.noted, updated_at = now();
@@ -271,10 +273,24 @@ create or replace function public.fr_defi_answer(p_id uuid, p_ok boolean, p_day 
 create or replace function fr_priv.fr_defi_stop(p_id uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  update public.fr_defis set status = 'cancelled' where id = p_id and auth.uid() in (a, b) and status in ('pending', 'active');
+  update public.fr_defis set status = 'cancelled' where id = p_id and auth.uid() in (a, b)
+    and (status in ('pending', 'active') or (status = 'declined' and a = auth.uid())); -- refusé : celui qui l'a lancé le voit « en attente » et peut l'annuler (le refus ne se devine pas)
   if not found then raise exception 'introuvable'; end if;
 end $$;
 create or replace function public.fr_defi_stop(p_id uuid) returns void language sql security invoker set search_path = '' as $$ select fr_priv.fr_defi_stop(p_id); $$;
+-- plus amis (retrait, blocage, départ) : leurs défis s'arrêtent tout de suite (ils ne comptent plus et ne reviennent pas)
+create or replace function fr_priv.defis_fin() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.status = 'accepted' then
+    update public.fr_defis set status = 'cancelled' where status in ('pending', 'active', 'declined')
+      and ((a = old.requester and b = old.target) or (a = old.target and b = old.requester));
+  end if;
+  return null;
+end $$;
+revoke all on function fr_priv.defis_fin() from public, anon, authenticated;
+drop trigger if exists fr_links_defis on public.fr_links;
+create trigger fr_links_defis after delete on public.fr_links for each row execute function fr_priv.defis_fin();
 
 -- mes défis : en attente (7 jours), en cours, finis depuis 3 jours au plus ; avec l'avancée de chacun
 -- un défi refusé reste « en attente » pour celui qui l'a lancé, puis disparaît (le refus n'est jamais annoncé)

@@ -58,6 +58,7 @@ function frErr(e) {
   const m = String((e && e.message) || e || "");
   if (e && e.net || /Failed to fetch|NetworkError|Load failed|^connexion$/.test(m)) return "Pas de connexion : réessaie avec internet.";
   if ((e && e.code === "PGRST202") || /Could not find the function|does not exist/.test(m)) return "Amis n'est pas encore installé sur le serveur.";
+  if (/pseudo réservé/.test(m)) return "Ce pseudo est réservé. Choisis-en un autre.";
   if (/fr_profiles_pseudo|duplicate key|unique/.test(m)) return "Ce pseudo est déjà pris.";
   if (/fr_pseudo_ok/.test(m)) return "Pseudo : 3 à 20 caractères (lettres minuscules, chiffres, point, tiret bas).";
   if (/fr_name_ok/.test(m)) return "Écris ton prénom (40 caractères au plus).";

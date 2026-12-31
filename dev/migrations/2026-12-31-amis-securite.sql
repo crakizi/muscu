@@ -168,3 +168,27 @@ grant execute on function fr_priv.fr_stamp() to authenticated;
 create or replace function public.fr_stamp() returns text language sql stable security invoker set search_path = '' as $$ select fr_priv.fr_stamp(); $$;
 revoke all on function public.fr_stamp() from public, anon;
 grant execute on function public.fr_stamp() to authenticated;
+
+-- « est-il libre ? » répond non pour un pseudo réservé (fr_priv.pseudo_reserve : 2026-12-31-amis-identifiants.sql, installé avant)
+create or replace function fr_priv.fr_pseudo_free(p_pseudo text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform fr_priv.compter('pseudo', 300);
+  return lower(btrim(p_pseudo)) ~ '^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$' and not fr_priv.pseudo_reserve(btrim(p_pseudo))
+    and not exists (select 1 from public.fr_profiles p where lower(p.pseudo) = lower(btrim(p_pseudo)) and p.user_id <> auth.uid());
+end $$;
+
+-- mes commentaires restent lisibles par moi, donc effaçables, même chez quelqu'un qui n'est plus mon ami
+drop policy if exists "fr commentaires les miens" on public.fr_comments;
+create policy "fr commentaires les miens" on public.fr_comments for select to authenticated using (user_id = (select auth.uid()));
+
+-- mes notifications : le titre d'une publication seulement tant que je peux la voir (plus d'ami : plus de titre)
+create or replace function fr_priv.fr_inbox(p_limit integer default 50)
+returns table (id uuid, kind text, actor uuid, pseudo text, name text, share_id uuid, title text, comment_id uuid, emoji text, read boolean, created_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select n.id, n.kind, n.actor, p.pseudo, p.name, case when v.ok then n.share_id end, case when v.ok then s.title end, n.comment_id, n.emoji, n.read, n.created_at
+  from public.fr_notifs n left join public.fr_profiles p on p.user_id = n.actor left join public.fr_shares s on s.id = n.share_id
+    cross join lateral (select s.id is not null and fr_priv.can_see(s.owner) ok) v
+  where n.user_id = auth.uid() and not fr_priv.blocked(auth.uid(), n.actor)
+  order by n.created_at desc limit least(greatest(coalesce(p_limit, 50), 1), 100);
+$$;

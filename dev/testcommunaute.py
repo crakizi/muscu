@@ -25,7 +25,9 @@ def http(method, path, body=None, user=None, ctype="application/json"):
   except urllib.error.HTTPError as e:
     raw = e.read(); return e.code, (json.loads(raw) if raw else None)
 def sql(q): return http("POST", "/__test/sql", q, ctype="text/plain")[1]
-def rpc(user, fn, args=None): return http("POST", f"/rest/v1/rpc/{fn}", args or {}, user)
+def rpc(user, fn, args=None):
+  if fn == "fr_day_set": args = {"p_days": [dict({"min": 60 * (d.get("seances") or 0)}, **d) for d in args["p_days"]]}  # l'app envoie aussi les minutes (règle des 10 minutes)
+  return http("POST", f"/rest/v1/rpc/{fn}", args or {}, user)
 def iso(hours_ago=0): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - hours_ago * 3600))
 def today(off=0): return time.strftime("%Y-%m-%d", time.localtime(time.time() + off * 86400))
 def monday(): t = time.localtime(); return today(-t.tm_wday)

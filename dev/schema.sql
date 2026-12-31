@@ -1048,7 +1048,7 @@ grant select, delete on public.fr_days to authenticated; -- l'écriture passe pa
 -- mes 15 derniers jours au plus : [{"day": "2026-12-30", "seances": 1, "noted": true}, …] ; jamais plus de 2 jours d'avance
 create or replace function fr_priv.fr_day_set(p_days jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); x jsonb; d date; n integer;
+declare me uuid := auth.uid(); x jsonb; d date; n integer; mn integer;
 begin
   if me is null then raise exception 'connexion requise'; end if;
   -- rien ne part sans le choix « Participer au classement et aux défis » (éteint au départ), ou sans être dans un groupe
@@ -1058,6 +1058,8 @@ begin
   perform fr_priv.compter('jours', 300);
   for x in select * from jsonb_array_elements(p_days) loop
     d := (x ->> 'day')::date; n := coalesce((x ->> 'seances')::integer, 0);
+    -- une séance compte à partir de 10 minutes : l'app envoie aussi le total des minutes, et 6 séances par jour au plus
+    mn := least(greatest(coalesce((x ->> 'min')::integer, 0), 0), 1440); n := least(n, mn / 10, 6);
     if d < current_date - 15 or d > current_date + 1 then continue; end if;
     insert into public.fr_days (user_id, day, seances, noted) values (me, d, least(greatest(n, 0), 10), coalesce((x ->> 'noted')::boolean, false))
       on conflict (user_id, day) do update set seances = excluded.seances, noted = excluded.noted, updated_at = now();
@@ -1248,10 +1250,24 @@ create or replace function public.fr_defi_answer(p_id uuid, p_ok boolean, p_day 
 create or replace function fr_priv.fr_defi_stop(p_id uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  update public.fr_defis set status = 'cancelled' where id = p_id and auth.uid() in (a, b) and status in ('pending', 'active');
+  update public.fr_defis set status = 'cancelled' where id = p_id and auth.uid() in (a, b)
+    and (status in ('pending', 'active') or (status = 'declined' and a = auth.uid())); -- refusé : celui qui l'a lancé le voit « en attente » et peut l'annuler (le refus ne se devine pas)
   if not found then raise exception 'introuvable'; end if;
 end $$;
 create or replace function public.fr_defi_stop(p_id uuid) returns void language sql security invoker set search_path = '' as $$ select fr_priv.fr_defi_stop(p_id); $$;
+-- plus amis (retrait, blocage, départ) : leurs défis s'arrêtent tout de suite (ils ne comptent plus et ne reviennent pas)
+create or replace function fr_priv.defis_fin() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.status = 'accepted' then
+    update public.fr_defis set status = 'cancelled' where status in ('pending', 'active', 'declined')
+      and ((a = old.requester and b = old.target) or (a = old.target and b = old.requester));
+  end if;
+  return null;
+end $$;
+revoke all on function fr_priv.defis_fin() from public, anon, authenticated;
+drop trigger if exists fr_links_defis on public.fr_links;
+create trigger fr_links_defis after delete on public.fr_links for each row execute function fr_priv.defis_fin();
 
 -- mes défis : en attente (7 jours), en cours, finis depuis 3 jours au plus ; avec l'avancée de chacun
 -- un défi refusé reste « en attente » pour celui qui l'a lancé, puis disparaît (le refus n'est jamais annoncé)
@@ -1814,7 +1830,7 @@ begin
   if length(b) < 2 then return '[]'::json; end if;
   foreach c in array array[b || '.lift', b || '_squat', b || '.fit', b || '_run', b || '.gym', b || '_' || (10 + floor(random() * 89))::int, b || (100 + floor(random() * 899))::int] loop
     exit when cardinality(out) >= 3;
-    if c ~ '^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$' and not exists (select 1 from public.fr_profiles p where lower(p.pseudo) = c) then out := out || c; end if;
+    if c ~ '^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$' and not fr_priv.pseudo_reserve(c) and not exists (select 1 from public.fr_profiles p where lower(p.pseudo) = c) then out := out || c; end if;
   end loop;
   return (select coalesce(json_agg(json_build_object('p', x)), '[]'::json) from unnest(out) x);
 end $$;
@@ -1994,3 +2010,44 @@ grant execute on function fr_priv.fr_stamp() to authenticated;
 create or replace function public.fr_stamp() returns text language sql stable security invoker set search_path = '' as $$ select fr_priv.fr_stamp(); $$;
 revoke all on function public.fr_stamp() from public, anon;
 grant execute on function public.fr_stamp() to authenticated;
+
+-- pseudos réservés (relecture sécurité) : personne ne peut se faire passer pour l'équipe (« admin », « support »…)
+create or replace function fr_priv.pseudo_reserve(p text) returns boolean
+language sql immutable set search_path = '' as $$
+  select lower(coalesce(p, '')) ~ '^(admin|administrat[a-z]*|support|staff|modo|moderat[a-z]*|officiel|official|equipe|team|root|system|systeme|securite|security|service|muscu|app)([._0-9].*)?$';
+$$;
+revoke all on function fr_priv.pseudo_reserve(text) from public, anon;
+grant execute on function fr_priv.pseudo_reserve(text) to authenticated;
+create or replace function fr_priv.pseudo_garde() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if (tg_op = 'INSERT' or new.pseudo is distinct from old.pseudo) and fr_priv.pseudo_reserve(new.pseudo) then raise exception 'pseudo réservé'; end if;
+  return new;
+end $$;
+revoke all on function fr_priv.pseudo_garde() from public, anon, authenticated;
+drop trigger if exists fr_pseudo_garde on public.fr_profiles;
+create trigger fr_pseudo_garde before insert or update of pseudo on public.fr_profiles for each row execute function fr_priv.pseudo_garde();
+
+-- « est-il libre ? » répond non pour un pseudo réservé (fr_priv.pseudo_reserve : 2026-12-31-amis-identifiants.sql, installé avant)
+create or replace function fr_priv.fr_pseudo_free(p_pseudo text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform fr_priv.compter('pseudo', 300);
+  return lower(btrim(p_pseudo)) ~ '^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$' and not fr_priv.pseudo_reserve(btrim(p_pseudo))
+    and not exists (select 1 from public.fr_profiles p where lower(p.pseudo) = lower(btrim(p_pseudo)) and p.user_id <> auth.uid());
+end $$;
+
+-- mes commentaires restent lisibles par moi, donc effaçables, même chez quelqu'un qui n'est plus mon ami
+drop policy if exists "fr commentaires les miens" on public.fr_comments;
+create policy "fr commentaires les miens" on public.fr_comments for select to authenticated using (user_id = (select auth.uid()));
+
+-- mes notifications : le titre d'une publication seulement tant que je peux la voir (plus d'ami : plus de titre)
+create or replace function fr_priv.fr_inbox(p_limit integer default 50)
+returns table (id uuid, kind text, actor uuid, pseudo text, name text, share_id uuid, title text, comment_id uuid, emoji text, read boolean, created_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select n.id, n.kind, n.actor, p.pseudo, p.name, case when v.ok then n.share_id end, case when v.ok then s.title end, n.comment_id, n.emoji, n.read, n.created_at
+  from public.fr_notifs n left join public.fr_profiles p on p.user_id = n.actor left join public.fr_shares s on s.id = n.share_id
+    cross join lateral (select s.id is not null and fr_priv.can_see(s.owner) ok) v
+  where n.user_id = auth.uid() and not fr_priv.blocked(auth.uid(), n.actor)
+  order by n.created_at desc limit least(greatest(coalesce(p_limit, 50), 1), 100);
+$$;

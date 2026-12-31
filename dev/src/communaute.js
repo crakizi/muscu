@@ -47,9 +47,9 @@ function cmStale() { FR.cm.t = {}; }
 // ---------- mes jours (14 derniers) : nombre de séances terminées, repas notés oui/non ----------
 // recalculés à chaque fois : une séance annulée, modifiée ou supprimée sort du classement et des défis au prochain envoi
 function cmDays() {
-  const tk = todayKey(), from = addDays(tk, -13), ses = {};
-  workouts().forEach(w => { if (w.live || !w.end || w.end - w.start < CM_MIN) return; const k = dateKey(new Date(w.start)); if (k >= from && k <= tk) ses[k] = (ses[k] || 0) + 1; });
-  return [...Array(14)].map((_, i) => { const k = addDays(from, i); return { day: k, seances: Math.min(ses[k] || 0, 10), noted: ((day(k) || {}).entries || []).length > 0 }; });
+  const tk = todayKey(), from = addDays(tk, -13), ses = {}, mins = {};
+  workouts().forEach(w => { if (w.live || !w.end || w.end - w.start < CM_MIN) return; const k = dateKey(new Date(w.start)); if (k >= from && k <= tk) { ses[k] = (ses[k] || 0) + 1; mins[k] = (mins[k] || 0) + Math.floor((w.end - w.start) / 60e3); } });
+  return [...Array(14)].map((_, i) => { const k = addDays(from, i); return { day: k, seances: Math.min(ses[k] || 0, 6), min: Math.min(mins[k] || 0, 1440), noted: ((day(k) || {}).entries || []).length > 0 }; }); // les minutes : le serveur vérifie aussi les 10 minutes
 }
 const CM_MIN = 10 * 60e3; // une séance compte dans le classement et les défis à partir de 10 minutes (rangement du 31/12, remplace 15)
 const CM_SIG = "muscu_cm_days"; // ce qui a déjà été envoyé (par compte), pour n'envoyer que ce qui change

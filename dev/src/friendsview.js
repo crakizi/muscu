@@ -456,7 +456,7 @@ var FR_ACT2 = {
   frFeedF: el => { S.frFeedF = el.dataset.v; render(); },
   frEnable: () => {
     if (!frAvail()) { toast("Crée d'abord ton compte (Profil › Synchronisation)"); return; }
-    frSetSave({ friendsOn: true, frSince: Date.now() }); // si une désactivation attend internet, elle se finit d'abord (frFlush) FR.me = undefined; FR.loaded = false; FR.err = ""; FR._kick = false;
+    frSetSave({ friendsOn: true, frSince: Date.now() }); FR.me = undefined; FR.loaded = false; FR.err = ""; FR._kick = false; FR.stamp = null; // si une désactivation attend internet, elle se finit d'abord (frFlush)
     S.tab = "friends"; S.frV = ""; render(); frSoon(0);
   },
   frSaveProfile: async el => {

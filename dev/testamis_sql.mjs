@@ -396,10 +396,10 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
 
   // jours : seulement les miens, dates bornées, jamais lus par un autre
   const mon = (await L.query("select (current_date - (extract(isodow from current_date)::int - 1))::text m")).rows[0].m;
-  const days = (who, arr) => r3(who, "fr_day_set", `'${JSON.stringify(arr)}'::jsonb`);
+  const days = (who, arr) => r3(who, "fr_day_set", `'${JSON.stringify(arr.map(x => Object.assign({ min: 60 * (x.seances || 0) }, x)))}'::jsonb`); // l'app envoie aussi les minutes
   check("lot 3 : enregistrer mes jours", !(await days("alex", [{ day: mon, seances: 2, noted: true }, { day: "2000-01-01", seances: 5 }])).err);
   check("lot 3 : une date trop vieille est ignorée, un nombre énorme est borné", (await as3("alex", "select day::text, seances from public.fr_days")).rows.length === 1
-    && !(await days("alex", [{ day: mon, seances: 999, noted: true }])).err && (await as3("alex", "select seances from public.fr_days")).rows[0].seances === 10);
+    && !(await days("alex", [{ day: mon, seances: 999, noted: true }])).err && (await as3("alex", "select seances from public.fr_days")).rows[0].seances === 6);
   await days("alex", [{ day: mon, seances: 2, noted: true }]);
   check("lot 3 : écrire directement dans la table refusé", !!(await as3("alex", `insert into public.fr_days (day, seances) values (current_date - 1, 3)`)).err
     && !!(await as3("alex", `update public.fr_days set seances = 9`)).err);
@@ -529,8 +529,8 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
     && !JSON.stringify(await v5("lucas", "fr_group_get", `'${G}'`)).includes("infinity"));
   await r5("alex", "fr_group_mute", `'${G}', null`);
   // défi du groupe
-  await r5("lucas", "fr_day_set", `'[{"day":"${today}","seances":2,"noted":true}]'::jsonb`);
-  await r5("zoe", "fr_day_set", `'[{"day":"${today}","seances":1,"noted":false}]'::jsonb`);
+  await r5("lucas", "fr_day_set", `'[{"day":"${today}","seances":2,"min":90,"noted":true}]'::jsonb`);
+  await r5("zoe", "fr_day_set", `'[{"day":"${today}","seances":1,"min":45,"noted":false}]'::jsonb`);
   check("lot E : défi refusé si les réglages sont faux", !!(await r5("alex", "fr_group_defi_new", `'${G}', 'ensemble', 12, 3, current_date`)).err && !!(await r5("alex", "fr_group_defi_new", `'${G}', 'autre', 12, 7, current_date`)).err);
   const D = await v5("alex", "fr_group_defi_new", `'${G}', 'ensemble', 12, 14, current_date`);
   check("lot E : un seul défi en cours", typeof D === "string" && !!(await r5("zoe", "fr_group_defi_new", `'${G}', 'plus', 10, 7, current_date`)).err);
@@ -659,7 +659,7 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   const prefs = (who, j) => as8(who, `select public.fr_set_prefs('${j}'::jsonb)`);
   // O3 : le choix « Participer au classement et aux défis »
   await prefs("alex", '{"board": true}'); await prefs("lucas", '{"board": true}');
-  const day1 = who => as8(who, `select public.fr_day_set(jsonb_build_array(jsonb_build_object('day', current_date, 'seances', 2, 'noted', true)))`);
+  const day1 = who => as8(who, `select public.fr_day_set(jsonb_build_array(jsonb_build_object('day', current_date, 'seances', 2, 'min', 90, 'noted', true)))`);
   await day1("alex"); await day1("lucas");
   const mon8 = (await L.query("select (current_date - (extract(isodow from current_date)::int - 1))::text m")).rows[0].m;
   const bd = (await r8("alex", "fr_board", `'${mon8}'`)).rows.map(r => r.name).sort();
@@ -669,7 +669,7 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("O3 : éteindre le choix efface tout de suite ses jours", await n8("fr_days", `user_id = '${U.lucas}'`) === 0 && !(await r8("alex", "fr_board", `'${mon8}'`)).rows.some(r => r.name === "lucas"));
   await prefs("lucas", '{"board": true}');
   // O2 : Désactiver retire tout
-  await as8("alex", `select public.fr_day_set(jsonb_build_array(jsonb_build_object('day', current_date, 'seances', 1, 'noted', true)))`);
+  await as8("alex", `select public.fr_day_set(jsonb_build_array(jsonb_build_object('day', current_date, 'seances', 1, 'min', 40, 'noted', true)))`);
   await r8("alex", "fr_defi_new", `'${U.lucas}', 'seances', 3, 7`);
   const G1 = await v8("alex", "fr_group_new", `'Midi', 0, array['${U.lucas}']::uuid[]`); await r8("lucas", "fr_group_answer", `'${G1}', true`);
   const G2 = await v8("alex", "fr_group_new", "'Seul', 0, '{}'");
@@ -711,6 +711,44 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   await L.exec(`update fr_priv.notif_vu set at = now() - interval '25 hours' where actor = '${U.lucas}' and kind = 'reaction'`);
   await r8("lucas", "fr_react", `'${S5}', '💪'`);
   check("O7 : le lendemain, une nouvelle réaction prévient de nouveau", await nrea() === 2, await nrea());
+  // M2 et M3 : défis (Lucas et Inès sont amis ici)
+  await prefs("ines", '{"board": true}');
+  const D5 = await v8("lucas", "fr_defi_new", `'${U.ines}', 'seances', 3, 7`); await r8("ines", "fr_defi_answer", `'${D5}', false`);
+  check("M2 : défi refusé : Lucas le voit « en attente » et peut l'annuler sans erreur", (await r8("lucas", "fr_defis")).rows.some(d => d.id === D5 && d.status === "pending") && !(await r8("lucas", "fr_defi_stop", `'${D5}'`)).err);
+  const D6 = await v8("lucas", "fr_defi_new", `'${U.ines}', 'seances', 3, 7`); await r8("ines", "fr_defi_answer", `'${D6}', true`);
+  await r8("ines", "fr_unfriend", `'${U.lucas}'`);
+  check("M3 : retirer un ami arrête vos défis tout de suite", (await L.query(`select status from public.fr_defis where id = '${D6}'`)).rows[0]?.status === "cancelled");
+  await friends("lucas", "ines");
+  check("M3 : redevenus amis, l'ancien défi ne revient pas", !(await r8("lucas", "fr_defis")).rows.some(d => d.id === D6));
+  // M4 : effacer son commentaire après un retrait d'ami
+  const C4 = "c4000000-0000-4000-8000-000000000004";
+  await as8("lucas", `select public.fr_comment('${C4}', '${S5}', null, 'mon commentaire')`);
+  const c4a = await n8("fr_comments", `id = '${C4}'`);
+  await r8("ines", "fr_unfriend", `'${U.lucas}'`);
+  await r8("lucas", "fr_uncomment", `'${C4}'`);
+  check("M4 : plus amis, Lucas efface quand même son commentaire chez Inès", c4a === 1 && await n8("fr_comments", `id = '${C4}'`) === 0);
+  await friends("lucas", "ines");
+  // M5 : une ancienne notification ne montre plus le titre d'une publication qu'on ne voit plus
+  const S6 = "f6000000-0000-4000-8000-000000000006";
+  await as8("lucas", `select public.fr_publish('{"id":"${S6}","section":"sport","kind":"workout","ref":"w6","title":"Titre secret","summary":"s","payload":{"ex":[]},"vis":"friends"}'::jsonb)`);
+  await as8("ines", `select public.fr_comment('c6000000-0000-4000-8000-000000000006', '${S6}', null, 'bravo')`);
+  await as8("lucas", `select public.fr_comment('c6000000-0000-4000-8000-000000000007', '${S6}', 'c6000000-0000-4000-8000-000000000006', 'merci')`);
+  const t5 = async () => (await r8("ines", "fr_inbox")).rows.filter(r => r.actor === U.lucas && r.kind === "reply").map(r => r.title);
+  const t5a = await t5();
+  await r8("ines", "fr_unfriend", `'${U.lucas}'`);
+  const t5b = await t5();
+  check("M5 : amis : le titre ; plus amis : plus de titre", t5a.includes("Titre secret") && t5b.length > 0 && !t5b.includes("Titre secret"), [t5a, t5b]);
+  await friends("lucas", "ines");
+  // M7 : la règle des 10 minutes vérifiée aussi par le serveur
+  await as8("lucas", `select public.fr_day_set(jsonb_build_array(jsonb_build_object('day', current_date, 'seances', 5, 'min', 25, 'noted', true)))`);
+  const s7 = (await L.query(`select seances from public.fr_days where user_id = '${U.lucas}' and day = current_date`)).rows[0]?.seances;
+  await as8("lucas", `select public.fr_day_set(jsonb_build_array(jsonb_build_object('day', current_date, 'seances', 3, 'noted', true)))`);
+  const s7b = (await L.query(`select seances from public.fr_days where user_id = '${U.lucas}' and day = current_date`)).rows[0]?.seances;
+  check("M7 : 5 séances en 25 minutes → 2 comptées ; sans les minutes → 0", s7 === 2 && s7b === 0, [s7, s7b]);
+  // M14 : pseudos réservés
+  check("M14 : « admin » et « support.fr » refusés à l'enregistrement", !!(await as8("zoe", "select public.fr_save_profile('admin', 'Zoé', null)")).err && !!(await as8("zoe", "select public.fr_save_profile('support.fr', 'Zoé', null)")).err);
+  check("M14 : « admin » n'est pas libre ; « adminette » et « zoe.team » le sont", await v8("zoe", "fr_pseudo_free", "'admin'") === false && await v8("zoe", "fr_pseudo_free", "'adminette'") === true && await v8("zoe", "fr_pseudo_free", "'zoe.team'") === true);
+  check("M14 : jamais proposé", !JSON.stringify(await v8("zoe", "fr_pseudo_ideas", "'admin'")).includes("admin"));
   // O9 : empreinte du fil, et fil sans les très gros contenus
   const st1 = await v8("lucas", "fr_stamp"), st2 = await v8("lucas", "fr_stamp");
   check("O9 : empreinte : la même tant que rien ne change", typeof st1 === "string" && st1.length === 32 && st1 === st2, [st1, st2]);
