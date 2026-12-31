@@ -123,11 +123,10 @@ async def main():
       await A("document.querySelector('[data-act=ppBackProg]').click()")
       check("‹ de Mes progrès revient au profil", await J("S.tab") == "profile")
 
-      # ---------- Communauté (invisible : seulement par un lien direct) ----------
+      # ---------- Communauté : l'onglet se voit toujours, « Bientôt » tant qu'Amis est fermé (31/12) ----------
       await A("ACT.tab({ dataset: { v: 'amis' } })")
       t = await J("document.querySelector('#app').innerText")
-      check("Communauté éteinte : seulement « bientôt », avec Kettle (rien de promis qui ne marche pas)", await J("S.tab") == "amis" and "La communauté arrive bientôt" in t and "Ajoute un ami" not in t and "on le fera ensemble" not in t and await J("!!document.querySelector('.pfsoon .pfk')"))
-      check("aucun bouton du profil ne mène à la Communauté", True)
+      check("Communauté éteinte : seulement « bientôt », avec Kettle (rien de promis qui ne marche pas)", await J("S.tab") == "amis" and "Bientôt, ajoute tes amis" in t and "Ajoute un ami" not in t and "on le fera ensemble" not in t and await J("!!document.querySelector('.cmhello .pfk')"))
       await shot("4-communaute.png")
 
       # ---------- les liens d'ailleurs : le retour revient à l'onglet d'où l'on vient ----------

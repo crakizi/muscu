@@ -84,7 +84,7 @@ async def main():
       week0 = await J("document.querySelector('.hweek').outerHTML")
       check("Les deux : semaine = séance faite, sport, raté", await J("[...document.querySelectorAll('.hday')].slice(0, 4).map(b => ['done', 'sport', 'miss'].find(c => b.classList.contains(c)) || '')") == ["done", "sport", "miss", ""])
       check("Les deux : Stats du jour à 3 cases (lot 3 : pas, kcal, eau au départ)", await J("[...document.querySelectorAll('.hst-c')].map(c => c.dataset.k)") == ["pas", "kcal", "eau"])
-      check("Les deux : barre du bas à 4 onglets, sans Profil (rangement lot A, 31/12 ; Communauté quand Amis est ouvert)", await nav() == ["Accueil", "Nutrition", "Séance", "Explorer"], await nav())
+      check("Les deux : barre du bas à 5 onglets, Communauté toujours là, sans Profil (31/12)", await nav() == ["Accueil", "Nutrition", "Séance", "Communauté", "Explorer"], await nav())
       for bad in ["xyz", None, ""]:
         await setMode(bad); await home()
         check(f"réglage inconnu ({bad!r}) : « Les deux »", await J("appMode()") == "both" and await J("(() => { const c = document.querySelector('#app').cloneNode(true); c.querySelectorAll('.hrec-ph').forEach(e => e.innerHTML = ''); return c.innerHTML; })()") == html0)

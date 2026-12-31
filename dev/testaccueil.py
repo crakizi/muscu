@@ -167,9 +167,9 @@ async def main():
       await A("ACT.tab({ dataset: { v: 'explore' } }); ACT.tab({ dataset: { v: 'amis' } })") # un ancien lien vers « amis »
       t = await txt()
       check("page Amis : titre « Communauté » et icônes du haut, plus l'ancien en-tête Profil à trois parties (rangement lot A)", await J("S.tab") == "amis" and await txt(".tth-h") == "Communauté" and await pg.locator("#app .tth .tpi-row").count() == 1 and await pg.locator(".pfseg").count() == 0 and await pg.locator("[data-act=amisBack]").count() == 0)
-      check("Amis pas actifs : état vide honnête (« La communauté arrive bientôt », 29/12)", "La communauté arrive bientôt" in t and await pg.locator(".amcard").count() == 0, t[:200])
+      check("Amis pas actifs : état vide honnête (« Bientôt, ajoute tes amis », 31/12)", "Bientôt, ajoute tes amis" in t and await pg.locator(".amcard").count() == 0, t[:200])
       check("Amis pas actifs : pas de « ＋ Inviter » qui ne marcherait pas", await pg.locator("[data-act=frInvite]").count() == 0)
-      check("page Amis ouverte depuis Explorer : Explorer allumé tant qu'il n'y a pas d'onglet Communauté (rangement lot A)", await J("document.querySelector('#nav .on')?.dataset.v") == "explore")
+      check("page Amis ouverte depuis Explorer : l'onglet Communauté est allumé (31/12)", await J("document.querySelector('#nav .on')?.dataset.v") == "amis")
       await shot("a3-amis-vide.png")
       await click("#nav [data-v=explore]"); check("la barre ramène à Explorer", await J("S.tab") == "explore")
       # adaptateur prêt pour friends.js (faux amis injectés par le test seulement)

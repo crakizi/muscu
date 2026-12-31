@@ -786,7 +786,7 @@ function exploreBodyHTML() {
 function viewExplore() {
   return `${statusBanner()}${typeof tabHeadHTML === "function" ? tabHeadHTML("Explorer") : "<h1>Explorer</h1>"}
     <div class="xsearch"><input id="xq" type="search" placeholder="Programmes, diètes, recettes…" value="${esc(S.xq || "")}" autocomplete="off" enterkeyhint="search"></div>
-    <div id="xres">${exploreBodyHTML()}</div>`; // plus de lien « Amis » (rangement lot A, 31/12) : l'onglet Communauté arrive quand Amis est ouvert
+    <div id="xres">${exploreBodyHTML()}</div>`; // plus de lien « Amis » (rangement lot A, 31/12) : l'onglet Communauté est dans la barre
 }
 document.addEventListener("input", e => { if (e.target && e.target.id === "xq") { S.xq = e.target.value; const r = document.getElementById("xres"); if (r) r.innerHTML = exploreBodyHTML(); } });
 

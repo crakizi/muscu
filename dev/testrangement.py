@@ -50,13 +50,13 @@ async def main():
 
       # ===================== la barre du bas =====================
       await fresh(); await setMode("both"); await go("home")
-      check("barre : Accueil, Nutrition, Séance, Explorer (Amis fermé : pas de Communauté)", await bar() == ["home", "nutrition", "workout", "explore"], await bar())
+      check("barre : cinq onglets, Communauté comprise, même quand Amis est fermé (31/12)", await bar() == ["home", "nutrition", "workout", "amis", "explore"], await bar())
       check("barre : plus de bouton Profil", not await has("#nav [data-v=profile]"))
       await A("window.frOn = () => true; window.frFriends = window.frFriends || (() => []); if (typeof FR === 'undefined') window.FR = { shares: {} }; render()")
       check("barre : Communauté entre Séance et Explorer quand Amis est ouvert", await bar() == ["home", "nutrition", "workout", "amis", "explore"], await bar())
       await A("window.frOn = () => false; render()")
-      await setMode("nutri"); check("Nutrition seule : pas d'onglet Séance", await bar() == ["home", "nutrition", "explore"], await bar())
-      await setMode("muscu"); check("sport seul : pas d'onglet Nutrition", await bar() == ["home", "workout", "explore"], await bar())
+      await setMode("nutri"); check("Nutrition seule : pas d'onglet Séance", await bar() == ["home", "nutrition", "amis", "explore"], await bar())
+      await setMode("muscu"); check("sport seul : pas d'onglet Nutrition", await bar() == ["home", "workout", "amis", "explore"], await bar())
       await setMode("both")
 
       # ===================== en haut à droite de chaque onglet =====================

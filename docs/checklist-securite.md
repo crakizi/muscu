@@ -37,6 +37,7 @@ _Au 24/12/2026. ✅ = fait, avec la preuve. « Fait » ne veut pas dire « en li
 - [x] Accord avant tout envoi à l'IA, demandé une fois à l'inscription, enregistré, retirable dans Profil (`moncompte.js`, `testmoncompte.py` ; en ligne le 25/12)
 - [ ] Politique de confidentialité en ligne, qui nomme le service d'analyse, et son adresse dans `ACCORD.url` : **avant d'ouvrir les inscriptions**
 - [ ] Accord vérifié aussi côté serveur, quand l'IA passera par lui ; sans compte, la clé personnelle n'est pas concernée par l'accord
+- [ ] Amis : 16 ans minimum (ou l'âge du pays s'il est plus haut), date de naissance à l'activation, contrôle sur le serveur ; recherche sans le prénom (décidé le 31/12)
 - [ ] IA cachée et refusée côté serveur avant 18 ans
 - [ ] Moins de 18 ans : même appli, sans objectif « perdre du poids » ni calories réduites, et une ligne « Tu as 17 ans ? Corriger » à l'inscription (décidé le 31/12, à revoir avant l'ouverture au public ; à coder avec la date de naissance)
 - [ ] Moins de 18 ans : poids caché par défaut dans les partages (à valider, V446)
