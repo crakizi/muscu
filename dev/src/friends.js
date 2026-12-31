@@ -200,7 +200,7 @@ async function frPause(on) { FR.stop = on; for (let i = 0; on && FR.busy && i < 
 // compte supprimé (moncompte.js) : l'appareil oublie l'état d'Amis de CE compte ; les autres comptes de l'appareil ne bougent pas
 async function frForget(wipe) {
   const me = frMeId(), st = frSet(); clearTimeout(frT); FR.stamp = null;
-  if (wipe) for (const k of Store.ids(FR_FP)) await frPhDel(k.slice(FR_FP.length)); else frPostsHome();
+  if (wipe) for (const k of Store.ids(FR_FP)) { const id = k.slice(FR_FP.length); for (const n of ["", "-2", "-3"]) await frPhDel(id + n); } else frPostsHome(); // les trois photos de chaque publication
   if (st.friendsOn || st.frLeave) frSetSave({ friendsOn: false, frLeave: false, frLeavePh: [] });
   const q = frLS.get(FR_OUT, []); if (q.length) frLS.set(FR_OUT, q.filter(x => !frMine(x)));
   const c = frLS.get("muscu_fr_cache", null); if (c && (!c.u || c.u === me)) frLS.del("muscu_fr_cache");

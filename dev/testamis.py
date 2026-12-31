@@ -407,6 +407,12 @@ async def main():
       await ctx.unroute(re.compile(r"/storage/v1/object/fr-photos/")); await pg.evaluate("frPhRetry()"); await pg.wait_for_timeout(500)
       check("… retentée ensuite : retirée du serveur, plus rien en attente", sql(f"select count(*)::int n from storage.objects where name = '{PH}'") == [{"n": 0}] and await pg.evaluate("(frSet().frPhLeft || []).length") == 0)
 
+      # « effacer cet appareil » : les trois photos de chaque publication partent (pas seulement la première)
+      gone = await pg.evaluate("""(async()=>{ const id = frRandUuid(); frPostPut({ id, kind: 'workout', section: 'sport', ref: 'w-ph3', title: 'Trois photos', summary: '', payload: {}, vis: 'me', created: Date.now() }, true);
+        for (const n of ['', '-2', '-3']) await frPhSet(id + n, 'data:image/jpeg;base64,/9j/'); await frForget(true);
+        const r = []; for (const n of ['', '-2', '-3']) r.push(await frPhGet(id + n)); return r.every(x => !x); })()""")
+      check("effacer cet appareil : les 3 photos d'une publication sont effacées", gone)
+
       SEC[0] = "Sécurité"
       check("aucune requête vers le vrai Supabase", not BLOCKED, BLOCKED[:3])
       check("aucune erreur JavaScript", not errs, errs[:5])
