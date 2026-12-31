@@ -1,7 +1,7 @@
 // ===================== LA SEMAINE LÉGÈRE (lot 5 du cahier « la séance et les réglages », 31/12/2026) =====================
 // On ne dit plus « décharge » mais « semaine légère » : 7 jours, mêmes kilos, moitié moins de séries (ou, au choix, 40 % de kilos en moins).
 // Quand la proposer : si je fatigue (fatigue.js, règles inchangées), à date fixe (toutes les 6 semaines), ou jamais. Toujours une proposition : rien ne part seul.
-// Document « deload » (déjà là avant) : until, last, hist, snooze ; ajoutés : offW (semaine du programme finie plus tôt), bye (« on repart » déjà vu).
+// Document « deload » (déjà là avant) : until, last, hist, snooze ; ajoutés : offW (semaine du programme finie plus tôt), offD (son dernier jour léger), bye (« on repart » déjà vu).
 // Profil : slWhen (fat | date | never), slFrom (jour où « À date fixe » a été choisi), slHow (sets | kg).
 // Séance : w.light (déjà là avant : « Séance légère » juste aujourd'hui) ; à la fin, une séance faite légère garde w.light = true et ne sert plus de
 // repère pour la suite : ni les kilos conseillés, ni « Précédent », ni la durée habituelle, ni le nombre de séries.
@@ -32,13 +32,13 @@ function slNow() {
 // la semaine légère couvrait-elle ce jour-là ? Une séance suit le jour où elle a commencé, même finie après minuit ou fermée toute seule
 function slOnDay(k) {
   const P = slDoc(); if (P.until && k <= P.until && k >= (P.last || addDays(P.until, 1 - SL.days))) return true;
-  return P.offW !== weekStartKey(k) && slProg(k);
+  return slProg(k) && (P.offW !== weekStartKey(k) || (!!P.offD && k <= P.offD));
 }
 // la prochaine date fixe : 6 semaines après la dernière semaine légère (ou après le jour où on l'a demandé)
 function slDue() { const P = slDoc(), a = [P.last, profile().slFrom].filter(Boolean).sort().pop(); return a ? addDays(a, SL.weeks * 7) : null; }
 function slStart() { const P = slDoc(), t = todayKey(); return slWrite({ until: addDays(t, SL.days - 1), last: t, hist: [...(P.hist || []), t], snooze: null, bye: null }); }
 // la sienne et celle du programme en même temps : les deux s'arrêtent d'un coup
-function slStop() { const N = slNow(), t = todayKey(), y = addDays(t, -1); if (!N) return null; const m = slProg(t) ? { offW: weekStartKey(t) } : {}; return slWrite(Object.assign(m, { bye: y }, N.prog ? { last: N.start } : { until: y })); }
+function slStop() { const N = slNow(), t = todayKey(), y = addDays(t, -1); if (!N) return null; const m = slProg(t) ? { offW: weekStartKey(t), offD: y } : {}; return slWrite(Object.assign(m, { bye: y }, N.prog ? { last: N.start } : { until: y })); }
 function slMore() { const N = slNow(); return N ? slWrite({ until: addDays(N.until, SL.more), last: N.start, bye: null }) : null; }
 const slSnooze = () => slWrite({ snooze: addDays(todayKey(), 6) });
 

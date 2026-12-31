@@ -27,7 +27,7 @@ function autoCloseCheck() {
   if (!(w.ex || []).some(e => (e.sets || []).length)) { Store.del(w._id); if (typeof restStop === "function") restStop(); return true; } // sans série : retirée comme « Abandonner »
   const end = w.paused ? Math.min(last, w.paused) : last; // en pause : arrêtée au début de la pause (la pause reste enlevée)
   const lg = isDeload(); // semaine légère : notée comme par « Terminer » (legere.js), sinon cette séance servirait de repère pour la suite
-  updW(o => { if (lg) o.light = true; else delete o.light; delete o.slX; o.live = false; o.end = end; o.auto = Date.now(); o.autoEx = clone(o.ex || []); // la séance telle quelle, pour « Annuler »
+  updW(o => { if (lg) o.light = true; /* « Séance normale » (false) reste écrit : « Annuler » la rouvre pareille */ delete o.slX; o.live = false; o.end = end; o.auto = Date.now(); o.autoEx = clone(o.ex || []); // la séance telle quelle, pour « Annuler »
     (o.pauses || []).forEach(p => { if (!p.b) p.b = Math.max(p.a, end); }); delete o.paused;
     o.ex = (o.ex || []).filter(e => (e.sets || []).length); o.ex.forEach(e => { delete e.hidden; }); sxSettle(o); /* séance d'un jour passé : fin ce jour-là */ });
   if (typeof restStop === "function") restStop(); return true;
