@@ -67,7 +67,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
   // le geste de glissement était encore en cours, et plus aucune ligne ne se laissait glisser ensuite (jusqu'au redémarrage)
   const swipes = useRef<Record<string, SwipeableMethods | null>>({});
   const removeRow = (key: string, k: number) => { swipes.current[key]?.close(); setTimeout(() => onRemove(k), 250); };
-  const serre = usePetit() && !!effort;
+  const serre = usePetit(), valP = effort ? s.cValP : s.cValS;
   const fmt = (s: { w?: number; r?: number; sec?: number; km?: number }) => recSet(s as never, mt);
   const extra = moreLastTime(rows, ex.prev?.sets ?? null, fmt), vline = variantLine(ex.sib, ex.eq, ex.prev?.sets ?? null, fmt);
   const sline = startLine(ex.start, mt, ex.sets, ex.prev?.sets ?? null, isLb() ? wTxt : undefined); // remplaçant jamais fait : son poids de départ « environ » (10/12)
@@ -145,10 +145,10 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
         <View style={[s.tr, s.th]}>
           <Text style={[s.thTxt, s.cNum, serre && s.cNumP, { color: L.doux }]} numberOfLines={1}>SÉRIE</Text>
           <Text style={[s.thTxt, s.cPrev, serre && s.cPrevP, { color: L.doux }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>PRÉCÉDENT</Text>
-          {cols.map(c => <Text key={c.f} style={[s.thTxt, mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : effort ? s.cValX : s.cVal, serre && cols.length > 1 && s.cValP, { color: L.doux, textAlign: 'center' }]}>{c.lab}</Text>)}
+          {cols.map(c => <Text key={c.f} style={[s.thTxt, mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : effort ? s.cValX : s.cVal, serre && cols.length > 1 && valP, { color: L.doux, textAlign: 'center' }]}>{c.lab}</Text>)}
           {mt === 'time' && <View style={s.cGo} />}
           {!!effort && <EffortTete L={L} />}
-          <View style={[s.cOk, serre && s.cOkP, s.thOk]}><Coche color={L.doux} size={12} /></View>
+          <View style={[s.cOk, serre && !!effort && s.cOkP, s.thOk]}><Coche color={L.doux} size={12} /></View>
         </View>
         {rows.map((row, k) => {
           const ch = chrono && chrono.row === k ? chrono : null, on = cur === k && !row.logged;
@@ -230,7 +230,7 @@ export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, plus, effo
   L: Look; row: Row; mt: LiveEx['mt']; on: boolean; focus: Field | null; pad: PadState | null; ch: ChronoOn | null; go: boolean; tight?: boolean; plus?: boolean; effort?: EffortCell;
   onCell: (f: Field) => void; onCheck: () => void; onChrono: () => void; onChronoStop: () => void }) {
   const cols = colsOf(mt), held = !!ch && !ch.on && row.vals.sec === ch.sec;
-  const serre = usePetit() && !!effort, wide = mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : serre ? s.cValP : effort ? s.cValX : tight ? s.cValTight : s.cVal;
+  const petit = usePetit(), serre = petit && !!effort, wide = mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : serre ? s.cValP : petit && !tight ? s.cValS : effort ? s.cValX : tight ? s.cValTight : s.cVal;
   return (<>
     {cols.map((c, ci) => {
       const v = row.vals[c.f];
@@ -322,7 +322,7 @@ const s = StyleSheet.create({
   row: { minHeight: 46, paddingVertical: 3, marginHorizontal: 4, borderRadius: radius.md, borderWidth: 1.5, borderColor: 'transparent', paddingHorizontal: 4 },
   rowOn: { minHeight: 54 },
   cNum: { width: 40 }, cPrev: { flex: 1, paddingLeft: space[2], paddingRight: space[1] },
-  cVal: { width: 66, paddingHorizontal: 3 }, cValX: { width: 58, paddingHorizontal: 2 }, cValP: { width: 50, paddingHorizontal: 1 }, cNumP: { width: 34 }, cPrevP: { paddingLeft: 2, paddingRight: 1 }, cOkP: { width: 37 }, prevP: { fontSize: 12 }, cValTight: { width: 60, paddingHorizontal: 3 }, cValWide: { width: 132, paddingHorizontal: 3 }, cValTime: { width: 88, paddingHorizontal: 3 }, cGo: { width: 44, alignItems: 'flex-end' }, cOk: { width: 44, alignItems: 'flex-end' },
+  cVal: { width: 66, paddingHorizontal: 3 }, cValX: { width: 58, paddingHorizontal: 2 }, cValP: { width: 50, paddingHorizontal: 1 }, cValS: { width: 55, paddingHorizontal: 2 }, cNumP: { width: 34 }, cPrevP: { paddingLeft: 2, paddingRight: 1 }, cOkP: { width: 37 }, prevP: { fontSize: 12 }, cValTight: { width: 60, paddingHorizontal: 3 }, cValWide: { width: 132, paddingHorizontal: 3 }, cValTime: { width: 88, paddingHorizontal: 3 }, cGo: { width: 44, alignItems: 'flex-end' }, cOk: { width: 44, alignItems: 'flex-end' },
   num: { width: 32, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   numTxt: { fontSize: font.md, fontWeight: '800' },
   numTxt2: { fontSize: font.sm }, // « RP » : deux lettres dans la même case

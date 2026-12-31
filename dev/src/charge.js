@@ -15,7 +15,7 @@ var CHG = (() => {
   // → { kind, w, reps (visées, série par série), n (paliers), pct, best }
   function advise(x) {
     const own = x.rule && RULES[x.rule] ? RULES[x.rule](x) : null; if (own) return own;
-    const { top, ref, lo, hi } = x, st = x.st > 0 ? x.st : 2.5, min = x.min > 0 && x.min < top ? x.min : 0, all = x.all && x.all.length ? x.all : ref;
+    const { top, ref, lo, hi } = x, st = x.st > 0 ? x.st : 2.5, min = x.min > 0 && x.min < top + E ? x.min : 0, all = x.all && x.all.length ? x.all : ref;
     const best = Math.max(...ref), low = Math.min(...ref), big = st > top * 0.1 + E, aim = (d, cap) => all.map(r => clamp(r + d, lo, cap)), out = (kind, w, reps, o) => Object.assign({ kind, w: r2(w), reps, best }, o);
     if (x.days >= 14 && top > 0) { const w = Math.max(min, near(top, top * (x.days < 28 ? 0.9 : x.days <= 90 ? 0.8 : 0.7), st)); return w > 0 && w < top - E ? out("back", w, aim(0, hi), { days: x.days }) : out("keep", top, aim(0, hi)); }
     if (best < lo) {
@@ -38,7 +38,7 @@ var CHG = (() => {
     return !(Math.abs(a.top - d.top) < 0.01 && a.sum > d.sum && a.n <= d.n);
   }
   // changer de reps : la même force, avec d'autres reps (même formule que le 1RM estimé)
-  const forReps = (top, r, m, st, min) => Math.max(min > 0 && min < top ? min : 0, Math.min(top, near(top, top * (1 + r / 30) / (1 + m / 30), st)));
+  const forReps = (top, r, m, st, min) => Math.max(min > 0 && min < top + E ? min : 0, Math.min(top, near(top, top * (1 + r / 30) / (1 + m / 30), st)));
   const NEXT = [[5, 8], [8, 12], [10, 15], [12, 20]];
   const nextRange = ([lo, hi]) => { const x = NEXT.find(z => z[0] > lo && z[1] > hi); return x || [8, 12]; };
   return { RULES, near, advise, stalled, forReps, nextRange };
@@ -64,7 +64,7 @@ function cdRef(sets) {
   const W = sets.filter(s => !s.wu && s.k !== "d"), A = W.length ? W : sets, V = A.map(mRecView).filter(Boolean), L = V.length ? V : A, kg = s => +s.w || 0, top = Math.max(...L.map(kg)), at = L.filter(s => kg(s) === top);
   return { top, ref: at.map(s => +s.r || 0), all: A.map(s => +(mRecView(s) || s).r || 0) };
 }
-const cdMin = (exId, top) => { const b = typeof mtBarKg === "function" ? mtBarKg(exId) : null; return b > 0 && b < top ? b : 0; };
+const cdMin = (exId, top) => { const b = typeof mtBarKg === "function" ? mtBarKg(exId) : null; return b > 0 && b <= top + 0.01 ? b : 0; }; // une charge sous la barre supposée : la barre est plus légère, pas de plancher
 // le conseil pour la fois d'après ces séries (aussi « La prochaine fois », pendant.js) ; w : la séance, pour la règle propre à un programme
 function cdAdvise(exId, sets, rr, days, w) {
   const R = cdRef(sets), P = w ? program()[wSes(w)] : null;
@@ -90,9 +90,10 @@ const cdWeeks = d => (d < 90 ? `${Math.round(d / 7)} semaines` : `${Math.round(d
 function cdLine(w, i, sug) {
   const e = w && w.ex[i]; if (!e || !w.live || e.done || e.put || !sug || (sug.mt && sug.mt !== "wr") || (e.sets || []).some(s => !s.wu)) return null;
   if (sug.kind === "up") return sug.n > 1 && !sug.said ? { k: "up", ic: "▲", b: cdKg(sug.w), t: `${sug.best} reps au lieu de ${sug.hi} la dernière fois : on monte de ${sug.pct} %` } : null;
-  if (sug.kind === "down") return { k: "down", ic: "▼", b: cdKg(sug.w), t: `Aucune série n'a atteint ${sug.lo} reps la dernière fois` };
-  if (sug.kind === "back") return { k: "back", ic: "↺", b: `Reprise après ${cdWeeks(sug.days)}`, t: `On repart à ${cdKg(sug.w)}` };
-  return sug.stag ? { k: "stag", ic: "=", b: "3 séances sans progrès", t: sug.top > 0 ? `à ${cdKg(sug.top)}` : "" } : null;
+  if (sug.kind === "down") return { k: "down", ic: "▼", b: cdKg(sug.w), t: `aucune série n'a atteint ${sug.lo} reps la dernière fois` };
+  if (sug.kind === "back") return { k: "back", ic: "↺", b: `Reprise après ${cdWeeks(sug.days)}`, t: `on repart à ${cdKg(sug.w)}` };
+  const c = sug.stag ? cdCtx(i) : null; if (!c) return null;
+  return { k: "stag", ic: "=", b: "3 séances sans progrès", t: `à ${cdKg(sug.top)}`, no: !(cdLess(c) < c.s.top) }; // no : rien de plus léger (barre vide, plus petits haltères)
 }
 
 // ---------- « 3 séances sans progrès » : la personne choisit ----------
@@ -129,7 +130,7 @@ const CDX = {
 // ---------- dans la séance (web) ----------
 function cdLineHTML(w, i, sug, name) {
   const L = svEdit() ? null : cdLine(w, i, sug); if (!L) return "";
-  return `<div class="cdl k-${L.k}" role="status"><i aria-hidden="true">${L.ic}</i><div class="grow">${name ? `<b class="cdn">${esc(name)}</b>` : ""}<p><b>${esc(L.b)}</b> <span>${esc(L.t)}</span></p>${L.k === "stag" ? `<div class="cdb"><button class="cdgo" data-act="cdLess" data-i="${i}">− 10 % et on remonte</button><button class="cdmo" data-act="cdMore" data-i="${i}">Autres choix</button></div>` : ""}</div></div>`;
+  return `<div class="cdl k-${L.k}" role="status"><i aria-hidden="true">${L.ic}</i><div class="grow">${name ? `<b class="cdn">${esc(name)}</b>` : ""}<p><b>${esc(L.b)}</b>${L.k === "stag" ? " " : ` <i aria-hidden="true">·</i> `}<span>${esc(L.t)}</span></p>${L.k === "stag" ? `<div class="cdb">${L.no ? "" : `<button class="cdgo" data-act="cdLess" data-i="${i}">− 10 % et on remonte</button>`}<button class="cdmo" data-act="cdMore" data-i="${i}">Autres choix</button></div>` : ""}</div></div>`;
 }
 const cdSheet = () => { const X = CDX.choices(S.cdI); if (!X) return ""; return `<div class="pdm pdlow" data-u="muscu"><h2>3 séances sans progrès</h2><p>${esc(X.name)}</p><div class="cdc">${X.L.map(c => `<button data-act="cdPick" data-v="${c.k}"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></button>`).join("")}</div></div>`; };
 const cdDo = (i, k) => { const t = CDX.pick(i, k); if (t) svUndoShow(t, () => CDX.undo()); };
@@ -150,7 +151,7 @@ RG_PAGES.charge = { t: "Conseil de charge", up: "seance", s: () => [
     { av: true, h: "D'abord les reps, puis la charge", r: [{ id: "cdreps", nu: true, l: "D'abord les reps, puis la charge", seg: true, opts: [["gros", "Gros paliers seulement"], ["tous", "Toujours"]], cur: profile().cdReps === "tous" ? "tous" : "gros", kw: "avancé double progression", set: v => rgSave(v === "tous" ? "d'abord les reps, toujours" : "d'abord les reps, pour les gros paliers", { cdReps: v }) }], f: "Tu fais 2 reps de plus partout avant de monter. Gros palier : plus de 10 % d'un coup, comme avec les petits haltères." },
     { av: true, r: [{ id: "cddisc", l: "Plus petit disque", dup: true, v: uW() === "lb" ? "2,5 lb" : `${fmtKg(plateMinOf())} kg`, act: "cdDisc" }] }] : [])],
   html: () => { const L = rgSecs("charge"), a = L.filter(x => !x.av), b = L.filter(x => x.av), op = !!S.cdAv || b.some(x => x.r.some(r => r.id === S.rgO));
-    return `${a.map(rgSecHTML).join("")}${b.length ? `<button class="rgbtn cdav" data-act="cdAv" aria-expanded="${op}">Avancé <span class="rgch${op ? " op" : ""}" aria-hidden="true">›</span></button>${op ? b.map(rgSecHTML).join("") : ""}` : ""}${rgFoot("Le conseil part seulement de tes séries validées.")}`; } };
+    return `${a.map(rgSecHTML).join("")}${b.length ? `<div class="rgcard"><div class="rglrow" data-act="cdAv" role="button" tabindex="0" aria-expanded="${op}"><span class="rgl"><b>Avancé</b></span><span class="rgch${op ? " op" : ""}" aria-hidden="true">›</span></div></div>${op ? b.map(rgSecHTML).join("") : ""}` : ""}${rgFoot("Le conseil part seulement de tes séries validées.")}`; } };
 
 // ---------- fin de séance ----------
 // la charge annoncée par « La prochaine fois » est notée (nx) : la fois d'après, la ligne ne le redit pas ; le choix du jour (cdL) ne reste pas

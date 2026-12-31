@@ -329,5 +329,6 @@
 "Recopie le tableau nutritionnel une fois : il sera reconnu au prochain scan.": "Copy the nutrition table once: it will be recognised on the next scan.",
 "Réduire la séance (elle continue)": "Minimise the workout (it keeps going)",
 "L {0} g), ton frigo, tes magasins et ton matériel de cuisine.": "F {0} g), your fridge, your shops and your kitchen kit.",
-"catalogue": "catalogue"
+"catalogue": "catalogue",
+"La charge part de ta dernière fois dans cette séance du programme, ou dans n'importe laquelle.": "The weight is based on your last time in this workout of the programme, or in any workout."
 }

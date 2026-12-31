@@ -9,7 +9,7 @@ const B = createRequire(import.meta.url)('../../../dev/tools/banc-web.cjs') as {
 B.load();
 B.run(`Store.loaded = true; Store.mode = 'local'; render = () => {}; renderSheet = () => {}; openSheet = f => { S.sheet = f; }; closeSheet = () => { S.sheet = null; }; toast = () => {};
   var N = n => { const id = Object.keys(EX).find(i => EX[i].name === n); if (!id) throw new Error('absent du catalogue : ' + n); return id; };
-  var BAR = 'bench', DB = Object.keys(EX).find(i => EX[i].name && svEqOf(i) === 'halteres' && mtOf(i) === 'wr'), J = 864e5;
+  var BAR = N('Développé couché (barre)'), DB = Object.keys(EX).find(i => EX[i].name && svEqOf(i) === 'halteres' && mtOf(i) === 'wr'), J = 864e5;
   // d : jours avant aujourd'hui → séries [charge, reps] ; o : { p profil, rr fourchette, id }
   var T = (H, o) => { o = o || {}; Object.keys(Store.docs).forEach(k => delete Store.docs[k]); const id = o.id || BAR;
     Store.docs.program = { only: true, templates: { A: { ex: [id], sets: { [id]: 3 } }, B: { ex: [id], sets: { [id]: 3 } } }, ranges: { [id]: o.rr || [6, 8] } }; Store.docs.profile = Object.assign({ pv: 1 }, o.p);
@@ -40,15 +40,15 @@ test('réglage « Toujours » : 80 kg visent 9, puis 82,5 après 10, 10, 10', ()
 });
 test('garder, baisser', () => {
   assert.deepEqual(cas([[3, s(80, 6, 5, 5)]]), { g: '80×7 80×6 80×6', l: null });
-  assert.deepEqual(cas([[3, s(80, 5, 5, 4)]]), { g: '77.5×6 77.5×6 77.5×6', l: "▼ 77,5 kg · Aucune série n'a atteint 6 reps la dernière fois" });
+  assert.deepEqual(cas([[3, s(80, 5, 5, 4)]]), { g: '77.5×6 77.5×6 77.5×6', l: "▼ 77,5 kg · aucune série n'a atteint 6 reps la dernière fois" });
   assert.equal(cas([[3, s(80, 3, 3, 2)]]).g, '75×6 75×6 75×6');
-  assert.equal(cas([[3, s(20, 5, 5, 4)]]).g, '20×6 20×6 20×6', 'jamais sous la barre');
+  assert.equal(j('mtBarKg(BAR)'), 20); assert.equal(cas([[3, s(25, 2, 2, 2)]]).g, '22.5×6 22.5×6 22.5×6'); assert.equal(cas([[3, s(20, 2, 2, 2)]]).g, '20×6 20×6 20×6', 'jamais sous la barre'); assert.equal(cas([[120, s(25, 8, 8, 8)]]).g, '20×8 20×8 20×8', 'reprise : la barre au moins');
 });
 test('reprise après une pause', () => {
   assert.deepEqual(cas([[10, s(80, 7, 7, 6)]]), { g: '80×8 80×8 80×7', l: null });
-  assert.deepEqual(cas([[20, s(80, 8, 8, 7)]]), { g: '72.5×8 72.5×8 72.5×7', l: '↺ Reprise après 3 semaines · On repart à 72,5 kg' });
-  assert.deepEqual(cas([[35, s(80, 8, 8, 7)]]), { g: '65×8 65×8 65×7', l: '↺ Reprise après 5 semaines · On repart à 65 kg' });
-  assert.deepEqual(cas([[120, s(80, 8, 8, 7)]]), { g: '55×8 55×8 55×7', l: '↺ Reprise après 4 mois · On repart à 55 kg' });
+  assert.deepEqual(cas([[20, s(80, 8, 8, 7)]]), { g: '72.5×8 72.5×8 72.5×7', l: '↺ Reprise après 3 semaines · on repart à 72,5 kg' });
+  assert.deepEqual(cas([[35, s(80, 8, 8, 7)]]), { g: '65×8 65×8 65×7', l: '↺ Reprise après 5 semaines · on repart à 65 kg' });
+  assert.deepEqual(cas([[120, s(80, 8, 8, 7)]]), { g: '55×8 55×8 55×7', l: '↺ Reprise après 4 mois · on repart à 55 kg' });
 });
 test('trois séances sans progrès : la ligne, puis les choix', () => {
   const H: [number, Set2[]][] = [3, 6, 9, 12].map(d => [d, s(80, 7, 6, 6)]), l = '= 3 séances sans progrès · à 80 kg';
@@ -62,6 +62,10 @@ test('trois séances sans progrès : la ligne, puis les choix', () => {
   assert.equal(suite(), null); assert.equal(suite(), l);
   assert.equal(cas([3, 6, 9, 12].map((d, k) => [d, s(80, 7, 6 + (k === 0 ? 1 : 0), 6)] as [number, Set2[]])).l, null, 'une rep de plus : un progrès');
   assert.equal(cas([[3, s(80, 7, 6, 6)], [6, s(77.5, 7, 6, 6)], [9, s(75, 7, 6, 6)], [12, s(82.5, 7, 6, 6)]]).l, null, 'une charge qu’on remonte');
+});
+test('trois séances sans progrès à la barre vide : pas de bouton « − 10 % »', () => {
+  cas([3, 6, 9, 12].map(d => [d, s(20, 7, 6, 6)])); assert.deepEqual(j('cdLine(liveWorkout(), 0, SG())'), { k: 'stag', ic: '=', b: '3 séances sans progrès', t: 'à 20 kg', no: true });
+  assert.deepEqual(j('CDX.choices(0).L.map(x => x.k)'), ['reps', 'swap', 'keep']); assert.match(j('CDX.choices(0).L[0].s'), /à 20 kg$/);
 });
 test('suivre ma série du jour : la charge seulement, jamais une valeur tapée', () => {
   cas([[3, s(47.5, 8, 8, 8)]]); assert.equal(j('G()'), '50×6 50×6 50×6'); j(`svPend(0, SVR.typePending(svRows(0), 2, 'w', 70)); (() => { const r = SVR.afterLog(svRows(0).map((x, k) => (k ? x : Object.assign(x, { vals: { w: 80, r: 6 } }))), 0); updW(o => { o.ex[0].sets.push(r.set); o.ex[0].pend = r.pend; }); })()`);

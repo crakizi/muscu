@@ -58,7 +58,7 @@ export type LiveEx = {
 export type PdEx = { put: boolean; tag: boolean; later: string; book: boolean; next: { txt: string; why: string } | null; sep: { name: string; min: number } | null };
 export type PdDone = { t: string; undo: boolean } | null; // ce qui vient d'être fait, et s'il y a un « Annuler » (gardé dans la page web)
 // le conseil de charge (lot 7) : le moteur est dans l'app web (CDX, dev/src/charge.js) ; l'appli dessine (screens/seance/charge.tsx)
-export type CdLine = { k: 'up' | 'down' | 'back' | 'stag'; ic: string; b: string; t: string };
+export type CdLine = { k: 'up' | 'down' | 'back' | 'stag'; ic: string; b: string; t: string; no?: boolean };
 export type CdEx = { off: boolean; fol: boolean; line: CdLine | null };
 export type CdChoices = { name: string; kg: string; L: { k: 'less' | 'reps' | 'swap' | 'keep'; t: string; s: string }[] };
 // la montée en charge, déjà calculée par l'app web (MTX.ex, dev/src/monteevue.js) ; v, st, lo, hi : dans l'unité affichée

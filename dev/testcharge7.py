@@ -1,0 +1,100 @@
+# Le conseil de charge (lot 7 du cahier « la séance et les réglages », 31/12/2026) : src/charge.js.
+# Les calculs sont vérifiés dans mobile/src/data/charge.test.ts ; ici les écrans, touchés pour de vrai, dans les 8 langues pour les textes.
+# Lancer : cd dev && python3 build.py --local && PORT=8954 python3 testcharge7.py   (captures : SHOTS=<dossier>, DARK=1, PWA=1)
+import asyncio, json, os, socket, subprocess, sys, time
+from testmodifseance import CHROME, D
+PAGE = "dist/index.html" if os.environ.get("PWA") else "index.local.html"
+PORT = int(os.environ.get("PORT", "8954")); SHOTS = os.environ.get("SHOTS", ""); DARK = bool(os.environ.get("DARK"))
+RES = {"ok": 0, "bad": []}
+def check(name, cond, info=""):
+  print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:600]})" if info != "" and not cond else ""))
+  if cond: RES["ok"] += 1
+  else: RES["bad"].append(name)
+SEED = r"""() => { const J = 864e5;
+  window.IDS = ['bench_press', 'hammer_rope', 'lat_raise_cable', 'cable_crunch', 'tri_oh_cable'];
+  const S1 = (w, ...r) => r.map((x, k) => ({ w, r: x, rir: null, wu: false, t: k }));
+  window.seed = o => { o = o || {}; S.sheet = null; renderSheet(); S.sv = null; S.svUndo = null; restStop(); workouts().forEach(w => Store.del(w._id));
+    Store.set('program', { only: true, templates: { 'Pecs / Dos': { ex: IDS, sets: Object.fromEntries(IDS.map(i => [i, 3])) } }, ranges: Object.fromEntries(IDS.map(i => [i, [6, 8]])) });
+    Store.set('profile', Object.assign({ pv: 1 }, o.p)); const put = (d, ex) => { const t = Date.now() - d * J; Store.set('w-' + t, { live: false, name: 'Pecs / Dos', start: t, end: t + 36e5, warm: {}, notes: '', ex }); };
+    [3, 6, 9, 12].forEach((d, k) => put(d, [{ id: 'bench_press', sets: S1(o.top || 80, 7, 6, 6) }, { id: 'hammer_rope', sets: k ? S1(47.5, 8, 8, 8) : S1(50, 15, 15, 14) }, { id: 'lat_raise_cable', sets: k ? S1(80, 6, 6, 6) : S1(80, 5, 5, 4) }, { id: 'tri_oh_cable', sets: S1(102.5, 7, 7, 7 + (3 - k)) }]));
+    put(35, [{ id: 'cable_crunch', sets: S1(80, 8, 8, 7) }]);
+    ACT.startW({ dataset: { v: 'Pecs / Dos' } }); if (o.ss) updW(w => { w.ex[0].ss = 'A'; w.ex[1].ss = 'A'; }); S.tab = 'workout'; S.sheet = null; renderSheet(); render(); };
+  uTripAsk = () => null; window.gris = i => svRows(i).filter(r => r.kind !== 'w').map(r => r.vals.w + '×' + r.vals.r).join(' '); if (typeof setSndKeys === 'function') setSndKeys({ voiceAsked: true }); }"""
+LINE = "[...document.querySelectorAll('.cdl')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())"
+WIDE = "(() => { const W = document.documentElement.clientWidth; return [...document.querySelectorAll('#sheet .pdm *, .cdl, .cdl *, .svpan *, .rgpage *, .rgcard *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > W + 1 || r.left < -1); }).map(e => e.className + ':' + e.textContent.slice(0, 30)).slice(0, 5); })()"
+CUT = "[...document.querySelectorAll('.svprev, .svbox')].filter(e => e.getBoundingClientRect().width && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent).slice(0, 5)"
+
+async def main():
+  with socket.socket() as k:
+    if k.connect_ex(("127.0.0.1", PORT)) == 0: sys.exit(f"Port {PORT} déjà pris : relancer avec PORT=<un autre>")
+  srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=D, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+  from playwright.async_api import async_playwright
+  try:
+    async with async_playwright() as p:
+      b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
+      ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="fr-FR", bypass_csp=True)
+      await ctx.add_init_script(f"localStorage.setItem('muscu_lang', localStorage.getItem('muscu_lang') || 'fr-FR'); localStorage.setItem('muscu_theme', '{'sombre' if DARK else 'clair'}')")
+      pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+      async def J(x):
+        try: return json.loads(await pg.evaluate(f"JSON.stringify({x}) ?? 'null'"))
+        except Exception as e: return f"ERREUR {str(e)[:260]}"
+      async def tap(sel, wait=250): await pg.locator(sel).first.click(timeout=4000); await pg.wait_for_timeout(wait)
+      async def shot(n):
+        if SHOTS: os.makedirs(SHOTS, exist_ok=True); await pg.screenshot(path=f"{SHOTS}/{n}.png")
+      async def start(o="{}"): await J(f"(seed({o}), 1)"); await pg.wait_for_timeout(300)
+      await pg.goto(f"http://127.0.0.1:{PORT}/{PAGE}"); await pg.wait_for_function("typeof Store !== 'undefined' && Store.loaded"); await pg.evaluate(SEED); await start()
+
+      # 1) la ligne au-dessus des séries : quatre cas seulement
+      L = await J(LINE)
+      check("quatre lignes, une par cas ; rien sur l'exercice qui progresse", L == ["= 3 séances sans progrès à 80 kg − 10 % et on remonte Autres choix", "▲ 55 kg · 15 reps au lieu de 8 la dernière fois : on monte de 10 %", "▼ 77,5 kg · aucune série n'a atteint 6 reps la dernière fois", "↺ Reprise après 5 semaines · on repart à 65 kg"], L)
+      check("charges en gris : les mêmes que la ligne", [await J(f"gris({i})") for i in range(4)] == ["80×8 80×7 80×7", "55×6 55×6 55×6", "77.5×6 77.5×6 77.5×6", "65×8 65×8 65×7"])
+      check("un seul bouton mis en avant", await pg.locator(".cdl .cdgo").count() == 1); await shot("1-lignes")
+      # 2) − 10 % d'un tap, puis Annuler
+      await tap(".cdl .cdgo"); check("− 10 % : 72,5 kg aujourd'hui, la ligne s'en va", await J("gris(0)") == "72.5×8 72.5×8 72.5×8" and len(await J(LINE)) == 3); await shot("2-moins-dix")
+      await tap(".svundo button"); check("Annuler : tout revient", await J("gris(0)") == "80×8 80×7 80×7" and len(await J(LINE)) == 4)
+      # 3) Autres choix : quatre lignes, rien de coché d'avance
+      await tap(".cdl .cdmo", 500); t = await J("[...document.querySelectorAll('#sheet .cdc button')].map(b => b.innerText.replace(/\\n+/g, ' | '))")
+      check("quatre choix, chacun dit ce qu'il fait", t == ["− 10 % et on remonte | Aujourd'hui 72,5 kg, puis on remonte", "Changer les reps | 8 à 12 reps au lieu de 6 à 8, à 75 kg", "Remplacer l'exercice | Même muscle, autre mouvement", "Garder 80 kg | Je réessaie encore"], t)
+      check("rien de coché d'avance", await pg.locator("#sheet .cdc .sel, #sheet .cdc [aria-pressed=true]").count() == 0); await shot("3-choix")
+      await tap("#sheet .cdc button:nth-child(2)", 400); check("changer les reps : 75 kg × 10, fourchette 8 à 12", await J("gris(0)") == "75×10 75×10 75×10" and await J("repRange('bench_press')") == [8, 12])
+      await tap(".svundo button"); check("Annuler : fourchette 6 à 8", await J("repRange('bench_press')") == [6, 8])
+      await tap(".cdl .cdmo", 500); await tap("#sheet .cdc button:nth-child(4)", 400); check("garder : même charge, la ligne s'en va", await J("gris(0)") == "80×8 80×7 80×7" and len(await J(LINE)) == 3)
+      await tap(".svundo button"); await tap(".cdl .cdmo", 500); await tap("#sheet .cdc button:nth-child(3)", 600); check("remplacer : la fenêtre des remplaçants s'ouvre", "Remplacer" in (await pg.locator("#sheet").inner_text()), (await pg.locator("#sheet").inner_text())[:200])
+      # 4) première série de travail : la ligne a servi ; la charge du jour est suivie
+      await start(); await J("(updW(o => { o.ex[0].sets.push({ w: 85, r: 6, t: Date.now() }); }), render(), 1)"); await pg.wait_for_timeout(200)
+      check("une série faite : plus de ligne, les suivantes reprennent 85 kg", len(await J(LINE)) == 3 and (await J("gris(0)")).startswith("85×6 85×"), await J("gris(0)"))
+      # 5) barre vide : rien de plus léger, pas de bouton qui ne fait rien
+      await start("{ top: 20 }"); check("barre vide : seulement « Autres choix »", await pg.locator(".cdl .cdgo").count() == 0 and await pg.locator(".cdl .cdmo").count() == 1)
+      # 6) superset : une ligne par exercice, avec son nom
+      await start("{ ss: 1 }"); L = await J(LINE); check("superset : la ligne dit quel exercice", "Développé couché" in L[0] and "Curl marteau" in L[1], L); await shot("4-superset")
+      # 7) réglages
+      await start(); await J("(rgGo('seance'), 1)"); await pg.wait_for_timeout(300); check("Séance › Conseil de charge", await pg.get_by_text("Conseil de charge", exact=True).count() >= 1)
+      await J("(rgGo('charge'), 1)"); await pg.wait_for_timeout(300); tx = await pg.locator("body").inner_text()
+      check("deux interrupteurs, le reste replié", "Proposer une charge" in tx and "Suivre ma série du jour" in tx and "Toutes mes séances" not in tx); await shot("5-reglages")
+      await tap("[data-act=cdAv]"); tx = await pg.locator("body").inner_text(); check("Avancé : référence, reps d'abord, plus petit disque", all(x in tx for x in ["Toutes mes séances", "Gros paliers seulement", "Plus petit disque"])); await shot("6-avance")
+      await pg.get_by_text("Toujours", exact=True).first.click(); await pg.wait_for_timeout(200); check("« Toujours » est gardé", await J("profile().cdReps") == "tous")
+      await tap("[data-act=cdDisc]", 500); check("plus petit disque : ouvre le réglage des barres", await J("S.rg || S.rgP || 1") is not None and "disque" in (await pg.locator("body").inner_text()).lower())
+      await start("{ p: { cdOff: true } }"); check("conseil coupé : la dernière séance, aucune ligne", await J(LINE) == [] and await J("gris(1)") == "50×15 50×15 50×14"); await J("(rgGo('charge'), 1)"); await pg.wait_for_timeout(200)
+      check("conseil coupé : un seul interrupteur reste", "Suivre ma série du jour" not in await pg.locator("body").inner_text())
+      # 8) petit écran et colonne RIR : rien ne dépasse, « 102,5 » et « Précédent » entiers
+      for w in (320, 375, 390):
+        await pg.set_viewport_size({"width": w, "height": 700})
+        for xp in ("{}", "{ p: { expert: true, xRir: true } }", "{ ss: 1 }"):
+          await start(xp); W, C = await J(WIDE), await J(CUT); check(f"{w} px {xp} : rien ne dépasse, rien de coupé", W == [] and C == [], [W, C])
+        await start(); await pg.wait_for_timeout(200); small = await J("[...document.querySelectorAll('.cdl button')].filter(b => b.getBoundingClientRect().height < 43.5).length"); check(f"{w} px : boutons assez grands", small == 0)
+      # 9) langues : aucun texte du conseil resté en français
+      await pg.set_viewport_size({"width": 320, "height": 700}); KEY = "/charge|reps|séance|remonte|Reprise|progrès|mouvement|réessaie|Garder|série|choix|Avancé|palier|repart|Coupé|disque/i"
+      for lg in await J("LANGS_READY.slice(1)"):
+        await pg.evaluate(f"localStorage.setItem('muscu_lang', '{lg}')"); await pg.reload(); await pg.wait_for_function("typeof Store !== 'undefined' && Store.loaded"); await pg.evaluate("I18N.contentReady"); await pg.evaluate(SEED); await pg.wait_for_timeout(300); await J("(I18N.miss.clear(), 1)"); W = []
+        for un in ("", "uW: 'lb'"):
+          await start("{ p: { %s } }" % un); W += await J(WIDE); await J("(ACT.cdMore({ dataset: { i: '0' } }), 1)"); await pg.wait_for_timeout(350)
+          if not await pg.locator("#sheet .cdc").count(): check(f"{lg} {un} : la feuille s'ouvre", False, [await J(LINE), await J("suggestion('bench_press', liveWorkout()._id)"), (await pg.locator("#sheet").inner_text())[:200], errs]); continue
+          W += await J(WIDE); await tap("#sheet .cdc button:nth-child(2)"); await pg.wait_for_timeout(100); await tap(".svundo button")
+          await J("(ACT.cdLess({ dataset: { i: '0' } }), 1)"); await pg.wait_for_timeout(200)
+          await J("[0,1,2,3,4].forEach(i => { const e = liveWorkout().ex[i], s = suggestion(e.id, liveWorkout()._id), x = sugPill(s); i18nTr(x.goal, I18N.chain, I18N.lang); i18nTr(x.why, I18N.chain, I18N.lang); }) || 1")
+        await J("(S.cdAv = true, rgGo('charge'), 1)"); await pg.wait_for_timeout(300); W += await J(WIDE); await tap("[data-act=cdAv]"); miss = await J(f"[...I18N.miss.keys()].filter(k => {KEY}.test(k))")
+        check(f"{lg} : tout est traduit, rien ne dépasse à 320", miss == [] and W == [], [miss, W])
+      check("aucune erreur JavaScript", errs == [], errs); await b.close()
+  finally: srv.terminate()
+  print(f"\n{RES['ok']} OK, {len(RES['bad'])} échecs"); sys.exit(1 if RES["bad"] else 0)
+asyncio.run(main())
