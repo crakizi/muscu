@@ -766,6 +766,8 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 .hsr-h{width:44px;height:44px;display:grid;place-items:center;background:none;color:var(--mut);box-shadow:none;padding:0;touch-action:none;cursor:grab;flex:none}
 /* ---------- rangement, lot A (31/12) : la ligne du titre de chaque onglet, et en haut à droite cloche, roue, photo ---------- */
 .tth{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 10px;min-height:48px}
+/* Progrès ouvert depuis Séance : « Séance · Progrès » reste le seul grand titre, Force / Corps / Séances passent en petit dessous */
+.tth~.pptabs{gap:18px;margin-bottom:6px}.tth~.pptabs button{font-size:18px;padding-bottom:6px}.tth~.pptabs button.on::after{width:24px;height:3px}.tth~.pptitle{font-size:18px}
 .tth-h{margin:0;flex:1;min-width:0;white-space:nowrap}
 .tth-w{display:flex;align-items:baseline;gap:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden}
 .tth-b{background:none;box-shadow:none;border:0;padding:4px 0 8px;margin:0;min-height:44px;font:inherit;font-size:var(--tth-fs,30px);font-weight:800;letter-spacing:-.02em;color:var(--mut);opacity:1;position:relative;flex:none;width:auto;border-radius:0}
