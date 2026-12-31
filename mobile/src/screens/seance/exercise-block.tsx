@@ -18,7 +18,7 @@ import { recGap, recLine, recordBefore, recSet, REC_WHY } from '@/data/records-l
 import { goalTag } from '@/data/seance-extra';
 import { kindSay, moreLastTime, repsTxt, type Row, startLine, variantLine } from '@/data/seance-rows';
 import { sxPdc } from '@/data/superset-tours';
-import { type EffortCell, EffortPastille, EffortTete } from '@/screens/seance/effort';
+import { type EffortCell, EffortPastille, EffortTete, usePetit } from '@/screens/seance/effort';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
 import { Coche, Minuteur } from '@/screens/seance/icones';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
@@ -65,6 +65,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
   // le geste de glissement était encore en cours, et plus aucune ligne ne se laissait glisser ensuite (jusqu'au redémarrage)
   const swipes = useRef<Record<string, SwipeableMethods | null>>({});
   const removeRow = (key: string, k: number) => { swipes.current[key]?.close(); setTimeout(() => onRemove(k), 250); };
+  const serre = usePetit() && !!effort;
   const fmt = (s: { w?: number; r?: number; sec?: number; km?: number }) => recSet(s as never, mt);
   const extra = moreLastTime(rows, ex.prev?.sets ?? null, fmt), vline = variantLine(ex.sib, ex.eq, ex.prev?.sets ?? null, fmt);
   const sline = startLine(ex.start, mt, ex.sets, ex.prev?.sets ?? null, isLb() ? wTxt : undefined); // remplaçant jamais fait : son poids de départ « environ » (10/12)
@@ -139,12 +140,12 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
       {!!onMontee && !!ex.ru && <MonteePanneau L={L} R={ex.ru} go={onMontee} />}
       {rows.length > 0 && <View style={[s.panel, relief.panneau(L)]}>
         <View style={[s.tr, s.th]}>
-          <Text style={[s.thTxt, s.cNum, { color: L.doux }]}>SÉRIE</Text>
-          <Text style={[s.thTxt, s.cPrev, { color: L.doux }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>PRÉCÉDENT</Text>
-          {cols.map(c => <Text key={c.f} style={[s.thTxt, mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : effort ? s.cValX : s.cVal, { color: L.doux, textAlign: 'center' }]}>{c.lab}</Text>)}
+          <Text style={[s.thTxt, s.cNum, serre && s.cNumP, { color: L.doux }]} numberOfLines={1}>SÉRIE</Text>
+          <Text style={[s.thTxt, s.cPrev, serre && s.cPrevP, { color: L.doux }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>PRÉCÉDENT</Text>
+          {cols.map(c => <Text key={c.f} style={[s.thTxt, mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : effort ? s.cValX : s.cVal, serre && cols.length > 1 && s.cValP, { color: L.doux, textAlign: 'center' }]}>{c.lab}</Text>)}
           {mt === 'time' && <View style={s.cGo} />}
           {!!effort && <EffortTete L={L} />}
-          <View style={[s.cOk, s.thOk]}><Coche color={L.doux} size={12} /></View>
+          <View style={[s.cOk, serre && s.cOkP, s.thOk]}><Coche color={L.doux} size={12} /></View>
         </View>
         {rows.map((row, k) => {
           const ch = chrono && chrono.row === k ? chrono : null, on = cur === k && !row.logged;
@@ -157,13 +158,13 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
                 renderRightActions={progress => <RemoveAction L={L} progress={progress} label={`Retirer la série ${row.label}`} onPress={() => removeRow(key, k)} />}>
                 {/* la ligne laisse voir le fondu du panneau ; « Retirer », dessous, ne se montre que pendant qu'on glisse (RemoveAction) */}
                 <View><View style={[s.tr, s.row, on && s.rowOn, on && relief.enCours(L)]} accessibilityLabel={a11yRow} accessibilityState={{ selected: on }}>
-                  <Pressable onPress={() => onNum(k)} style={s.cNum} hitSlop={4}
+                  <Pressable onPress={() => onNum(k)} style={[s.cNum, serre && s.cNumP]} hitSlop={4}
                     accessibilityRole="button" accessibilityLabel={`${a11yRow}${rec ? ` Record : ${REC_WHY[rec]}.` : ''} Type de série${rec ? ' et record' : ''}`}>
                     <View style={[s.num, row.kind !== 'n' && relief.pastille(L)]}>
                       <Text style={[s.numTxt, { color: row.kind === 'n' ? L.texte : kc }, row.label.length > 1 && !rec && s.numTxt2]}>{rec ? '🏆' : row.label}</Text>
                     </View>
                   </Pressable>
-                  <Text style={[s.cPrev, s.prev, { color: L.doux }]} numberOfLines={1}>{prevTxt}</Text>
+                  <Text style={[s.cPrev, serre && s.cPrevP, s.prev, serre && s.prevP, { color: L.doux }]} numberOfLines={1}>{prevTxt}</Text>
                   <RowCells L={L} row={row} mt={mt} on={on} effort={effort?.(k)} plus={mt === 'wr' && !!ex.sug.up && row.kind === 'n'} focus={focus?.row === k ? focus.field : null} pad={pad} ch={ch} go={k === nextTodo}
                     onCell={f => onCell(k, f)} onCheck={() => onCheck(k)} onChrono={() => onChrono(k)} onChronoStop={onChronoStop} />
                 </View></View>
@@ -226,7 +227,7 @@ export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, plus, effo
   L: Look; row: Row; mt: LiveEx['mt']; on: boolean; focus: Field | null; pad: PadState | null; ch: ChronoOn | null; go: boolean; tight?: boolean; plus?: boolean; effort?: EffortCell;
   onCell: (f: Field) => void; onCheck: () => void; onChrono: () => void; onChronoStop: () => void }) {
   const cols = colsOf(mt), held = !!ch && !ch.on && row.vals.sec === ch.sec;
-  const wide = mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : effort ? s.cValX : tight ? s.cValTight : s.cVal;
+  const serre = usePetit() && !!effort, wide = mt === 'time' ? s.cValTime : cols.length === 1 ? s.cValWide : serre ? s.cValP : effort ? s.cValX : tight ? s.cValTight : s.cVal;
   return (<>
     {cols.map((c, ci) => {
       const v = row.vals[c.f];
@@ -251,7 +252,7 @@ export function RowCells({ L, row, mt, on, focus, pad, ch, go, tight, plus, effo
         <View style={[s.check, { backgroundColor: L.boutonBas }]}><SymbolView name={ch?.on ? 'stop.fill' : 'play.fill'} size={14} tintColor={L.surBouton} fallback={<Text style={{ color: L.surBouton }}>{ch?.on ? '■' : '▶'}</Text>} /></View>
       </Pressable>))}
     {!!effort && <EffortPastille L={L} row={row} x={effort} />}
-    <Pressable onPress={onCheck} style={s.cOk} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: row.logged }}
+    <Pressable onPress={onCheck} style={[s.cOk, serre && s.cOkP]} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: row.logged }}
       accessibilityLabel={row.logged ? 'Série validée. Toucher pour la remettre à faire' : ch?.on ? 'Arrêter le chrono et noter la série' : 'Valider cette série telle quelle'}>
       <View style={[s.check, row.logged ? relief.fait(L) : on ? { borderColor: L.enCoursTrait, borderWidth: 1.5 } : relief.rond(L)]}>
         <Coche color={row.logged ? L.surFait : on ? L.texte : L.rondTexte} />
@@ -318,7 +319,7 @@ const s = StyleSheet.create({
   row: { minHeight: 46, paddingVertical: 3, marginHorizontal: 4, borderRadius: radius.md, borderWidth: 1.5, borderColor: 'transparent', paddingHorizontal: 4 },
   rowOn: { minHeight: 54 },
   cNum: { width: 40 }, cPrev: { flex: 1, paddingLeft: space[2], paddingRight: space[1] },
-  cVal: { width: 66, paddingHorizontal: 3 }, cValX: { width: 58, paddingHorizontal: 2 }, cValTight: { width: 60, paddingHorizontal: 3 }, cValWide: { width: 132, paddingHorizontal: 3 }, cValTime: { width: 88, paddingHorizontal: 3 }, cGo: { width: 44, alignItems: 'flex-end' }, cOk: { width: 44, alignItems: 'flex-end' },
+  cVal: { width: 66, paddingHorizontal: 3 }, cValX: { width: 58, paddingHorizontal: 2 }, cValP: { width: 50, paddingHorizontal: 1 }, cNumP: { width: 34 }, cPrevP: { paddingLeft: 2, paddingRight: 1 }, cOkP: { width: 37 }, prevP: { fontSize: 12 }, cValTight: { width: 60, paddingHorizontal: 3 }, cValWide: { width: 132, paddingHorizontal: 3 }, cValTime: { width: 88, paddingHorizontal: 3 }, cGo: { width: 44, alignItems: 'flex-end' }, cOk: { width: 44, alignItems: 'flex-end' },
   num: { width: 32, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   numTxt: { fontSize: font.md, fontWeight: '800' },
   numTxt2: { fontSize: font.sm }, // « RP » : deux lettres dans la même case

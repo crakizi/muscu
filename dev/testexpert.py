@@ -24,7 +24,7 @@ SEED = r"""() => {
   if (typeof setSndKeys === 'function') setSndKeys({ voiceAsked: true });
 }"""
 WIDE = "() => { const W = document.documentElement.clientWidth; return [...document.querySelectorAll('#sheet .pdm *, .svpan *, .xmp, .xmp *, .xmb, .svundo, .rgpage *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > W + 1 || r.left < -1); }).map(e => e.className || e.tagName).slice(0, 4); }"
-SMALL = "() => [...document.querySelectorAll('#sheet .pdm button, .svxr, .xmp button, .svundo button')].filter(b => { const r = b.getBoundingClientRect(); return r.height && (r.height < 43.5 || r.width < 35.5); }).map(b => (b.textContent || b.className).trim().slice(0, 20)).slice(0, 5)"
+SMALL = "() => [...document.querySelectorAll('#sheet .pdm button, button.svxr, .xmp button, .svundo button')].filter(b => { const r = b.getBoundingClientRect(); return r.height && (r.height < 43.5 || r.width < 35.5); }).map(b => (b.textContent || b.className).trim().slice(0, 20)).slice(0, 5)"
 
 async def main():
   with socket.socket() as k:
@@ -116,7 +116,7 @@ async def main():
       await A("""window.seule = (ids, plan) => { const d = clone(Store.get('program', {})); d.templates.Essai = { ex: ids, sets: Object.fromEntries(ids.map(i => [i, 3])), plan: plan || {} }; Store.set('program', d); go('Essai'); };
         window.nom = n => Object.keys(EX).find(i => EX[i].name === n); window.L0 = i => { const x = mtEx(L(), i || 0); return x ? x.none || x.L.map(l => (l.on ? 'v' : '') + l.n + (l.side ? ' ' + l.side : '')) : null; }""")
       await A("exp({ expert: true, xRamp: true, xRampVu: true }); setProfileKeys({ bars: { smith: 25 } }); seule([nom('Squat pieds avancés (Smith machine)')]); top_(0, 45)"); check("Smith de 25 kg, série à 45 : on part de la barre", await J("L0()") == ["25 barre vide", "30 2,5 par côté"])
-      await tap(".xmb"); check("et le panneau le montre", "barre vide" in await txt(".xmp")); await shot("16-smith")
+      await tap(".xmb"); check("et le panneau le montre", "barre vide" in await txt(".xmp")); await A("fold()"); await pg.wait_for_timeout(300); await shot("16-smith")
       await A("seule([nom('Développé militaire debout (barre)')]); top_(0, 35)"); check("barre que le catalogue ne nomme pas : la barre droite", await J("L0()") == ["20 barre vide", "25 2,5 par côté"])
       await A("seule([nom('Squat (trap bar)')]); top_(0, 82.5)"); check("barre spéciale : aucun disque annoncé", await J("L0()") == ["40", "60", "70"])
       await A("seule([nom('Squat sumo (haltère)')]); top_(0, 28)"); check("un seul haltère : pas de « un dans chaque main »", await J("L0()") == ["14", "20"])

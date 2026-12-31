@@ -1,4 +1,4 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { tr } from '@/data/i18n';
 import type { LiveEx } from '@/data/bridge';
@@ -24,18 +24,19 @@ function Rond({ L, v, plein, size = 30 }: { L: Look; v: number | null; plein?: b
     </View>
   );
 }
+export const usePetit = () => useWindowDimensions().width < 351; // tout petit iPhone : colonnes serrées, pour que « Précédent » reste lisible
 export type EffortCell = { goal: number | null; onPress: () => void };
 export function EffortPastille({ L, row, x }: { L: Look; row: Row; x: EffortCell }) {
-  if (row.kind === 'w') return <View style={s.col} />;
+  const petit = usePetit(); if (row.kind === 'w') return <View style={[s.col, petit && s.colP]} />;
   const plein = row.rir != null, v = plein ? cran(row.rir!) : row.logged ? null : x.goal;
   return (
-    <Pressable onPress={x.onPress} style={s.col} accessibilityRole="button"
+    <Pressable onPress={x.onPress} style={[s.col, petit && s.colP]} hitSlop={petit ? { left: 2, right: 6 } : undefined} accessibilityRole="button"
       accessibilityLabel={tr(plein ? `Reps en réserve : ${v === 4 ? '4 ou plus' : v}. Changer` : v != null ? `Reps en réserve, le but : ${v}. Noter` : 'Reps en réserve : pas noté. Noter')}>
       <Rond L={L} v={v} plein={plein} />
     </Pressable>
   );
 }
-export const EffortTete = ({ L }: { L: Look }) => <Text style={[s.col, s.tete, { color: L.doux }]}>RIR</Text>;
+export const EffortTete = ({ L }: { L: Look }) => <Text style={[s.col, usePetit() && s.colP, s.tete, { color: L.doux }]}>RIR</Text>;
 
 export type EffortOpen = { i: number; k: number; info?: boolean } | null;
 export function EffortSheet({ L, open, row, mt, onOpen, onSet }: { L: Look; open: EffortOpen; row: Row | null; mt: LiveEx['mt']; onOpen: (v: EffortOpen) => void; onSet: (v: number | null) => void }) {
@@ -69,7 +70,7 @@ export function EffortSheet({ L, open, row, mt, onOpen, onSet }: { L: Look; open
 }
 
 const s = StyleSheet.create({
-  col: { width: 38, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, tete: { minHeight: 0, fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textAlign: 'center' },
+  col: { width: 38, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, colP: { width: 34 }, tete: { minHeight: 0, fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textAlign: 'center' },
   rond: { borderWidth: 2, alignItems: 'center', justifyContent: 'center' }, vide: { borderStyle: 'dashed' }, rondT: { fontWeight: '800', fontVariant: ['tabular-nums'] },
   liste: { borderRadius: 18, paddingVertical: 2, paddingHorizontal: 14 }, li: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 9 }, liT: { flex: 1, minWidth: 0 }, liA: { fontSize: 17, fontWeight: '800' }, liB: { fontSize: 15, opacity: 0.78 },
   vise: { fontSize: 16, fontWeight: '700', marginHorizontal: 4 }, quoi: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 10 },

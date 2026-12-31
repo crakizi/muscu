@@ -8,6 +8,7 @@ import { tr } from '@/data/i18n';
 import { PLATE_DIM } from '@/data/plates';
 import { num } from '@/data/unites';
 import { Chevron } from '@/screens/seance/chevron';
+import { usePetit } from '@/screens/seance/effort';
 import { Coche } from '@/screens/seance/icones';
 import { type Look, relief } from '@/screens/seance/look';
 import { Fenetre, Grand, Lien, pdS, Titre } from '@/screens/seance/pendant';
@@ -32,10 +33,10 @@ export function MonteeBouton({ L, R, go }: { L: Look; R: RuEx; go: MonteeVers })
 }
 
 // un côté de la barre, avec ses disques (mêmes tailles que la barre du pavé)
-function Barre({ L, out }: { L: Look; out: number[] }) {
+function Barre({ L, out, petit }: { L: Look; out: number[]; petit: boolean }) {
   const P: { x: number; w: number; h: number }[] = []; let x = 37; out.forEach(p => { const [w, h] = PLATE_DIM[p] ?? [3, 14]; P.push({ x, w, h }); x += w + 2; }); const W = Math.max(120, x + 12);
   return (
-    <Svg width={72} height={36} viewBox={`0 0 ${W} 60`} accessible={false}>
+    <Svg width={petit ? 50 : 72} height={36} viewBox={`0 0 ${W} 60`} accessible={false}>
       <Rect x={0} y={27} width={30} height={6} rx={2} fill={L.doux} /><Rect x={30} y={20} width={5} height={20} rx={1} fill={L.texte} /><Rect x={35} y={28} width={W - 35} height={4} rx={2} fill={L.doux} />
       {P.map((p, k) => <Rect key={k} x={p.x} y={30 - p.h / 2} width={p.w} height={p.h} rx={2} fill={L.accent} />)}
     </Svg>
@@ -43,7 +44,7 @@ function Barre({ L, out }: { L: Look; out: number[] }) {
 }
 
 export function MonteePanneau({ L, R, go }: { L: Look; R: RuEx; go: MonteeVers }) {
-  const P = pleine(R);
+  const P = pleine(R), petit = usePetit();
   if (!P) return <View style={[s.pan, relief.panneau(L)]}><Text style={[s.rien, { color: L.texte }]}><Text style={s.gras}>{tr('Pas besoin de montée.')}</Text> {tr(R.none ?? '')}</Text></View>;
   if (!P.open) return null;
   return (
@@ -54,13 +55,13 @@ export function MonteePanneau({ L, R, go }: { L: Look; R: RuEx; go: MonteeVers }
         <Pressable onPress={() => go('fold')} style={s.plier} accessibilityRole="button" accessibilityState={{ expanded: true }} accessibilityLabel={tr('Replier la montée en charge')}><Text style={[s.pasC, { color: L.texte }]}>{tr('pas comptée')}</Text><Chevron color={L.texte} up /></Pressable>
       </View>
       {P.L.map((x, k) => (
-        <View key={k} style={[s.ligne, { borderTopColor: L.feuilleLigne }]}>
-          <Pressable onPress={() => go('edit', k)} style={s.val} accessibilityRole="button" accessibilityLabel={tr(`${x.t}, ${x.r} reps. Modifier`)}>
+        <View key={k} style={[s.ligne, petit && s.ligneP, { borderTopColor: L.feuilleLigne }]}>
+          <Pressable onPress={() => go('edit', k)} style={[s.val, petit && s.valP]} accessibilityRole="button" accessibilityLabel={tr(`${x.t}, ${x.r} reps. Modifier`)}>
             <Text style={[s.kg, { color: L.texte }]}>{x.t}</Text><Text style={[s.reps, { color: L.texte }]}>{tr(`${x.r} reps`)}</Text>
           </Pressable>
-          {!!x.out && <Barre L={L} out={x.out} />}
+          {!!x.out && <Barre L={L} out={x.out} petit={petit} />}
           <Text style={[s.cote, { color: L.texte }]}>{tr(x.side)}</Text>
-          <Pressable onPress={() => go('tick', k)} style={s.ok} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: x.on }} accessibilityLabel={tr(x.on ? 'Série de montée faite. Toucher pour la remettre à faire' : 'Cocher cette série de montée')}>
+          <Pressable onPress={() => go('tick', k)} style={[s.ok, petit && s.okP]} hitSlop={6} accessibilityRole="checkbox" accessibilityState={{ checked: x.on }} accessibilityLabel={tr(x.on ? 'Série de montée faite. Toucher pour la remettre à faire' : 'Cocher cette série de montée')}>
             <View style={[s.rond, x.on ? relief.fait(L) : relief.rond(L)]}><Coche color={x.on ? L.surFait : L.rondTexte} /></View>
           </Pressable>
         </View>))}
@@ -109,8 +110,8 @@ const s = StyleSheet.create({
   bouton: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: space[3], paddingVertical: 5 }, boutonT: { fontSize: 13, fontWeight: '800', fontVariant: ['tabular-nums'] },
   pan: { marginHorizontal: space[2], marginTop: space[3], borderRadius: 18, paddingVertical: 8, paddingHorizontal: 12 }, rien: { fontSize: 16, lineHeight: 22 }, gras: { fontWeight: '800' },
   tete: { flexDirection: 'row', alignItems: 'center', minHeight: 40 }, titre: { fontSize: 16, fontWeight: '800', flexShrink: 1 }, i: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, iR: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' }, iT: { fontSize: 13, fontWeight: '800' },
-  plier: { marginLeft: 'auto', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 5 }, pasC: { fontSize: 14, fontWeight: '700', opacity: 0.78 },
-  ligne: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 58, borderTopWidth: 1 }, val: { width: 84, minHeight: 52, justifyContent: 'center' }, kg: { fontSize: 18, fontWeight: '800' }, reps: { fontSize: 14, opacity: 0.78 },
+  plier: { marginLeft: 'auto', flexShrink: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 5 }, pasC: { flexShrink: 1, textAlign: 'right', fontSize: 14, fontWeight: '700', opacity: 0.78 },
+  ligne: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 58, borderTopWidth: 1 }, ligneP: { gap: 6 }, valP: { width: 72 }, okP: { width: 38 }, val: { width: 84, minHeight: 52, justifyContent: 'center' }, kg: { fontSize: 18, fontWeight: '800' }, reps: { fontSize: 14, opacity: 0.78 },
   cote: { flex: 1, minWidth: 0, fontSize: 14, opacity: 0.78 }, ok: { width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center' }, rond: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   deux: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', columnGap: 16 }, large: { minWidth: 92 }, note: { fontSize: 15, opacity: 0.78 },
 });
