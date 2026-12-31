@@ -222,7 +222,7 @@ async def main():
       await A("document.querySelector('#app .pfpnut').scrollIntoView({ block: 'center' })", 300); await shot("10-muscu-acces-allergies.png")
       await A("document.querySelector('#app .pfpnut').click()", 400)
       check("l'accès ouvre « Mon profil nutrition » (allergies dedans)", await J("S.tab") == "profilnut" and "Allergies" in await J("document.querySelector('#app').innerText"))
-      check("la barre allume Nutrition", await J(lit) == "nutrition")
+      check("la barre allume Profil (mode Muscu : pas d'onglet Nutrition, nouvel accueil du 29/12)", await J(lit) == "profile")
       await A("window.scrollTo(0, 0)"); await shot("11-muscu-profil-nutrition.png")
       await A("document.querySelector('#app .amback').click()", 400)
       check("‹ ramène au Journal", await J("S.tab") == "today")

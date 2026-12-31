@@ -26,7 +26,7 @@ import { capCrossed, RECORD_CAPS } from '@/data/record-caps';
 import { Feel, Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { recordFx } from '@/data/record-fx';
 import { dayRecords, recordBefore, recSet, rowRecords } from '@/data/records-live';
-import { Rest } from '@/data/rest';
+import { Rest, useRest } from '@/data/rest';
 import { nextLabel } from '@/data/rest-logic';
 import { restSpeech } from '@/data/sons';
 import { dragReduces } from '@/data/shell';
@@ -41,6 +41,7 @@ import { Glow } from '@/screens/seance/glow';
 import { Calendrier, Minuteur } from '@/screens/seance/icones';
 import { type Look, lookTokens, relief, useLook } from '@/screens/seance/look';
 import { NumPad, usePadH } from '@/screens/seance/numpad';
+import { DixMinutes, MoinsDeTemps, pd, type PdOpen, pdOpen, type PdSaid, pdTemps, PendantSheet, Reportes, RestesDe, type Temps } from '@/screens/seance/pendant';
 import { RestBar } from '@/screens/seance/rest-bar';
 import { type Member, SupersetCard, workRows } from '@/screens/seance/superset-card';
 import { type Pick, SupersetSheet } from '@/screens/seance/superset-sheet';
@@ -109,7 +110,7 @@ function Loading({ t, ready }: { t: Tokens; ready: boolean }) {
 // (les grandes cartes d'avant, idée vue dans une autre appli). Avec une app web pas encore mise à jour (pas de programme actif) : les cartes seules.
 function Choose({ t, L }: { t: Tokens; L: Look }) {
   const { vm } = useSeance();
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(false), [temps, setTemps] = useState<Temps | null>(null); // « Moins de temps » (lot 4)
   const P = vm!.prog, nx = P?.next, D = vm!.deload, C = vm!.caps ?? {}, hab = vm!.lieuHab;
   // lieu de la prochaine séance, avant de commencer (17/12) ; « Ma salle » est dans la même feuille : pas de bouton en plus
   const pk = useSyncExternalStore(StartLieu.subscribe, StartLieu.snap, StartLieu.snap), lieu = C.lieu && hab ? lieuOf(pk, vm!.today, hab) : null;
@@ -183,8 +184,10 @@ function Choose({ t, L }: { t: Tokens; L: Look }) {
           <Text style={[s.sup, { color: L.heroDoux, opacity: 1 }]}>{when.toUpperCase()}</Text>
           <Text style={[s.progName, { color: L.heroTexte }]}>{nx.name}</Text>
           <Pressable onPress={() => router.push({ pathname: '/apercu', params: { name: nx.name } })} hitSlop={8} style={s.progLinkHit} accessibilityRole="button" accessibilityLabel={`${nx.ex} exercices. Voir les exercices de la séance ${nx.name}`}>
-            <Text style={[s.progSub, { color: L.heroDoux }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={[s.progLink, { color: L.heroDoux }]}>voir ›</Text></Text>
+            <Text style={[s.progSub, { color: L.heroDoux }]}>{nx.ex} exercice{nx.ex > 1 ? 's' : ''}{nx.min && !nx.dur ? ` · ~${nx.min} min` : ''}{P.week ? ` · semaine ${P.week}` : ''} · <Text style={[s.progLink, { color: L.heroDoux }]}>voir ›</Text></Text>
           </Pressable>
+          {/* moins de temps (lot 4) : la durée se touche, seulement s'il y a plus court à proposer */}
+          {!!nx.dur && !!nx.min && <Pressable onPress={() => { Haptics.selectionAsync(); pdTemps(nx.name).then(setTemps); }} hitSlop={8} style={s.durHit} accessibilityRole="button" accessibilityLabel={tr(`Environ ${nx.min} minutes. Moins de temps ?`)}><Text style={[s.progSub, s.progLink, { color: L.heroDoux }]}>~{nx.min} min ▾</Text></Pressable>}
           {P.deload && <Text style={[s.progSub, { color: L.heroDoux }]}>🔋 Semaine de décharge : environ moitié moins de séries</Text>}
           {/* onglet Séance (choix de Vuthy, 17/12) : à côté de « Commencer », le calendrier note une séance passée */}
           <View style={s.startRow}>
@@ -244,6 +247,7 @@ function Choose({ t, L }: { t: Tokens; L: Look }) {
           <Text style={[s.lineT, { color: L.texte }]}>›</Text>
         </Pressable>
       )}
+      <MoinsDeTemps L={L} t={t} v={temps} setV={setTemps} />
     </ScrollView>
   );
 }
@@ -316,6 +320,8 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const [optim, setOptim] = useState<Optim>({});
   const [last, setLast] = useState<{ id: string; i: number } | null>(null), lastI = sxLast(last, live.id); // (noté avec sa séance : une nouvelle séance repart du début) le dernier exercice coché : la « série en cours » et « Ensuite : » partent de lui
   const [ssPick, setSsPick] = useState<number | null>(null); // feuille « Superset avec… » ouverte pour cet exercice
+  // pendant la séance (lot 4) : la fenêtre ouverte ; « … passe après · Annuler » dans la barre de repos (oublié au repos suivant)
+  const [pdw, setPdw] = useState<PdOpen>(null), resting = useRest(), [barPass, setBarPass] = useState<string | null>(null);
   const [restH, setRestH] = useState(0); // hauteur de la grande barre de repos (0 = fermée)
   const asked = useRef(new Set<string>());
   // la fin de la séance (étape 2, 28/12) : le personnage qui voit des séries oubliées, « Séance effacée · Annuler », « Séance oubliée ? »
@@ -464,7 +470,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     act('log', { i, w: full.w, r: full.r, sec: full.sec, km: full.km, rir: full.rir, wu: full.wu, k: full.k, rp: full.rp, pend });
     Feel.setDone(); // son / vibration quand je coche une série (Profil › Sons et vibrations, 19/12)
     const nWork = e.sets.filter(x => !x.wu).length + (full.wu ? 0 : 1), nx = pend.find(x => x.k !== 'w');
-    setLast({ id: live.id, i });
+    setLast({ id: live.id, i }); setBarPass(null);
     // Repos. La voix (si elle est allumée) annonce à la fin du repos la série suivante, avec la charge prévue si on la connaît.
     // Superset TOUR PAR TOUR (28/12, règles : superset-tours.ts, les mêmes que le web) : le repos part une seule fois, quand le tour est
     // fini, quel que soit l'ordre des coches ; c'est le repos du dernier exercice du groupe (comme avant, quand on finissait par lui).
@@ -493,7 +499,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     }
     // séries pas faites de l'exercice d'avant : demandées en passant à l'exercice suivant (une fois par exercice)
     if (first) for (let k = 0; k < i; k++) { const o = exOf(k), key = `${live.id}:${k}:${o.id}`;
-      if (o.hidden || o.dropped || asked.current.has(key) || !o.sets.length || (o.ss && o.ss === e.ss)) continue;
+      if (o.hidden || o.dropped || o.pd?.put || asked.current.has(key) || !o.sets.length || (o.ss && o.ss === e.ss)) continue;
       if (missing(rowsOf(k))) { asked.current.add(key); setTimeout(() => { call<boolean>('fsOn').then(on => (on ? call<typeof ko>('fsMiss', k).then(m => { if (m) setKo(m); }) : void askMissing(k))).catch(() => {}); }, 400); break; } }
   };
   const remove = (i: number, at: number) => {
@@ -514,6 +520,15 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const link = (js: number[]) => { const i = ssPick; setSsPick(null); if (i == null) return;
     js.reduce((p, j) => p.then(() => call('ssLink', i, j)).then(() => {}, () => {}), Promise.resolve()).then(() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }); };
   useEffect(() => { closer.current = focus ? close : null; });
+  // ---- pendant la séance (lot 4, 30/12) : ce qui est tapé est gardé, puis la fenêtre s'ouvre ----
+  const openPd = (k: 'menu' | 'book' | 'day' | 'rest', i: number, bar = false) => { if (focus) close(); setBubble(null); Haptics.selectionAsync(); (k === 'menu' ? pdOpen.menu(i, bar) : pdOpen[k](i)).then(x => { if (x) setPdw(x); }); };
+  const pdFresh = () => { setOptim({}); setLast(null); }; // l'ordre a pu changer : on repart de ce que dit le moteur
+  const pdUndo = () => { pdFresh(); Haptics.selectionAsync(); pd('undo'); };
+  // un repos en cours : « … passe après » et « Annuler » vont dans la barre, sans l'arrêter
+  const pdSaid = ({ r, bar, later }: PdSaid) => { pdFresh(); setBarPass(null); if (!r) return;
+    if (bar && later && resting.on && !resting.over) { setBarPass(later); return; }
+    if (r.undo) setUndo({ text: tr(r.t), run: pdUndo }); else Ended.show(tr(r.t)); };
+  const pdAll = (name: 'tenOff' | 'putBack') => { if (focus) close(); pdFresh(); Haptics.selectionAsync(); pd(name); };
 
   // ---- en-tête ----
   const base = live.durBase ?? live.start, durMs = (live.paused ?? now) - base;
@@ -560,15 +575,16 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   };
   const timer = () => { const T = [60, 90, 120, 180]; const r = Rest.stop;
     ActionSheetIOS.showActionSheetWithOptions({ title: 'Minuteur de repos', options: [...T.map(x => (x % 60 ? `${Math.floor(x / 60)} min ${x % 60}` : `${x / 60} min`)), 'Arrêter le minuteur', 'Annuler'], destructiveButtonIndex: T.length, cancelButtonIndex: T.length + 1 },
-      k => { if (k < T.length) Rest.start('minuteur', T[k], 'Minuteur'); else if (k === T.length) r(); }); };
-  const shown = live.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden);
+      k => { if (k < T.length) setBarPass(null); if (k < T.length) Rest.start('minuteur', T[k], 'Minuteur'); else if (k === T.length) r(); }); };
+  // vus : les exercices de la séance ; à l'écran : sans ceux qui sont reportés (« Finir en 10 minutes », « Moins de temps ») : ils restent dans la séance
+  const vus = live.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden), shown = vus.filter(x => !x.e.pd?.put);
   const finish = () => {
     chronoStop(focus ? close() : null); // ce qui est tapé et le temps du chrono sont gardés dans leurs lignes
     const L = shown.map(({ i }) => ({ i, n: missing(rowsOf(i)) })).filter(x => x.n > 0), n = L.reduce((a, x) => a + x.n, 0), old = () => finishOld(L, n);
     const go = () => { if (navOnce()) router.push('/terminer'); };
     fsAsk().then(a => { if (!a) { old(); return; } setKo(null);
       if (a.k !== 'go') { go(); return; } // « On s'arrête là ? » ou « Déjà fini ? » : une seule petite fenêtre
-      if (navOnce()) finir({ name: a.name, recs: dayRecords(shown.map(({ i }) => exOf(i))) }); }).catch(old);
+      if (navOnce()) finir({ name: a.name, recs: dayRecords(vus.map(({ i }) => exOf(i))) }); }).catch(old);
   };
   // app web publiée plus ancienne (pas de moteur de fin) : la question d'avant
   const finishOld = (L: { i: number; n: number }[], n: number) => {
@@ -597,11 +613,11 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     return null; })();
   const chronoOf = (k: number) => (chi === k && chx ? { row: chronoRow(R(k)), on: !!chr.run, key: chx.key, goal: chx.goal, sec: chr.held?.sec ?? 0 } : null);
   const doneEx = (k: number) => { const res = focus?.i === k ? close() : null; if (chi === k) chronoStop(res); act('done', { i: k }); Haptics.selectionAsync(); };
-  const ssList: Pick[] | null = ssPick == null ? null : exsAll.map((ex, k) => ({ i: k, ex, n: workRows(R(k)).length })).filter(x => x.i !== ssPick && !x.ex.hidden && !x.ex.dropped && !x.ex.swapped);
+  const ssList: Pick[] | null = ssPick == null ? null : exsAll.map((ex, k) => ({ i: k, ex, n: workRows(R(k)).length })).filter(x => x.i !== ssPick && !x.ex.hidden && !x.ex.pd?.put && !x.ex.dropped && !x.ex.swapped);
   const fe = focus ? exOf(focus.i) : null, frows = focus ? rowsOf(focus.i) : null, fr = frows && focus ? frows[focus.row] : null;
   const fcol = focus ? colOf(focus.i, focus.field) : null;
   const fpf = focus?.field === 'r' && fr && isMulti(fr.kind) ? 'rp' : fcol?.pf ?? focus?.field ?? 'w', fval = !focus || !fr ? null : pad && !pad.fresh ? cellVal(fpf, pad.text) : fr.vals[focus.field] ?? null; // valeur affichée dans la case ouverte
-  const padH = usePadH();
+  const padH = usePadH(), onRemoved = (text: string) => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } });
 
   return (
     <Reanimated.View style={[StyleSheet.absoluteFill, s.sheet, { backgroundColor: L.page, shadowColor: L.bulleOmbre }, sheetSt]} onAccessibilityEscape={reduce}>
@@ -630,7 +646,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
       {/* tirer la liste vers le bas, tout en haut, puis lâcher : la séance se réduit aussi */}
       <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" contentContainerStyle={[s.list, { paddingBottom: (focus ? padH : 0) + restH + 120 }]}
         onScrollEndDrag={e => { if (e.nativeEvent.contentOffset.y < -80) reduce(); }}>
-        <View style={s.pills}>
+        {!live.ten && <View style={s.pills}>
         {/* séance d'un autre jour : son jour toujours visible (un tap = le changer) */}
         {!!live.day && !!vm!.today && live.day !== vm!.today && (
           <Pressable onPress={openDay} hitSlop={6} style={[s.lieu, relief.bulle(L)]} accessibilityRole="button" accessibilityLabel={`Date de la séance : ${dayLabel(live.day, vm!.today)}. Changer`}>
@@ -642,10 +658,10 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
             <Text style={[s.lieuTxt, { color: L.texte }]}>{LIEU_EMO[live.lieu.id] || ''} Aujourd’hui : {live.lieu.txt} ▾</Text>
           </Pressable>
         )}
-        </View>
-        <View style={s.stats} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${isLb() ? `${wVol(tot.raw)} livres` : `${tot.vol} kilos`}, ${tot.n} séries`}>
+        </View>}
+        {!live.ten && <View style={s.stats} accessible accessibilityLabel={`Durée ${fmtDur(durMs)}, volume ${isLb() ? `${wVol(tot.raw)} livres` : `${tot.vol} kilos`}, ${tot.n} séries`}>
           <Stat L={L} k="Durée" v={fmtDur(durMs)} /><Stat L={L} k="Volume" v={isLb() ? `${wVol(tot.raw).toLocaleString('fr-FR')} lb` : `${tot.vol.toLocaleString('fr-FR')} kg`} /><Stat L={L} k="Séries" v={String(tot.n)} />
-        </View>
+        </View>}
         {live.paused ? (
           <View style={[s.pbanner, relief.bulle(L), { borderColor: L.alerte }]}>
             <View style={{ flex: 1 }}><Text style={[s.pbT, { color: L.texte }]}>❙❙ Séance en pause · {fmtDur(now - live.paused)}</Text><Text style={[s.pbS, { color: L.doux }]}>le chrono de la séance est arrêté · noter une série reprend toute seule</Text></View>
@@ -660,23 +676,26 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
             </View>
           </View>
         ) : null}
-        {!!live.warm && <WarmCard warm={live.warm} L={L} />}
+        {!!live.ten && <DixMinutes L={L} end={live.ten.end} now={now} onOff={() => pdAll('tenOff')} />}
+        {!!live.warm && !live.ten && <WarmCard warm={live.warm} L={L} />}
         {cards.map(({ i, g }) => {
-          const onRemoved = (text: string) => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } });
+          const e = exsAll[i], sep = e.pd?.sep ? <RestesDe L={L} sep={e.pd.sep} /> : null;
           if (g) { // superset : une seule carte, tour par tour
             const members: Member[] = g.map(k => ({ i: k, ex: exsAll[k], rows: R(k), recs: rowRecords({ ...exsAll[k], mt: exsAll[k].mt }), chrono: chronoOf(k) }));
             return (
               <View key={`${live.id}-ss-${g.map(k => `${k}${live.ex[k].id}`).join('-')}`} onLayout={ev => { const y = ev.nativeEvent.layout.y; g.forEach(k => { ys.current[k] = y; }); }}>
-                <SupersetCard L={L} t={t} members={members} cur={curAt} focus={focus} pad={pad} bubble={bubble}
+                {sep}
+                <SupersetCard onPd={C.pd ? openPd : undefined} L={L} t={t} members={members} cur={curAt} focus={focus} pad={pad} bubble={bubble}
                   onCell={openCell} onCheck={(k, row) => check(k, row)} onRemove={remove} onNum={openType} onRec={setBubble} onAddTour={() => addTour(g)}
                   onChrono={chronoGo} onChronoStop={() => { chronoStop(focus ? close() : null); }} onDone={doneEx} onRemoved={onRemoved} />
               </View>
             );
           }
-          const e = exsAll[i], rows = R(i);
+          const rows = R(i);
           return (
             <View key={`${live.id}-${i}-${live.ex[i].id}`} onLayout={ev => { ys.current[i] = ev.nativeEvent.layout.y; }}>
-              <ExerciseBlock ex={e} i={i} t={t} L={L} rows={rows} recs={rowRecords({ ...e, mt: e.mt })} ssOk={!!C.ss} cur={curAt?.i === i ? curAt.row : null}
+              {sep}
+              <ExerciseBlock onPd={C.pd ? k => openPd(k, i) : undefined} ex={e} i={i} t={t} L={L} rows={rows} recs={rowRecords({ ...e, mt: e.mt })} ssOk={!!C.ss} cur={curAt?.i === i ? curAt.row : null}
                 focus={focus?.i === i ? { row: focus.row, field: focus.field } : null} pad={focus?.i === i ? pad : null} bubble={bubble?.i === i ? bubble.row : null}
                 chrono={chronoOf(i)} onChrono={row => chronoGo(i, row)} onChronoStop={() => { chronoStop(focus ? close() : null); }}
                 onRemoved={onRemoved} onSuperset={() => { if (focus) close(); Haptics.selectionAsync(); setSsPick(i); }}
@@ -684,6 +703,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
             </View>
           );
         })}
+        {!!live.puts?.length && <Reportes L={L} names={live.puts} onBack={() => pdAll('putBack')} />}
         <Pressable onPress={() => { if (navOnce()) router.push('/ajout-exercice'); }} style={[s.addEx, { borderColor: L.bulleTrait }]} accessibilityRole="button">
           <Text style={[s.addExTxt, { color: L.accent }]}>+ Ajouter un exercice</Text>
         </Pressable>
@@ -701,14 +721,16 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
           onRir={padRir} onNext={next} onClose={close} />
       )}
       {/* grande barre de repos : seulement ici, dans la séance en grand (ailleurs : la pastille) */}
-      <RestBar L={L} bottom={(focus ? padH : 0) + space[3]} next={curAt ? sxShort(exsAll, curAt.i) : null} onHeight={setRestH} />
+      <RestBar L={L} bottom={(focus ? padH : 0) + space[3]} next={curAt ? sxShort(exsAll, curAt.i) : null} onHeight={setRestH}
+        onMenu={C.pd && curAt ? () => openPd('menu', curAt.i, true) : undefined} undo={barPass ? { name: barPass, run: () => { setBarPass(null); pdUndo(); } } : null} />
+      <PendantSheet L={L} t={t} open={pdw} exs={exsAll} ssOk={!!C.ss} onOpen={setPdw} onDone={pdSaid} onSuperset={k => { Haptics.selectionAsync(); setSsPick(k); }} onFini={doneEx} onRemoved={onRemoved} />
       <SupersetSheet L={L} t={t} list={ssList} onLink={link} onClose={() => setSsPick(null)} />
       {banner && (
         <View pointerEvents="none" style={[s.banner, { top: ins.top + 6, backgroundColor: L.record, shadowColor: L.bulleOmbre }]} accessibilityLiveRegion="polite"
           accessibilityLabel={`Nouveau record ! ${banner.name}, ${banner.label}. ${banner.before ? `Avant ${banner.before}, ` : ''}maintenant ${banner.after}`}>
           <Text style={[s.bnT, { color: L.surRecord }]}>🏆 Nouveau record !</Text>
           {/* le type de record reste toujours visible : seul un nom d'exercice trop long est coupé */}
-          <View style={s.bnRow}><Text style={[s.bnS, { flexShrink: 1, color: L.surRecord }]} numberOfLines={1}>{banner.name}</Text><Text style={[s.bnS, { color: L.surRecord }]}>· {banner.label}</Text></View>
+          <View style={s.bnRow}><Text style={[s.bnS, { flexShrink: 1, color: L.surRecord }]} numberOfLines={2}>{banner.name}</Text><Text style={[s.bnS, { color: L.surRecord }]}>· {banner.label}</Text></View>
           {banner.before && <View style={s.bnRow}><Text style={[s.bnK, { color: L.surRecord }]}>avant</Text><View style={[s.bnBar, { width: `${Math.round(banner.ratio * 62)}%`, opacity: 0.55, backgroundColor: L.surRecord }]} /><Text style={[s.bnV, { color: L.surRecord }]}>{banner.before}</Text></View>}
           <View style={s.bnRow}><Text style={[s.bnK, { color: L.surRecord }]}>maintenant</Text><View style={[s.bnBar, { width: '62%', backgroundColor: L.surRecord }]} /><Text style={[s.bnV, { color: L.surRecord }]}>{banner.after}</Text></View>
         </View>
@@ -833,6 +855,7 @@ const s = StyleSheet.create({
   progSub: { fontSize: font.md },
   progLink: { fontWeight: '700', textDecorationLine: 'underline' },
   progLinkHit: { alignSelf: 'flex-start', paddingVertical: 6, marginVertical: -6 }, // zone de toucher ≈ 44 pt de haut sans changer la mise en page
+  durHit: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' },
   progBtn: { marginTop: space[4], borderRadius: radius.pill, minHeight: 52, paddingVertical: space[3], alignItems: 'center', justifyContent: 'center' },
   progBtnTxt: { fontSize: font.lg, fontWeight: '800' },
   addEx: { borderRadius: 20, borderWidth: 1.5, borderStyle: 'dashed', paddingVertical: space[4], alignItems: 'center' },

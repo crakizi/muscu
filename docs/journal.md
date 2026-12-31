@@ -2,13 +2,45 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+## 31/12/2026 — Muscu et Langues : noms complets des exercices et ordre des résultats, lot 1 (branche `claude/noms-exercices`, **en ligne**, version `1798683427`)
+- **Contrôle de la Coordination** : les 1 673 exercices comparés entre la version en ligne et la nouvelle : aucun identifiant perdu, aucune catégorie ni aucun muscle changés, seulement les noms.
+- **Noms** : « Développé couché (haltères) » partout, le matériel entre parenthèses, dans les 8 langues. Plus de nom court seul (« Assis », « Haltères ») ni de « variante de … ». Noms changés : français 293, anglais 576, espagnol 571 (Mexique 575), allemand 352, italien 289, portugais 286.
+- **Recherche** : 116 recherches comparées, 76 bonnes avant, 115 après (la dernière est une erreur de la liste d'essai). Une seule ligne par exercice. Même ordre sur le web et l'iPhone (328 listes comparées).
+- **Inchangé** : identifiants, historique, records, programmes, noms donnés par la personne, calculs. Anciens noms toujours trouvés, et reconnus à l'import.
+- **Pour les autres domaines** : le nom affiché vient de `getEx(id).name` ; un calcul qui lit le matériel dans le nom utilise `exNomCalc`. Détails : `docs/domaines/muscu.md` § 48.
+
+## 31/12/2026 — Accueil : nouvel accueil, lot 2 (branche `claude/accueil-2`, **en ligne**, version `1798680835`)
+- **Contrôle de la Coordination** : code relu, séance faite depuis la carte de l'Accueil. Corrigé avant la publication : Kettle annonçait une charge différente de celle de la séance (il lit maintenant la même proposition). `testaccueilc.py` ne dépend plus de l'heure. Tests : accueil 62 + 57 + 88 + 95, pendant 123, mode 51, fin de séance 117, langues 48, scénarios 83/83, hors ligne.
+- **La série à cocher depuis l'Accueil** : pendant une séance, la carte montre la série à faire et ✓ ; elle passe par `svCur` et `svLog` de l'onglet Séance (une seule séance, rien de recopié). Repos avec « Passer », − et + puis « Valider », exercice fini et « Continuer », tout fait et « Terminer », séance libre. Trois points : « Changer de séance ».
+- **Kettle** sur la carte dont il parle, phrases des maquettes, le toucher ouvre le coach ; l'icône du coach part seulement quand il est là. Textes en anglais, espagnol, allemand, italien et portugais.
+- **Tests** : testaccueil3 59/59 (dont fermer et rouvrir, hors ligne, la même séance dans l'onglet Séance, et par-dessus la branche `claude/seance-reglages` de Muscu), testaccueil2 57, testaccueil 88, testaccueilc 95, testprofilonglet 101, testcouleurs 38. Changé pour les autres : rien hors de `accueil.js`, `theme.css`, les dictionnaires et les tests de l'Accueil.
+
+## 31/12/2026 — Muscu : la séance et les réglages, lot 4 sur 8, pendant la séance (branche `claude/seance-reglages`, **en ligne**, version `1798678145`)
+- **Contrôle de la Coordination** : code relu, séance faite en entier (30 minutes, plus tard, carnet, 10 minutes, page rechargée, fin sans internet : rien de perdu), aussi en portugais et en allemand sur un petit écran. Corrigé avant la publication : « Moins de temps » ne s'ouvrait plus depuis le nouvel accueil ; la bulle « Nouveau record » restait en français dans les autres langues ; 107 textes portugais ajoutés et 12 traductions corrigées.
+- **Tests** : pendant 123, fin de séance 117, séance 63, look 81, modifier 133, accueil 57 + 88 + 95, réglages 99, profil 101, programmes 85, recherche 45, clavier 42, langues 48, scénarios 83/83. Sur un PC chargé, `testscenarios` et `testaccueilc` échouent parce que la 3D est dessinée par le processeur : les lancer seuls, ou avec la carte graphique (`--use-angle=d3d11`).
+- **« C'est pris ? »** en haut du menu ⋯ : Faire plus tard, Prendre des haltères (charge déjà calculée), Autre exercice (quatre idées faisables sur place). Aussi pendant le repos, par les trois points de la barre ; « Annuler » n'arrête pas le repos.
+- **« Juste aujourd'hui »** : étiquette dorée après un remplacement ; on la touche pour choisir Toujours ou remettre l'exercice d'avant.
+- **Petit carnet** : réglages de la machine (par lieu) et note au même endroit, point jaune s'il y a quelque chose.
+- **« La prochaine fois 62,5 kg »** quand c'est gagné, puis la petite flèche dans les cases. **Repos en grand**, avec « Juste pour aujourd'hui ».
+- **Moins de temps** : on touche la durée avant de partir. **Finir en 10 minutes** : dans « On s'arrête là ? ». Les exercices reportés restent dans la séance, avec « Remettre ».
+- **Exercices gardés**, seulement si on l'a demandé : une ligne le soir, le personnage le lendemain, puis à la fin de la séance choisie.
+- **Pour les autres domaines** : l'accueil gagne seulement ces petites cartes, posées par `pendant.js` autour de `homeSeaHTML` ; rien n'est déplacé. Nouveau document synchronisé : `carnet`.
+- **Déplacé, rien de retiré** : l'ancien menu ⋯ est en deux étages (« Ordre, repos, superset »). Détails et tests : `docs/domaines/muscu.md` § 47.
+
+## 31/12/2026 — Accueil : nouvel accueil, lot 1 (branche `claude/accueil-2`, **en ligne**, version `1798674112`)
+- **Contrôle de la Coordination** : code relu, écran comparé aux maquettes dans 7 langues et 3 modes. Deux défauts corrigés avant la publication : la liste des exercices n'affichait jamais les répétitions (« 3 séries » au lieu de « 3 × 10 ») ; les initiales P, G, L restaient françaises (en portugais, « G » veut dire lipides). 17 textes portugais ajoutés et relus par Langues ; « balanço » remplacé par « check-in » dans 13 textes.
+- **Tests** : testaccueil2 57, testaccueil 88, testaccueilc 95, testmode, testprofilonglet 101, testfinseance 117, testpagereglages 99, testfrigo 281, testallergies 247, langues 48, scénarios 83/83. `teststats` s'arrête sur l'ancienne carte « Santé » du Profil (déjà avant ce lot).
+- **De haut en bas** : la semaine fine (plus de légende), la carte nutrition (kcal restantes, anneau en couleurs, barres P G L qu'on touche pour le détail, icônes ajouter, scanner, photo), la carte séance (prévue, en cours, faite, pas faite, repos avec « Bouger », aucun programme), les raccourcis Rang · Amis · Courses, Stats du jour (crayon), « à finir vite » + l'ami, « Pour toi », Ta semaine, les records. Le tout premier jour : une carte de bienvenue.
+- **Retiré** (accord de Vuthy du 29/12) : « Explorer l'app », la Communauté (devenue la ligne de l'ami), l'icône Profil en haut, « Prochain repas » pour tous (seulement le plat prévu d'une diète).
+- **Pour les autres domaines** : en mode Nutrition seule ou Muscu seule, `navTabsHTML` retire l'onglet de l'autre partie (règle du 29/12, remplace celle du 05/12). `homeSeaHTML` garde son nom (`finseance.js` y ajoute « c'est fait ! »). Les tests qui ouvraient le Profil par l'icône de l'Accueil passent par la barre (`testnut2.py`, `testsaisie.py`).
+
 ## 30/12/2026 — Langues : le portugais du Brésil (branche `claude/langues-3`, **en ligne**, version `1798671601`)
 - **Portugais du Brésil complet** : 6 216 textes d'écran et 19 255 aliments, exercices et consignes. 8 langues proposées. Un téléphone réglé en portugais du Portugal reçoit pour l'instant la version du Brésil.
 - **Allergies** : 557 mots tapés à la main (plats brésiliens compris : coxinha, pão de queijo, moqueca, paçoca…), pluriels portugais lus (camarões, pães, pastéis). Aucune alerte perdue sur 1 493 noms traduits et sur les 4 bases d'aliments.
 - **Langues déjà en ligne, complétées** : aide aux tractions, « meilleurs de l'année », douleur déclarée il y a…, carte de séance. Erreur de sens corrigée en 4 langues : « Pas saisis à la main » (les pas comptés) disait « non saisis à la main ».
 - **Tests** : `testrecherche.py` et `testallergies.py` ont leurs cas portugais.
 - **Contrôle de la Coordination** : aucun texte manquant, aucune variable cassée, échantillon relu, cinq onglets ouverts sans français ni débordement, 16 aliments tapés en portugais avec les bonnes alertes. Même publication : le frigo indique « Réglages › Nutrition › Frigo ».
-- **Reste** : relecture par une personne du Brésil (V543), portugais du Portugal, puis néerlandais, polonais, suédois, turc.
+- **Reste** : relecture par une personne du Brésil (V553), portugais du Portugal, puis néerlandais, polonais, suédois, turc.
 
 ## 30/12/2026 — Nutrition : dernières alertes d'allergie, et documents du projet (**en ligne**, version `1798669063`)
 - **Alertes ajoutées** : chocolat blanc et chocolat chaud, mozza, St Nectaire, cheese-burger (lait) ; mac & cheese, boulghour, pastilla, ale (gluten) ; mousse au chocolat (œufs, pas la végétale) ; bûche de Noël, cornes de gazelle, fritto misto. Un poisson garde son alerte même si sa marque contient un mot de coquillage. Aucun calcul de calories ni de macros touché.

@@ -18,7 +18,7 @@ function svLastFull(all, exId, exclude, routine) {
 }
 function svEqOf(id) {
   const x = getEx(id) || {}, e = (typeof EX_EQ !== "undefined" && EX_EQ[id]) || x.eq || null; if (e && e !== "autre") return e;
-  const t = (x.name || "") + " " + id; if (/halt[eè]re|dumbbell|(^|_)db_/i.test(t)) return "halteres"; if (/poulie|c[aâ]ble|cable/i.test(t)) return "poulie";
+  const t = exNomCalc(x) + " " + id; if (/halt[eè]re|dumbbell|(^|_)db_/i.test(t)) return "halteres"; if (/poulie|c[aâ]ble|cable/i.test(t)) return "poulie";
   if (/smith/i.test(t)) return "barre"; if (/machine|presse/i.test(t)) return "machine"; if (typeof barOf === "function" && barOf(id)) return "barre"; return e;
 }
 function svSibOf(all, exId, exclude) {
@@ -47,7 +47,7 @@ function svEx(w, i) {
   const e = w.ex[i], x = getEx(e.id), mt = mtOf(e.id), rr = repRange(e.id), routine = routineOf(w), all = workouts(), pr = profile();
   const sug = suggestion(e.id, w._id, routine), prev = svLastFull(all, e.id, w._id, routine), eq = svEqOf(e.id), bk = typeof barOf === "function" ? barOf(e.id) : null;
   const st0 = mt === "wr" ? lineStartOf(e) : null;
-  return { e, i, id: e.id, name: x.name, mt, rr, sug, prev, eq, sib: prev ? null : svSibOf(all, e.id, w._id), bw: bwNow(), bar: bk ? { kind: bk, kg: barKg(bk) } : null,
+  return { e, i, id: e.id, name: pdName(e.id), mt, rr, sug, prev, eq, sib: prev ? null : svSibOf(all, e.id, w._id), bw: bwNow(), bar: bk ? { kind: bk, kg: barKg(bk) } : null,
     start: st0, planK: svPlanK(w, e), planN: SV_PLAN0 ? SV_PLAN0(w)(e.id) : 0, step: svLb() ? UNI.STEP * U_LB : SVR.stepFor(eq, pr.increment || 2.5, +pr.plateMin || null),
     rest: restDefault(e.id), img: exImgOf(e.id), hint: typeof progSetHint === "function" ? progSetHint(w, e.id, (e.sets || []).filter(s => !s.wu).length) : "" };
 }
@@ -71,8 +71,8 @@ const svLb = () => typeof uW === "function" && uW() === "lb";
 const svCellShow = (r, f, pf) => (f === "w" && svLb() ? (r.vals.w == null ? "" : uWNum(r.vals.w)) : SVR.cellShow(r, f, pf));
 // nom court dans les tours d'un superset et dans « Ensuite : » (maquettes 05 à 08) : la partie avant « – », sauf si deux exercices du même superset auraient alors le même nom
 const svCut = n => String(n || "").split(/\s+[–—]\s+/)[0].trim() || String(n || "");
-function svShort(w, i) { const e = w.ex[i], full = getEx(e.id).name, s = svCut(full); if (s === full) return full;
-  return w.ex.some((o, k) => k !== i && (e.ss ? o.ss === e.ss : true) && svCut(getEx(o.id).name) === s) ? full : s; }
+function svShort(w, i) { const e = w.ex[i], full = pdName(e.id), s = svCut(full); if (s === full || !curLang().startsWith("fr")) return full;
+  return w.ex.some((o, k) => k !== i && (e.ss ? o.ss === e.ss : true) && svCut(pdName(o.id)) === s) ? full : s; }
 // durée de l'écran de séance : minutes entamées non comptées (9:31 → « 9 min », comme l'horloge du dessus) ; la durée enregistrée et le bilan ne changent pas
 const svDurTxt = ms => fmtDurMin(Math.floor(Math.max(0, ms) / 60000) * 60000);
 // poids du corps (maquette 07) : exercice lesté sans charge ajoutée → la case montre « PDC » ; la valeur gardée reste 0
@@ -93,8 +93,9 @@ function svChooseHTML() {
     ${k ? `<button class="svvoir" data-act="svPreview" data-v="${esc(n)}">${k} exercice${k > 1 ? "s" : ""} · <u>voir les exercices ›</u></button>` : `<div class="psub">0 exercice</div>`}
     <button class="pgo" data-act="startW" data-v="${esc(n)}" aria-label="Commencer la séance ${esc(n)}">Commencer</button></div>`; };
   const when = nx && nx.rest ? `Repos aujourd'hui · prochaine séance ${nx.rest === 1 ? "demain" : `dans ${nx.rest} jours`}` : "Prochaine séance";
+  const dur = nx ? pdDurHTML(nx.name, nx.min) : ""; // moins de temps (pendant.js)
   const hero = I && nx ? `<div class="phero" data-u="muscu"><div class="psup">${when}</div><div class="pname">${esc(nx.name)}</div>
-      <button class="svvoir" data-act="svPreview" data-v="${esc(nx.name)}">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""} · <u>voir ›</u></button>
+      <button class="svvoir" data-act="svPreview" data-v="${esc(nx.name)}">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min && !dur ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""} · <u>voir ›</u></button>${dur}
       ${I.deload ? `<div class="psub">🔋 Semaine de décharge : environ moitié moins de séries</div>` : ""}
       <div class="svstart"><button class="pgo" data-act="startW" data-v="${esc(nx.name)}" aria-label="Commencer la séance ${esc(nx.name)}">Commencer</button>
       <button class="svcal" data-act="pastOpen" aria-label="Noter une séance passée" title="Noter une séance passée"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>` : "";
@@ -113,7 +114,8 @@ function svPreviewSheet() {
       : `<p class="sm mut">Pas encore d'exercice dans cette séance : ajoute-les pendant la séance.</p>`}
     <button style="width:100%;margin-top:12px" data-act="svPrevGo" data-v="${esc(n)}">Commencer</button></div>`;
 }
-const svThumb = (id, img) => `<b>${esc((getEx(id).name || "?").charAt(0).toUpperCase())}</b>${img ? `<img src="${esc(exThumb(img))}" alt="" loading="lazy" data-imgko="">` : ""}`;
+const svNomLu = id => { const n = getEx(id).name; return typeof i18nTr === "function" && I18N.chain.length ? i18nTr(n, I18N.chain, I18N.lang) : n; }; // initiale quand l'image manque : celle du nom lu à l'écran, pas du nom français
+const svThumb = (id, img) => `<b translate="no">${esc((svNomLu(id) || "?").charAt(0).toUpperCase())}</b>${img ? `<img src="${esc(exThumb(img))}" alt="" loading="lazy" data-imgko="">` : ""}`;
 // lieu avant de commencer : pour la prochaine séance d'aujourd'hui seulement (jamais enregistré ; iPhone : StartLieu)
 function svLieuSheet() {
   const hab = lieuHabituel(), cur = S.svLieu && S.svLieu.day === todayKey() ? S.svLieu.lieu : hab;
@@ -127,7 +129,7 @@ function svLieuSheet() {
 const svClock = ms => { const x = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), s = x % 60, p = v => String(v).padStart(2, "0"); return h ? `${h}:${p(m)}:${p(s)}` : `${m}:${p(s)}`; };
 const svRestTxt = s => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s} s`);
 function svLiveHTML(w) {
-  const st = svSt(), now = Date.now(), dur = wDurMs(w), shown = w.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden);
+  const st = svSt(), now = Date.now(), dur = wDurMs(w), shown = w.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden && !pdHide(w, x.i));
   const tot = SVR.liveTotals(shown.map(({ e }) => ({ sets: e.sets || [], mt: mtOf(e.id) }))), day = dateKey(new Date(w.start)), P = program()[w.name] || {};
   const hdr = `<div class="svhdr" data-u="muscu"><button class="svtitle" data-act="svMenu" aria-label="${esc(w.name)}, ${fmtDurMin(dur)}. Pause, durée, note, réglages"><b>${esc(w.name)} ▾</b><span id="svClock" class="${w.paused ? "paused" : ""}">${w.paused ? "❙❙ en pause" : svClock(dur)}</span></button>
     <button class="svtimer" data-act="svTimer" aria-label="Minuteur de repos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -140,23 +142,25 @@ function svLiveHTML(w) {
     ${st.warmOpen ? `<div class="svwlist"><div class="mut">Poulie, unilatéral, environ 8 reps léger</div>${WARMUP_UPPER.map(([n]) => `<div>• ${esc(n)}</div>`).join("")}</div>` : ""}</div>` : "";
   S._svC = { w: w._id, x: {} }; const ssSeen = {}; // (cache du dessin : lignes de chaque exercice, relues par la carte superset et la ligne en cours)
   const blocks = shown.map(({ e, i }) => { const g = e.ss && !svEdit() ? sxGroup(w.ex, i).filter(k => !w.ex[k].done) : null;
-    if (g && g.length > 1 && g.includes(i)) { if (ssSeen[e.ss]) return ""; ssSeen[e.ss] = 1; return svSSHTML(w, g); }
-    return svBlockHTML(w, i); }).join("");
+    if (g && g.length > 1 && g.includes(i)) { if (ssSeen[e.ss]) return ""; ssSeen[e.ss] = 1; return pdSepHTML(w, i) + svSSHTML(w, g); }
+    return pdSepHTML(w, i) + svBlockHTML(w, i); }).join("");
   const note = w.notes ? `<button class="svnote" data-act="wNote"><span class="xs mut">📝 Note de séance</span><span>${esc(w.notes)}</span></button>` : "";
-  return `${hdr}${statusBanner()}<div class="svlive" data-u="muscu">${pills}${stats}${typeof sxTopHTML === "function" ? sxTopHTML(w) : ""}${warm}${blocks}
+  return `${hdr}${statusBanner()}<div class="svlive" data-u="muscu">${w.ten ? "" : pills + stats}${typeof sxTopHTML === "function" ? sxTopHTML(w) : ""}${pdTopHTML(w)}${w.ten ? "" : warm}${blocks}${pdPutHTML(w)}
     <button class="svaddex" data-act="addEx">+ Ajouter un exercice</button>${note}<div class="wend" aria-hidden="true"></div>${st.focus ? `<div style="height:440px" aria-hidden="true"></div>` : ""}</div>${svPadHTML(w)}${svUndoHTML()}`;
 }
 // une ligne de série. c = { cols, recs, ch, nextTodo, st, mt, fmt, sets, cur } ; tour = ligne d'un tour de superset (vignette et nom à la place de SÉRIE | PRÉCÉDENT)
+// superset : un nom trop long pour la colonne prend sa propre ligne (jugé dans la langue affichée ; même règle : sxNomLong, superset-tours.ts)
+const svNomLong = (nom, badge) => { const t = typeof I18N !== "undefined" && I18N.chain.length ? (I18N.chain.find(d => d[nom]) || {})[nom] || nom : nom; return t.length > (badge ? 12 : 30) || t.split(/[\s-]+/).some(m => m.length > 11); };
 function svRowHTML(w, i, X, rows, k, c, tour) {
   const { cols, recs, ch, nextTodo, st, mt, fmt, sets } = c, row = rows[k];
     const rec = row.logged ? recs[row.idx] : null, on = st.focus && st.focus.i === i && st.focus.row === k, chr = ch && ch.row === k ? ch : null;
     const prevTxt = row.prev ? fmt(row.prev) : "—", kl = SVR.kindSay(row);
     const cells = cols.map((c, ci) => { const cellOn = on && st.focus.field === c.f, typed = row.logged || row.typed[c.f], v = row.vals[c.f];
       const txt = chr && chr.on ? SVR.fmtNum(chr.goal || v) : cellOn && st.pad && !st.pad.fresh ? st.pad.text : svPdc(mt, c.f, v) ? "PDC" : svCellShow(row, c.f, c.pf);
-      return `<button class="svcv ${mt === "time" ? "t" : cols.length === 1 ? "wide" : ""}" data-act="svCell" data-i="${i}" data-r="${k}" data-f="${c.f}" ${chr && chr.on ? "disabled" : ""} aria-label="${c.lab} : ${esc(txt === "PDC" ? "poids du corps" : txt || "vide")}${typed ? "" : ", proposé"}. Toucher pour taper"><span class="svbox ${row.logged ? "lg" : ""} ${cellOn ? "on" : ""} ${typed || (cellOn && st.pad && !st.pad.fresh) ? "typed" : ""}">${chr && chr.on ? `<span class="svchrlive" data-t0="${chr.t0}" data-goal="${chr.goal || 0}">${svClock((Date.now() - chr.t0))}</span>` : esc(txt || "–")}${row.up && ci === cols.length - 1 ? `<i class="svup" aria-label="mieux que la dernière fois">▲</i>` : ""}</span></button>`; }).join("");
+      return `<button class="svcv ${mt === "time" ? "t" : cols.length === 1 ? "wide" : ""}" data-act="svCell" data-i="${i}" data-r="${k}" data-f="${c.f}" ${chr && chr.on ? "disabled" : ""} aria-label="${c.lab} : ${esc(txt === "PDC" ? "poids du corps" : txt || "vide")}${typed ? "" : ", proposé"}. Toucher pour taper"><span class="svbox ${row.logged ? "lg" : ""} ${cellOn ? "on" : ""} ${typed || (cellOn && st.pad && !st.pad.fresh) ? "typed" : ""}">${chr && chr.on ? `<span class="svchrlive" data-t0="${chr.t0}" data-goal="${chr.goal || 0}">${svClock((Date.now() - chr.t0))}</span>` : esc(txt || "–")}${row.up && ci === cols.length - 1 ? `<i class="svup" aria-label="mieux que la dernière fois">▲</i>` : ""}${!row.logged && c.f === "w" && X.sug && X.sug.up && mt === "wr" && row.kind === "n" && !typed && !cellOn ? `<i class="svup" aria-label="plus lourd que la dernière fois">▲</i>` : ""}</span></button>`; }).join("");
     const go = mt === "time" ? (!(chr && chr.on) && k !== nextTodo ? `<span class="svcg"></span>` : `<button class="svcg" data-act="${chr && chr.on ? "svChStop" : "svChGo"}" data-i="${i}" data-r="${k}" aria-label="${chr && chr.on ? "Arrêter le chrono" : chr ? "Reprendre le chrono" : "Lancer le chrono"}"><span class="svplay">${chr && chr.on ? "■" : "▶"}</span></button>`) : "";
     const isCur = !row.logged && !svEdit() && c.cur && c.cur.i === i && c.cur.row === k, cls = `svrw${row.logged ? " done" : ""}${isCur ? " cur" : ""}`;
-    if (tour) return `<div class="${cls} svtl" data-i="${i}" data-r="${k}"><div class="svtr svrow ${row.logged ? "ok" : ""}" aria-label="${esc(X.name)}. ${esc(kl)}. La dernière fois : ${esc(row.prev ? prevTxt : "rien")}.">
+    if (tour) return `<div class="${cls} svtl" data-i="${i}" data-r="${k}"><div class="svtr svrow ${row.logged ? "ok" : ""}${svNomLong(svShort(w, i), row.kind !== "n" || !!rec) ? " svlong" : ""}" aria-label="${esc(X.name)}. ${esc(kl)}. La dernière fois : ${esc(row.prev ? prevTxt : "rien")}.">
       <button class="svtlx" data-act="exInfo" data-v="${esc(X.e.id)}" data-i="${i}" aria-label="${esc(X.name)} : ouvrir la fiche"><span class="svth">${svThumb(X.e.id, X.img)}</span><span class="svtln"><b>${esc(svShort(w, i))}</b><i>${esc(row.prev ? prevTxt : X.mt !== "time" && X.mt !== "dist" ? `${X.rr[0]}-${X.rr[1]} reps` : "")}</i></span></button>
       ${row.kind !== "n" || rec ? `<button class="svcn svtlk" data-act="svNum" data-i="${i}" data-r="${k}" aria-label="${esc(kl)}${rec ? ` · record : ${esc(recordLabel(rec, sets[row.idx]))}` : ""}. Type de série${rec ? " et record" : ""}"><span class="svnum k-${row.kind}${SVR.TECH.some(x => x[0] === row.kind) ? " kt" : ""}">${rec ? "🏆" : esc(row.label)}</span></button>` : ""}${cells}${go}
       <button class="svco" data-act="svOk" data-i="${i}" data-r="${k}" role="checkbox" aria-checked="${row.logged}" aria-label="${row.logged ? "Série validée. Toucher pour la remettre à faire" : chr && chr.on ? "Arrêter le chrono et noter la série" : "Valider cette série telle quelle"}"><span class="svok ${row.logged ? "on" : ""}">✓</span></button></div>
@@ -174,19 +178,19 @@ function svBlockHTML(w, i) {
   const X = svEx(w, i), e = X.e, mt = X.mt, cols = svCols(mt), rows = svRowsOf(X), st = svSt(), sets = e.sets || [], worked = sets.filter(z => !z.wu);
   const fmt = s => svFmt(s, mt), ss = e.ss ? `<div class="sstag">⛓ Superset ${esc(e.ss)}${(k => k != null ? ` · puis ${esc(getEx(w.ex[k].id).name)}` : " · repos après celui-ci")(typeof sxNextInGroup === "function" ? sxNextInGroup(w.ex, i) : null)}</div>` : "";
   if (e.done && worked.length) return `<button class="svblk svfold ${e.ss ? "ss" : ""}" data-act="exReopen" data-i="${i}" aria-label="${esc(X.name)}, fini, ${worked.length} séries. Rouvrir"><span class="grow"><b><span class="svgreen">✓ </span>${esc(X.name)}</b><span class="xs mut">${worked.length} série${worked.length > 1 ? "s" : ""} · ${worked.map(z => esc(fmt(z))).join(" · ")}</span></span><span class="svacc">Modifier</span></button>`;
-  const tag = SVR.goalTag(X.hint, sets), note = e.note || lastNote(e.id, w._id) || "";
+  const tag = SVR.goalTag(X.hint, sets), note = svEdit() ? e.note || lastNote(e.id, w._id) || "" : pdNote(w, e);
   const extra = SVR.moreLastTime(rows, X.prev && X.prev.sets, fmt), vline = SVR.variantLine(X.sib, X.eq, X.prev && X.prev.sets, fmt), sline = SVR.startLine(X.start, mt, sets, X.prev && X.prev.sets, svWTxt);
   const recs = svRecs(w, i, mt), todo = rows.map((r, k) => (r.logged ? -1 : k)).filter(k => k >= 0), ch = svChOf(w, i, rows), nextTodo = ch && ch.row >= 0 ? ch.row : todo[0];
   const head = rows.length ? `<div class="svtr svthd"><span class="svcn">SÉRIE</span><span class="svcp">PRÉCÉDENT</span>${cols.map(c => `<span class="svcv ${mt === "time" ? "t" : cols.length === 1 ? "wide" : ""}">${c.lab}</span>`).join("")}${mt === "time" ? `<span class="svcg"></span>` : ""}<span class="svco">✓</span></div>` : "";
   const ctx = { cols, recs, ch, nextTodo, st, mt, fmt, sets, cur: svCur(w) };
   const body = rows.map((row, k) => svRowHTML(w, i, X, rows, k, ctx)).join("");
   return `<div class="svblk ${e.ss ? "ss" : ""}">${ss}<div class="svexh"><button class="svexn" data-act="exInfo" data-v="${esc(e.id)}" data-i="${i}" aria-label="${esc(X.name)} : ouvrir la fiche"><span class="svth">${svThumb(e.id, X.img)}</span><span class="svname">${esc(X.name)}</span></button>
-      <button class="svdots" data-act="svExMenu" data-i="${i}" aria-label="Options de ${esc(X.name)}">⋯</button></div>
-    <div class="svsub"><button class="svrest" data-act="svRestAsk" data-i="${i}" aria-label="Repos ${svRestTxt(X.rest)}. Changer">⏱ ${svRestTxt(X.rest)}</button>${mt !== "time" && mt !== "dist" ? `<span class="xs mut">${X.rr[0]} à ${X.rr[1]} reps visées${tag ? ` · ${esc(tag)}` : ""}</span>` : ""}</div>
+      ${svEdit() ? "" : pdBookBtn(i)}<button class="svdots" data-act="svExMenu" data-i="${i}" aria-label="Options de ${esc(X.name)}">⋯</button></div>
+    <div class="svsub"><button class="svrest" data-act="svRestAsk" data-i="${i}" aria-label="Repos ${svRestTxt(X.rest)}. Changer">⏱ ${svRestTxt(X.rest)}</button>${svEdit() ? "" : pdTags(w, i)}${mt !== "time" && mt !== "dist" ? `<span class="xs mut">${X.rr[0]} à ${X.rr[1]} reps visées${tag ? ` · ${esc(tag)}` : ""}</span>` : ""}</div>
     ${typeof riskLineHTML === "function" ? riskLineHTML(e.id, i) : ""}${typeof lieuLineHTML === "function" ? lieuLineHTML(e.id, i) : ""}
-    ${note ? `<div class="svnoteex xs mut">✎ ${esc(note)}</div>` : ""}${rows.length ? `<div class="svpan">${head}${body}</div>` : ""}
+    ${note ? `<button class="svnoteex xs mut" data-act="${svEdit() ? "svExNote" : "pdBook"}" data-i="${i}">✎ ${esc(note)}</button>` : ""}${rows.length ? `<div class="svpan">${head}${body}</div>` : ""}
     ${sline ? `<div class="svgrey">${esc(sline)}</div>` : ""}${vline ? `<div class="svgrey">${esc(vline)}</div>` : ""}${extra ? `<div class="svgrey">${esc(extra)}</div>` : ""}
-    <button class="svaddset" data-act="svAddRow" data-i="${i}">+ Ajouter une série</button>${!rows.length && !extra && !vline ? `<div class="svgrey">Aucune série prévue</div>` : ""}</div>`;
+    ${svEdit() ? "" : pdNextHTML(w, i, rows)}<button class="svaddset" data-act="svAddRow" data-i="${i}">+ Ajouter une série</button>${!rows.length && !extra && !vline ? `<div class="svgrey">Aucune série prévue</div>` : ""}</div>`;
 }
 // ---------- lot 1 du 28/12 : ligne en cours, superset tour par tour ----------
 // lignes d'un exercice pendant un dessin (gardées le temps du dessin : la carte superset et la ligne en cours les relisent)
@@ -198,7 +202,7 @@ const svWorkRow = (rows, t) => rows.map((r, k) => k).filter(k => rows[k].kind !=
 function svCur(w) {
   if (S._svC && S._svC.w === w._id && "cur" in S._svC) return S._svC.cur;
   let last = 0, lt = -1; w.ex.forEach((e, k) => (e.sets || []).forEach(s => { if ((s.t || 0) >= lt) { lt = s.t || 0; last = k; } }));
-  const n = w.ex.length, ok = k => { const e = w.ex[k]; return e && !e.hidden && !e.dropped && !e.swapped && !e.done; }, tot = k => svXR(w, k).rows.filter(r => r.kind !== "w").length;
+  const n = w.ex.length, ok = k => { const e = w.ex[k]; return e && !e.hidden && !e.put && !e.dropped && !e.swapped && !e.done; }, tot = k => svXR(w, k).rows.filter(r => r.kind !== "w").length;
   let cur = null;
   for (let d = 0; d < n && !cur; d++) { const k = (last + d) % n; if (!ok(k)) continue; const rows = svXR(w, k).rows;
     if (w.ex[k].ss && sxGroup(w.ex, k).filter(ok).length > 1) { const wu = rows.findIndex(r => !r.logged && r.kind === "w"); if (wu >= 0) { cur = { i: k, row: wu }; break; }
@@ -224,7 +228,7 @@ function svSSHTML(w, g) {
   const body = tours.map(T => { const key = `${G}:${T.t}`, rowsOf = T.lines.map(l => [l.i, svWorkRow(by[l.i].rows, T.t)]).filter(x => x[1] != null), fin = rowsOf.every(([i, k]) => by[i].rows[k].logged);
     if (fin && !open[key] && !rowsOf.some(([i, k]) => st.focus && st.focus.i === i && st.focus.row === k)) return `<button class="svtf" data-act="ssFold" data-v="${key}" aria-expanded="false" aria-label="Tour ${T.t + 1}, fini. Toucher pour changer un chiffre"><span class="svok on">✓</span><b>Tour ${T.t + 1}</b><span class="svtfv">${rowsOf.length > 2 ? `${rowsOf.length} séries` : rowsOf.map(([i, k]) => esc(by[i].c.fmt(by[i].c.sets[by[i].rows[k].idx]))).join("&ensp;")}</span><i aria-hidden="true">${svChev()}</i></button>`;
     return `<div class="svtour${fin ? " fin" : ""}"><button class="svtt" data-act="${fin ? "ssFold" : "ssTour"}" data-v="${key}" data-g="${g[0]}" data-t="${T.t}" ${fin ? `aria-expanded="true"` : ""} aria-label="Tour ${T.t + 1}${fin ? ". Replier" : ". Type de série, retirer ce tour"}"><span>Tour ${T.t + 1}</span><i aria-hidden="true">${fin ? svChev(1) : "⋯"}</i></button>${rowsOf.map(([i, k]) => line(i, k)).join("")}</div>`; }).join("");
-  const extra = P.map(p => { const e = p.X.e, note = e.note || lastNote(e.id, w._id) || ""; return `${typeof riskLineHTML === "function" ? riskLineHTML(e.id, p.i) : ""}${typeof lieuLineHTML === "function" ? lieuLineHTML(e.id, p.i) : ""}${note ? `<div class="svnoteex xs mut">✎ ${esc(p.X.name)} : ${esc(note)}</div>` : ""}`; }).join("");
+  const extra = P.map(p => { const e = p.X.e, note = pdNote(w, e); return `${typeof riskLineHTML === "function" ? riskLineHTML(e.id, p.i) : ""}${typeof lieuLineHTML === "function" ? lieuLineHTML(e.id, p.i) : ""}${note ? `<div class="svnoteex xs mut">✎ ${esc(p.X.name)} : ${esc(note)}</div>` : ""}`; }).join("");
   return `<div class="svblk svss" data-ss="${esc(G)}"><div class="svssh"><span class="svsst">${svSSTitle(g.length)}</span><button class="svdots" data-act="ssMenu" data-i="${g[0]}" aria-label="Options du superset">⋯</button></div>${extra}
     <div class="svssb">${warm.length ? `<div class="svtour"><div class="svtt"><span>Échauffement</span></div>${warm.join("")}</div>` : ""}${body}
     <button class="svaddset" data-act="ssAddTour" data-i="${g[0]}">+ Ajouter un tour</button></div></div>`;
@@ -349,7 +353,7 @@ function svLog(i, at, pad) {
   if (kind) { const ss = ssSkip ? ($(".toast") || {}).textContent || "" : ""; toast(`🏆 Nouveau record : ${recordLabel(kind, full)} !${ss ? ` · ${ss}` : ""}`); }
   // séries pas faites de l'exercice d'avant : demandées en passant à l'exercice suivant (une fois par exercice)
   if (first) { S.svAsked = S.svAsked || {}; for (let k = 0; k < i; k++) { const o = lw.ex[k], key = `${lw._id}:${k}:${o.id}`;
-    if (o.hidden || o.dropped || S.svAsked[key] || !(o.sets || []).length || (o.ss && o.ss === e.ss)) continue;
+    if (o.hidden || o.dropped || o.put || S.svAsked[key] || !(o.sets || []).length || (o.ss && o.ss === e.ss)) continue;
     if (SVR.missing(svRows(k))) { S.svAsked[key] = 1; setTimeout(() => svAskMissing(k), 400); break; } } }
 }
 // maxima d'avant pour cet exercice (comme les records) + séries du jour de ce même exercice : « d'habitude »
@@ -558,7 +562,7 @@ Object.assign(ACT, {
       <div class="row" style="gap:8px;margin-top:12px"><button class="sec grow" data-act="closeSheet">Annuler</button><button class="grow" data-act="svBarOk" data-v="${bk}">Enregistrer</button></div></div>`); },
   svBarOk: el => { const x = parseFloat((($("#svBarIn") || {}).value || "").replace(",", ".")), kg = svLb() ? uWIn(x) : x; if (kg >= 0 && kg <= 60) setBarKg(el.dataset.v, kg); closeSheet(); },
   svRmEx: el => { const i = +el.dataset.i, e = liveWorkout().ex[i], n = (e.sets || []).length;
-    openSheet(svMenuSheet(`Retirer ${getEx(e.id).name} ?`, [`<button class="dangertxt" data-act="svRmExOk" data-i="${i}">Retirer</button>`], n ? "Ses séries déjà notées sont gardées dans la séance." : "")); },
+    openSheet(svMenuSheet(`Retirer ${pdName(e.id)} ?`, [`<button class="dangertxt" data-act="svRmExOk" data-i="${i}">Retirer</button>`], n ? "Ses séries déjà notées sont gardées dans la séance." : "")); },
   svRmExOk: el => { const i = +el.dataset.i, w0 = liveWorkout(), x0 = clone(w0.ex[i]), name = getEx(x0.id).name, r = removeExLive(i); closeSheet();
     if (!r) { toast("Exercice terminé : il reste dans la séance"); return; }
     svUndoShow(r.kind === "hide" ? `${name} retiré · séries gardées` : `${name} retiré`, () => svUnremoveEx(w0._id, i, x0, r.kind)); }, // « Annuler » 5 s (décision 7, 18/12)

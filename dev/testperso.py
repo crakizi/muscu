@@ -88,10 +88,10 @@ async def main():
         await sh.locator("[data-act=exNewOpen]").click(); await pg.wait_for_timeout(300)
         check("« Créer + » : nom pré-rempli avec la recherche", await sh.locator("#cxName").input_value() == "Élévation latérale Panatta")
         sug = await sh.locator(".cxsug").inner_text() if await sh.locator(".cxsug").count() else ""
-        check("proposition « Ressemble à … ? »", "Élévation latérale haltères" in sug, sug)
+        check("proposition « Ressemble à … ? »", "Élévations latérales (haltères)" in sug, sug)
         check("Plus d'options replié par défaut", await sh.locator("details.cxmore").get_attribute("open") is None)
         await sh.locator("[data-act=cxSugYes]").click(); await pg.wait_for_timeout(200)
-        check("Oui → « Ressemble à » rempli", "Élévation latérale haltères" in await sh.locator(".cxlike").inner_text())
+        check("Oui → « Ressemble à » rempli", "Élévations latérales (haltères)" in await sh.locator(".cxlike").inner_text())
         await pg.screenshot(path=SH + "nouvel_exercice.png")
         n0 = await J("liveWorkout().ex.length")
         await sh.locator("[data-act=cxSave]").click(); await pg.wait_for_timeout(300)

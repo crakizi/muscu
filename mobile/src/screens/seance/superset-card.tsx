@@ -12,7 +12,7 @@ import type { Field, PadState } from '@/data/pad';
 import { recSet, REC_WHY } from '@/data/records-live';
 import { goalTag } from '@/data/seance-extra';
 import { kindSay, moreLastTime, type Row, startLine, variantLine } from '@/data/seance-rows';
-import { sxShort, sxTours, type TourEx } from '@/data/superset-tours';
+import { sxNomLong, sxShort, sxTours, type TourEx } from '@/data/superset-tours';
 import { isLb, wTxt } from '@/data/unites';
 import { Chevron } from '@/screens/seance/chevron';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
@@ -38,12 +38,13 @@ type Props = {
   onCell: (i: number, row: number, f: Field) => void; onCheck: (i: number, row: number) => void; onRemove: (i: number, row: number) => void;
   onNum: (i: number, row: number) => void; onRec: (at: At | null) => void; onAddTour: () => void;
   onChrono: (i: number, row: number) => void; onChronoStop: () => void; onDone: (i: number) => void; onRemoved?: (text: string) => void;
+  onPd?: (k: 'menu' | 'rest' | 'book', i: number) => void; // pendant la séance (lot 4) : le même menu « C'est pris ? » que les autres exercices
 };
 // les lignes de travail d'un exercice, dans l'ordre : la n° t est celle du tour t
 export const workRows = (rows: Row[]) => rows.map((r, k) => (r.kind !== 'w' ? k : -1)).filter(k => k >= 0);
 export const supersetTitle = (n: number) => (n === 2 ? tr('Superset, repos après les deux') : n === 3 ? tr('Superset, repos après les trois') : tr(`Superset, repos après les ${n}`));
 
-export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, onCheck, onRemove, onNum, onRec, onAddTour, onChrono, onChronoStop, onDone, onRemoved }: Props) {
+export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, onCheck, onRemove, onNum, onRec, onAddTour, onChrono, onChronoStop, onDone, onRemoved, onPd }: Props) {
   const [open, setOpen] = useState<number[]>([]); // tours finis dépliés
   const swipes = useRef<Record<string, SwipeableMethods | null>>({});
   const byI = new Map(members.map(m => [m.i, m])), exs: TourEx[] = [], noms: { name?: string | null; ss?: string | null }[] = []; members.forEach(m => { exs[m.i] = m.ex; noms[m.i] = m.ex; });
@@ -62,8 +63,8 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
     ActionSheetIOS.showActionSheetWithOptions({ title: m.ex.name, message: mt !== 'time' && mt !== 'dist' ? `${m.ex.rr[0]} à ${m.ex.rr[1]} reps visées${tag ? ` · ${tag}` : ''}` : undefined,
       options: [...items.map(x => x[0]), 'Annuler'], destructiveButtonIndex: items.length - 1, cancelButtonIndex: items.length }, k => { if (k < items.length) items[k][1](); }); };
   const menu = () => { Haptics.selectionAsync(); const A = exActions(last.ex, last.i);
-    const items: [string, () => void][] = [...members.map((m): [string, () => void] => [m.ex.name, () => setTimeout(() => exMenu(m), 350)]),
-      [`${tr('Repos du superset')} : ${restTxt(last.ex.rest)}`, () => setTimeout(() => A.setRest(tr('Repos du superset'), tr('Après chaque tour, à chaque séance')), 350)], ['Réorganiser', A.reorder]];
+    const items: [string, () => void][] = [...members.map((m): [string, () => void] => [m.ex.name, () => setTimeout(() => { if (onPd && !m.ex.done) onPd('menu', m.i); else exMenu(m); }, 350)]),
+      [`${tr('Repos du superset')} : ${restTxt(last.ex.rest)}`, () => setTimeout(() => onPd ? onPd('rest', last.i) : A.setRest(tr('Repos du superset'), tr('Après chaque tour, à chaque séance')), 350)], ['Réorganiser', A.reorder]];
     ActionSheetIOS.showActionSheetWithOptions({ title, options: [...items.map(x => x[0]), 'Annuler'], cancelButtonIndex: items.length }, k => { if (k < items.length) items[k][1](); }); };
 
   // une ligne : un exercice dans un tour (ou une série d'échauffement, au-dessus des tours)
@@ -72,17 +73,18 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
     const rec = row.logged ? m.recs[row.idx] : null, fmt = fmtOf(m), ch = m.chrono && m.chrono.row === k ? m.chrono : null;
     const todo = m.rows.findIndex(r => !r.logged), go = k === (m.chrono && m.chrono.row >= 0 ? m.chrono.row : todo);
     const sub = row.prev ? fmt(row.prev) : mt === 'time' || mt === 'dist' ? '—' : `${m.ex.rr[0]}-${m.ex.rr[1]} reps`;
+    const long = sxNomLong(tr(sxShort(noms, m.i)));
     const say = `${m.ex.name}. ${kindSay(row).replace("'", '’')}. La dernière fois : ${row.prev ? fmt(row.prev) : 'rien'}.`;
     return (
       <View key={key}>
         <ReanimatedSwipeable ref={r => { swipes.current[key] = r; }} friction={2} rightThreshold={40} overshootRight={false}
           renderRightActions={progress => <RemoveAction L={L} progress={progress} label={`Retirer la série ${row.label} de ${m.ex.name}`} onPress={() => { swipes.current[key]?.close(); setTimeout(() => onRemove(m.i, k), 250); }} />}>
-          <View><View style={[s.line, on && relief.enCours(L)]} accessibilityLabel={say} accessibilityState={{ selected: on }}>
-            <Pressable onPress={() => onNum(m.i, k)} style={s.who} accessibilityRole="button"
+          <View><View style={[s.line, long && s.lineLong, on && relief.enCours(L)]} accessibilityLabel={say} accessibilityState={{ selected: on }}>
+            <Pressable onPress={() => onNum(m.i, k)} style={[s.who, long && s.whoLong]} accessibilityRole="button"
               accessibilityLabel={`${say}${rec ? ` Record : ${REC_WHY[rec]}.` : ''} Type de série${rec ? ' et record' : ''}, retirer la série`}>
               <ExThumb size={40} uri={m.ex.img} exId={m.ex.id} t={t} />
               <View style={s.whoTxt}>
-                <Text style={[s.name, { color: L.texte }]} numberOfLines={2}>{sxShort(noms, m.i)}</Text>
+                <Text style={[s.name, { color: L.texte }]}>{sxShort(noms, m.i)}</Text>
                 <Text style={[s.prev, { color: L.doux }]} numberOfLines={1}>
                   {rec ? '🏆 ' : ''}{row.kind !== 'n' && <Text style={{ color: kindLook(row.kind, L), fontWeight: '800' }}>{row.label} · </Text>}{sub}
                 </Text>
@@ -106,7 +108,7 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
           <SymbolView name="ellipsis" size={18} tintColor={L.texte} fallback={<Text style={{ color: L.texte, fontSize: 18 }}>⋯</Text>} />
         </Pressable>
       </View>
-      {members.map(m => <ExInfo key={m.i} ex={m.ex} L={L} name={m.ex.name} onReplace={exActions(m.ex, m.i).replace} />)}
+      {members.map(m => <ExInfo key={m.i} ex={m.ex} L={L} name={m.ex.name} onReplace={exActions(m.ex, m.i).replace} onNote={onPd && (() => onPd('book', m.i))} />)}
       <View style={s.body}>
         <View style={[s.rail, { backgroundColor: L.accent }]} />
         <View style={s.tours}>
@@ -178,6 +180,8 @@ const s = StyleSheet.create({
   who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 44 },
   whoTxt: { flex: 1, minWidth: 0 },
   name: { fontSize: font.md - 1, fontWeight: '800', lineHeight: 18 },
+  // nom long : sa propre ligne, jamais coupé (31/12) ; les cases passent dessous, à droite
+  lineLong: { flexWrap: 'wrap', justifyContent: 'flex-end' }, whoLong: { flexGrow: 0, flexShrink: 0, flexBasis: '100%' },
   prev: { fontSize: font.xs, fontWeight: '500' },
   grey: { fontSize: font.sm, lineHeight: 18, paddingHorizontal: space[1] },
   add: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },

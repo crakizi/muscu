@@ -7,7 +7,7 @@
  "en-US": [
   "vibration"
  ],
- "*": [
+ "*": ["kettlebell", 
   "kg",
   "g",
   "kcal",
@@ -25,6 +25,8 @@
   "{0}×{1} · {2}×{3} · {4}×{5}",
   "{0} / {1} g",
   "{0} / {1} kcal",
+  "— kg × {0}",
+  "— lb × {0}",
   "{0} kg × {1}",
   "{0} kg × {1} · RIR {2}",
   "{0}M",
@@ -332,9 +334,12 @@
   "Public Health England. 2021. McCance and Widdowson's Composition of foods integrated dataset (CoFID).",
   "Contains public sector information licensed under the Open Government Licence v3.0.",
   "Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, Deutsche Nährstoffdatenbank. Karlsruhe.",
-  "+{0} min"
+  "+{0} min",
+  "~{0} min"
  ],
  "en": [
+   "machine",
+   "reps",
   "Bronze",
   "record",
   "Alternatives",
@@ -412,9 +417,11 @@
   "Version {s}",
   "+{0} rep",
   "+{0} reps",
-  "{0} reps ({1})"
+  "{0} reps ({1})",
+  "{s}, plus {0}"
  ],
  "es": [
+  "reps",
   "Miel",
   "kcal restantes",
   "kcal restantes · {0} / {1}",
@@ -513,9 +520,10 @@
   "simple",
   "+{0} rep",
   "+{0} reps",
-  "{0} reps ({1})"
+  "{0} reps ({1})",
+  "{0} min, de {s}"
  ],
- "es-MX": [
+ "es-MX": ["Curl (kettlebell)", "Hip thrust (kettlebell)", "Pull-over (kettlebell)", "Turkish get-up (kettlebell)", 
   "Tortilla española",
   "Windmill (kettlebell)",
   "Thruster (kettlebells)",
@@ -525,7 +533,7 @@
   "§Thruster (kettlebells)",
   "Kettlebells"
  ],
- "de": [
+ "de": ["Rang", 
   "Bronze",
   "Diamant",
   "Profil",
@@ -666,7 +674,8 @@
   "Format",
   "Transparent",
   "Version {0}",
-  "Version {s}"
+  "Version {s}",
+  "{s}, plus {0}"
  ],
  "it": [
   "record",
@@ -894,6 +903,8 @@
   "Tempeh"
  ],
  "pt": [
+  "reps",
+  "{0} min, de {s}",
   "SÉRIE",
   "KG",
   "kcal restantes",

@@ -120,7 +120,7 @@ async def main():
       async def home(): await A("closeSheet(); S.tab = 'home'; S.homeSub = null; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(150)
       async def col(k): return [await txt(f".hst-c[data-k={k}] .hst-v"), await txt(f".hst-c[data-k={k}] .hst-l"), await J(f"document.querySelector('.hst-c[data-k={k}] .hst-bar i')?.style.width")]
       FMT = "(n => Math.round(n).toLocaleString('fr-FR').replace(/[\\u202f\\u00a0]/g, ' '))"
-      OVER = "(() => { const W = innerWidth; return [document.documentElement.scrollWidth > W, [...document.querySelectorAll('#app *')].filter(e => e.getBoundingClientRect().right > W + 1).map(e => e.className).slice(0, 4)]; })()"
+      OVER = "(() => { const W = innerWidth; return [document.documentElement.scrollWidth > W, [...document.querySelectorAll('#app *')].filter(e => e.getBoundingClientRect().right > W + 1 && !e.closest('.hpt')).map(e => e.className).slice(0, 4)]; })()"
       async def shot(n):
         for dark in (False, True):
           await A(f"localStorage.setItem('muscu_theme', '{'sombre' if dark else 'clair'}'); applyTheme(); render(); window.scrollTo(0, 0); $$('.toast').forEach(x => x.remove())"); await pg.wait_for_timeout(200)
@@ -129,7 +129,7 @@ async def main():
         await A("localStorage.removeItem('muscu_theme'); applyTheme(); render()")
       # 1. Santé + séance faite (52 min)
       await A(f"T_reset(); T_plan({PLAN_MUSCU}); T_w(todayKey(), 9, 52); T_d(todayKey(), {{ steps: 6240, health: {{ active: 520, at: Date.now() - 5 * 60000 }} }})"); await home()
-      check("la carte est juste sous les calories", await J("!!document.querySelector('#app .hcal')?.nextElementSibling?.classList.contains('hstat')"))
+      check("la carte est sous la séance et les raccourcis (nouvel accueil, 29/12)", await J("(() => { const s = document.querySelector('#app .hstat'), c = document.querySelector('#app .hcal'); return !!s && !!c && !!(c.compareDocumentPosition(s) & 4) && ['hsc', 'hsea'].some(k => s.previousElementSibling && s.previousElementSibling.classList.contains(k)); })()"))
       check("titre « Stats du jour » et « Voir plus › »", [await txt(".hstat .hsect"), await txt(".hstat .hlink")] == ["Stats du jour", "Voir plus ›"], [await txt(".hstat .hsect"), await txt(".hstat .hlink")])
       check("3 cases : pas, kcal, séance", await J("[...document.querySelectorAll('.hst-c')].map(e => e.dataset.k)") == ["pas", "kcal", "seance"], await J("[...document.querySelectorAll('.hst-c')].map(e => e.dataset.k)"))
       check("pas : 6 240 / 10 000, barre 62 %", await col("pas") == ["6 240", "pas · / 10 000", "62%"], await col("pas"))

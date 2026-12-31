@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { sxCut, sxLast, sxGroup, sxPdc, sxShort, sxTourEnd, sxTourNext, sxTours, sxWorkN, type Tour, type TourEx } from './superset-tours.ts';
+import { sxCut, sxLast, sxGroup, sxNomLong, sxPdc, sxShort, sxTourEnd, sxTourNext, sxTours, sxWorkN, type Tour, type TourEx } from './superset-tours.ts';
 
 type CaseEx = { ss?: string; wu?: number; n: number; total: number; done?: boolean; hidden?: boolean; dropped?: boolean; swapped?: boolean };
 type Case = { nom: string; ex: CaseEx[]; i: number; t?: number; group: number[]; end: boolean; next: number | null; tours?: Tour[] };
@@ -58,6 +58,10 @@ test('nom court dans les tours : avant « – », sauf deux noms courts pareils 
   assert.equal(sxShort(ex, 0), 'Développé couché'); assert.equal(sxShort(ex, 1), 'Tirage vertical'); assert.equal(sxShort(ex, 3), 'Dips');
   const same = [{ name: 'Tirage vertical – prise pronation', ss: 'A' }, { name: 'Tirage vertical – prise neutre', ss: 'A' }];
   assert.equal(sxShort(same, 0), 'Tirage vertical – prise pronation'); assert.equal(sxShort(same, 1), 'Tirage vertical – prise neutre');
+});
+test('nom long : sa propre ligne (plus de 30 lettres, ou un mot de plus de 11)', () => {
+  assert.equal(sxNomLong('Développé couché (haltères)'), false); assert.equal(sxNomLong('Tirage horizontal prise serrée neutre (poulie basse, triangle)'), true);
+  assert.equal(sxNomLong('Bankdrücken (Kurzhanteln)'), true); assert.equal(sxNomLong('Dips'), false);
 });
 test('« PDC » : seulement un exercice lesté sans charge ajoutée, dans la case des kilos', () => {
   assert.equal(sxPdc('lest', 'w', 0), true); assert.equal(sxPdc('lest', 'w', null), true); assert.equal(sxPdc('lest', 'w', 10), false);

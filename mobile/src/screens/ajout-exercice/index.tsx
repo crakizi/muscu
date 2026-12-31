@@ -10,6 +10,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
 import { ExThumb } from '@/components/ex-thumb';
 import { call } from '@/data/bridge';
+import { tr } from '@/data/i18n';
 import { Pick } from '@/data/pick';
 import { azSections, CATS, EQ_PILLS, type Eq, eqOf, exSearch, type Filter, LIEUX, MUSCLE_GROUP, type PickItem, type Sort, type Stats } from '@/data/exsearch';
 import { type Filt, FiltersSheet } from '@/screens/ajout-exercice/filters-sheet';
@@ -183,14 +184,15 @@ export function AddExercise({ pick, not }: { pick?: boolean; not?: string }) {
 }
 
 function Row({ x, n, onPress, t }: { x: PickItem; n: number; onPress: () => void; t: Tokens }) {
-  const sub = x.sub || [MUSCLE_GROUP[x.prim[0]] || '', EQ_TXT[eqOf(x)] || ''].filter(Boolean).join(' · ') + (n ? ` · utilisé ${n} fois` : '');
+  // le muscle, le matériel seulement s'il n'est pas déjà dans le nom, et l'usage (31/12) ; nom dans la langue de l'app web
+  const nom = x.tr || x.name, sub = [MUSCLE_GROUP[x.prim[0]] || '', x.eqn ? '' : EQ_TXT[eqOf(x)] || '', n ? `fait ${n} fois` : ''].filter(Boolean).map(tr).join(' · ');
   const star = x.popNiv === 0; // « ★ populaire » : exercices essentiels du catalogue (maquette B1, 09/12)
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.row, pressed && { opacity: 0.6 }]} accessibilityRole="button"
-      accessibilityLabel={`Ajouter ${x.name}${x.anim ? ', mannequin animé' : ''}. ${sub}${star ? ', populaire' : ''}`}>
+      accessibilityLabel={`Ajouter ${nom}${x.anim ? ', mannequin animé' : ''}. ${sub}${star ? ', populaire' : ''}`}>
       <ExThumb uri={x.img} exId={x.id} t={t} size={52} />
       <View style={{ flex: 1 }}>
-        <Text style={[s.name, { color: t.text }]} numberOfLines={2}>{x.name}</Text>
+        <Text style={[s.name, { color: t.text }]}>{nom}</Text>
         <Text style={[s.sub, { color: t.muted }]} numberOfLines={star ? 2 : 1}>{sub}{star && <Text style={{ color: t.accent, fontWeight: '700' }}> · ★ populaire</Text>}</Text>
       </View>
       {x.anim && <View style={[s.badge, { backgroundColor: t.soft }]}><Text style={s.badgeTxt}>🎬</Text></View>}

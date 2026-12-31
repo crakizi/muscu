@@ -26,7 +26,7 @@ console.log(JSON.stringify({
   diff: [sxDiff({}, { a: 'A', c: 'A' }, id => id.toUpperCase()), sxDiff({ a: 'A', c: 'A' }, {}, id => id), sxDiff({ a: 'A', c: 'A' }, { a: 'B', c: 'B' }, id => id)],
   un: sxUnchecked([{ id: 'a', sets: [{ wu: true }, {}, {}, {}] }, { id: 'b', sets: [{}] }, { id: 'c', sets: [], hidden: true }, { id: 'd', sets: [] }], id => ({ a: 4, b: 1, c: 3, d: 0 })[id])
 }));"""
-  r = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
+  r = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, encoding="utf-8")
   if r.returncode: print(r.stderr[-600:]); check("seancerules.js se charge dans Node", False); return
   o = json.loads(r.stdout)
   check("durée : début → maintenant, moins les pauses (finies et en cours) et la correction ; fin = dernière heure", o["dur"] == [40, 40, 35, 40], o["dur"])
@@ -158,7 +158,7 @@ async def web_part():
       await A("if (typeof setSndKeys === 'function') setSndKeys({ voiceAsked: true })") # la proposition de voix (2,7 s après la fin) n'est pas le sujet ici
       await click("#app [data-act=svFinish]")
       t = await txt("#sheet")
-      check("une seule petite fenêtre « On s'arrête là ? » : Terminer ou Continuer, plus de choix à faire avant d'enregistrer", "On s'arrête là" in t and await pg.locator("#sheet .finopt").count() == 0 and await pg.locator("#sheet button").count() == 2 and await pg.locator("#sheet [data-act=fsGo]").count() == 1, t)
+      check("une seule petite fenêtre « On s'arrête là ? » : Terminer, Finir en 10 minutes ou Continuer, plus de choix à faire avant d'enregistrer", "On s'arrête là" in t and await pg.locator("#sheet .finopt").count() == 0 and await pg.locator("#sheet button").count() == 3 and await pg.locator("#sheet [data-act=pdTen]").count() == 1 and await pg.locator("#sheet [data-act=fsGo]").count() == 1, t)
       await shot("c3-fin.png")
       n0 = await J("liveWorkout().ex.reduce((n, e) => n + e.sets.length, 0)")
       wid = await J("liveWorkout()._id"); nu = U["n"]
@@ -177,7 +177,11 @@ async def web_part():
       await A("updW(o => { o.ex[0].sets.push({ w: 50, r: 8, rir: null, wu: false, t: Date.now() }); o.start -= 30 * 6e4; })") # une série faite : la séance compte, le bilan s'affiche
       await finir(("keep",))
       carry = await J("(workouts().find(w => !w.live && w.name === 'Haut A') || {}).carryOut")  # relecture du bloc 2 : dans la séance terminée, jamais dans le programme
-      check("« Les garder pour la prochaine fois » : notées à rattraper (dans la séance terminée, pas dans le document programme)", isinstance(carry, dict) and sum(carry.values()) > 0 and not await J("!!Store.get('program').carry"), carry)
+      # lot 4 (30/12) : un exercice entier gardé est rangé dans la séance terminée (kept) et proposé dès le lendemain ; plus de séries en plus d'office
+      kept = await J("(workouts().find(w => !w.live && w.name === 'Haut A') || {}).kept")
+      check("« Garder pour la prochaine fois » : gardés dans la séance terminée, pas dans le document programme", isinstance(kept, dict) and len(kept["ex"]) > 0 and carry is None and not await J("!!Store.get('program').carry"), [kept, carry])
+      # une vieille séance (ou une app iPhone plus ancienne) a encore des séries à rattraper (carryOut) : toujours lues
+      carry = await J("(() => { const w = clone(workouts().find(w => !w.live && w.name === 'Haut A')); w.carryOut = Object.fromEntries(w.kept.ex.map(x => [x.id, x.n]).concat([[w.ex[0].id, 1]])); delete w.kept; Store.set(w._id, w); return w.carryOut; })()")
       await A("ACT.startW({ dataset: { v: 'Haut A' } }); ACT.tab({ dataset: { v: 'workout' } })"); await pg.wait_for_timeout(200)
       e0 = await J("liveWorkout().ex[0].id"); planned = await J(f"program()['Haut A'].sets['{e0}']")
       check("… elles s'ajoutent à la séance suivante (des lignes en plus dans le tableau, comme l'iPhone), une seule fois", await J("liveWorkout().extra") == carry and await J("svRows(0).filter(r => r.kind !== 'w').length") == planned + carry.get(e0, 0) and not await J("!!Store.get('program').carry"), [await J("liveWorkout().extra"), planned, await J("progSetHint(liveWorkout(), liveWorkout().ex[0].id, 0)"), await J("[...document.querySelectorAll('.exnext')].map(e => e.textContent).slice(0,2)"), await J("S.tab"), await J("(Store.get('program').carry || {})")])
@@ -185,8 +189,8 @@ async def web_part():
       check("rien de coché : séance enregistrée avec les séries faites seulement, rien à rattraper", not await J("liveWorkout()") and not await J("(workouts().find(w => !w.live && w.name === 'Haut A') || {}).carryOut"))
       # ===== fermeture automatique après 5 h (décision du 29/11) =====
       await A("ACT.startW({ dataset: { v: 'Bas A' } })"); await pg.wait_for_timeout(150)
+      wid2 = await J("liveWorkout()._id")  # avant de reculer l'heure : l'app peut la fermer toute seule aussitôt
       await A("(() => { const w = liveWorkout(), o = clone(Store.get(w._id)); o.start -= 7 * 36e5; o.touch = Date.now() - 6 * 36e5; o.ex[0].sets.push({ w: 50, r: 8, rir: null, wu: false, t: Date.now() - 6 * 36e5 }); o.ex[1].sets = []; Store.set(w._id, o); })()")
-      wid2 = await J("liveWorkout()._id")
       await A("autoCloseCheck(); ACT.tab({ dataset: { v: 'workout' } })"); await pg.wait_for_timeout(200)
       W2 = await J(f"Store.get('{wid2}')")
       check("séance oubliée : fermée toute seule après 5 h sans série, durée arrêtée à la dernière série, séries gardées", not W2["live"] and abs(W2["end"] - W2["ex"][0]["sets"][-1]["t"]) < 1000 and len(W2["ex"]) == 1 and len(W2.get("autoEx", [])) > 1, W2.get("end"))

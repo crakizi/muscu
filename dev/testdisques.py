@@ -24,11 +24,11 @@ async def main():
       check("barre droite : squat, développé couché, SDT jambes tendues, hip thrust", kinds[:4] == ["barre"] * 4, kinds)
       check("poulie / machine : pas de barre", kinds[4:] == [None, None], kinds[4:])
       vs = await J("Object.keys(EX_DB).flatMap(r => exVariants(r).map(v => ({r, key: v.key, name: v.name, img: v.img || ''})))")
-      vv = next(v for v in vs if v["name"] == "Barre en V")
+      vv = next(v for v in vs if v["key"] == "v_tri_push_rope_barre_en_v")
       check("variante « Barre en V » (poulie) : pas de barre", await J(f"barOf(ensureVariant('{vv['r']}', '{vv['key']}'))") is None)
       ez = next(v for v in vs if "EZ" in v["name"])
       check("variante barre EZ créée → ez", await J(f"barOf(ensureVariant('{ez['r']}', '{ez['key']}'))") == "ez", ez["name"])
-      sm = next(v for v in vs if v["name"] == "Smith incliné")
+      sm = next(v for v in vs if v["key"] == "v_incline_press_machine_smith_incline")
       sid = await J(f"ensureVariant('{sm['r']}', '{sm['key']}')")
       check("variante Smith créée → smith", await J(f"barOf('{sid}')") == "smith", sid)
       # 2) calcul des disques
