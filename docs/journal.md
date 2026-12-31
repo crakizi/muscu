@@ -3,6 +3,17 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 31/12/2026 — Muscu : le conseil de charge, lot 7 (branche `claude/seance-reglages`, prêt à fusionner, pas en ligne)
+- **La charge proposée** suit de vraies règles : monter (au plus 10 %), baisser, reprendre plus léger après 14, 28 ou 90 jours d'arrêt, d'abord plus de reps quand le palier est gros. Jamais sous la barre.
+- **Suivre ma série du jour** : une autre charge à la première série, et les suivantes la reprennent. Une valeur tapée ne bouge pas.
+- **Une ligne au-dessus des séries**, dans quatre cas seulement : forte hausse, baisse, reprise, trois séances sans progrès (« − 10 % et on remonte » ou « Autres choix », toujours avec « Annuler »).
+- **Réglages** › Séance › Conseil de charge : deux interrupteurs, le reste replié dans « Avancé ».
+- **Retiré** : « (RIR 1-2) » dans les phrases du conseil (le RIR suit le mode expert).
+- **Corrigé aussi** : séries d'échauffement (W) à charge légère, phrases du mode expert, « 102,5 » dans sa case, colonne « Précédent » et fenêtre d'une série de montée à 320 points.
+- **Relecture par un autre agent** : dix défauts reproduits, aucun plantage. Huit corrigés avec un test ; deux expliqués (V613 à relire ; programme « Progressif » : au changement de bloc, la phrase « aucune série n'a atteint 8 reps » peut sembler injuste).
+- **Tests** : `testcharge7.py` 41/41 (clair, sombre, version à publier, huit langues), `testscenarios.py` 83/83, langues 48/48, banc iPhone du PC 102/102. Pas vu sur un vrai iPhone. `testcharge.py` et `testpagereglages.py` mis à jour. `testaccueil.py` et `testremplacer.py` échouent pareil sur la version en ligne.
+- **Pour les autres domaines** : `suggestion()` rend de nouveaux `kind` (`off`, `down`, `back`, `more`, `less`) et `reps` (visées, série par série) ; `incOf(exId, top)`. Détails : `docs/domaines/muscu.md` § 52, choix V604 à V613.
+
 ## 31/12/2026 — Muscu : le mode expert, lot 6 (branche `claude/seance-reglages`, **en ligne**, version `1798742329`)
 - **Mode expert**, éteint au départ, dans Réglages › Séance. Pour les autres, rien ne change.
 - **Effort en couleur** : une pastille par série, vide pour le but, pleine pour ce qui est noté. Un programme où le RIR était allumé à la main le garde.

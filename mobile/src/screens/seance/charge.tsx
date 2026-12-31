@@ -37,7 +37,7 @@ export function ChargeSheet({ L, open, onClose, onPick }: { L: Look; open: CdOpe
         <Titre L={L} t="3 séances sans progrès" /><Text style={[pdS.p, { color: L.texte }]}>{open.X.name}</Text>
         {open.X.L.map(c => (
           <Pressable key={c.k} onPress={() => onPick(open.i, c.k)} style={[s.choix, relief.bulle(L)]} accessibilityRole="button">
-            <Text style={[s.choixT, { color: L.texte }]}>{tr(c.t)}</Text><Text style={[s.choixS, { color: L.texte }]}>{tr(c.s)}</Text>
+            <Text style={[s.choixT, { color: L.texte }]}>{tr(c.t)}</Text><Text style={[s.choixS, { color: L.texte }]}>{colle(tr(c.s))}</Text>
           </Pressable>))}
       </Fenetre>}
     </Modal>
