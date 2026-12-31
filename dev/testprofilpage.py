@@ -236,8 +236,8 @@ async def main():
       await tap("#nav button[data-v=home]"); await A("openProfil()"); await tap("[data-act=ppProgres]"); await tap(".ppxrow"); await tap("[data-act=ppExBack]"); await tap("[data-act=ppBackProg]"); p1 = await J("S.tab"); await tap("[data-act=ppBackProfil]")
       check("1. Accueil, Profil, Mes progrès, un exercice, et trois ‹ : l'Accueil", p1 == "profile" and await J("S.tab") == "home", [p1, await J("S.tab")])
       await donnees("const m = new Date(); m.setHours(0, 0, 1, 0); [0, 1].forEach(i => { const st = m.getTime() + i * 1e3; Store.set('w-' + st, { live: false, name: 'Double ' + i, start: st, end: st + 1e3, ex: [{ id: 'bench_press', sets: [{ w: 60, r: 8 }] }], warm: {} }); });")
-      await A("ACT.tab({ dataset: { v: 'home' } })"); await A("const b = document.querySelector(`[data-act=homeDay][data-v='${todayKey()}']`); if (b) b.click(); else ACT.homeDay({ dataset: { v: todayKey() } })"); t1 = await J("S.tab"); await tap("[data-act=ppBackProg]")
-      check("1. Accueil, jour à deux séances, ‹ : l'Accueil", t1 == "progress" and await J("S.tab") == "home", [t1, await J("S.tab")])
+      await tap("#nav button[data-v=home]"); await A("ACT.homeDay({ dataset: { v: todayKey() } })"); n2 = await J("document.querySelectorAll('.hdb [data-act=homeDayW]').length"); await A("document.querySelector('.hdb [data-act=homeDayW]').click()"); t1 = await J("S.tab"); await tap("#app [data-act=mfBack]")  # accueil lot 3 : une bulle, une ligne par séance
+      check("1. Accueil, jour à deux séances : deux lignes, la séance, ‹ : l'Accueil", n2 == 2 and t1 == "histw" and await J("S.tab") == "home", [n2, t1, await J("S.tab")])
 
       # 2. la roue des Réglages
       await A("openProfil()"); check("2. la roue est dans l'en-tête du profil", await J("!!document.querySelector('.pphd .rggear')"))
