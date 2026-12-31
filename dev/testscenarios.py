@@ -253,7 +253,7 @@ async def main():
       check("séance faite → jour muscu (fait)", post[0] == {"type": "muscu", "src": "fait"}, f"avant {pre[0]}")
       check("objectif du jour mis à jour", post[1] > pre[1] if pre[0]["type"] == "repos" else post[1] == pre[1] if pre[0]["type"] in ("muscu", "sport") else post[1] > pre[1], f"{pre[1]} → {post[1]}")
       await pg.evaluate("setProfileKeys({ voiceAsked: true })")  # « Tu veux que l'appli te parle ? » s'ouvre 2,7 s après « Terminé » : sur un ordinateur lent, elle couvrait le clic suivant
-      await pg.wait_for_timeout(650); await pg.click("[data-act=finEnd]"); await pg.wait_for_timeout(200) # « Bien joué ! » (24/12) : « Terminé » ramène les onglets
+      await pg.wait_for_timeout(650); await pg.click("[data-act=finNext]"); await pg.wait_for_timeout(700); await pg.click("[data-act=finEnd]"); await pg.wait_for_timeout(200) # « Bien joué ! » (24/12) : « Terminé » ramène les onglets
       await tab("today"); check("pastille « Jour muscu · fait »", "Jour muscu" in await pg.inner_text(".dtpill") and "fait" in await pg.inner_text(".dtpill"))
       # générateur de programme
       # bloc 2 (01/12) : le générateur est dans Explorer (« Fait pour moi ») et dans Mes programmes (« ＋ »)

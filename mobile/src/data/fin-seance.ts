@@ -5,6 +5,7 @@ import { crLangue, crTirage } from './carte-couverture';
 import { tr } from './i18n';
 import type { Tirage } from './carte-tirage';
 import type { CrData } from './cartes';
+import type { Rest } from './rest';
 import type { Big } from './seance-rows';
 
 export type CardOpts = { sq: boolean; tr: boolean; bw: boolean; hide: boolean; show: boolean; who: string; m?: string; np?: boolean }; // carré, transparent, noir et blanc (couverture), charges cachées, nom montré, nom, modèle de carte
@@ -30,7 +31,7 @@ let dropped: Dropped = null; const dsubs = new Set<() => void>();
 export const Effacee = { show() { const d = { until: Date.now() + 5000 }; dropped = d; dsubs.forEach(f => f()); setTimeout(() => { if (dropped === d) { dropped = null; dsubs.forEach(f => f()); } }, 5000); },
   hide() { dropped = null; dsubs.forEach(f => f()); }, get: (): Dropped => dropped, subscribe(f: () => void) { dsubs.add(f); return () => { dsubs.delete(f); }; } };
 
-let cur: { d: FinData; msg: string; lines?: FsLine[]; undoUntil?: number; full?: boolean } | null = null; // full : stockage plein, pas encore enregistrée
+let cur: { d: FinData; msg: string; lines?: FsLine[]; undoUntil?: number; full?: boolean; repos?: ReturnType<typeof Rest.etat> } | null = null; // full : stockage plein, pas encore enregistrée ; repos : celui qui tournait, repris par « Annuler »
 export const FinSeance = { set(v: typeof cur) { cur = v; }, get: () => cur,
   // choix changés dans « Partager » : gardés aussi ici, sinon rouvrir « Partager » montrerait les anciens
   opts(o: CardOpts) { if (cur) cur = { ...cur, d: { ...cur.d, opts: o } }; },

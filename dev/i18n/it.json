@@ -2716,7 +2716,7 @@
 "Fibres (g)": "Fibre (g)",
 "Sauvegarder": "Salva un backup",
 "Tableau pour Excel": "Tabella per Excel",
-"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi.": "«Salva un backup» crea un file di tutto il tuo account, da rimettere con «Ripristina». Contiene i tuoi dati sulla salute: tienilo per te.",
+"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. Les photos et les mots de tes séances n’y sont pas : ils restent sur cet appareil.": "«Salva un backup» crea un file di tutto il tuo account, da rimettere con «Ripristina». Contiene i tuoi dati sulla salute: tienilo per te. Le foto e le note dei tuoi allenamenti non ci sono: restano su questo dispositivo.",
 "Copier en texte": "Copia come testo",
 "ton profil": "il tuo profilo",
 "tes réglages": "le tue impostazioni",
@@ -6480,5 +6480,18 @@
 "La dernière fois, {0}": "L'ultima volta, {0}",
 "Séries par semaine": "Serie a settimana",
 "−{0} reps": "−{0} rip.",
-"−{0} rep": "−{0} rip."
+"−{0} rep": "−{0} rip.",
+"Ta séance": "Il tuo allenamento",
+"Ajouter des photos": "Aggiungi foto",
+"Un petit mot": "Scrivi una nota",
+"Tes records": "I tuoi record",
+"Photos et petit mot": "Foto e nota",
+"Photo retirée": "Foto rimossa",
+"Trois photos au plus.": "Massimo tre foto.",
+"Photo pas gardée : plus de place sur l’appareil. Ta séance, elle, est bien là.": "Foto non salvata: spazio esaurito sul dispositivo. Il tuo allenamento è salvo.",
+"Ton mot n’a pas pu être gardé : plus de place sur l’appareil.": "Impossibile salvare la nota: spazio esaurito sul dispositivo.",
+"Photo {0} sur {1}": "Foto {0} di {1}",
+"Retirer la photo {0}": "Rimuovi la foto {0}",
+"Photo pas gardée : plus de place sur l’appareil.": "Foto non salvata: spazio esaurito sul dispositivo.",
+"Photos et mot restent sur cet appareil, pas dans la sauvegarde.": "Foto e nota restano su questo dispositivo, non nel backup."
 }

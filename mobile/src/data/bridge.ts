@@ -537,6 +537,12 @@ export const INJECT = `(function(){
       cardWin: function(id, c){ var k = 'card-' + id, w = Store.get(id); if (!Store.get(k) && c && w && !w.live) Store.set(k, Object.assign({}, c, { at: Date.now() })); return Store.get(k) || null; },
       cardOpen: function(id){ var k = 'card-' + id, c = Store.get(k); if (c && !c.o) Store.set(k, Object.assign({}, c, { o: Date.now() })); return Store.get(k) || null; },
       // copie réduite de la photo de couverture pour « Mes cartes » (page web, même téléphone, rien n'est envoyé) ; null = retirée
+      // photos et petit mot d'une séance (lot C, 31/12, dev/src/souvenirs.js) : gardés par la page web, sur ce téléphone ; null avec une page plus ancienne
+      souvGet: function(id){ return typeof SVX === 'object' ? SVX.get(id) : null; },
+      souvAdd: function(id, src){ return typeof SVX === 'object' ? SVX.add(id, src) : null; },
+      souvDel: function(id, k){ return typeof SVX === 'object' ? SVX.del(id, k) : null; },
+      souvUndo: function(id){ return typeof SVX === 'object' ? SVX.undo(id) : null; },
+      souvMot: function(id, v){ return typeof SVX === 'object' ? SVX.mot(id, v) : false; },
       cardPhoto: function(id, p){ if (typeof cpRecu !== 'function') return false; cpRecu(id, p); return true; },
       // choix des cartes (fond, format, charges, nom) : gardés dans le profil, comme sur le web
       cardOpts: function(o){ var p = JSON.parse(JSON.stringify(Store.get('profile', {}) || {})); p.card = Object.assign({}, p.card || {}, o || {}); Store.set('profile', p); return true; },

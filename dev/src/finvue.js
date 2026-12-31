@@ -23,8 +23,8 @@ const crSetOpts = o => setProfileKeys({ card: Object.assign(crOpts(), o) });
 const crWho = o => (o.show ? String(o.who || "").trim().slice(0, 24) : "");
 // la carte dans la langue de l'appli : traduite avant le dessin (tailles, retours à la ligne et image partagée suivent) ; son nom d'appli ne se traduit pas
 if (typeof crLangue === "function") crLangue(s => (typeof I18N !== "undefined" && I18N.chain.length ? i18nTr(s, I18N.chain, I18N.lang) : s));
-// sans photo, la couverture porte le personnage (image provisoire : kettleimg.js)
-const crDraw = (c, o, id) => { const p = id && c.k === "couv" && !o.np ? cpGet(id) : null; return cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, ronds: o.ronds, who: crWho(o), photo: p ? Object.assign({}, p, { src: o.bw ? p.nb : p.src }) : null, ill: typeof KETTLE === "object" ? KETTLE.seance : null }); };
+// la couverture porte toujours le personnage (kettleimg.js) : plus de photo dessus (31/12/2026), les photos sont avec la séance (souvenirs.js)
+const crDraw = (c, o) => cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, who: crWho(o), photo: null, ill: typeof KETTLE === "object" ? KETTLE.seance : null });
 
 // ---------- la collection ----------
 // Une carte gagnée = un petit document à part, « card-<identifiant de la séance> » : { k, t, p, at, o } (style : couv, textes des anciens styles, gagnée le, ouverte le). La
@@ -37,7 +37,7 @@ function ckWin(id) { // à la fin d'une séance ; déjà gagnée (séance rouver
   Store.set("card-" + id, Object.assign(c, { at: Date.now() })); return ckGet(id);
 }
 const ckOpen = id => { const c = ckGet(id); if (c && !c.o) Store.set("card-" + id, Object.assign({}, c, { o: Date.now() })); };
-const ckPic = (id, f) => { const d = crData(id), o = crOpts(), c = d && crGagne(d, ckGet(id), o); return c ? cdSvg(crDraw(c, Object.assign({}, o, { tr: false }, f), id), `role="img" aria-label="${esc(crAlt(c))}"`) : ""; };
+const ckPic = (id, f) => { const d = crData(id), o = crOpts(), c = d && crGagne(d, ckGet(id), o); return c ? cdSvg(crDraw(c, Object.assign({}, o, { tr: false }, f)), `role="img" aria-label="${esc(crAlt(c))}"`) : ""; };
 const CK_BAG = '<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M12 14l8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6 8-6 8 6v122l-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6z" fill="currentColor"/><path d="M12 30h96M12 120h96" stroke="var(--card)" stroke-width="2.5" opacity=".6"/></svg>'; // pochette provisoire
 // Progrès › Séances › « Mes cartes »
 const albumRowHTML = () => { const n = ckList().length; return n ? `<button class="card finmore" data-act="album">${finStar}<span class="grow">Mes cartes</span><span class="mut">${n} ›</span></button>` : ""; };
@@ -50,16 +50,24 @@ function albumHTML() {
 // ---------- « Bien joué ! » ----------
 const FIN_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7L12 2.6 16.5 7M6 11H5v10h14V11h-1"/></svg>';
 const finStar = '<svg class="finstar" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg>';
-// Le bilan (lot 2 du 28/12/2026, finseance.js) : le titre, la carte déjà ouverte avec ses deux petits ronds, « Ce qu'il restait » fermé,
-// « Séance enregistrée » et « Annuler » pendant 10 secondes, puis Partager et Terminé. Le record, la durée, les séries et les kilos sont sur la carte.
+// Le bilan (28/12, refait le 31/12/2026) : 1) « Ta séance » avec « Séance enregistrée » et « Annuler » pendant 10 secondes ; 2) « Continuer » : la
+// carte seule, Partager et Terminé. Le record, la durée, les séries et les kilos sont sur la carte.
+// 1) « Ta séance » : ses photos, un petit mot, ses records, ce qu'il restait. Rien n'est obligatoire : « Continuer » suffit. La séance est déjà enregistrée.
+// « Qui peut voir » viendra ici quand Amis sera ouvert (lot D) : aujourd'hui, tout reste sur l'appareil.
+function finTaHTML(d, n, undo) {
+  const T = crTotals(d.ex), sub = [`<span>${esc(d.name)}</span>`, d.durMs ? `<span>${fmtDurMin(d.durMs)}</span>` : "", `<span>${T.sets} série${T.sets > 1 ? "s" : ""}</span>`].filter(Boolean).join(", ");
+  const recs = n ? `<button class="frhead" data-act="finRecs"><b class="grow">Tes records</b><span class="frn">${n} ›</span></button>` : "", rest = fsRestHTML();
+  return `<div class="finp finta" data-u="muscu"><h1 class="finh">Ta séance</h1><p class="finsous">${sub}</p>${svnHTML(S.fin.id, true)}${recs || rest ? `<div class="frest ${S.fin.open ? "open" : ""}">${recs}${rest}</div>` : ""}</div>
+    ${undo}<div class="finbtns"><button class="finok" data-act="finNext">Continuer</button></div>`;
+}
 function viewFin() {
   const d = S.fin && crData(S.fin.id); if (!d) { S.tab = "workout"; return viewWorkout(); } // retirée entre-temps (autre appareil)
   const F = crFin(d), won = ckGet(S.fin.id), undo = typeof fsUndoHTML === "function" ? fsUndoHTML() : "";
   if (F.empty) return `<div class="finp" data-u="muscu"><h1 class="finh">${Store.full ? "Séance finie" : "Séance enregistrée"}</h1><div class="card finfigs"><div><span>Aucune série notée cette fois.</span></div></div></div>${undo}<div class="finbtns"><button class="finok" data-act="finEnd">Terminé</button></div>`;
+  if (S.fin.step !== "carte") return finTaHTML(d, crRecords(d).length, undo);
   return `<div class="finp" data-u="muscu"><h1 class="finh">Bien joué !</h1>
-    ${won && typeof fsCardHTML === "function" ? fsCardHTML() : won ? `<div class="fincard">${ckPic(S.fin.id)}</div>` : ""}
-    ${F.more ? `<button class="card finmore" data-act="finRecs">${finStar}<span class="grow">${esc(F.more)}</span><span class="mut">Voir ›</span></button>` : ""}
-    ${typeof fsRestHTML === "function" ? fsRestHTML() : ""}</div>
+    ${won ? `<div class="fincard">${ckPic(S.fin.id)}</div>` : ""}
+  </div>
     ${undo}<div class="finbtns"><button class="finshare" data-act="finShare">${FIN_ICO}Partager</button><button class="finok" data-act="finEnd">Terminé</button></div>`;
 }
 // tous les records de la séance, avant → après (ce que montre aussi « Records du jour » sur iPhone)
@@ -82,11 +90,11 @@ function viewPartage() {
   const p = S.pt; p.i = Math.min(p.i || 0, L.length - 1);
   const cv = L[p.i].k === "couv", seg = (k, on, txt, cl) => `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""} ${cl || ""}" data-act="ptSet" data-k="${k}">${txt}</button>`;
   return `<div class="ptp ${cv ? "cv" : ""}" data-u="muscu"><div class="pttop"><button class="mfback" data-act="ptBack">‹ Retour</button><b>Partager</b><span></span></div>
-    <div class="ptcar ${o.sq ? "sq" : ""} ${ctMisDeCote.montrer && cdLibres().length > 1 ? "mod" : ""}" id="ptCar" tabindex="0" aria-label="${L.length > 1 ? "Cartes à partager : glisse pour changer" : "Carte à partager"}">${L.map(c => `<div class="ptit ${o.tr ? "tr" : ""}">${cdSvg(crDraw(c, o, p.id), `role="img" aria-label="${esc(crAlt(c))}"`)}</div>`).join("")}</div>
+    <div class="ptcar ${o.sq ? "sq" : ""} ${ctMisDeCote.montrer && cdLibres().length > 1 ? "mod" : ""}" id="ptCar" tabindex="0" aria-label="${L.length > 1 ? "Cartes à partager : glisse pour changer" : "Carte à partager"}">${L.map(c => `<div class="ptit ${o.tr ? "tr" : ""}">${cdSvg(crDraw(c, o), `role="img" aria-label="${esc(crAlt(c))}"`)}</div>`).join("")}</div>
     ${L.length > 1 ? `<div class="ptdots">${L.map((c, i) => `<button class="${i === p.i ? "on" : ""}" data-act="ptGo" data-i="${i}" aria-label="Carte ${i + 1} sur ${L.length}"><i></i></button>`).join("")}</div>` : `<div class="ptun"></div>`}
     ${ctMisDeCote.montrer && cdLibres().length > 1 ? `<div class="ptmod" role="radiogroup" aria-label="Modèle">${cdLibres().map(m => `<button role="radio" aria-checked="${m === cdModele(o.m)}" class="${m === cdModele(o.m) ? "on" : ""}" data-act="ptMod" data-m="${esc(m.id)}">${esc(m.name)}</button>`).join("")}</div>` : ""}
     <div class="finseg" role="radiogroup" aria-label="Fond">${seg("coul", !o.tr && !(cv && o.bw), "Couleur", o.tr ? "" : "onx")}${seg("bw", !o.tr && o.bw, "Noir et blanc", "cvo")}${seg("tr", o.tr, "Transparent")}</div>
-    <div class="cptwo">${cpGet(p.id) ? `<button class="cpb cvo" data-act="cpOpen">Ma photo</button>` : `<label class="cpb cvo" tabindex="0">Ajouter ma photo<input type="file" accept="image/*" data-couv hidden></label>`}<button class="ptfmt" data-act="ptFmt">Format et infos ›</button></div></div>
+    <div class="cptwo"><button class="ptfmt" data-act="ptFmt">Format et infos ›</button></div></div>
     <div class="finbtns"><button class="finok" data-act="ptShare">${FIN_ICO}${crFileOk() ? "Partager" : "Enregistrer l’image"}</button></div>`;
 }
 function ptFmtSheet() {
@@ -95,13 +103,14 @@ function ptFmtSheet() {
     <div class="finseg" role="radiogroup" aria-label="Format"><button role="radio" aria-checked="${!o.sq}" class="${o.sq ? "" : "on"}" data-act="ptSet" data-k="story">Story</button><button role="radio" aria-checked="${o.sq}" class="${o.sq ? "on" : ""}" data-act="ptSet" data-k="sq">Carré</button></div>
     ${tg("hide", !o.hide, "Montrer mes charges")}${tg("show", o.show, "Montrer mon nom")}
     ${o.show ? `<label class="mfrow" for="ptWho"><span>Nom</span><input id="ptWho" data-input="ptWho" maxlength="24" autocomplete="off" placeholder="Écrit sur la carte" value="${esc(o.who)}"></label>` : ""}
-    <p class="xs mut">Ton choix est gardé pour la prochaine fois. Ton poids, ta salle et tes calories ne sont jamais sur la carte. Ta photo reste sur cet appareil.</p>
+    <p class="xs mut">Ton choix est gardé pour la prochaine fois. Ton poids, ta salle et tes calories ne sont jamais sur la carte. </p>
     <button class="ghost" style="width:100%" data-act="closeSheet">Fermer</button></div>`;
 }
 // l'image est préparée d'avance : le partage du téléphone n'accepte de s'ouvrir que juste après le toucher
 let ptPng = { key: "", p: null };
 function ptImage() {
-  const c = ptCards()[S.pt ? S.pt.i || 0 : 0]; if (!c) return Promise.reject(new Error("image")); const g = crDraw(c, crOpts(), S.pt.id), key = JSON.stringify(g);
+  const c = ptCards()[S.pt ? S.pt.i || 0 : 0]; if (!c) return Promise.reject(new Error("image")); const o = crOpts(); if (S.pt.from === "fin") o.tr = false; // la fin de séance montre la carte en couleur (ckPic) : on partage ce qu'on voit
+  const g = crDraw(c, o), key = JSON.stringify(g);
   if (ptPng.key !== key) { const p = cdPng(g); ptPng = { key, p }; p.catch(() => { if (ptPng.p === p) ptPng = { key: "", p: null }; }); } return ptPng.p;
 }
 let ptT = 0;
@@ -120,6 +129,7 @@ Object.assign(ACT, {
   albMore: () => { S.albN = (S.albN || 12) + 12; render(); },
   ckTap: el => { const id = el.dataset.v; ckOpen(id); if (inExpo()) { render(); if (window.MUSCU_CARDS) toNative({ type: "cards", id, own: 1 }); } else ptOpen(id, "progress", 1); },
   finRecs: () => openSheet(finRecSheet),
+  finNext: () => { if (!S.fin) return; svnClavier(); svnFlushAll(); S.fin.step = "carte"; render(); window.scrollTo(0, 0); fsNew = performance.now(); }, // « Terminé » arrive au même endroit : un double toucher ne doit pas quitter ; « Annuler » reste jusqu'au bout de ses 10 secondes
   // « Partager » ouvre directement le partage du téléphone (28/12/2026) ; l'image est déjà prête (finseance.js)
   finShare: () => { if (!S.fin) return; if (typeof fsUndoOff === "function") fsUndoOff(); S.pt = { id: S.fin.id, from: "fin", i: 0, y: 0 }; ACT.ptShare(); },
   finEnd: () => { // « Terminé » : l'accueil (la carte « c'est fait ! » y dit la séance enregistrée), puis la voix du coach
@@ -158,7 +168,7 @@ const mfCanShare = id => { const w = Store.get(id); return !!(w && !w.live && (w
     f.voice = voiceDue(); ckWin(f.id); ckOpen(f.id); S.fin = f; S.sheet = null; S.tab = "fin"; render(); window.scrollTo(0, 0); return r;
   };
   const ps0 = progSubHTML; progSubHTML = function (sub) { return sub === "cartes" ? albumHTML() : ps0.apply(this, arguments); };
-  const r0_ = render; render = function () { const r = r0_.apply(this, arguments); if (S.tab === "partage") ptAfter(); return r; };
+  const r0_ = render; render = function () { const r = r0_.apply(this, arguments); if (S.tab === "partage") ptAfter(); svnTailles(); return r; };
 })();
 if (typeof NAV_OF !== "undefined") Object.assign(NAV_OF, { fin: "workout", partage: "workout" });
 if (typeof DS_UNIV === "object" && DS_UNIV) Object.assign(DS_UNIV, { fin: "muscu", partage: "muscu" });

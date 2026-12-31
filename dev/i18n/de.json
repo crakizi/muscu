@@ -2716,7 +2716,7 @@
 "Fibres (g)": "Ballaststoffe (g)",
 "Sauvegarder": "Sichern",
 "Tableau pour Excel": "Tabelle für Excel",
-"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi.": "„Sichern“ erstellt eine Datei deines ganzen Kontos, die du mit „Wiederherstellen“ zurückholen kannst. Sie enthält deine Gesundheitsdaten: Behalte sie für dich.",
+"« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. Les photos et les mots de tes séances n’y sont pas : ils restent sur cet appareil.": "„Sichern“ erstellt eine Datei deines ganzen Kontos, die du mit „Wiederherstellen“ zurückholen kannst. Sie enthält deine Gesundheitsdaten: Behalte sie für dich. Die Fotos und Notizen deiner Trainings sind nicht dabei: Sie bleiben auf diesem Gerät.",
 "Copier en texte": "Als Text kopieren",
 "ton profil": "dein Profil",
 "tes réglages": "deine Einstellungen",
@@ -6480,5 +6480,18 @@
 "La dernière fois, {0}": "Letztes Mal, {0}",
 "Séries par semaine": "Sätze pro Woche",
 "−{0} reps": "−{0} Wdh.",
-"−{0} rep": "−{0} Wdh."
+"−{0} rep": "−{0} Wdh.",
+"Ta séance": "Dein Training",
+"Ajouter des photos": "Fotos hinzufügen",
+"Un petit mot": "Notiz schreiben",
+"Tes records": "Deine Rekorde",
+"Photos et petit mot": "Fotos und Notiz",
+"Photo retirée": "Foto entfernt",
+"Trois photos au plus.": "Höchstens drei Fotos.",
+"Photo pas gardée : plus de place sur l’appareil. Ta séance, elle, est bien là.": "Foto nicht gespeichert: kein Platz mehr auf dem Gerät. Dein Training ist gespeichert.",
+"Ton mot n’a pas pu être gardé : plus de place sur l’appareil.": "Deine Notiz konnte nicht gespeichert werden: kein Platz mehr auf dem Gerät.",
+"Photo {0} sur {1}": "Foto {0} von {1}",
+"Retirer la photo {0}": "Foto {0} entfernen",
+"Photo pas gardée : plus de place sur l’appareil.": "Foto nicht gespeichert: kein Platz mehr auf dem Gerät.",
+"Photos et mot restent sur cet appareil, pas dans la sauvegarde.": "Fotos und Notiz bleiben auf diesem Gerät, nicht in der Sicherung."
 }

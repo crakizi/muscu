@@ -489,11 +489,16 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V549 | 31/12 | Glisser un exercice vers la gauche pour le faire plus tard : sur le web seulement pour l'instant. | `domaines/muscu.md` § 47 |
 | V550 | 31/12 | Superset : pas d'étiquette « Juste aujourd'hui » ni de carnet sur la carte ; le carnet s'ouvre par le menu ⋯. | `domaines/muscu.md` § 47 |
 | V551 | 31/12 | Un exercice entier gardé est proposé le lendemain, et plus ajouté en silence à la même séance suivante (lot 2). | `domaines/muscu.md` § 47 |
-| V552 | 31/12 | Neuf noms gardés tels quels, car le mot du matériel fait partie du nom ou n'apporte rien : Dips, Tractions, Spider curl, Grimper de corde, Relevé de jambes suspendu, mollets sur haltère, curl allongé à la poulie, squat et soulevé de terre avec élastiques | `domaines/muscu.md` § 48 |
-| V553 | 31/12 | Trois ressemblances laissées séparées (l'exercice n'est pas le même) : développé épaules assis à la poulie, face pull assis au sol, mollets assis sur une jambe (haltère) | `domaines/muscu.md` § 48 |
+| V575 | 31/12 | Neuf noms gardés tels quels, car le mot du matériel fait partie du nom ou n'apporte rien : Dips, Tractions, Spider curl, Grimper de corde, Relevé de jambes suspendu, mollets sur haltère, curl allongé à la poulie, squat et soulevé de terre avec élastiques | `domaines/muscu.md` § 48 |
+| V576 | 31/12 | Trois ressemblances laissées séparées (l'exercice n'est pas le même) : développé épaules assis à la poulie, face pull assis au sol, mollets assis sur une jambe (haltère) | `domaines/muscu.md` § 48 |
 | V554 | 31/12 | « Développé couché (machine guidée) », allongé, et « Chest press assis (machine guidée) » restent deux exercices | `domaines/muscu.md` § 48 |
 | V555 | 31/12 | Taper « crunch » donne d'abord le crunch au sol ; taper un muscle (« dos ») donne les exercices de ce muscle, les plus connus d'abord ; les étirements viennent à la fin, sauf si on tape « étirement » | `domaines/muscu.md` § 48 |
 | V556 | 31/12 | Superset : un nom de plus de 30 lettres (ou un mot de plus de 11) prend sa propre ligne, au-dessus des cases | `domaines/muscu.md` § 48 |
+| V570 | 31/12 | Fin de séance : le choix Couleur / Noir et blanc n'est plus sur la carte (maquette) ; il reste dans Partager, depuis ⋯ d'une séance | `domaines/muscu.md` § 49 |
+| V571 | 31/12 | « Annuler » reste proposé sur la carte jusqu'au bout des 10 secondes ; « Partager » et « Terminé » le ferment | `domaines/muscu.md` § 49 |
+| V572 | 31/12 | Photos et petit mot modifiables plus tard, par ⋯ › « Photos et petit mot » ; pas de rappel pour en ajouter | `domaines/muscu.md` § 49 |
+| V573 | 31/12 | Photos et petit mot sur le téléphone seulement : absents de la sauvegarde et des autres appareils | `domaines/muscu.md` § 49 |
+| V574 | 31/12 | Séance supprimée : ses photos s'effacent pour de bon 10 secondes après, quand « Annuler » n'est plus possible | `domaines/muscu.md` § 49 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |

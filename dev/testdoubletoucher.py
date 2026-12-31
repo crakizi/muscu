@@ -60,7 +60,7 @@ async def main():
       print("\n===== 3. les boutons répondent ensuite, et les 10 secondes sont entières =====")
       await fresh(); await A("window.L = mk([3,3,3,3,3,3], 44)"); await pg.locator(".sdone [data-act=svFinish]").click(); left = await J("S.fin.undo - Date.now()"); check("« Annuler » garde ses 10 secondes, la séance est déjà enregistrée", 9300 < left <= 10000 and not await J("disk(L).live"), left)
       await pg.wait_for_timeout(700); await pg.locator("[data-act=finUndo]").click(); await pg.wait_for_timeout(200); check("après un instant, « Annuler » marche", await J("!!liveWorkout() && S.tab === 'workout'"))
-      await pg.locator(".sdone [data-act=svFinish]").click(); await pg.wait_for_timeout(700); await pg.locator("[data-act=finEnd]").click(); await pg.wait_for_timeout(200); check("« Terminé » aussi", await J("S.tab") == "home")
+      await pg.locator(".sdone [data-act=svFinish]").click(); await pg.wait_for_timeout(700); await pg.locator("[data-act=finNext]").dblclick(); await pg.wait_for_timeout(700); check("« Continuer » touché deux fois : la carte, on ne sort pas", await J("[S.tab, S.fin && S.fin.step]") == ["fin", "carte"]); await pg.locator("[data-act=finEnd]").click(); await pg.wait_for_timeout(200); check("« Terminé » aussi", await J("S.tab") == "home")
 
       await fresh(); await A("setSndKeys({ voiceAsked: false, voice: false }); window.L = mk([3,3,3,3,3,3], 44)"); await pg.locator(".sdone [data-act=svFinish]").click(); await pg.wait_for_timeout(700); await pg.locator("[data-act=finUndo]").click(); await pg.wait_for_timeout(2400)
       check("« Annuler » : la question sur la voix ne s'ouvre pas en pleine séance", await J("[!!S.sheet, S.tab, !!liveWorkout()]") == [False, "workout", True], await J("[!!S.sheet, S.tab]"))
@@ -80,9 +80,9 @@ async def main():
       T = "[...document.querySelectorAll('.toast')].map(x => x.innerText).join(' | ')"
       await fresh(); await A("window.L = mk([3,3,1,0,0,0], 44)"); await A("ACT.fsGo()"); await pg.wait_for_timeout(900); check("à l'arrivée : aucun message par-dessus la carte", await J(T) == "", await J(T))
       await pg.locator(".frest [data-act=frOpen]").click(); await pg.locator(".frest [role=checkbox]").first.click(); await pg.wait_for_timeout(300); check("cocher « Ce qu'il restait » : aucun message non plus", await J(T) == "", await J(T))
-      await A("window.REFUS = true"); await pg.locator("[data-act=finShare]").click(); await pg.wait_for_timeout(900); check("partage refusé : « Touche encore « Partager » »", "Touche encore" in await J(T), await J(T))
+      await A("window.REFUS = true; ACT.finNext()"); await pg.wait_for_timeout(700); await pg.locator("[data-act=finShare]").click(); await pg.wait_for_timeout(900); check("partage refusé : « Touche encore « Partager » »", "Touche encore" in await J(T), await J(T))
       await A("window.REFUS = false"); n = await J("SHARED"); await pg.locator("[data-act=finShare]").click(); await pg.wait_for_timeout(600); check("le message ne bloque pas « Partager »", await J("SHARED") == n + 1)
-      await fresh(); await A("window.NOSHARE = true; window.L = mk([3,3,1,0,0,0], 44)"); await A("ACT.fsGo()"); await pg.wait_for_timeout(900); await pg.locator("[data-act=finShare]").click(); await pg.wait_for_timeout(1200); check("ordinateur : « Image enregistrée dans tes téléchargements »", "Image enregistrée" in await J(T), await J(T))
+      await fresh(); await A("window.NOSHARE = true; window.L = mk([3,3,1,0,0,0], 44)"); await A("ACT.fsGo(); ACT.finNext()"); await pg.wait_for_timeout(900); await pg.locator("[data-act=finShare]").click(); await pg.wait_for_timeout(1200); check("ordinateur : « Image enregistrée dans tes téléchargements »", "Image enregistrée" in await J(T), await J(T))
       check("aucune erreur JavaScript", not errs, errs); await b.close()
   finally: srv.terminate()
   print(f"\n{RES['ok']} OK, {len(RES['bad'])} échec(s)"); sys.exit(1 if RES["bad"] else 0)
