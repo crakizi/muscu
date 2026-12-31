@@ -1,0 +1,112 @@
+/* ===== Profil sur une page et « Mes progrès » (lot B du rangement, 31/12/2026, profilpage.js) ===== */
+/* Le style viendra avec le design général : ici l'ordre, les tailles et les jetons du thème (clair et sombre). */
+.pppage{display:flex;flex-direction:column;gap:12px}
+.pppage .card{margin:0}
+.pphd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.pphd h1{margin:0;flex:1;min-width:0;font-size:24px;line-height:1.2;overflow-wrap:normal;hyphens:none}
+.pphd .amback{min-width:44px;min-height:44px}
+.ppedit{min-height:44px;border-radius:22px;padding:0 18px;background:transparent;color:var(--txt);box-shadow:inset 0 0 0 1.5px var(--line)}
+.ppid{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:-28px;text-align:center}
+.ppav{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--chip);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--accent)}
+.ppav .pfk{width:86px;height:auto}
+.ppname{font-size:28px;line-height:1.3;max-width:100%;white-space:nowrap;overflow:hidden;margin-top:8px}
+.ppat{font-size:15px}
+.ppcells{display:flex;padding:14px 4px}
+.ppcell{border-radius:0;box-shadow:none;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:0;border-left:1px solid var(--line);color:var(--txt);padding:4px 6px;min-height:56px;cursor:pointer;font:inherit}
+.ppcell:first-child{border-left:0}
+.ppcell b{font-size:20px;max-width:100%;white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:28px}
+.ppcell b .rgb{width:30px;height:auto}
+.ppcell span{font-size:13px;color:var(--mut)}
+.ppbig{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.ppbig b{font-size:30px;line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden}
+.ppwbars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:14px 0 10px;border-bottom:1px solid var(--line)}
+.ppwb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.ppwb i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--chart-3,var(--chip))}
+.ppwb i.on{background:var(--u-deep,var(--accent))}
+.ppwb span{line-height:1;padding-bottom:4px}
+.ppchips{display:flex;gap:8px;flex-wrap:wrap}
+.ppchips button{flex:1 1 auto;min-height:44px;border-radius:22px;border:0;background:var(--chip);color:var(--txt);font-weight:600;padding:0 14px;cursor:pointer;font:inherit;font-weight:600}
+.ppchips button.on{background:var(--u-deep,var(--accent));color:var(--u-on,var(--on-action,#fff))}
+html.dark .ppchips button.on{background:var(--u-accent,var(--accent));color:#fff}
+.pptab h2{margin:0}
+.ppper{position:relative;color:var(--mut);font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.ppper select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.pptr{border-radius:0;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) 52px 52px 52px;align-items:center;gap:6px;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--txt);text-align:right;font:inherit;padding:0;cursor:pointer}
+.pptr .ppn{text-align:left;font-weight:700;overflow-wrap:normal;padding:6px 0;overflow:hidden}
+.pptrh{min-height:32px;cursor:default;border-top:0}
+.ppgap{color:var(--fn-up,#1f7a6f);font-weight:700;font-size:14px;margin-left:6px;white-space:nowrap}
+.ppgap.dn{color:var(--fn-down,var(--mut))}
+.pptr .ppgap{margin-left:0}
+.ppall{width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:700}
+.pph2{margin:8px 4px 0;font-size:20px}
+.ppinfos{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding-top:4px;padding-bottom:4px}
+.ppinfo{border-radius:0;box-shadow:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--txt);padding:12px 0;min-height:60px;font:inherit;cursor:pointer;min-width:0}
+.ppinfo span{font-size:14px}
+.ppinfo b,.ppinfo span{max-width:100%;overflow:hidden}.ppinfo b{font-size:16px;overflow-wrap:normal}
+.ppinfos .ppinfo:nth-last-child(-n+2){border-bottom:0}
+.ppmode{margin-top:0}
+/* Mes progrès */
+.pptabs{display:flex;gap:16px;align-items:flex-end;overflow:hidden}
+.pptabs button{background:transparent;border:0;padding:0 0 8px;font:inherit;font-size:30px;font-weight:800;color:var(--mut);position:relative;min-height:44px;white-space:nowrap;cursor:pointer;flex:none}
+.pptabs button.on{color:var(--title,var(--txt));opacity:1}
+.pptabs button.on::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:4px;border-radius:2px;background:var(--title,var(--txt))}
+.pptitle{margin:0}
+.pprec{color:inherit;display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;font:inherit;cursor:pointer;min-height:56px}
+.pptwo{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.pprec .pptwo .xs{opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppq{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:0 14px;min-height:52px;border:1px solid var(--line)}
+.ppq input{flex:1;border:0;background:transparent;font:inherit;font-size:17px;color:var(--txt);min-width:0;padding:12px 0}
+.ppq input:focus{outline:none}
+.ppq svg{width:22px;height:22px;flex:none;color:var(--mut)}
+.ppsort button{flex:0 1 auto}
+.ppxrow,.ppdet{display:flex;align-items:center;gap:10px;width:100%;border:0;text-align:left;font:inherit;color:var(--txt);cursor:pointer;min-height:76px}
+div.ppdet{cursor:default}
+.ppxrow + .ppxrow{margin-top:-2px}
+.ppn{font-weight:700;overflow-wrap:normal;max-width:100%;overflow:hidden}
+.ppv{display:flex;align-items:baseline;flex-wrap:wrap}
+.ppv b{font-size:26px;line-height:1.15}
+.ppspark,.ppbars{width:110px;height:40px;flex:none}
+.ppspark.big{width:100%;height:140px;margin:10px 0}
+.ppline{fill:none;stroke:var(--pp-curve);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ppfill{fill:var(--pp-curve);opacity:.14}
+.ppbars rect{fill:var(--chart-3,var(--chip))}.ppbars rect.on{fill:var(--pp-curve)}
+.ppchev{flex:none;font-size:20px}
+.ppmore{width:100%;min-height:44px}
+.ppempty{margin:8px 4px}
+.ppnoted{margin:-4px 4px 0}
+.ppmonth{text-align:center;margin-bottom:6px}
+.ppsem h2{margin:0}
+.ppweek{border-top:0;margin-top:8px;padding-top:4px;cursor:default}
+/* un exercice, plus de détails */
+.pplast .ppsets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ppsets span{flex:1 1 30%;min-height:52px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-weight:700;font-size:18px;padding:0 6px;white-space:nowrap}
+.ppsets span.on{background:var(--u-deep,var(--accent));color:var(--u-on,var(--on-action,#fff))}
+html.dark .ppsets span.on{background:var(--u-accent,var(--accent));color:#fff}
+.ppcurve .ppbig b{font-size:40px}
+.pplinks{padding-top:4px;padding-bottom:4px}
+.pplink{border-radius:0;box-shadow:none;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--txt);font:inherit;font-size:17px;text-align:left;cursor:pointer;padding:0}
+.pplink:last-child{border-bottom:0}
+.pplink b{flex:1}
+.pplink svg{width:22px;height:22px;color:var(--mut);flex:none}
+.ppsub{margin:-8px 4px 0}
+.ppreps h2,.ppradar h2{margin:0 0 6px}
+.pprep{min-height:44px;border-top:1px solid var(--line)}
+.ppradar svg{width:100%;max-width:300px;display:block;margin:6px auto 0}
+.pprg{fill:none;stroke:var(--line);stroke-width:1}
+.pprs{fill:var(--accent);fill-opacity:.25;stroke:var(--accent);stroke-width:2}
+.ppradar text{font-size:10px;fill:var(--mut)}
+@media (max-width:340px){.pptabs{gap:10px}.pptabs button{font-size:24px}.pptr{grid-template-columns:minmax(0,1fr) 44px 44px 44px}.ppspark,.ppbars{width:80px}.ppv b{font-size:22px}}
+.ppback{justify-content:flex-start}.ppback .amback{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--mut);padding-left:0}.ppback .amback span{font-size:17px}
+/* courbes à la couleur de la muscu (maquettes 6 à 8) ; claires sur la carte foncée, où l'écart se lisait mal */
+.pppage{--pp-curve:var(--mus-accent,var(--accent))}
+html.dark .pppage{--pp-curve:var(--mus-accent-dk,var(--accent))}
+html[data-ds][data-ds-style=c] .pppage .ds-hero{--pp-curve:var(--u-pastel);--fn-up:#9BE3C8;--fn-down:var(--mut)}
+html[data-ds][data-ds-style=c] .pppage .ds-hero .ppfill{opacity:.25}
+/* relecture du 31/12 : la roue à côté de « Modifier », « À compléter », « Force estimée » */
+.pphd.gear + .ppid{margin-top:0} /* deux boutons à droite : la photo passe dessous */
+.pphr{display:flex;align-items:center;gap:8px}
+.ppinfo .ppmiss{font-size:13px;font-weight:700;color:var(--fn-warn,var(--txt))}
+.ppcurve .ppest{display:block;margin-top:2px}
+.ppsets span{min-width:max-content} /* « 80 × 6+3+2 » : jamais coupé */
+/* sur la carte foncée, la meilleure série ressort en clair (elle avait la couleur du fond) */
+html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(--u-pastel);color:var(--u-hero)}

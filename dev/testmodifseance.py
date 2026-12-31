@@ -120,7 +120,7 @@ async def main():
       check("les 3 chiffres : séries, kg soulevés, kcal", "séries" in t and "kg soulevés" in t and "kcal" in t)
       check("tableau SÉRIE, KG, RÉPS, RIR ; notes de l'exercice et de la séance", all(x in t for x in ["SÉRIE", "KG", "RÉPS", "RIR", "siège cran 4", "Bonne séance"]))
       check("en lecture : aucune case à taper, pas de chrono ni de repos", await pg.locator(".svpad, .svbox, .svok, #restBar, .svrest").count() == 0)
-      check("l'onglet Profil reste allumé (Progrès y est rangé)", await pg.locator("nav .on").inner_text() == "Profil")
+      lit = await pg.locator("nav .on").all_inner_texts(); check("un seul onglet allumé, présent dans la barre (31/12 : plus d'onglet Profil)", len(lit) == 1 and lit[0].strip() in ("Accueil", "Séance"), lit)
       await shot("01-lire")
       await click("[data-act=mfMenu]"); check("⋯ : « Supprimer la séance »", "Supprimer la séance" in await sheet()); await shot("02-menu"); await A("closeSheet()")
       await click("[data-act=mfBack]"); check("‹ Historique ramène à la liste", await pg.locator("#app .entry[data-act=openHist]").count() == 5)

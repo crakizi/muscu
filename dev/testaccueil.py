@@ -51,7 +51,7 @@ async def main():
 
       # ===== A1 : barre d'onglets =====
       nav = await J("[...document.querySelectorAll('#nav button')].map(b => [b.dataset.v, b.innerText.trim()])")
-      check("barre : 5 onglets Accueil · Nutrition · Séance · Explorer · Profil (29/12, Profil devient un onglet)", [n[1] for n in nav] == ["Accueil", "Nutrition", "Séance", "Explorer", "Profil"], nav)
+      check("barre : Accueil · Nutrition · Séance · Explorer, plus de Profil (rangement lot A, 31/12)", [n[1] for n in nav] == ["Accueil", "Nutrition", "Séance", "Explorer"], nav)
       check("barre : plus de bouton Scanner ni Cuisine", await pg.locator("#nav .scanbtn, #nav [data-act=scanHub], #nav [data-v=fridge]").count() == 0)
       check("barre : icône Explorer (trait 2 px)", await J("!!document.querySelector('#nav [data-v=explore] svg [stroke-width=\"2\"]')"))
       check("Accueil allumé", await J("document.querySelector('#nav .on')?.dataset.v") == "home")
@@ -73,8 +73,8 @@ async def main():
       check("retour côté Journal", await J("S.tab") == "today")
       await J("(() => { ACT.tab({ dataset: { v: 'fridge' } }); return 1; })()")
       check("ancien lien « fridge » → Nutrition côté Cuisine", await J("S.tab") == "fridge" and await J("document.querySelector('#nav .on')?.dataset.v") == "nutrition")
-      check("glisser : les vues dans l'ordre de la barre, puis les trois parties du Profil", await J("SWIPE_TABS") == ["home", "today", "fridge", "workout", "explore", "profile", "progress", "amis"], await J("SWIPE_TABS"))
-      for v, lab, on in [("coach", "Coach", "home"), ("profile", "Profil", "profile")]:
+      check("glisser : les vues dans l'ordre de la barre (rangement lot A, 31/12)", await J("SWIPE_TABS") == ["home", "today", "fridge", "workout", "explore"], await J("SWIPE_TABS"))
+      for v, lab, on in [("coach", "Coach", "home"), ("profile", "Profil ouvert depuis le Coach, lui-même ouvert depuis la Cuisine (lots A et B : le dernier vrai onglet)", "nutrition")]:
         await J(f"(() => {{ ACT.tab({{ dataset: {{ v: '{v}' }} }}); return 1; }})()")
         check(f"{lab} : {on} allumé", await J("document.querySelector('#nav .on')?.dataset.v") == on)
       await click("#nav [data-v=home]")
@@ -107,7 +107,7 @@ async def main():
       await shot("a2-accueil.png")
       await click(".hwk-c[data-k=poids]"); check("tap Poids moy. → Progrès › Corps", await J("[S.tab, S.progTab]") == ["progress", "corps"])
       await click("#nav [data-v=home]"); await click(".hwk-c[data-k=seances]"); check("tap Séances → Progrès › Séances", await J("[S.tab, S.progTab]") == ["progress", "seances"])
-      await click("#nav [data-v=home]"); await click(".hwk-c[data-k=records]"); check("tap Records → écran Records de Progrès", await J("[S.tab, S.progTab, S.progSub]") == ["progress", "exos", "records"])
+      await click("#nav [data-v=home]"); await click(".hwk-c[data-k=records]"); check("tap Records → écran Records de Progrès", await J("[S.tab, S.progTab, S.progSub]") in (["progress", "exos", "records"], ["progress", "force", "records"]))  # lot B (31/12) : « exos » s'appelle « force »
       await click("#nav [data-v=home]"); await click(".hcal .hcal-big"); check("tap sur la carte → Nutrition (Journal)", await J("S.tab") == "today")
       await click("#nav [data-v=home]"); await click(".hff-r [data-sub=recettes]")
       check("« Idées » → page Recettes", await J("S.tab") == "recettes")
@@ -149,7 +149,7 @@ async def main():
       check("Recettes : les 5 recettes du jeu d'essai", await pg.locator(".xrow .xcard[data-act=fiOpen]").count() == 5)
       check("rangées qui défilent (horizontal)", await J("getComputedStyle(document.querySelector('.xscroll')).overflowX") == "auto")
       check("le glisser dans une rangée ne change pas d'onglet", await J("swipeBlocked(document.querySelector('.xscroll .xcard')) || document.querySelector('.xscroll').scrollWidth <= document.querySelector('.xscroll').clientWidth"))
-      check("petit lien « 👥 Amis › » en bas", await pg.locator(".xamis[data-v=amis]").count() == 1)
+      check("plus de lien « 👥 Amis › » en bas (rangement lot A : l'onglet Communauté arrive avec Amis)", await pg.locator(".xamis").count() == 0)
       await shot("a4-explorer.png")
       await pg.fill("#xq", "bolo"); await pg.wait_for_timeout(250)
       r = await txt("#xres")
@@ -164,12 +164,12 @@ async def main():
       await click("[data-act=fiBack]")
 
       # ===== A3 : Amis =====
-      await click(".xamis")
+      await A("ACT.tab({ dataset: { v: 'explore' } }); ACT.tab({ dataset: { v: 'amis' } })") # un ancien lien vers « amis »
       t = await txt()
-      check("page Amis = Profil › Communauté (29/12) : les trois parties, pas de « ‹ »", await J("S.tab") == "amis" and "Communauté" in t and await pg.locator(".pfseg").count() == 1 and await pg.locator("[data-act=amisBack]").count() == 0)
+      check("page Amis : titre « Communauté » et icônes du haut, plus l'ancien en-tête Profil à trois parties (rangement lot A)", await J("S.tab") == "amis" and await txt(".tth-h") == "Communauté" and await pg.locator("#app .tth .tpi-row").count() == 1 and await pg.locator(".pfseg").count() == 0 and await pg.locator("[data-act=amisBack]").count() == 0)
       check("Amis pas actifs : état vide honnête (« La communauté arrive bientôt », 29/12)", "La communauté arrive bientôt" in t and await pg.locator(".amcard").count() == 0, t[:200])
       check("Amis pas actifs : pas de « ＋ Inviter » qui ne marcherait pas", await pg.locator("[data-act=frInvite]").count() == 0)
-      check("Profil allumé sur la page Amis (Communauté)", await J("document.querySelector('#nav .on')?.dataset.v") == "profile")
+      check("page Amis ouverte depuis Explorer : Explorer allumé tant qu'il n'y a pas d'onglet Communauté (rangement lot A)", await J("document.querySelector('#nav .on')?.dataset.v") == "explore")
       await shot("a3-amis-vide.png")
       await click("#nav [data-v=explore]"); check("la barre ramène à Explorer", await J("S.tab") == "explore")
       # adaptateur prêt pour friends.js (faux amis injectés par le test seulement)
@@ -208,7 +208,7 @@ async def main():
       check("relecture : Explorer ne déborde pas sur le côté", await J("document.documentElement.scrollWidth <= innerWidth"), await J("[document.documentElement.scrollWidth, innerWidth]"))
       # ===== inventaire : rien de perdu =====
       await click("#nav [data-v=home]"); await click(".hhead [data-v=coach]"); check("Coach joignable (icône de l'Accueil)", await J("S.tab") == "coach")
-      await click("#nav [data-v=home]"); await click("#nav [data-v=profile]"); check("Profil joignable (onglet de la barre)", await J("S.tab") == "profile")
+      await click("#nav [data-v=home]"); await click("#app .tpi-row [data-act=raProfil]"); check("Profil joignable (la photo en haut à droite, rangement lot A)", await J("S.tab") == "profile")
       await J("(() => { ACT.tab({ dataset: { v: 'today' } }); ACT.openAdd({ dataset: { v: '' } }); return 1; })()"); await pg.wait_for_timeout(200)
       check("Scanner toujours dans « Ajouter » (onglet Scanner)", "Scanner" in await txt("#sheet") or await pg.locator("#sheet [data-v=scan]").count() >= 1)
       await J("(() => { closeSheet(); return 1; })()")

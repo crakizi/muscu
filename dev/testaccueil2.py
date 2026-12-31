@@ -131,7 +131,7 @@ async def main():
         await setMode(m); await home(); o = await order(); n = await nav()
         check(f"mode {m} : ordre", o == ORDER[m], o)
         check(f"mode {m} : onglets", ("workout" not in n) if m == "nutri" else ("nutrition" not in n and "today" not in n) if m == "muscu" else ("workout" in n), n)
-        check(f"mode {m} : Explorer et Profil pour tous", "explore" in n and "profile" in n, n)
+        check(f"mode {m} : Explorer pour tous, Profil par la photo en haut (rangement lot A, 31/12)", "explore" in n and "profile" not in n, n)
         if m == "muscu": check("muscu : pas de Courses", await J("!document.querySelector('#app .hsc [data-sub=courses]')"))
 
       # ---- chaque bouton et chaque ligne de l'accueil, touchés pour de vrai ----

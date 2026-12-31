@@ -1,5 +1,6 @@
-# Bloc 3, livraison A (03/12) : Progrès › Exercices en 3 cartes (Records récents, Cette semaine, Mes exercices),
-# les anciennes cartes derrière les liens, la pilule de repos après « Abandonner ». Maquette progres-finale (validée le 03/12).
+# Bloc 3, livraison A (03/12) : les calculs de Progrès (records, semaine, mes exercices), les anciennes cartes derrière les liens,
+# la pilule de repos après « Abandonner ». Depuis le rangement du 31/12 (lot B), l'écran principal est « Mes progrès » › Force
+# (« Mes records », puis une ligne par exercice) : les vérifications de l'écran sont adaptées, les calculs n'ont pas changé.
 # Lancer depuis dev/ après `python3 build.py --local` : python3 testprogres.py
 import asyncio, json, os, subprocess, time
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8836")); SH = f"{D}/shots/progres/"; os.makedirs(SH, exist_ok=True)
@@ -53,15 +54,15 @@ async def main():
       async def txt(sel="#app"): return await pg.inner_text(sel) if await pg.locator(sel).count() else ""
       async def click(sel, wait=350): await pg.click(sel); await pg.wait_for_timeout(wait)
       async def shot(n, full=False): await pg.screenshot(path=SH + n, full_page=full)
-      async def exos(): await pg.evaluate("S.tab = 'progress'; S.progTab = 'exos'; S.progSub = null; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(450)
+      async def exos(): await pg.evaluate("S.sheet = null; if (typeof closeSheet === 'function') closeSheet(); S.tab = 'progress'; S.progTab = 'force'; S.progSub = null; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(450)
       base = f"http://localhost:{PORT}/index.local.html"
       await pg.goto(base); await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
 
       # ===== 0) aucune séance =====
       await exos(); t = await txt()
-      check("vide : 3 cartes quand même", await pg.locator("#app .pgcard").count() == 3, await pg.locator("#app .pgcard").count())
+      check("vide : onglets Force / Corps / Séances quand même", await pg.locator("#app .pptabs button").count() == 3, await pg.locator("#app .pptabs button").count())
       check("vide : ni NaN ni undefined", "NaN" not in t and "undefined" not in t, t[:300])
-      check("vide : textes d'attente (records, exercices)", "premières séances" in t and "Enregistre des séances" in t, t[:400])
+      check("vide : un texte d'attente, pas de liste vide", "après ta première séance" in t and await pg.locator("#app .ppxrow").count() == 0, t[:400])
 
       # ===== 1) calculs =====
       ids = await J(SETUP)
@@ -99,38 +100,29 @@ async def main():
       check("↑ en vert (--fn-up), ↓ en gris (--fn-down), jamais rouge, rien pour 0 ou sans comparaison",
         "↑ 25 %" in pct[0] and "--fn-up" in pct[0] and "↓ 10 %" in pct[1] and "--fn-down" in pct[1] and pct[2] == "" and pct[3] == "" and not any(("red" in x or "fn-err" in x) for x in pct), pct)
 
-      # ===== 2) écran principal =====
+      # ===== 2) écran principal : Mes progrès › Force (rangement du 31/12) =====
       await exos(); t = await txt()
-      check("Exercices : exactement 3 cartes", await pg.locator("#app .pgcard").count() == 3)
-      check("titres : Records récents, Cette semaine, Mes exercices", all(s in t for s in ["Records récents", "Cette semaine", "Mes exercices"]), t[:400])
-      check("onglets Corps / Exercices / Séances toujours là", await J("[...document.querySelectorAll('#app .segtabs button')].map(b => b.innerText)") == ["Corps", "Exercices", "Séances"])
-      sub = await J("[...document.querySelectorAll('#app .pgrec .pgrow:not(.pgfr)')].map(r => [r.querySelector('.pgn').textContent, r.querySelector('.pgkind').textContent, r.querySelector('.pgval').textContent])")
-      check("Records récents : « reps max · nouveau » sous Tractions (dernière séance), « +12,5 kg × 7 » à droite, plus de pastille",
-        isinstance(sub, list) and sub[0] == ["Tractions", "reps max · nouveau", "+12,5 kg × 7"] and await pg.locator("#app .pgnew, #app .pgtag").count() == 0, sub)
-      check("anciens records : « charge max · il y a … » (ou aujourd'hui / hier)", isinstance(sub, list) and len(sub) == 3 and all(x[1].startswith("charge max · ") and not x[1].endswith("nouveau") for x in sub[1:]), sub)
-      check("Mes exercices : « · 1RM estimé (calculé) »", "1RM estimé (calculé)" in t)
-      wk = await J("pgWeekSummary()")
-      exp = f"{wk['n']} séance{'s' if wk['n'] > 1 else ''} · {wk['sets']} série{'s' if wk['sets'] > 1 else ''}"
-      check("Cette semaine : le chiffre du jour = pgWeekSummary()", exp in t, [exp, t[t.find('Cette semaine'):t.find('Cette semaine') + 80]])
-      check("corps en couleur + légende beaucoup / un peu / rien", await pg.locator("#app .pgbody .bthumb, #app .pgbody svg").count() >= 1 and all(s in t for s in ["beaucoup", "un peu", "rien"]))
-      check("Mes exercices : 3 lignes avec mini-courbe", await pg.locator("#app .pgex [data-act=pgEx]").count() == 3 and await pg.locator("#app .pgex svg.pgspark").count() == 3)
-      check("Mes exercices : 1RM entier pour le squat (123), meilleure série pour les tractions (+12,5×7)", "123" in t and "+12,5×7" in t, t[t.find('Mes exercices'):t.find('Mes exercices') + 200])
-      check("3 liens : Tous les records › · Détail › · Tous mes exercices ›", await J("[...document.querySelectorAll('#app button[data-act=pgSub]')].map(b => b.dataset.v)") == ["records", "semaine", "exos"])
+      check("onglets Force / Corps / Séances", await J("[...document.querySelectorAll('#app .pptabs button')].map(b => b.innerText)") == ["Force", "Corps", "Séances"])
+      check("« Mes records » en haut, avec les derniers records", await pg.locator("#app .pprec[data-act=pgSub][data-v=records]").count() == 1 and "Tractions" in await txt("#app .pprec"), await txt("#app .pprec"))
+      check("une ligne par exercice fait (5), chacune avec sa petite courbe", await pg.locator("#app .ppxrow").count() == 5 and await pg.locator("#app .ppxrow svg").count() == 5)
+      await click("#app [data-act=ppSort][data-v=faits]")
+      top = await J("[...document.querySelectorAll('#app .ppxrow')].slice(0, 3).map(r => r.dataset.v)")
+      check("« Les plus faits » : squat, tractions, roumain (même ordre que myExercises)", top == ["squat", "pull_up", "rdl"], top)
+      t = await txt()
+      check("pas de mot « 1RM » sur l'écran (maximum toujours « estimé »)", "1RM" not in t)
       check("anciennes cartes plus sur l'écran principal (#chE, table.vol)", await pg.locator("#chE").count() == 0 and await pg.locator("table.vol").count() == 0)
-      check("pas de ligne ami sans Amis (règle 3)", await pg.locator("#app .pgfr").count() == 0)
-      # 04/12 : la maquette grise ne voulait pas dire « sans couleur » ; choix de Vuthy : « Records récents » en foncé (testcouleurs.py)
-      check("une seule carte foncée sur l'écran principal : « Records récents »", await pg.locator("#app .ds-hero").count() == 1 and await pg.locator("#app .ds-hero.pgrec").count() == 1)
-      await shot("a1-exercices.png")
-      await pg.evaluate("document.documentElement.classList.add('dark'); render()"); await pg.wait_for_timeout(500); await shot("a1-exercices-sombre.png")
+      check("une seule carte foncée : « Mes records »", await pg.locator("#app .ds-hero").count() == 1 and await pg.locator("#app .ds-hero.pprec").count() == 1)
+      await shot("a1-force.png")
+      await pg.evaluate("document.documentElement.classList.add('dark'); render()"); await pg.wait_for_timeout(500); await shot("a1-force-sombre.png")
       await pg.evaluate("document.documentElement.classList.remove('dark'); render()"); await pg.wait_for_timeout(300)
-      # amis : seulement si actif ET un vrai record d'ami partagé
-      await J(f"({FAKE_FR})(false)"); await pg.wait_for_timeout(200)
-      check("Amis actif mais aucun record partagé : pas de ligne ami", await pg.locator("#app .pgfr").count() == 0)
-      await J(f"({FAKE_FR})(true)"); await pg.wait_for_timeout(200); fr = await txt(".pgfr")
-      check("Amis actif + record partagé : 1 ligne « Léo · Squat », « charge max · ami », « 150 kg × 3 » (TEST)", await pg.locator("#app .pgfr").count() == 1 and "Léo · Squat" in fr and "150 kg × 3" in fr and "charge max · ami" in fr, fr)
-      await shot("a2-ami-TEST.png")
+      await click("#app [data-act=ppSec][data-v=corps]"); t = await txt()
+      wk = await J("pgWeekSummary()")
+      check("Corps : corps en couleur + légende beaucoup / un peu / rien + « Séries par muscle »", await pg.locator("#app .pgbody .bthumb, #app .pgbody svg").count() >= 1 and all(x in t for x in ["beaucoup", "un peu", "rien"]) and await pg.locator("#app button.pglink[data-act=pgSub][data-v=semaine]").count() == 1)
+      await exos()
+      # Amis reste fermé dans l'app publiée : aucune ligne d'ami sur Force, même avec un faux record partagé (TEST)
+      await J(f"({FAKE_FR})(true)"); await pg.wait_for_timeout(200)
+      check("pas de ligne ami sur Force (Amis fermé)", await pg.locator("#app .pgfr").count() == 0)
       await J(NOFR); await pg.wait_for_timeout(200)
-      check("Amis retirés : plus de ligne ami", await pg.locator("#app .pgfr").count() == 0)
 
       # ===== 3) sous-écrans =====
       await click("#app [data-act=pgSub][data-v=records]"); await click("#app .pgold summary"); t = await txt() # livraison B : ancienne liste repliée en bas de Records
@@ -140,18 +132,20 @@ async def main():
       check("Tous les records : la séance en cours ne compte pas (comme les cartes et la fiche ; relecture du 03/12)", sq[0] == 105 and "200 kg" not in t, sq)
       await shot("a3-tous-les-records.png")
       await click("#app [data-act=pgEx][data-v=rdl]", 600)
-      check("tap sur un record → fiche ouverte sur Historique", await J("S.exTab") == "hist" and await pg.locator(".sheet .extp[data-p=hist].on").count() == 1 and await pg.locator(".sheet svg.rmcurve").count() == 1)
-      await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
+      # depuis le rangement du 31/12 : un record ouvre la page de l'exercice (la fiche reste derrière « Toutes les séances »)
+      check("tap sur un record → la page de l'exercice, ‹ revient aux records", await J("[S.progSub, S.ppExId]") == ["ex", "rdl"], await J("[S.progSub, S.ppExId]"))
+      await click("#app [data-act=ppExBack]")
+      check("‹ de l'exercice revient aux records", await J("S.progSub") == "records")
       await click("#app [data-act=pgBack]")
-      check("‹ → retour aux 3 cartes", await pg.locator("#app .pgcard").count() == 3 and await J("S.progSub") is None)
-      await click("#app [data-act=pgSub][data-v=semaine]", 500); t = await txt()
+      check("‹ → retour à Force", await pg.locator("#app .pprec").count() == 1 and await J("S.progSub") is None)
+      await click("#app [data-act=ppSec][data-v=corps]"); await click("#app button.pglink[data-act=pgSub][data-v=semaine]", 500); t = await txt()
       # livraison D : séries par grand groupe (lignes .pgvrow) à la place de l'ancien tableau de 18 groupes
       q = await J("(() => { const r = [...document.querySelectorAll('#app .pgvrow')].find(r => r.querySelector('.pgvn').textContent === 'Quadriceps'); return [r && r.querySelector('.pgvv').textContent, pgSeries(pgWeekSummary().big.Quadriceps), document.querySelectorAll('table.vol').length, document.querySelectorAll('#app .pgvrow').length]; })()")
       check("Détail : « Cette semaine », corps, séries par muscle (plus d'ancien tableau)", "Cette semaine" in t and q[2] == 0 and q[3] >= 1 and await pg.locator("#app .pgbody").count() == 1, q)
       check("Détail : Quadriceps = calcul de la semaine", q[0] is not None and q[0] == q[1], q)
       await shot("a4-detail-semaine.png", True)
       await click("#app [data-act=pgBack]")
-      await click("#app [data-act=pgSub][data-v=exos]", 600); t = await txt()
+      await pg.evaluate("S.progSub = 'exos'; render()"); await pg.wait_for_timeout(600); t = await txt()  # l'ancien écran « Tous mes exercices » (courbe) : derrière « Maximum estimé › » depuis le 31/12
       check("Tous mes exercices : recherche + 5 exercices + courbe #chE", await pg.locator("#app input[data-input=pgQ]").count() == 1 and await pg.locator("#pgList [data-act=pgEx]").count() == 5 and await pg.locator("#chE").count() == 1, t[:200])
       check("Tous mes exercices : ancienne courbe dessinée (Chart.js)", await J("charts.length") >= 1)
       await shot("a5-tous-mes-exercices.png", True)
@@ -163,19 +157,19 @@ async def main():
       check("recherche sans résultat : un message", await pg.locator("#pgList [data-act=pgEx]").count() == 0 and "Aucun" in await txt("#pgList"))
       await pg.fill("#app input[data-input=pgQ]", ""); await pg.wait_for_timeout(250)
       await click("#pgList [data-act=pgEx][data-v=squat]", 600)
-      check("tap sur un exercice → fiche sur Historique", await J("S.exTab") == "hist" and await pg.locator(".sheet .extp[data-p=hist].on").count() == 1)
-      await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
-      await click("#nav [data-v=profile]"); await click(".pfseg [data-v=progress]")
-      check("barre du bas « Progrès » depuis un sous-écran → écran principal", await J("S.progSub") is None and await pg.locator("#app .pgcard").count() == 3)
-      await exos(); await click("#app .pgex [data-act=pgEx][data-v=pull_up]", 600)
-      check("tap dans Mes exercices (écran principal) → fiche sur Historique", await J("S.exTab") == "hist" and await pg.locator(".sheet .extp[data-p=hist].on").count() == 1)
-      await pg.evaluate("closeSheet()"); await pg.wait_for_timeout(200)
+      check("tap sur un exercice → la page de l'exercice", await J("[S.progSub, S.ppExId]") == ["ex", "squat"], await J("[S.progSub, S.ppExId]"))
+      await pg.evaluate("openProfil()"); await pg.wait_for_timeout(300); await click("#app [data-act=ppProgres]")
+      check("Profil › « Tous mes progrès » depuis un sous-écran → écran principal", await J("S.progSub") is None and await pg.locator("#app .pprec").count() == 1)
+      await exos(); await click("#app .ppxrow[data-v=pull_up]", 600)
+      check("tap sur une ligne de Force → la page de l'exercice", await J("[S.progSub, S.ppExId]") == ["ex", "pull_up"], await J("[S.progSub, S.ppExId]"))
+      await pg.evaluate("S.progSub = null; render()"); await pg.wait_for_timeout(200)
       await pg.evaluate("S.progSub = 'records'; S.tab = 'home'; render()"); await pg.wait_for_timeout(300)
       # Accueil « C revue » (04/12) : la case Records de « Ta semaine » ouvre l'écran Records (avant : la tuile Records → écran principal)
       check("Accueil : case Records de « Ta semaine » présente", await pg.locator(".hwk-c[data-k=records]").count() == 1)
       if await pg.locator(".hwk-c[data-k=records]").count():
         await click(".hwk-c[data-k=records]")
-        check("Accueil › case Records → Progrès › Exercices › Records", await J("[S.tab, S.progTab, S.progSub]") == ["progress", "exos", "records"], await J("[S.tab, S.progTab, S.progSub]"))
+        st = await J("[S.tab, S.progTab, S.progSub]")
+        check("Accueil › case Records → Mes progrès › Force › Records", st[0] == "progress" and st[1] in ("exos", "force") and st[2] == "records", st)
 
       # ===== 4) pilule de repos après « Abandonner » =====
       await pg.evaluate("Store.del(__ids.live); S.tab = 'workout'; render()"); await pg.wait_for_timeout(300)

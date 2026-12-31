@@ -45,15 +45,15 @@ async def main():
 
       # 1. le Profil court et la roue
       await A("ACT.tab({ dataset: { v: 'profile' } })"); t = await txt()
-      check("Profil : lignes courtes", all(x in t for x in ["Objectif", "Mon poids", "Mes infos", "Bilan de la semaine", "Check-ins", "Mon entraînement", "Ma salle", "Mes douleurs", "Mon profil nutrition", "Je m'en sers pour"]), t[:600])
+      check("Profil : tout est là, en cases (31/12)", all(x in t for x in ["objectif", "poids", "Mes informations", "Modifier", "Bilans", "Check-ins", "Entraînement", "Salle", "Douleurs", "Régime", "Allergies", "Je m'en sers pour"]), t[:600])
       check("Profil : les réglages n'y sont plus en vrac", not any(x in t for x in ["Poids des barres", "Kcal manuelles", "Apparence", "Semaine type"]))
-      await shot("01-profil"); await click("[data-act=rglOpen]")
+      await shot("01-profil"); await A("ACT.tab({ dataset: { v: 'home' } })"); await click("[data-act=rglOpen]") # la roue : en haut de chaque onglet (rangement lot A, 31/12)
       t = await txt(); check("la roue ouvre Réglages : 4 groupes, 9 pages", all(x in t.lower() for x in ["ce que je fais", "l'appli", "moi", "besoin d'aide", "séance", "nutrition", "notifications", "sons et vibrations", "apparence", "langue et unités", "compte et données", "aide", "nouveautés"]), t)
       check("le choix actuel se lit à droite", "Normal" in await txt(row("notifs")) and "Clair" in await txt(row("apparence")) and "kg" in await txt(row("langue")))
       await shot("02-reglages")
       check("aucun emoji à la place des icônes", await J(r"!/\p{Extended_Pictographic}/u.test(document.querySelector('.rgpage').innerText.replace(/[←-⇿✓]/g, ''))"))
       # 29/12, relecture : Bilan ouvert depuis le Profil, Smith « Je ne sais pas », recherche au clavier, annuler l'unité sur un compte neuf
-      await A("S.rgB = []; S.tab = 'profile'; render()"); await click(".rglrow[data-id=bilan]"); check("Profil › Bilan de la semaine s'ouvre", "Bilan" in await txt("#sheet") and not errs, errs[:1]); await A("S.sheet = null; render()")
+      await A("S.rgB = []; S.tab = 'profile'; render()"); await click(".ppinfo[data-act=blOpen]"); check("Profil › Bilans : le bilan de la semaine s'ouvre", "Bilan" in await txt("#sheet") and not errs, errs[:1]); await A("S.sheet = null; render()")
       sauve = await J("Store.get('profile')"); await A("const q = clone(Store.get('profile')); delete q.bars; Store.set('profile', q); S.rgB = []; rgGo('seance', 'barres')")
       check("Smith pas réglée : « À choisir »", await J("[barKg('smith'), document.querySelector('select[data-sel=smith]').value]") == [None, ""]); await pg.select_option("select[data-sel=smith]", "0"); check("Smith « Je ne sais pas » est enregistré", await J("barKg('smith')") == 0)
       await A("S.rgB = []; rgGo('main')"); await pg.fill("#rgQ", "disque"); await A("document.querySelector('#rgList .rglrow').click()"); check("un résultat s'ouvre même si le champ garde le clavier", await txt(".rghd h1") == "Séance", await txt(".rghd h1"))

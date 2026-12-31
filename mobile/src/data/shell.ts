@@ -11,7 +11,8 @@ export const NATIVE: Record<string, NativeTab> = { today: 'nutrition', workout: 
 // from : onglet où revenir en réduisant la séance (null : rester sur l'onglet Séance) ; rise : la séance s'ouvre en montant du bas
 export type Shell = { tab: NativeTab; nav: number; web: string; open: boolean; from: string | null; rise: boolean };
 // d'où vient le changement d'onglet : barre d'onglets, bouton ou action d'une page, démarrage de l'app, taille de l'écran
-export type Via = 'nav' | 'act' | 'init' | 'resize';
+// back : le ‹ d'une page ouverte depuis un onglet (profil, Mes progrès, Réglages ; rangement lot A, 31/12) : on retrouve l'onglet tel qu'on l'a laissé
+export type Via = 'nav' | 'act' | 'init' | 'resize' | 'back';
 export const SHELL0: Shell = { tab: null, nav: 90, web: 'home', open: true, from: null, rise: false };
 
 // hauteur de barre plausible seulement (une mesure ratée au démarrage de la page donnait −66 : pastille et repos hors de l'écran)
@@ -21,6 +22,7 @@ export function onTab(sh: Shell, v: string, via: Via, nav?: number): Shell {
   const n = navOk(nav, sh.nav);
   if (via === 'resize') return { ...sh, nav: n };
   const tab = NATIVE[v] || null;
+  if (via === 'back') return { ...sh, tab, nav: n, web: v, from: null, rise: false }; // la séance réduite le reste
   // un autre onglet : la séance (s'il y en a une) se réduit en pastille
   if (v !== 'workout') return { ...sh, tab, nav: n, web: v, open: false, from: null, rise: false };
   // onglet Séance touché dans la barre (ou app ouverte dessus) : la séance s'affiche ; la réduire laisse sur l'onglet Séance
