@@ -542,13 +542,10 @@ function hstSeance(R, sea) {
   return { v: "0", l: `min · séance${m ? ` / ~${m[1]}` : ""}`, pc: 0, say: "séance pas encore faite" };
 }
 // mode Nutrition (« Mon app sert à ») : 2 cases, pas et kcal brûlées, sans la case séance
-function homeStatsHTML(sea, M) {
-  const R = actBurn(todayKey()), noSteps = !R.src.hasSteps, two = M === "nutri", sc = two ? null : hstSeance(R, sea);
-  const cols = [["pas", "👣", noSteps ? "—" : nbFr(R.steps), `pas · / ${nbFr(ACT_STEP_GOAL)}`, noSteps ? 0 : hstPct(R.steps, ACT_STEP_GOAL)],
-    ["kcal", "🔥", nbFr(R.total), "kcal · brûlées", hstPct(R.total, targets().tdee)]].concat(two ? [] : [["seance", "🏋️", sc.v, sc.l, sc.pc]]);
-  const say = `Stats du jour : ${noSteps ? "pas non notés" : `${nbFr(R.steps)} pas`}, ${nbFr(R.total)} kcal brûlées${two ? "" : `, ${sc.say}`}. Voir plus`;
+function homeStatsHTML(sea, M) { // lot 3 : les 3 stats choisies ; toucher une stat ouvre sa feuille
+  const R = actBurn(todayKey()), mine = hstMine(M), cols = mine.map(x => [x, hstStat(x, R, sea)]);
   return `<section class="hstat" aria-labelledby="hst-t"><div class="hsech"><h2 class="hsect" id="hst-t">Stats du jour</h2><button class="hst-pen" data-act="statsOpen" aria-label="Choisir mes stats" title="Choisir mes stats"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></button><button class="hlink" data-act="statsOpen">Voir plus ›</button></div>
-    <div class="hst-card${two ? " hst-2" : ""}" data-act="statsOpen" role="button" tabindex="0" aria-label="${esc(say)}">${cols.map(([k, ic, v, l, pc]) => `<div class="hst-c" data-k="${k}"><span class="hst-i" aria-hidden="true">${ic}</span><span class="hst-v">${esc(v)}</span><span class="hst-l">${esc(l)}</span>${hstBar(pc)}</div>`).join("")}</div>
+    <div class="hst-card" role="group" aria-label="Stats du jour">${cols.map(([k, o]) => `<button class="hst-c" data-k="${k}" data-act="hstSheet" aria-label="${esc(o.say)}"><span class="hst-i" aria-hidden="true">${o.ic}</span><span class="hst-v">${esc(o.v)}</span><span class="hst-l">${esc(o.l)}</span>${hstBar(o.pc)}</button>`).join("")}</div>
     ${hstSrcHTML(R.src, false)}</section>`;
 }
 // ----- l'écran « Voir plus » (S.homeSub = "stats", période S.statsPer) -----
@@ -614,7 +611,7 @@ function statsScreenHTML() {
   const seg = `<div class="segtabs" role="tablist" aria-label="Période">${[["jour", "Jour"], ["semaine", "Semaine"], ["mois", "Mois"]].map(([k, l]) => `<button role="tab" aria-selected="${k === per}" class="${k === per ? "on" : ""}" data-act="statsPer" data-v="${k}">${l}</button>`).join("")}</div>`;
   const rows = [...K.rows.map(([l, v, s]) => `<div class="hst-row"><span>${esc(l)}${s ? `<small class="hst-rs">${esc(s)}</small>` : ""}</span><span><b>${nbFr(v)}</b> kcal</span></div>`),
     `<div class="hst-row"><span class="hst-tot">Total</span><span><b>${nbFr(K.total)}</b> kcal</span></div>`].join("");
-  return `<div class="hst-scr"><div class="row amhead pghd"><button class="ghost amback" data-act="statsBack" aria-label="Retour">‹</button><h1 style="margin:0">Stats du jour</h1></div>${seg}
+  return `<div class="hst-scr"><div class="row amhead pghd"><button class="ghost amback" data-act="statsBack" aria-label="Retour">‹</button><h1 style="margin:0">Stats du jour</h1></div>${seg}${per === "jour" ? hstRangeHTML() : ""}
     <div class="hst-hero"><div class="hst-hh"><b>${esc(C.title)}</b><span>${esc(C.sub)}</span></div>${C.bars}</div>
     <div class="hst-kc"><h2 class="hst-kt"><span aria-hidden="true">🔥</span> ${esc(K.title)}</h2>${K.sub ? `<p class="hst-ks">${esc(K.sub)}</p>` : ""}${rows}</div>
     ${hstDepHTML()}${hstSrcHTML(R.src, true, R.mode === "montre")}</div>`;
@@ -934,7 +931,8 @@ Object.assign(ACT, {
   homeDayW: el => { S.homeDayOpen = null; mfRead(el.dataset.v); },
   homeDayEdit: el => { S.homeDayOpen = null; mfOpen(el.dataset.v); },
   homeDayJ: el => { S.homeDayOpen = null; S.day = el.dataset.v; ACT.tab({ dataset: { v: "today" } }); },
-  homeDayAdd: el => { const k = el.dataset.v; S.homeDayOpen = null; S.day = k; ACT.tab({ dataset: { v: "today" } }); S.day = k; ACT.openAdd({ dataset: {} }); },
+  // la feuille d'ajout s'ouvre ici, sur ce jour (S.day) : sans passer par le Journal, qui sur l'iPhone s'ouvre toujours sur aujourd'hui
+  homeDayAdd: el => { const k = el.dataset.v; S.homeDayOpen = null; S.day = k; render(); ACT.openAdd({ dataset: {} }); },
   homeDayPast: el => { S.homeDayOpen = null; S.pastDay = el.dataset.v; render(); openSheet(pastSheet); },
   homeMove: el => { S.homeMove = { from: el.dataset.v, to: null }; render(); },
   homeMoveTo: el => { if (!S.homeMove || el.disabled) return; S.homeMove.to = el.dataset.v; render(); },
@@ -949,3 +947,105 @@ Object.assign(ACT, {
     homeUndoToast(`${nm} passe à ${JOURS_LONG[parseKey(m.to).getDay()]}`, () => { Object.keys(was).forEach(k => homeDaySet(k, was[k])); });
   }
 });
+// ---------- lot 3 (cahier du 29/12, § 7) : les feuilles des stats, l'eau, ranger ses stats ----------
+// Trois stats sur l'accueil, au départ : pas, calories brûlées, eau. Les autres : sommeil, poids, séance. Toucher une stat ouvre sa
+// feuille en bas : la journée, la moyenne, un bouton d'ajout pour l'eau, « Toutes mes stats » et « Mettre une autre stat à la place ».
+// La page « Stats du jour » (Voir plus, le crayon) garde Jour / Semaine / Mois ; en haut, « Sur ton accueil » et « Les autres » : on range
+// en glissant la poignée ; la toucher sans glisser propose « Monter » et « Descendre » (lecteurs d'écran, clavier). Rien de payant.
+// L'eau (nouvelle) : la liste des ajouts du jour en ml (day(k).eau), pour pouvoir « Annuler le dernier » ; objectif 2 L (8 verres).
+const HST_ALL = ["pas", "kcal", "eau", "sommeil", "poids", "seance"];
+const HST_EAU_GOAL = 2000;
+const hstEau = k => ((day(k).eau) || []).reduce((a, b) => a + (+b || 0), 0);
+const hstL = ml => `${(Math.round(ml / 100) / 10).toLocaleString("fr-FR")} L`;
+const hstH = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
+function hstMine(M) { // les 3 stats de l'accueil, dans l'ordre choisi ; jamais la séance en mode Nutrition seule
+  M = M || appMode(); const ok = x => HST_ALL.includes(x) && !(M === "nutri" && x === "seance");
+  const L = (Store.get("homeStats", null) || ["pas", "kcal", "eau"]).filter(ok);
+  HST_ALL.filter(ok).forEach(x => { if (L.length < 3 && !L.includes(x)) L.push(x); });
+  return L.slice(0, 3);
+}
+function hstOrder(M) { // l'accueil d'abord, puis « Les autres » dans l'ordre rangé
+  M = M || appMode(); const m = hstMine(M), ok = x => HST_ALL.includes(x) && !m.includes(x) && !(M === "nutri" && x === "seance");
+  const o = (Store.get("homeStatsOrder", null) || []).filter(ok); HST_ALL.filter(ok).forEach(x => { if (!o.includes(x)) o.push(x); });
+  return m.concat(o);
+}
+// une stat : icône, valeur, petit texte, part de l'objectif (barre), phrase pour VoiceOver
+function hstStat(x, R, sea) {
+  const t = todayKey(), d = day(t);
+  if (x === "pas") { const no = !R.src.hasSteps; return { ic: "👣", v: no ? "—" : nbFr(R.steps), l: `pas · / ${nbFr(ACT_STEP_GOAL)}`, pc: no ? 0 : hstPct(R.steps, ACT_STEP_GOAL), say: no ? "pas non notés" : `${nbFr(R.steps)} pas` }; }
+  if (x === "kcal") return { ic: "🔥", v: nbFr(R.total), l: "kcal · brûlées", pc: hstPct(R.total, targets().tdee), say: `${nbFr(R.total)} kcal brûlées` };
+  if (x === "eau") { const ml = hstEau(t); return { ic: "💧", v: ml ? hstL(ml) : "—", l: "d'eau", pc: hstPct(ml, HST_EAU_GOAL), say: ml ? `${hstL(ml)} d'eau` : "eau non notée" }; }
+  if (x === "sommeil") return { ic: "😴", v: d.sleep ? hstH(d.sleep) : "—", l: "de sommeil", pc: d.sleep ? hstPct(d.sleep, 8) : 0, say: d.sleep ? `${hstH(d.sleep)} de sommeil` : "sommeil non noté" };
+  if (x === "poids") { let w = null; try { w = latestWeight(); } catch (e) {} const wt = w ? `${typeof uWNum === "function" ? uWNum(w) : w} ${typeof svLb === "function" && svLb() ? "lb" : "kg"}` : "—"; return { ic: "⚖️", v: wt, l: "dernière pesée", pc: 0, say: w ? `dernière pesée ${wt}` : "pas de pesée" }; }
+  const sc = hstSeance(R, sea); return { ic: "🏋️", v: sc.v, l: sc.l, pc: sc.pc, say: sc.say };
+}
+// la feuille d'une stat
+function hstWeek(f) { const t = todayKey(), m0 = weekKey(parseKey(t)); return [...Array(7)].map((_, i) => { const k = addDays(m0, i); return { k, l: JOUR_L[i], v: k <= t ? f(k) || 0 : 0, on: k === t, fut: k > t, say: JOUR_C[parseKey(k).getDay()] }; }); }
+function hstMiniBars(W, fmt) {
+  const mx = Math.max(1, ...W.map(i => i.v));
+  return `<div class="hsh-bars" role="img" aria-label="${esc(W.filter(i => !i.fut).map(i => `${i.say} ${i.v ? fmt(i.v) : "rien"}`).join(", "))}">${W.map(i => `<div class="hsh-bc${i.on ? " on" : ""}"><i style="height:${i.v ? Math.max(6, Math.round(100 * i.v / mx)) : 3}%"></i><span>${i.l}</span></div>`).join("")}</div>`;
+}
+const hstAvgOf = W => { const v = W.filter(i => !i.fut && !i.on && i.v > 0).map(i => i.v); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+const hstRow = (l, v) => `<div class="hsh-r"><span>${esc(l)}</span><b>${esc(v)}</b></div>`;
+function hstSheetHTML() {
+  const x = S.hstSheet, R = actBurn(todayKey()), t = todayKey(), H = hstStat(x, R, homeSession(t));
+  if (S.hstSwap) { // « Mettre une autre stat à la place »
+    const mine = hstMine(), other = hstOrder().filter(y => !mine.includes(y));
+    return `<div class="hsh"><h2>Mettre une autre stat à la place</h2>${other.map(y => { const o = hstStat(y, R, homeSession(t)); return `<button class="hsh-pick" data-act="hstSwapTo" data-v="${y}"><span aria-hidden="true">${o.ic}</span><span class="grow"><b>${esc(o.v)}</b> ${esc(o.l)}</span></button>`; }).join("")}<button class="hsh-all" data-act="hstSwapX">Annuler</button></div>`;
+  }
+  let body = "", top = `<div class="hsh-top"><div><b class="hsh-v">${esc(H.v)}</b> <span class="hsh-l">${esc(H.l)}</span></div><span class="hsh-ic" aria-hidden="true">${H.ic}</span></div>`;
+  if (x === "eau") {
+    const ml = hstEau(t), n = Math.min(8, Math.round(ml / 250));
+    top = `<div class="hsh-top"><div><b class="hsh-v">${ml ? hstL(ml) : "0 L"}</b> <span class="hsh-l">aujourd'hui</span></div><span class="hsh-ic" aria-hidden="true">💧</span></div>`;
+    body = `<div class="hsh-cups" role="img" aria-label="${n} verres sur 8">${[...Array(8)].map((_, i) => `<i${i < n ? ' class="on"' : ""}></i>`).join("")}</div>
+      <div class="hsh-b"><button class="hs2-go" data-act="hstEau" data-v="250">+ 250 ml</button><button class="hs2-go" data-act="hstEau" data-v="500">+ 500 ml</button></div>
+      ${ml ? `<button class="hsh-all" data-act="hstEauUndo">Annuler le dernier</button>` : ""}`;
+  } else if (x === "pas") {
+    const W = hstWeek(k => actSource(k).steps), a = hstAvgOf(W);
+    top = `<div class="hsh-top"><div><b class="hsh-v">${esc(H.v)}</b> <span class="hsh-l">pas aujourd'hui</span></div><span class="hsh-ic" aria-hidden="true">👣</span></div>`;
+    body = hstMiniBars(W, v => `${nbFr(v)} pas`) + hstRow("Moyenne de la semaine", a ? `${nbFr(a)} pas` : "—") + hstSrcHTML(R.src, false);
+  } else if (x === "kcal") {
+    const K = hstKcal("jour");
+    body = K.rows.map(([l, v]) => hstRow(l.replace(" (depuis minuit)", ""), `${nbFr(v)}`)).join("") + `<p class="hsh-note">Elles ne s'ajoutent pas à ce que tu peux manger.</p>`;
+  } else if (x === "sommeil") {
+    const W = hstWeek(k => day(k).sleep), a = hstAvgOf(W);
+    top = `<div class="hsh-top"><div><b class="hsh-v">${day(t).sleep ? hstH(day(t).sleep) : "—"}</b> <span class="hsh-l">cette nuit</span></div><span class="hsh-ic" aria-hidden="true">😴</span></div>`;
+    body = hstMiniBars(W, hstH) + hstRow("Moyenne de la semaine", a ? hstH(a) : "—") + `<button class="hsh-all" data-act="hstDaily">${day(t).sleep ? "Changer" : "Noter mon sommeil"}</button>`;
+  } else if (x === "poids") {
+    body = `<button class="hsh-all" data-act="hstDaily">Noter mon poids</button>`;
+  } else {
+    body = hstRow("Aujourd'hui", `${H.v} ${H.l}`);
+  }
+  return `<div class="hsh" data-k="${x}">${top}${body}<button class="hsh-all" data-act="statsOpen">Toutes mes stats</button><button class="hsh-swap" data-act="hstSwap">Mettre une autre stat à la place</button></div>`;
+}
+// la page Stats du jour, onglet Jour : ranger ses stats
+function hstRangeHTML() {
+  const R = actBurn(todayKey()), sea = homeSession(todayKey()), L = hstOrder();
+  const row = (x, i) => { const o = hstStat(x, R, sea); return `<div class="hsr" data-k="${x}" data-i="${i}"><span class="hsr-i" aria-hidden="true">${o.ic}</span><span class="grow"><b>${esc(o.v)}</b><span>${esc(o.l)}</span></span><button class="hsr-h" data-act="hstMoveAsk" data-v="${x}" aria-label="Déplacer : ${esc(o.say)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`; };
+  return `<div class="hsr-sec"><h2 class="hsr-t">Sur ton accueil</h2><div class="hsr-l">${L.slice(0, 3).map(row).join("")}</div><h2 class="hsr-t">Les autres</h2><div class="hsr-l">${L.slice(3).map((x, i) => row(x, i + 3)).join("")}</div></div>`;
+}
+function hstSaveOrder(L) { Store.set("homeStats", L.slice(0, 3)); Store.set("homeStatsOrder", L); }
+Object.assign(ACT, {
+  hstSheet: el => { S.hstSheet = el.dataset.k; S.hstSwap = false; openSheet(hstSheetHTML); },
+  hstEau: el => { const t = todayKey(), d = clone(day(t)); d.eau = (d.eau || []).concat(+el.dataset.v); saveDay(t, d); openSheet(hstSheetHTML); render(); },
+  hstEauUndo: () => { const t = todayKey(), d = clone(day(t)); d.eau = (d.eau || []).slice(0, -1); saveDay(t, d); openSheet(hstSheetHTML); render(); },
+  hstDaily: () => { S.day = todayKey(); closeSheet(); ACT.openDaily(); },
+  hstSwap: () => { S.hstSwap = true; openSheet(hstSheetHTML); },
+  hstSwapX: () => { S.hstSwap = false; openSheet(hstSheetHTML); },
+  hstSwapTo: el => { const L = hstMine(), i = L.indexOf(S.hstSheet); if (i >= 0) L[i] = el.dataset.v; const O = hstOrder(); hstSaveOrder(L.concat(O.filter(x => !L.includes(x)))); S.hstSwap = false; S.hstSheet = el.dataset.v; closeSheet(); render(); },
+  hstMoveAsk: el => { if (window._hstDragged && performance.now() - window._hstDragged < 400) return; const x = el.dataset.v, L = hstOrder(), i = L.indexOf(x);
+    openSheet(() => `<div class="hsh"><h2>Déplacer</h2>${i > 0 ? `<button class="hsh-all" data-act="hstMove" data-v="${x}" data-d="-1">Monter</button>` : ""}${i < L.length - 1 ? `<button class="hsh-all" data-act="hstMove" data-v="${x}" data-d="1">Descendre</button>` : ""}<button class="hsh-swap" data-act="closeSheet">Annuler</button></div>`); },
+  hstMove: el => { const L = hstOrder(), i = L.indexOf(el.dataset.v), j = i + +el.dataset.d; if (i < 0 || j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; hstSaveOrder(L); closeSheet(); render(); }
+});
+// glisser la poignée : la ligne suit le doigt ; lâchée, elle prend la place la plus proche (les 3 premières vont sur l'accueil)
+(function () {
+  let g = null;
+  document.addEventListener("pointerdown", ev => { const h = ev.target.closest && ev.target.closest(".hsr-h"); if (!h) return; const r = h.closest(".hsr"); g = { r, x: r.dataset.k, y0: ev.clientY, dy: 0, on: false, id: ev.pointerId }; });
+  document.addEventListener("pointermove", ev => { if (!g) return; g.dy = ev.clientY - g.y0; if (!g.on && Math.abs(g.dy) > 6) { g.on = true; g.r.classList.add("drag"); } if (g.on) { g.r.style.transform = `translateY(${g.dy}px)`; ev.preventDefault(); } }, { passive: false });
+  const end = () => { if (!g) return; const c = g; g = null; if (!c.on) return; window._hstDragged = performance.now();
+    const rows = [...document.querySelectorAll(".hsr")], mid = c.r.getBoundingClientRect().top + c.r.offsetHeight / 2;
+    const others = rows.filter(r => r !== c.r).map(r => ({ k: r.dataset.k, m: r.getBoundingClientRect().top + r.offsetHeight / 2 }));
+    const L = others.filter(o => o.m < mid).map(o => o.k).concat(c.x, others.filter(o => o.m >= mid).map(o => o.k));
+    c.r.style.transform = ""; hstSaveOrder(L); render(); };
+  document.addEventListener("pointerup", end); document.addEventListener("pointercancel", () => { if (g) { g.r.style.transform = ""; g.r.classList.remove("drag"); g = null; } });
+})();
