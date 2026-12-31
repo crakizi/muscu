@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-48oddmHKlQ1ZLrIuOdtZfIbBEh4V8u5N7kHVNRRwpz8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PXziKOJUBnIDF80M1K5HGRb2dipIKOgrHoIXvXUH1uM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -163,6 +163,8 @@ nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs but
 .ring .in .big.over,.mring .over{color:var(--mut)}
 .mrings{display:flex;gap:2px;justify-content:space-between}.mring{text-align:center;flex:1}
 .ring.sm2{width:60px;height:60px;margin:0 auto 2px}.ring.sm2 .in{flex-direction:row;gap:1px;align-items:baseline;justify-content:center;padding-top:20px}.ring.sm2 b{font-size:14px}.mring{min-width:0}.mring .xs{white-space:nowrap}
+/* écran étroit : les petits anneaux rétrécissent jusqu'à 56 px (360 px), puis passent sous le grand s'il leur manque la place (320 px, toutes langues) */
+.rmain{flex-wrap:wrap;justify-content:center;row-gap:10px}.rmain>.grow{flex:1 1 172px;min-width:0}.rmain .ring.sm2{width:100%;max-width:60px;height:auto;aspect-ratio:1}.rmain .ring.sm2 svg{width:100%;height:100%}.mring>.xs{display:flex;justify-content:center;align-items:center}.mring>.xs .dot{flex:none}@media(max-width:389px){.mring>.xs:not(.mut){font-size:11px}.mring>.xs .dot{width:6px;height:6px;margin-right:3px}}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
 .dtype{margin:2px 0 6px}.dtpill{background:var(--chip);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
 .mhint{padding:4px 2px;opacity:.85}.pgoal{gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.pgoal input{width:70px;padding:6px}
@@ -1621,6 +1623,8 @@ html.dark .infopop{--pop:color-mix(in srgb,var(--acc) 8%,var(--d-raise,#20242A))
 .hsr-h{width:44px;height:44px;display:grid;place-items:center;background:none;color:var(--mut);box-shadow:none;padding:0;touch-action:none;cursor:grab;flex:none}
 /* ---------- rangement, lot A (31/12) : la ligne du titre de chaque onglet, et en haut à droite cloche, roue, photo ---------- */
 .tth{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 10px;min-height:48px}
+/* Progrès ouvert depuis Séance : « Séance · Progrès » reste le seul grand titre, Force / Corps / Séances passent en petit dessous */
+.tth~.pptabs{gap:18px;margin-bottom:6px}.tth~.pptabs button{font-size:18px;padding-bottom:6px}.tth~.pptabs button.on::after{width:24px;height:3px}.tth~.pptitle{font-size:18px}
 .tth-h{margin:0;flex:1;min-width:0;white-space:nowrap}
 .tth-w{display:flex;align-items:baseline;gap:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden}
 .tth-b{background:none;box-shadow:none;border:0;padding:4px 0 8px;margin:0;min-height:44px;font:inherit;font-size:var(--tth-fs,30px);font-weight:800;letter-spacing:-.02em;color:var(--mut);opacity:1;position:relative;flex:none;width:auto;border-radius:0}
@@ -2136,7 +2140,7 @@ html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(-
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798704106";
+const BUILD_VERSION = "1798707116";
 const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "0b00a63739", "de": "4e63ca138f", "en-GB.contenu": "784d4a71a5", "en-GB": "36031f44b6", "en.contenu": "9369466031", "en": "d62b142746", "es-MX.contenu": "8dbf547827", "es-MX": "c92d3f92b9", "es.contenu": "9a00d5dcf6", "es": "feda4bd5a2", "it.contenu": "ff7ee7adc3", "it": "20b0d4e2ae", "pt.contenu": "1a47716940", "pt": "0a1120b8a4"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
@@ -4398,16 +4402,33 @@ function diDB() {
   if (DI.db) return Promise.resolve(DI.db);
   return new Promise((res, rej) => { const r = indexedDB.open("muscu_dishimg", 1); r.onupgradeneeded = () => r.result.createObjectStore("d", { keyPath: "key" }); r.onsuccess = () => { DI.db = r.result; res(DI.db); }; r.onerror = () => rej(r.error); });
 }
-async function diGet(key) { const db = await diDB(); return new Promise(res => { const q = db.transaction("d").objectStore("d").get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }
-async function diPut(it) { const db = await diDB(); return new Promise(res => { const tx = db.transaction("d", "readwrite"); tx.objectStore("d").put(it); tx.oncomplete = res; tx.onerror = res; }); }
+// La photo de la personne (« Moi ») est rangée à part, par compte (Store.sfx, comme photos.js) : une image fabriquée ne peut pas l'écraser, un autre compte du téléphone ne la voit ni ne l'efface.
+const diMoiKey = (k, s) => `moi${s != null ? s : (typeof Store !== "undefined" && Store.sfx) || ""}|${k}`;
+async function diLit(key) { const db = await diDB(); return new Promise(res => { const q = db.transaction("d").objectStore("d").get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }
+async function diGet(k) { return (await diLit(diMoiKey(k))) || diLit(k); }
+// vrai = gardée ; faux = écriture refusée (mémoire pleine)
+async function diPut(it) { const v = it.src === "Moi" ? Object.assign({}, it, { key: diMoiKey(it.key) }) : it, db = await diDB(); return new Promise(res => { const tx = db.transaction("d", "readwrite"); tx.objectStore("d").put(v); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); }); }
 async function diDel(key) { const db = await diDB(); return new Promise(res => { const tx = db.transaction("d", "readwrite"); tx.objectStore("d").delete(key); tx.oncomplete = res; tx.onerror = res; }); }
 
-// « effacer cet appareil » (moncompte.js) : les photos prises par la personne partent, les images de base peuvent rester
-async function diMoiOublie() {
-  const db = await diDB(); return new Promise(res => { const tx = db.transaction("d", "readwrite"), q = tx.objectStore("d").openCursor();
-    q.onsuccess = () => { const c = q.result; if (!c) return; if (c.value.src === "Moi") { const k = c.value.key; c.delete(); diRevoke(k); delete DI.urls[k]; delete DI.src[k]; delete DI.state[k]; } c.continue(); };
-    tx.oncomplete = res; tx.onerror = res; tx.onabort = res; });
+const diMoiDel = k => diDel(diMoiKey(k));
+async function diMoiTous(s, f) { // f(curseur, plat) pour chaque photo de ce compte
+  if (!window.indexedDB) return; const db = await diDB(), d = diMoiKey("", s);
+  await new Promise(res => { const tx = db.transaction("d", "readwrite"), o = tx.objectStore("d"), q = o.openCursor(IDBKeyRange.bound(d, d + "\uffff")); q.onsuccess = () => { const c = q.result; if (!c) return; f(c, c.value.key.slice(d.length), o); c.continue(); }; tx.oncomplete = tx.onerror = tx.onabort = res; });
 }
+// lues au démarrage : montrées partout, même sans clé d'images
+async function diMoiCharge() {
+  const L = []; await diMoiTous(null, (c, k) => L.push([k, c.value.blob])); let n = 0;
+  L.forEach(([k, blob]) => { if (DI.src[k] === "Moi") return; diRevoke(k); DI.urls[k] = URL.createObjectURL(blob); DI.src[k] = "Moi"; DI.state[k] = "ok"; n++; });
+  if (n && !S.sheet && !isEditing()) render();
+}
+// notes sans compte ajoutées à un compte (comptes.js) : leurs photos suivent, sans remplacer celles du compte
+async function diMoiSuit(from, to) {
+  if (from === to) return; const L = []; await diMoiTous(from, (c, k) => L.push([k, c.value]));
+  for (const [k, v] of L) if (!await diLit(diMoiKey(k, to))) { const db = await diDB(); await new Promise(res => { const tx = db.transaction("d", "readwrite"); tx.objectStore("d").put(Object.assign({}, v, { key: diMoiKey(k, to) })); tx.oncomplete = tx.onerror = tx.onabort = res; }); }
+  await diMoiCharge();
+}
+// « effacer cet appareil » (moncompte.js) : les photos de ce compte partent ; celles d'un autre compte et les images de base restent
+async function diMoiOublie() { await diMoiTous(null, (c, k) => { c.delete(); diRevoke(k); delete DI.urls[k]; delete DI.src[k]; delete DI.state[k]; }); }
 
 function dishPrompt(m) {
   const what = m.desc ? `${m.desc} (dish name: ${m.name})` : `the dish "${m.name}"`;
@@ -4468,6 +4489,7 @@ async function diGenerate(k, fresh) {
   const out = (await diPollinations(prompt, seed)) || (await diGemini(prompt));
   if (!out) throw { code: "nokey" };
   const blob = await diShrink(out.blob); await diPut({ key: k, blob, src: out.src, name: m.name, t: Date.now() });
+  const moi = await diGet(k); if (moi && moi.src === "Moi") return { blob: moi.blob, src: "Moi" };
   return { blob, src: out.src };
 }
 function diShow(k) {
@@ -4492,6 +4514,7 @@ async function diPump() {
   }
   DI.busy = false;
 }
+if (typeof document !== "undefined" && document.getElementById("app")) setTimeout(() => diMoiCharge().catch(() => {}), 0);
 async function diEnsure(k) {
   if (DI.state[k]) return; DI.state[k] = "loading";
   try { const it = window.indexedDB ? await diGet(k) : null; if (it) { DI.urls[k] = URL.createObjectURL(it.blob); DI.src[k] = it.src; DI.state[k] = "ok"; diShow(k); return; } } catch (e) {}
@@ -4634,7 +4657,7 @@ const ACC = {
       const n = /^d-|^(favs|recipes|foods|fridge|notes|bilans|pains|prices|batch|imports)$/.test(k) ? this.fill(m, v) : k === "program" && v.customEx ? Object.assign({}, m, { customEx: this.fill(m.customEx || {}, v.customEx) }) : m;
       if (DON.stable(n) !== DON.stable(m)) put(k, n); });
     if (!Store.persist()) return false; // stockage plein : l'espace reste à part, rien n'est perdu
-    LS.set(this.keys(a.s)[1], Object.assign({}, a.meta, { into: Store.meta.own, intoAt: now })); phMove(a.s, Store.sfx).then(() => render()).catch(() => {});
+    LS.set(this.keys(a.s)[1], Object.assign({}, a.meta, { into: Store.meta.own, intoAt: now })); phMove(a.s, Store.sfx).then(() => diMoiSuit(a.s, Store.sfx)).then(() => render()).catch(() => {});
     Store.emit(); Sync.soon(); return true;
   },
   // après la première synchro réussie de cette page
@@ -7915,12 +7938,12 @@ function dayTypePillHTML(k) {
 // ---- anneaux « restant » : couleur fixe par macro, jamais de rouge ----
 function ringN(val, max, color, size) {
   const r = size / 2 - (size > 80 ? 9 : 6), w = size > 80 ? 10 : 7, c = 2 * Math.PI * r, p = Math.min(1, max ? val / max : 0);
-  return `<svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="var(--chip)" stroke-width="${w}" fill="none"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="${color}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="var(--chip)" stroke-width="${w}" fill="none"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="${color}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}"/></svg>`;
 }
 const leftTxt = (left, u) => left >= 0 ? `<div class="big">${r0(left)}</div><div class="xs mut">${u} restant${u === "kcal" ? "es" : "s"}</div>` : `<div class="big over">+${r0(-left)}</div><div class="xs mut">${u} en plus</div>`;
 function remainHTML(t, T) {
   const mac = (lab, v, goal, col) => { const left = goal - v; return `<div class="mring"><div class="ring sm2">${ringN(v, goal, col, 60)}<div class="in">${left >= 0 ? `<b>${r0(left)}</b><span class="xs mut">g</span>` : `<b class="over">+${r0(-left)}</b><span class="xs mut">g</span>`}</div></div><div class="xs"><span class="dot" style="background:${col}"></span>${lab}</div><div class="xs mut">${r0(v)} / ${goal} g</div></div>`; };
-  return `<div class="row" style="gap:14px;align-items:center">
+  return `<div class="row rmain" style="gap:14px;align-items:center">
     <div class="ring">${ringN(t.kcal, T.kcal, "var(--kc)", 118)}<div class="in">${leftTxt(T.kcal - t.kcal, "kcal")}</div></div>
     <div class="grow"><div class="xs mut" style="margin-bottom:6px">${r0(t.kcal)} / ${T.kcal} kcal${t.actKcal ? ` · sport +${r0(t.actKcal)} kcal` : ""}</div>
       <div class="mrings">${mac("Protéines", t.p, T.p, "var(--p)")}${mac("Glucides", t.c, T.c, "var(--c)")}${mac("Lipides", t.f, T.f, "var(--f)")}</div></div></div>`;
@@ -8107,23 +8130,26 @@ function recPhotoBox(R) {
     : `<span class="recph-in"><span class="recph-ic" aria-hidden="true">📷</span><b>Ajouter une photo</b></span>`}<input type="file" accept="image/*" data-recph hidden></label>
     ${url ? `<div class="row" style="justify-content:center;margin:-2px 0 6px"><button class="sec small" data-act="recPhRm">Retirer ma photo</button></div>` : ""}`;
 }
-async function recPhSave(R) { // à l'enregistrement : la photo nouvelle, retirée, ou déplacée si le nom a changé
-  const k = recPhKey(R), k0 = R._name0 ? dishKey(R._name0) : "", own0 = k0 && DI.src[k0] === "Moi";
-  const forget = key => { diRevoke(key); delete DI.urls[key]; delete DI.src[key]; delete DI.state[key]; return diDel(key).catch(() => {}); };
+async function recPhSave(R) { // à l'enregistrement : la photo nouvelle, retirée, ou déplacée si le nom a changé. Faux = pas pu être gardée (l'ancienne reste).
+  const k = recPhKey(R), k0 = R._name0 ? dishKey(R._name0) : "", seul = !recipes().some(x => x.id !== R.id && dishKey(x.name) === k0); // une photo par nom de plat : elle reste si une autre recette porte encore l'ancien nom
+  const garde = (blob, it) => diPut(it).then(ok => { if (!ok) throw 0; diRevoke(k); DI.urls[k] = URL.createObjectURL(blob); DI.src[k] = "Moi"; DI.state[k] = "ok"; }); let bon = true;
+  const forget = key => { diRevoke(key); delete DI.urls[key]; delete DI.src[key]; delete DI.state[key]; return diMoiDel(key).catch(() => {}); };
   try {
-    if (R._ph) { if (own0 && k0 !== k) await forget(k0); await diPut({ key: k, blob: R._ph.blob, src: "Moi", name: R.name, t: Date.now() }); diRevoke(k); DI.urls[k] = URL.createObjectURL(R._ph.blob); DI.src[k] = "Moi"; DI.state[k] = "ok"; }
+    if (R._lit) { await R._lit.catch(() => {}); await 0; await 0; if (R._phKo) bon = false; } // photo choisie juste avant « Enregistrer »
+    const it0 = k0 ? await diGet(k0) : null, own0 = !!it0 && it0.src === "Moi"; // lu dans la mémoire du téléphone : juste aussi après un redémarrage
+    if (R._ph) { await garde(R._ph.blob, { key: k, blob: R._ph.blob, src: "Moi", name: R.name, t: Date.now() }); if (own0 && k0 !== k && seul) await forget(k0); }
     else if (own0 && R._phRm) await forget(k0);
-    else if (own0 && k0 !== k) { const it = await diGet(k0); if (it) { await diPut(Object.assign({}, it, { key: k, name: R.name })); DI.urls[k] = URL.createObjectURL(it.blob); DI.src[k] = "Moi"; DI.state[k] = "ok"; } await forget(k0); }
-  } catch (e) { toast("La photo n'a pas pu être gardée sur ce téléphone"); }
-  if (R._ph) URL.revokeObjectURL(R._ph.url);
+    else if (own0 && k0 !== k) { const la = await diGet(k); if (!la || la.src !== "Moi") { await garde(it0.blob, Object.assign({}, it0, { key: k, name: R.name })); if (seul) await forget(k0); } } // le nouveau nom a déjà sa photo : aucune des deux n'est effacée
+  } catch (e) { bon = false; }
+  if (R._ph) URL.revokeObjectURL(R._ph.url); return bon;
 }
 document.addEventListener("change", async ev => {
   const inp = ev.target; if (!inp || !inp.matches || !inp.matches("[data-recph]") || !S.rec) return;
   const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
   if (!/^image\//.test(f.type) || f.size > 30 * 1048576) { toast("Choisis une photo"); return; }
-  saveRecipeFromForm(); const blob = await diShrink(f);
-  if (!blob || blob === f) { toast("Cette photo ne peut pas être lue"); return; } // jamais le fichier d'origine (il peut contenir le lieu)
-  if (S.rec._ph) URL.revokeObjectURL(S.rec._ph.url); S.rec._ph = { blob, url: URL.createObjectURL(blob) }; S.rec._phRm = false; renderSheet();
+  saveRecipeFromForm(); const R = S.rec, lit = diShrink(f); R._lit = lit; const blob = await lit; if (R._lit !== lit) return; R._lit = null; // R : la recette de cette photo, même si une autre est ouverte entre-temps ; recSave attend _lit
+  R._phKo = !blob || blob === f; if (R._phKo) { toast("Cette photo ne peut pas être lue"); return; } // jamais le fichier d'origine (il peut contenir le lieu)
+  if (R._ph) URL.revokeObjectURL(R._ph.url); R._ph = { blob, url: URL.createObjectURL(blob) }; R._phRm = false; if (S.rec === R && S.sheet === recipeEditSheet && !R._go) { saveRecipeFromForm(); renderSheet(); }
 });
 function saveRecipeFromForm() {
   const R = S.rec; R.name = ($("#recName")?.value || R.name || "").trim(); R.portions = Math.max(1, parseFloat($("#recPortions")?.value) || R.portions || 1); R.cookedG = parseFloat($("#recCooked")?.value) || null;
@@ -8180,18 +8206,20 @@ function recoveryCardHTML() {
 const RECIPE_ACT = {
   recNew: () => { S.rec = { name: "", portions: 4, ings: [], q: "" }; openSheet(recipeEditSheet); },
   recEdit: el => { const r = recipes().find(x => x.id === el.dataset.v); if (!r) return; S.rec = Object.assign({ q: "", _name0: r.name }, clone(r));
-    const k = dishKey(r.name); if (!DI.state[k]) diEnsure(k); openSheet(recipeEditSheet); },
+    openSheet(recipeEditSheet); },
   recPhRm: () => { saveRecipeFromForm(); const R = S.rec; if (R._ph) { URL.revokeObjectURL(R._ph.url); R._ph = null; } else R._phRm = true; renderSheet(); },
   recAddIng: el => { saveRecipeFromForm(); const f = S._recRes[+el.dataset.i]; if (f.src === "off" && f.barcode && !myFoods()["bc" + f.barcode]) saveMyFood(f); /* son étiquette (allergènes) reste connue */ S.rec.ings.push(Object.assign({ name: f.name, g: f.unit || 100, per100: f.per100, micro100: f.micro100 || null }, f.allergens ? { allergens: f.allergens } : {})); S.rec.q = ""; renderSheet(); },
   recDelIng: el => { saveRecipeFromForm(); S.rec.ings.splice(+el.dataset.v, 1); renderSheet(); },
   recAiGo: async () => { const txt = $("#recAi").value.trim(); if (!txt) return; saveRecipeFromForm(); S.busy.rec = true; renderSheet();
     try { const r = await aiMealText(txt + " (ingrédients CRUS d'une recette, donne les valeurs pour 100 g crus)"); itemsFromAI(r).forEach(x => S.rec.ings.push({ name: x.name, g: x.grams, per100: x.per100, micro100: x.micro100 })); } catch (e) { toast(aiErr(e)); }
     S.busy.rec = false; renderSheet(); },
-  recSave: () => { saveRecipeFromForm(); const R = S.rec; if (!R.name || !R.ings.length) { toast("Donne un nom et au moins un ingrédient"); return; }
-    const doc = clone(Store.get("recipes", { items: [] })); doc.items = doc.items || []; const item = { id: R.id || uid(), name: R.name, portions: R.portions, cookedG: R.cookedG, ings: R.ings };
-    const i = doc.items.findIndex(x => x.id === item.id); if (i >= 0) doc.items[i] = item; else doc.items.unshift(item); Store.set("recipes", doc); recPhSave(R); toast("Recette enregistrée"); S.add.tab = "recipes"; openSheet(addSheet); },
+  recSave: async () => { if (S.rec && S.rec._go) return; saveRecipeFromForm(); const R = S.rec; if (!R.name || !R.ings.length) { toast("Donne un nom et au moins un ingrédient"); return; }
+    const doc = clone(Store.get("recipes", { items: [] })); doc.items = doc.items || []; R._go = true; const item = { id: R.id || (R.id = uid()), name: R.name, portions: R.portions, cookedG: R.cookedG, ings: R.ings };
+    const i = doc.items.findIndex(x => x.id === item.id); if (i >= 0) doc.items[i] = item; else doc.items.unshift(item); Store.set("recipes", doc);
+    const bon = await Promise.race([recPhSave(R), new Promise(r => setTimeout(() => r(false), 5000))]); // la photo d'abord : la liste ne fabrique pas une image à sa place
+    toast(bon ? "Recette enregistrée" : "La photo n'a pas pu être gardée sur ce téléphone"); if (S.rec !== R || S.sheet !== recipeEditSheet) return; S.add.tab = "recipes"; openSheet(addSheet); },
   recDel: () => { const R0 = recipes().find(x => x.id === S.rec.id), k0 = R0 ? dishKey(R0.name) : ""; // sa photo part avec elle, sauf si une autre recette porte le même nom
-    if (k0 && !recipes().some(x => x.id !== R0.id && dishKey(x.name) === k0)) diGet(k0).then(it => { if (it && it.src === "Moi") { diRevoke(k0); delete DI.urls[k0]; delete DI.src[k0]; delete DI.state[k0]; return diDel(k0); } }).catch(() => {});
+    if (k0 && !recipes().some(x => x.id !== R0.id && dishKey(x.name) === k0)) diGet(k0).then(it => { if (it && it.src === "Moi") { diRevoke(k0); delete DI.urls[k0]; delete DI.src[k0]; delete DI.state[k0]; return diMoiDel(k0); } }).catch(() => {});
     const doc = clone(Store.get("recipes", { items: [] })); doc.items = (doc.items || []).filter(x => x.id !== S.rec.id); Store.set("recipes", doc); S.add.tab = "recipes"; openSheet(addSheet); },
   recPick: el => { S.recPortions = 1; openSheet(recipePortionSheet(el.dataset.v)); },
   recP: el => { S.recPortions = Math.max(0.5, (parseFloat($("#recPIn")?.value) || 1) + +el.dataset.v); renderSheet(); },
@@ -9492,7 +9520,7 @@ Object.assign(RECIPE_ACT, {
   czPlanShop: (f0 => function () { const P = smPlan(); return P && smIngs(P).length ? RECIPE_ACT.smShop() : f0.apply(this, arguments); })(RECIPE_ACT.czPlanShop)
 });
 // recette créée ou modifiée depuis ces pages : on y reste (avant : retour à la feuille « Ajouter »)
-["recSave", "recDel"].forEach(k => { const f0 = RECIPE_ACT[k]; RECIPE_ACT[k] = function () { const ici = ["recettes", "recette"].includes(S.tab), r = f0.apply(this, arguments); if (ici && S.sheet === addSheet) { closeSheet(); if (k === "recDel") { S.fi = null; S.tab = "recettes"; } else S.rcV = "toutes"; render(); } return r; }; });
+["recSave", "recDel"].forEach(k => { const f0 = RECIPE_ACT[k]; RECIPE_ACT[k] = function () { const ici = ["recettes", "recette"].includes(S.tab), r = f0.apply(this, arguments), suite = () => { if (ici && S.sheet === addSheet) { closeSheet(); if (k === "recDel") { S.fi = null; S.tab = "recettes"; } else S.rcV = "toutes"; render(); } }; if (r && r.then) return r.then(suite); suite(); return r; }; }); // recSave attend la photo
 
 // ===================== MINUTEUR DE REPOS + ÉCRAN ALLUMÉ =====================
 // Après chaque série validée : compte à rebours flottant, vibration + bip à la fin. Pendant une séance, l'écran reste allumé (Wake Lock).

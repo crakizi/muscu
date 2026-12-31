@@ -3,14 +3,14 @@ from playwright.async_api import async_playwright
 PORT = os.environ.get("PORT", "8771"); SH = "shots/nutrition/"; os.makedirs(SH, exist_ok=True)
 async def main():
   async with async_playwright() as p:
-    b = await p.chromium.launch(executable_path=next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None), args=["--no-sandbox"])
+    b = await p.chromium.launch(executable_path=next((c for c in [os.environ.get("CHROME", ""), "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None), args=["--no-sandbox"])
     pg = await b.new_page(viewport={"width":390,"height":844}); errs=[]; fails=[]
     pg.on("pageerror", lambda e: errs.append("PAGEERR "+str(e)))
     def ok(c, m):
       print(("OK   " if c else "FAIL ")+m)
       if not c: fails.append(m)
     await pg.goto(f"http://localhost:{PORT}/index.local.html"); await pg.wait_for_timeout(500)
-    await pg.evaluate("localStorage.setItem('muscu_onb_hide','1')")
+    await pg.evaluate("localStorage.setItem('muscu_onb_hide','1');localStorage.setItem('muscu_lang','fr-FR');closeSheet()")
     # 14 jours de pesées + une séance aujourd'hui
     await pg.evaluate("""for(let i=1;i<=14;i++){const k=addDays(todayKey(),-i); Store.set('d-'+k,{entries:[],acts:[],weight:80+(i%3)*0.6})}
       Store.set('profile',Object.assign({},Store.get('profile',{}),{weekPlan:['muscu','repos','muscu','repos','muscu','sport','repos']}));

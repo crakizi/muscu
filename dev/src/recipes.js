@@ -58,7 +58,7 @@ async function recPhSave(R) { // à l'enregistrement : la photo nouvelle, retir�
   const garde = (blob, it) => diPut(it).then(ok => { if (!ok) throw 0; diRevoke(k); DI.urls[k] = URL.createObjectURL(blob); DI.src[k] = "Moi"; DI.state[k] = "ok"; }); let bon = true;
   const forget = key => { diRevoke(key); delete DI.urls[key]; delete DI.src[key]; delete DI.state[key]; return diMoiDel(key).catch(() => {}); };
   try {
-    if (R._lit) { await R._lit.catch(() => {}); await 0; await 0; } // photo choisie juste avant « Enregistrer »
+    if (R._lit) { await R._lit.catch(() => {}); await 0; await 0; if (R._phKo) bon = false; } // photo choisie juste avant « Enregistrer »
     const it0 = k0 ? await diGet(k0) : null, own0 = !!it0 && it0.src === "Moi"; // lu dans la mémoire du téléphone : juste aussi après un redémarrage
     if (R._ph) { await garde(R._ph.blob, { key: k, blob: R._ph.blob, src: "Moi", name: R.name, t: Date.now() }); if (own0 && k0 !== k && seul) await forget(k0); }
     else if (own0 && R._phRm) await forget(k0);
@@ -71,7 +71,7 @@ document.addEventListener("change", async ev => {
   const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
   if (!/^image\//.test(f.type) || f.size > 30 * 1048576) { toast("Choisis une photo"); return; }
   saveRecipeFromForm(); const R = S.rec, lit = diShrink(f); R._lit = lit; const blob = await lit; if (R._lit !== lit) return; R._lit = null; // R : la recette de cette photo, même si une autre est ouverte entre-temps ; recSave attend _lit
-  if (!blob || blob === f) { toast("Cette photo ne peut pas être lue"); return; } // jamais le fichier d'origine (il peut contenir le lieu)
+  R._phKo = !blob || blob === f; if (R._phKo) { toast("Cette photo ne peut pas être lue"); return; } // jamais le fichier d'origine (il peut contenir le lieu)
   if (R._ph) URL.revokeObjectURL(R._ph.url); R._ph = { blob, url: URL.createObjectURL(blob) }; R._phRm = false; if (S.rec === R && S.sheet === recipeEditSheet && !R._go) { saveRecipeFromForm(); renderSheet(); }
 });
 function saveRecipeFromForm() {
