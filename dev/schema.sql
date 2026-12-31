@@ -1264,8 +1264,10 @@ create table if not exists public.fr_grsvp (
   meet_id uuid not null references public.fr_gmeets on delete cascade,
   user_id uuid not null references auth.users on delete cascade,
   answer text not null check (answer in ('yes', 'maybe', 'no')),
+  day date not null default current_date, -- le jour du rendez-vous auquel on répond (chaque semaine : une réponse par semaine)
   primary key (meet_id, user_id)
 );
+alter table public.fr_grsvp add column if not exists day date not null default current_date;
 create table if not exists public.fr_gsays (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references public.fr_groups on delete cascade,
@@ -1313,6 +1315,11 @@ $$;
 create or replace function fr_priv.gadmin(g uuid, u uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.fr_gmembers m where m.group_id = g and m.user_id = u and m.role = 'admin');
+$$;
+-- rendez-vous de chaque semaine : la prochaine date à partir d'aujourd'hui
+create or replace function fr_priv.gnext(d date, w boolean, td date) returns date
+language sql immutable set search_path = '' as $$
+  select case when d >= td or not w then d else d + (7 * ceil((td - d) / 7.0))::integer end;
 $$;
 -- prévenir les membres (sauf moi, ceux qui ont coupé ce groupe, ceux qui ont coupé les groupes, et en cas de blocage)
 create or replace function fr_priv.gnotify(g uuid, k text, only_user uuid default null) returns void
@@ -1440,7 +1447,7 @@ declare me uuid := auth.uid(); td date := case when p_today between current_date
   adm boolean := fr_priv.gadmin(p_group, me); mt public.fr_gmeets; d public.fr_gdefis; mon date := td - (extract(isodow from td)::integer - 1);
 begin
   if not fr_priv.gin(p_group, me) then raise exception 'introuvable'; end if;
-  select * into mt from public.fr_gmeets where group_id = p_group and day >= td order by day, at limit 1;
+  select * into mt from public.fr_gmeets where group_id = p_group and (day >= td or weekly) order by fr_priv.gnext(day, weekly, td), at limit 1;
   select * into d from public.fr_gdefis where group_id = p_group and status = 'active' and starts + days > td - 3 order by created_at desc limit 1;
   return json_build_object(
     'id', p_group, 'role', case when adm then 'admin' else 'member' end,
@@ -1451,8 +1458,8 @@ begin
         order by (m.role = 'invited'), m.joined_at), '[]'::json)
       from public.fr_gmembers m join public.fr_profiles p on p.user_id = m.user_id
       where m.group_id = p_group and (m.role <> 'invited' or adm) and not fr_priv.blocked(me, m.user_id)),
-    'meet', case when mt.id is null then null else json_build_object('id', mt.id, 'day', mt.day, 'at', to_char(mt.at, 'HH24:MI'), 'session', mt.session, 'place', mt.place, 'weekly', mt.weekly,
-      'answers', (select coalesce(json_agg(json_build_object('user_id', r.user_id, 'answer', r.answer)), '[]'::json) from public.fr_grsvp r where r.meet_id = mt.id and fr_priv.gin(p_group, r.user_id))) end,
+    'meet', case when mt.id is null then null else json_build_object('id', mt.id, 'day', fr_priv.gnext(mt.day, mt.weekly, td), 'at', to_char(mt.at, 'HH24:MI'), 'session', mt.session, 'place', mt.place, 'weekly', mt.weekly,
+      'answers', (select coalesce(json_agg(json_build_object('user_id', r.user_id, 'answer', r.answer)), '[]'::json) from public.fr_grsvp r where r.meet_id = mt.id and r.day = fr_priv.gnext(mt.day, mt.weekly, td) and fr_priv.gin(p_group, r.user_id))) end,
     'defi', case when d.id is null then null else json_build_object('id', d.id, 'kind', d.kind, 'target', d.target, 'days', d.days, 'starts', d.starts,
       'people', (select coalesce(json_agg(json_build_object('user_id', i.user_id, 'ok', i.ok,
           'n', case when not i.ok then 0 when d.kind = 'repas5' then (select count(*) from public.fr_days x where x.user_id = i.user_id and x.noted and x.day >= d.starts and x.day < d.starts + d.days and x.day <= td)
@@ -1525,21 +1532,21 @@ begin
   if p_day is null or p_at is null or p_day < current_date - 1 or p_day > current_date + 60
     or char_length(coalesce(p_session, '')) > 60 or char_length(coalesce(p_place, '')) > 60 then raise exception 'rendez-vous refusé'; end if;
   perform fr_priv.compter('rendez_vous', 20);
-  delete from public.fr_gmeets where group_id = p_group and day >= current_date - 1;
+  delete from public.fr_gmeets where group_id = p_group and (day >= current_date - 1 or weekly);
   insert into public.fr_gmeets (group_id, day, at, session, place, weekly, created_by)
     values (p_group, p_day, p_at, nullif(btrim(coalesce(p_session, '')), ''), nullif(btrim(coalesce(p_place, '')), ''), coalesce(p_weekly, false), me) returning id into i;
-  insert into public.fr_grsvp (meet_id, user_id, answer) values (i, me, 'yes');
+  insert into public.fr_grsvp (meet_id, user_id, answer, day) values (i, me, 'yes', p_day);
   perform fr_priv.gnotify(p_group, 'g_meet');
   return i;
 end $$;
 create or replace function fr_priv.fr_group_rsvp(p_meet uuid, p_answer text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare g uuid;
+declare m public.fr_gmeets;
 begin
-  select group_id into g from public.fr_gmeets where id = p_meet;
-  if g is null or not fr_priv.gin(g, auth.uid()) or p_answer not in ('yes', 'maybe', 'no') then raise exception 'introuvable'; end if;
-  insert into public.fr_grsvp (meet_id, user_id, answer) values (p_meet, auth.uid(), p_answer)
-    on conflict (meet_id, user_id) do update set answer = excluded.answer;
+  select * into m from public.fr_gmeets where id = p_meet;
+  if m.id is null or not fr_priv.gin(m.group_id, auth.uid()) or p_answer not in ('yes', 'maybe', 'no') then raise exception 'introuvable'; end if;
+  insert into public.fr_grsvp (meet_id, user_id, answer, day) values (p_meet, auth.uid(), p_answer, fr_priv.gnext(m.day, m.weekly, current_date))
+    on conflict (meet_id, user_id) do update set answer = excluded.answer, day = excluded.day;
 end $$;
 
 -- phrases toutes prêtes : 1 J'arrive · 2 10 min de retard · 3 Je suis là · 4 Bravo ! · 5 Bon courage ! · 6 On remet ça ? ; 100 par jour
@@ -1622,4 +1629,4 @@ do $$ declare f text; begin
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
-revoke all on function fr_priv.gin(uuid, uuid), fr_priv.gadmin(uuid, uuid), fr_priv.gnotify(uuid, text, uuid) from public, anon, authenticated;
+revoke all on function fr_priv.gin(uuid, uuid), fr_priv.gadmin(uuid, uuid), fr_priv.gnotify(uuid, text, uuid), fr_priv.gnext(date, boolean, date) from public, anon, authenticated;

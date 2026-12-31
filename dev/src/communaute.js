@@ -208,10 +208,7 @@ function cmDefiSheet() {
     <button style="width:100%;margin-top:10px" data-act="cmDefiSend"${F.to ? "" : " disabled"}>Envoyer le défi</button>`;
 }
 
-// ---------- groupes : lot 4 ----------
-function cmGroupsH() {
-  return `<div class="card cmhello">${cmKet("big")}<p class="b">Les groupes arrivent bientôt</p><p class="xs mut">Un nom, une couleur, des amis : vous avancerez ensemble vers un même but.</p></div>`;
-}
+// ---------- groupes : lot E du rangement, plus bas (cmGroupsH) ----------
 
 // ---------- page d'un ami : deux blasons face à face, puis la comparaison ----------
 function cmUserH(u) {
@@ -447,6 +444,388 @@ Object.assign(ACT, {
 #nav button{position:relative}.cmbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c0263b;color:#fff;font:700 11px/18px system-ui;font-style:normal;text-align:center}
 .cmnext{display:flex;align-items:center;gap:10px;text-align:left}.cmnexti{width:48px;height:48px;border-radius:12px;background:var(--u-hero,#1f2a44);display:flex;align-items:center;justify-content:center;flex:none}
 .cmnexti svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.6}.cmnext .grow{display:flex;flex-direction:column;min-width:0}
+`; document.head.appendChild(st);
+})();
+
+// ===================== lot E du rangement (31/12) : les groupes =====================
+// Un nom, une couleur, des amis cochés. Se retrouver (jour, heure, séance, lieu écrit à la main), un défi à plusieurs, des phrases toutes prêtes.
+// Le groupe voit : le nombre de séances par jour, si l'on vient, les phrases. Jamais : poids, calories, photos, ce que l'on mange.
+const CM_GC = ["#4a5f8a", "#2a8a87", "#7a2840", "#c9a24a", "#5d6b3a", "#8a5aa8", "#b9774a", "#3f7a5a"];
+const CM_SAY = ["", "J'arrive", "10 min de retard", "Je suis là", "Bravo !", "Bon courage !", "On remet ça ?"];
+const CM_GDAYS = [[7, "1 semaine"], [14, "2 semaines"], [30, "1 mois"]];
+FR.cm.groups = FR.cm.groups || null; FR.cm.g = FR.cm.g || {};
+const cmGroupsLoad = () => cmLoad("groups", "fr_groups_mine", {}, r => { FR.cm.groups = r || []; });
+const cmGroupLoad = id => cmLoad("g:" + id, "fr_group_get", { p_group: id, p_today: todayKey() }, (r, e) => {
+  if (r) FR.cm.g[id] = r; else if (e) { delete FR.cm.g[id]; if (S.cmG === id) { S.cmG = null; S.cmGV = ""; } FR.cm.groups = (FR.cm.groups || []).filter(g => g.id !== id); }
+});
+const cmGCol = g => CM_GC[(g && g.color) || 0] || CM_GC[0];
+const cmGMuted = m => !!m && (m === "infinity" || Date.parse(m) > Date.now());
+const cmGName = (G, u) => { const m = (G.members || []).find(x => x.user_id === u); return m ? (m.me ? "Toi" : frName(m)) : "Un ancien membre"; };
+const cmGAv = (G, u, cls) => { const m = (G.members || []).find(x => x.user_id === u) || { user_id: u }; return cmAv(m, cls); };
+const cmGStack = (G, ids, n) => `<span class="cmgstack">${ids.slice(0, n || 4).map(u => cmGAv(G, u, "sm")).join("")}</span>`;
+const cmGIn = G => (G.members || []).filter(m => m.role !== "invited");
+function cmGAfter(id) { FR.cm.t["groups"] = 0; if (id) FR.cm.t["g:" + id] = 0; render(); }
+const cmGNet = () => { if (navigator.onLine) return true; toast("Il faut internet pour les groupes"); return false; };
+const cmDayLbl = (k, long) => { const d = new Date(k + "T00:00:00"), t = todayKey(); if (k === t) return "Aujourd'hui"; if (k === addDays(t, 1)) return "Demain";
+  return d.toLocaleDateString("fr-FR", long ? { weekday: "long", day: "numeric", month: "long" } : { weekday: "long" }).replace(/^./, c => c.toUpperCase()); };
+const cmHour = at => { const [h, m] = at.split(":"); return `${+h} h${m === "00" ? "" : " " + m}`; };
+
+// ----- la liste -----
+function cmGroupsH() {
+  if (S.cmJoin) return cmGJoinH();
+  cmGroupsLoad(); const L = FR.cm.groups;
+  if (L == null) return `<div class="card"><p class="sm mut">${navigator.onLine ? "Chargement…" : "Pas de connexion : les groupes reviennent avec internet."}</p></div>`;
+  const inv = L.filter(g => g.role === "invited"), mine = L.filter(g => g.role !== "invited");
+  const invH = inv.map(g => `<div class="cmrow cmgrow"><span class="cmgsq" style="--gc:${cmGCol(g)}"></span><span class="grow"><span class="sm b">${esc(g.by || "Un ami")} t'invite dans ${esc(g.name)}</span><span class="xs mut">${frPl(g.n, "personne", "personnes")}</span></span>
+    <button class="small" data-act="cmGAnswer" data-v="${g.id}" data-ok="1">Rejoindre</button><button class="sec small" data-act="cmGAnswer" data-v="${g.id}" data-ok="" aria-label="Refuser ${esc(g.name)}">Non</button></div>`).join("");
+  const code = `<details class="cmenter"${S.cmGCodeOpen ? " open" : ""}><summary class="sm">J'ai un code de groupe</summary><div class="row" style="gap:8px;margin-top:6px">
+    <input id="cmGCode" maxlength="12" placeholder="6 lettres" autocapitalize="characters" autocomplete="off" spellcheck="false" style="flex:1"><button data-act="cmGCodeGo">Voir</button></div></details>`;
+  if (!mine.length) return (invH ? `<div class="card cmranks">${invH}</div>` : "") + `<div class="card cmhello">${cmKet("big")}<p class="b cmht">Un groupe pour avancer ensemble</p>
+    <p class="xs mut">Un nom, une couleur, des amis. Vous vous retrouvez à la salle ou vous lancez un défi.</p><button class="cmbig" data-act="cmGNew">Créer un groupe</button>${code}</div>`;
+  return (invH ? `<div class="card cmranks">${invH}</div>` : "") + `<div class="card cmranks">${mine.map(g => `<button class="cmrow cmgrow cmgbtn" data-act="cmGOpen" data-v="${g.id}"><span class="cmgsq" style="--gc:${cmGCol(g)}"></span>
+    <span class="grow"><span class="sm b">${esc(g.name)}</span><span class="xs mut">${frPl(g.n, "personne", "personnes")}${g.role === "admin" ? " · responsable" : ""}${cmGMuted(g.mute_until) ? " · coupé 🔕" : ""}</span></span><span class="mut">›</span></button>`).join("")}</div>
+    <button class="sec cmaddbtn" data-act="cmGNew">＋ Créer un groupe</button>${code}`;
+}
+// avant d'entrer (lien ou code) : ce que le groupe verra, et ce qu'il ne verra jamais
+function cmGJoinH() {
+  const P = FR.cm.peek;
+  if (!P || P.code !== S.cmJoin) {
+    if (!FR.cm.peekBusy && navigator.onLine) { FR.cm.peekBusy = 1; frCall("fr_group_peek", { p_code: S.cmJoin }).then(r => { FR.cm.peek = { code: S.cmJoin, r }; }).catch(e => { FR.cm.peek = { code: S.cmJoin, r: null, err: frErr(e) }; }).finally(() => { FR.cm.peekBusy = 0; render(); }); }
+    return `<div class="card"><p class="sm mut">${navigator.onLine ? "Chargement…" : "Connecte-toi à internet pour voir ce groupe."}</p><button class="ghost small" data-act="cmGJoinX">Annuler</button></div>`;
+  }
+  const g = P.r;
+  if (!g) return `<div class="card cmhello">${cmKet("big")}<p class="b">Ce code ne marche plus</p><p class="xs mut">Un lien de groupe marche 7 jours. Demande-en un nouveau.</p><button class="sec cmbig2" data-act="cmGJoinX">Fermer</button></div>`;
+  if (g.in) { S.cmJoin = null; S.cmG = g.id; setTimeout(render, 0); return `<div class="card"><p class="sm mut">Tu es déjà dans ce groupe.</p></div>`; }
+  const ok = t => `<li class="sm"><span class="cmok">✓</span>${t}</li>`, no = t => `<li class="sm"><span class="cmno">✕</span>${t}</li>`;
+  return `<div class="cmgjoin"><span class="cmgbig" style="--gc:${cmGCol(g)}">${esc(frInit({ name: g.by || g.name }))}</span><p class="b cmht">${esc(g.by || "Un ami")} t'invite dans<br>${esc(g.name)}</p><p class="xs mut">${frPl(g.n, "personne", "personnes")}</p></div>
+    <div class="card"><p class="sm b" style="margin:0 0 6px">Ils verront</p><ul class="cmglist">${ok("Tes séances, quand tu en finis une (le nombre, pas le détail)")}${ok("Si tu viens au rendez-vous")}${no("Ton poids, tes calories, tes photos")}</ul></div>
+    <button class="cmbig" data-act="cmGJoin">Rejoindre</button><button class="sec cmbig2" data-act="cmGJoinX">Non merci</button>`;
+}
+
+// ----- la page d'un groupe -----
+function cmGroupPageH(id) {
+  cmGroupLoad(id); const G = FR.cm.g[id], li = (FR.cm.groups || []).find(g => g.id === id);
+  const nm = (G && G.group.name) || (li && li.name) || "Groupe";
+  const back = S.cmGV ? "cmGSub" : "cmGBack";
+  const more = G && !S.cmGV ? `<button class="ghost fr-more" data-act="cmGSub" data-v="menu" aria-label="Le groupe : membres, notifications, inviter, quitter">⋯</button>` : "";
+  const head = frHeadH(frBack(back, S.cmGV ? "" : ""), `<span class="cmgh"><span class="cmgsq" style="--gc:${cmGCol(G ? G.group : li)}"></span>${esc(S.cmGV === "menu" ? "Le groupe" : S.cmGV === "members" ? "Membres" : S.cmGV === "notif" ? "Notifications" : S.cmGV === "voit" ? "Ce que le groupe voit" : S.cmGV === "edit" ? "Nom et couleur" : nm)}</span>`, more);
+  if (!G) return head + `<div class="card"><p class="sm mut">${navigator.onLine ? "Chargement…" : "Pas de connexion : le groupe revient avec internet."}</p></div>`;
+  const body = S.cmGV === "menu" ? cmGMenuH(G) : S.cmGV === "members" ? cmGMembersH(G) : S.cmGV === "notif" ? cmGNotifH(G) : S.cmGV === "voit" ? cmGVoitH() : S.cmGV === "edit" ? cmGEditH(G) : cmGMainH(G);
+  return head + frOffH() + `<div class="cmgpage">${body}</div>`;
+}
+function cmGMainH(G) {
+  const n = cmGIn(G).length;
+  if (!G.meet && !G.defi) return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">Vous êtes ${n}. On fait quoi ?</p>
+    <button class="cmgact" style="--gc:#3c4f7a" data-act="cmGMeetNew"><span class="grow"><b>Se retrouver</b><span class="xs">Choisis un jour, chacun dit s'il vient</span></span>›</button>
+    <button class="cmgact" style="--gc:#8a2d48" data-act="cmGDefiNew"><span class="grow"><b>Lancer un défi</b><span class="xs">Un but à plusieurs, sur quelques jours</span></span>›</button>
+    <p class="xs mut">Tu peux faire les deux, ou rien du tout.</p></div>${cmGSaysH(G)}${cmGWeekH(G)}`;
+  return (G.meet ? cmGMeetH(G) : "") + (G.defi ? cmGDefiH(G) : "")
+    + `<div class="row cmgmore">${G.meet ? "" : `<button class="sec grow" data-act="cmGMeetNew">Se retrouver</button>`}${G.defi ? "" : `<button class="sec grow" data-act="cmGDefiNew">Lancer un défi</button>`}</div>`
+    + cmGSaysH(G) + cmGWeekH(G);
+}
+function cmGMeetH(G) {
+  const M = G.meet, me = frMeId(), mine = (M.answers.find(a => a.user_id === me) || {}).answer, yes = M.answers.filter(a => a.answer === "yes").map(a => a.user_id);
+  const maybe = M.answers.filter(a => a.answer === "maybe").length;
+  const b = (v, l) => `<button class="cmgrsvp${mine === v ? " on" : ""}" data-act="cmGRsvp" data-v="${v}" aria-pressed="${mine === v}">${l}</button>`;
+  return `<div class="card cmdark cmgmeet"><div class="xs">${esc(cmDayLbl(M.day))}, ${cmHour(M.at)}${M.weekly ? " · chaque semaine" : ""}</div>
+    <div class="b cmgmt">${esc(M.session || "Séance ensemble")}</div>${M.place ? `<div class="xs">📍 ${esc(M.place)}</div>` : ""}
+    <div class="row cmgwho">${cmGStack(G, yes)}<span class="xs">${yes.length ? frPl(yes.length, "vient", "viennent") : "Personne pour l'instant"}${maybe ? ` · ${maybe} peut-être` : ""}</span></div>
+    <div class="row cmgrs">${b("yes", "Je viens")}${b("maybe", "Peut-être")}${b("no", "Non")}</div></div>
+    ${S.cmGMeetAll ? `<div class="card cmranks">${cmGIn(G).map(m => { const a = (M.answers.find(x => x.user_id === m.user_id) || {}).answer;
+      return `<div class="cmrow">${cmAv(m)}<span class="grow sm">${esc(m.me ? "Toi" : frName(m))}</span><span class="sm ${a === "yes" ? "cmok" : a === "maybe" ? "cmmay" : "mut"}">${a === "yes" ? "vient" : a === "maybe" ? "peut-être" : a === "no" ? "ne vient pas" : "pas encore répondu"}</span></div>`; }).join("")}</div>` : ""}
+    <div class="row cmgsmall"><button class="ghost small" data-act="cmGMeetAll">${S.cmGMeetAll ? "Moins" : "Qui vient ?"}</button><button class="ghost small" data-act="cmGMeetNew">Changer</button></div>`;
+}
+// ----- défi du groupe -----
+const cmGWeeks = D => Math.max(1, Math.round(D.days / 7));
+const cmGDefiT = D => D.kind === "ensemble" ? `${D.target} séances ensemble` : D.kind === "chacun3" ? `Chacun ${D.target} fois par semaine` : D.kind === "repas5" ? `Noter ses repas ${D.target} jours` : "Le plus de séances";
+const cmGGoal = D => D.kind === "chacun3" ? D.target * cmGWeeks(D) : D.kind === "plus" ? 0 : D.target;
+function cmGState(D) {
+  const t = todayKey(), end = addDays(D.starts, D.days), P = D.people.filter(p => p.ok), sum = P.reduce((a, p) => a + p.n, 0);
+  const won = D.kind === "ensemble" ? sum >= D.target : D.kind === "plus" ? false : P.length > 0 && P.every(p => p.n >= cmGGoal(D));
+  return { t, end, P, sum, won, soon: D.starts > t, over: t >= end, left: Math.round((new Date(end + "T00:00:00") - new Date(t + "T00:00:00")) / 864e5) };
+}
+function cmGDefiH(G) {
+  const D = G.defi, me = frMeId(), my = D.people.find(p => p.user_id === me), st = cmGState(D), admin = G.role === "admin";
+  const goal = cmGGoal(D), max = Math.max(goal || 1, ...st.P.map(p => p.n), 1);
+  const bars = st.P.slice().sort((a, b) => b.n - a.n).map(p => { const k = Math.min(goal || max, 8), w = goal ? Math.min(p.n, goal) : p.n, on = Math.round(w / (goal || max) * k);
+    return `<div class="cmgbar">${cmGAv(G, p.user_id, "sm")}<span class="sm cmgbn">${esc(cmGName(G, p.user_id))}</span><span class="cmgseg" role="img" aria-label="${p.n}${goal ? " sur " + goal : ""}">${[...Array(k)].map((_, i) => `<i class="${i < on ? (p.user_id === me ? "me" : "on") : ""}"></i>`).join("")}</span><b class="sm">${p.n}</b></div>`; }).join("");
+  let top;
+  if (st.soon) top = `<div class="xs">Ça commence dans</div><div class="cmgbign">${st.left - D.days} jour${st.left - D.days > 1 ? "s" : ""}</div><div class="xs">${esc(cmDayLbl(D.starts, true))}, pour ${CM_GDAYS.find(x => x[0] === D.days) ? CM_GDAYS.find(x => x[0] === D.days)[1] : D.days + " jours"}</div>`;
+  else if (st.over && st.won) top = `<div class="cmgparty">🎉</div><div class="cmgbign">${D.kind === "ensemble" ? `${st.sum} sur ${D.target} !` : "Réussi !"}</div><div class="xs">${st.P.map(p => `${esc(cmGName(G, p.user_id))} ${p.n}`).join(", ")}</div>`;
+  else if (st.over) top = D.kind === "plus" ? `<div class="cmgparty">🏁</div><div class="cmgbign">${esc(cmGName(G, (st.P.slice().sort((a, b) => b.n - a.n)[0] || {}).user_id))} en tête</div>`
+    : `<div class="cmgbign">${D.kind === "ensemble" ? `${st.sum} sur ${D.target}, tout près` : "Presque !"}</div><div class="xs">Pas grave : on retente, un peu plus facile.</div>`;
+  else top = `<div class="xs">${st.left === 1 ? "Dernier jour" : `Encore ${st.left} jours`}</div><div class="cmgbign">${D.kind === "ensemble" ? `${st.sum} <small>sur ${D.target}</small>` : esc(cmGDefiT(D))}</div>
+    ${D.kind === "ensemble" ? `<div class="cmgprog"><i style="width:${Math.min(100, Math.round(st.sum / D.target * 100))}%"></i></div>` : ""}`;
+  const easier = Math.max(1, D.kind === "ensemble" ? Math.round(D.target * .8) : D.target - 1);
+  const again = st.over ? `<div class="row cmacts">${st.won || D.kind === "plus" ? `<button class="grow" data-act="cmGDefiAgain" data-n="${D.target}">On remet ça</button>`
+    : `<button class="grow" data-act="cmGDefiAgain" data-n="${easier}">Essayer avec ${easier}</button>`}</div>` : "";
+  const ask = !st.over && !(my && my.ok) ? `<div class="card cmgask"><p class="sm b" style="margin:0">${my ? "Tu n'es pas dans ce défi" : "Tu es partant ?"}</p><div class="row cmacts"><button class="grow" data-act="cmGDefiIn" data-ok="1">${my ? "Finalement, je suis partant" : "Partant"}</button>${my ? "" : `<button class="sec grow" data-act="cmGDefiIn" data-ok="">Pas cette fois</button>`}</div></div>` : "";
+  return `<div class="card cmdark cmgdefi"><div class="row between"><span class="sm b">${esc(cmGDefiT(D))}</span><button class="ghost small cmgdm" data-act="cmGDefiMenu" aria-label="Le défi : ce qui compte, sortir, arrêter">⋯</button></div><div class="cmgtop">${top}</div></div>
+    ${ask}${bars ? `<div class="card cmranks"><div class="xs mut" style="padding:8px 0 2px">${D.kind === "ensemble" ? "Chacun sa part" : D.kind === "plus" ? "Le classement" : `Chacun son but : ${goal}`}</div>${bars}</div>` : ""}${again}
+    ${S.cmGDM ? `<div class="card cmranks cmgdmenu">
+      <div class="cmrow"><span class="grow"><span class="sm b">Ce qui compte</span><span class="xs mut">Une séance d'au moins 10 minutes, tous les sports, une par jour au plus. Une séance notée après compte aussi ✎. Un jour de repos n'enlève rien.</span></span></div>
+      ${my && my.ok && !st.over ? `<button class="cmrow cmgbtn" data-act="cmGDefiIn" data-ok=""><span class="grow"><span class="sm b">Sortir du défi</span><span class="xs mut">tu restes dans le groupe</span></span>›</button>` : ""}
+      ${admin && !st.over ? `<button class="cmrow cmgbtn" data-act="cmGDefiStop"><span class="grow"><span class="sm b cmred">${S.cmGStopOk ? "Confirmer : arrêter pour tout le monde" : "Arrêter le défi"}</span><span class="xs mut">pour tout le monde, responsable seulement</span></span></button>` : ""}</div>` : ""}
+    <p class="xs mut cmnever">Celui qui ne répond pas n'est pas compté.</p>`;
+}
+// ----- phrases toutes prêtes (Vuthy, 29/12 : A) -----
+function cmGSaysH(G) {
+  const L = G.says.slice(0, 4).map(s => `<div class="cmrow">${cmGAv(G, s.user_id, "sm")}<span class="grow"><span class="xs mut">${esc(cmGName(G, s.user_id))} · ${esc(frAgo(s.at))}</span><span class="sm b">${esc(CM_SAY[s.k])}</span></span></div>`).join("");
+  return `${L ? `<div class="card cmranks">${L}</div>` : ""}<div class="cmgsay">${CM_SAY.slice(1).map((t, i) => `<button class="chip" data-act="cmGSay" data-v="${i + 1}">${esc(t)}</button>`).join("")}</div>`;
+}
+function cmGWeekH(G) {
+  const L = cmGIn(G).slice().sort((a, b) => b.week - a.week);
+  return `<h3 class="hsec cmsec">Cette semaine</h3><div class="card cmranks">${L.map(m => `<div class="cmrow">${cmAv(m)}<span class="grow sm">${esc(m.me ? "Toi" : frName(m))}</span><span class="sm mut">${m.week ? frPl(m.week, "séance", "séances") : "pas encore"}</span></div>`).join("")}</div>`;
+}
+// ----- les trois points -----
+function cmGMenuH(G) {
+  const n = cmGIn(G).length, admin = G.role === "admin", row = (act, t, s, v) => `<button class="cmrow cmgbtn" data-act="${act}"${v ? ` data-v="${v}"` : ""}><span class="grow"><span class="sm b">${t}</span>${s ? `<span class="xs mut">${s}</span>` : ""}</span><span class="mut">›</span></button>`;
+  return `<div class="card cmdark cmghero" style="--gc:${cmGCol(G.group)}"><div class="grow"><div class="b cmgmt">${esc(G.group.name)}</div><div class="xs">créé par ${esc(G.group.by || "un ancien membre")}</div></div>${cmGStack(G, cmGIn(G).map(m => m.user_id))}</div>
+    <div class="card cmranks">${row("cmGSub", "Membres", frPl(n, "personne", "personnes"), "members")}${row("cmGSub", "Notifications", cmGMuted(G.mute_until) ? "Coupées 🔕" : "Rendez-vous, défis, phrases", "notif")}${row("cmGSub", "Ce que le groupe voit de moi", "Mes séances, pas le détail", "voit")}${admin ? row("cmGInvite", "Inviter quelqu'un", "Lien, QR code ou code") : ""}</div>
+    <div class="card cmranks">${admin ? row("cmGSub", "Nom et couleur", "", "edit") : ""}<button class="cmrow cmgbtn" data-act="cmGReport"><span class="grow sm b">${S.cmGRepOk ? "Confirmer le signalement" : "Signaler le groupe"}</span><span class="mut">›</span></button></div>
+    <div class="card cmranks"><button class="cmrow cmgbtn" data-act="cmGLeave"><span class="grow sm b cmred">Quitter le groupe</span></button>${admin ? `<button class="cmrow cmgbtn" data-act="cmGDel"><span class="grow sm b cmred">Supprimer le groupe</span></button>` : ""}</div>`;
+}
+function cmGMembersH(G) {
+  const admin = G.role === "admin", act = cmGIn(G), wait = admin ? G.members.filter(m => m.role === "invited") : [];
+  return `${admin ? `<div class="row between"><span></span><button class="ghost small" data-act="cmGInvite">Inviter</button></div>` : ""}<div class="card cmranks">${act.map(m => `<button class="cmrow cmgbtn" data-act="cmGMember" data-v="${m.user_id}"${m.me ? " disabled" : ""}>${cmAv(m)}<span class="grow"><span class="sm b">${esc(m.me ? "Toi" : frName(m))}</span>${m.role === "admin" ? `<span class="xs mut">responsable</span>` : ""}</span>${m.me ? "" : `<span class="mut">›</span>`}</button>`).join("")}</div>
+    ${wait.length ? `<h3 class="hsec cmsec">En attente</h3><div class="card cmranks">${wait.map(m => `<div class="cmrow">${cmAv(m)}<span class="grow"><span class="sm b">${esc(frName(m))}</span><span class="xs mut">invité</span></span><button class="sec small" data-act="cmGKick" data-v="${m.user_id}">Annuler</button></div>`).join("")}</div>` : ""}`;
+}
+function cmGNotifH(G) {
+  const mu = cmGMuted(G.mute_until), b = (v, l) => `<button class="${S.cmGMute === v ? "on" : ""}" data-act="cmGMute" data-v="${v}">${l}</button>`;
+  return `<div class="card"><p class="sm" style="margin:0 0 4px">Tu reçois une notification quand quelqu'un propose de se retrouver, lance un défi ou envoie une phrase. « Un tel a fini sa séance » : jamais par défaut.</p>
+    ${mu ? `<p class="sm b">🔕 Coupées ${G.mute_until === "infinity" ? "pour toujours" : "jusqu'au " + new Date(G.mute_until).toLocaleString("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}</p><button class="sec" style="width:100%" data-act="cmGMute" data-v="on">Remettre les notifications</button>` : ""}</div>
+    <h3 class="hsec cmsec">Couper tout le groupe</h3><div class="seg cmgseg3">${b("soir", "Ce soir")}${b("sem", "1 semaine")}${b("tjs", "Toujours")}</div>
+    <p class="xs mut cmnever">Le groupe ne sait pas que tu as coupé.</p>`;
+}
+function cmGVoitH() {
+  const ok = t => `<li class="sm"><span class="cmok">✓</span>${t}</li>`, no = t => `<li class="sm"><span class="cmno">✕</span>${t}</li>`;
+  return `<div class="card"><p class="sm b" style="margin:0 0 6px">Le groupe voit</p><ul class="cmglist">${ok("Combien de séances tu fais par jour (pas le détail)")}${ok("Si tu viens au rendez-vous")}${ok("Les phrases que tu envoies")}${ok("Ton avancée dans un défi, si tu es partant")}</ul>
+    <p class="sm b" style="margin:12px 0 6px">Jamais</p><ul class="cmglist">${no("Ton poids, tes mensurations, tes photos")}${no("Tes calories et ce que tu manges")}${no("Où tu es : le lieu est écrit à la main")}</ul></div>`;
+}
+function cmGEditH(G) {
+  const F = S.cmGE || (S.cmGE = { name: G.group.name, color: G.group.color });
+  return `<div class="card cmdark cmgnew" style="--gc:${CM_GC[F.color]}"><label class="xs" for="cmGEName">Nom du groupe</label><input id="cmGEName" maxlength="40" value="${esc(F.name)}" class="cmgname">
+    <div class="cmgcols">${CM_GC.map((c, i) => `<button class="cmgcol${F.color === i ? " on" : ""}" style="--c:${c}" data-act="cmGECol" data-v="${i}" aria-label="Couleur ${i + 1}" aria-pressed="${F.color === i}"></button>`).join("")}</div></div>
+    <button class="cmbig" data-act="cmGESave">Enregistrer</button>`;
+}
+
+// ----- feuilles : créer, inviter, se retrouver, lancer un défi, quitter, supprimer, un membre -----
+function cmGNewSheet() {
+  const F = S.cmGN || (S.cmGN = { name: "", color: 0, f: {} }), fr = frFriends(), n = Object.keys(F.f).filter(k => F.f[k]).length;
+  return `<h2>Nouveau groupe</h2><div class="card cmdark cmgnew" style="--gc:${CM_GC[F.color]}"><label class="xs" for="cmGName">Nom du groupe</label><input id="cmGName" maxlength="40" placeholder="La salle du mardi" value="${esc(F.name)}" class="cmgname">
+    <div class="cmgcols">${CM_GC.map((c, i) => `<button class="cmgcol${F.color === i ? " on" : ""}" style="--c:${c}" data-act="cmGNSet" data-k="color" data-v="${i}" aria-label="Couleur ${i + 1}" aria-pressed="${F.color === i}"></button>`).join("")}</div></div>
+    ${fr.length ? `<div class="sm" style="margin:10px 0 6px">Avec qui ?</div><div class="cmgfr">${fr.map(p => `<button class="cmgf${F.f[p.user_id] ? " on" : ""}" data-act="cmGNSet" data-k="f" data-v="${p.user_id}" aria-pressed="${!!F.f[p.user_id]}">${cmAv(p)}<span class="xs">${esc(frName(p))}</span></button>`).join("")}</div>`
+      : `<p class="xs mut">Tu pourras inviter avec un lien ou un code une fois le groupe créé.</p>`}
+    <button style="width:100%;margin-top:12px" data-act="cmGCreate">${n ? `Créer avec ${frPl(n, "ami", "amis")}` : "Créer le groupe"}</button>`;
+}
+const cmGLink = c => `${location.origin}${location.pathname}#groupe=${c}`;
+function cmGInviteSheet() {
+  const C = S.cmGC, G = FR.cm.g[S.cmG]; if (!G) return "";
+  const out = frFriends().filter(p => !G.members.some(m => m.user_id === p.user_id));
+  if (!C) return `<h2>Inviter</h2><p class="sm mut">${navigator.onLine ? "Préparation du lien…" : "Il faut internet pour inviter."}</p>`;
+  return `<h2>Inviter</h2><div class="fr-qrbox">${frQR(cmGLink(C.code))}</div><p class="xs mut c">Il scanne, il est dedans.</p>
+    <div class="c"><span class="cmcode cmgcode" aria-label="Code ${esc(C.code.split("").join(" "))}">${esc(C.code)}</span></div>
+    <button style="width:100%;margin-top:10px" data-act="cmGSend">Envoyer un lien</button>
+    <p class="xs mut c">Le lien marche 7 jours. <button class="ghost small cmglink" data-act="cmGNewCode">${S.cmGNewOk ? "Confirmer : l'ancien ne marchera plus" : "Le changer"}</button></p>
+    ${out.length ? `<div class="sm" style="margin:10px 0 6px">Ou inviter un ami</div><div class="chips">${out.map(p => `<button class="chip" data-act="cmGInvF" data-v="${p.user_id}">${esc(frName(p))}</button>`).join("")}</div>` : ""}`;
+}
+function cmGMeetSheet() {
+  const F = S.cmGM, G = FR.cm.g[S.cmG]; if (!F || !G) return ""; const t = todayKey(), others = cmGIn(G).length - 1;
+  const days = [...Array(7)].map((_, i) => addDays(t, i));
+  return `<h2>Se retrouver</h2><div class="sm" style="margin:8px 0 6px">Quel jour ?</div><div class="cmgdays">${days.map(k => { const d = new Date(k + "T00:00:00");
+    return `<button class="cmgday${F.day === k ? " on" : ""}" data-act="cmGMSet" data-k="day" data-v="${k}" aria-pressed="${F.day === k}"><span class="xs">${d.toLocaleDateString("fr-FR", { weekday: "short" })}</span><b>${d.getDate()}</b></button>`; }).join("")}</div>
+    <label class="cmgfield"><span class="sm">À quelle heure ?</span><input id="cmGAt" type="time" value="${esc(F.at)}"></label>
+    <label class="cmgfield"><span class="sm">Quelle séance ?</span><input id="cmGSes" maxlength="60" placeholder="Jambes" value="${esc(F.session)}"></label>
+    <label class="cmgfield"><span class="sm">Où ?</span><input id="cmGPlace" maxlength="60" placeholder="Salle du centre" value="${esc(F.place)}"></label>
+    <label class="cmgfield cmgsw"><span class="sm">Chaque semaine</span><input id="cmGWeekly" type="checkbox"${F.weekly ? " checked" : ""}></label>
+    <button style="width:100%;margin-top:10px" data-act="cmGMeetSend">${others > 0 ? `Proposer aux ${others} autre${others > 1 ? "s" : ""}` : "Proposer"}</button>
+    <p class="xs mut c">Le lieu est écrit à la main. Pas de position GPS.</p>`;
+}
+function cmGDefiSheet() {
+  const F = S.cmGD, G = FR.cm.g[S.cmG]; if (!F || !G) return ""; const n = Math.max(2, cmGIn(G).length);
+  if (!F.kind) {
+    const card = (k, c, t, s) => `<button class="cmgact" style="--gc:${c}" data-act="cmGDSet" data-k="kind" data-v="${k}"><span class="grow"><b>${t}</b><span class="xs">${s}</span></span>›</button>`;
+    return `<h2>Lancer un défi</h2>${cmSport() ? `<div class="xs mut cmgdk">On gagne ensemble</div>${card("ensemble", "#3c4f7a", `${n * 3} séances cette semaine`, `à vous ${n}, environ 3 chacun`)}${card("chacun3", "#3c4f7a", "Chacun 3 fois par semaine", "ça compte si tout le monde y arrive")}` : ""}
+      ${cmFood() ? card("repas5", "#2a8a87", "Noter ses repas 5 jours", "sans montrer ce qu'on mange") : ""}
+      ${cmSport() ? `<div class="xs mut cmgdk">Chacun pour soi</div>${card("plus", "#8a2d48", "Le plus de séances", "jusqu'à la fin du défi")}` : ""}
+      <button class="sec" style="width:100%;margin-top:8px" data-act="cmGDSet" data-k="kind" data-v="${cmSport() ? "ensemble" : "repas5"}">Créer le mien</button>`;
+  }
+  const t = todayKey(), mon = addDays(cmMon(), 7), starts = [[t, "Aujourd'hui"], [addDays(t, 1), "Demain"], [mon, "Lundi"]].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i);
+  const tg = F.target, per = F.kind === "ensemble" ? `environ ${Math.max(1, Math.round(tg / n))} par personne` : F.kind === "chacun3" ? "fois par semaine, chacun" : F.kind === "repas5" ? "jours notés, chacun" : "";
+  const seg = (k, L) => `<div class="seg">${L.map(([v, l]) => `<button class="${F[k] === v ? "on" : ""}" data-act="cmGDSet" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`;
+  return `<h2>${esc(cmGDefiT({ kind: F.kind, target: tg }))}</h2>
+    ${F.kind === "plus" ? "" : `<div class="card cmgtg"><div class="xs mut">Le but</div><div class="row cmgtgr"><button class="ghost cmgpm" data-act="cmGDSet" data-k="target" data-v="${tg - 1}" aria-label="Moins">−</button><b>${tg}</b><button class="ghost cmgpm" data-act="cmGDSet" data-k="target" data-v="${tg + 1}" aria-label="Plus">＋</button></div><div class="xs mut">${per}</div></div>`}
+    <div class="sm" style="margin:10px 0 6px">Combien de temps ?</div>${seg("days", CM_GDAYS)}
+    ${cmSport() && (F.kind === "ensemble" || F.kind === "plus") ? `<div class="sm" style="margin:10px 0 6px">On gagne comment ?</div>${seg("kind", [["ensemble", "Ensemble"], ["plus", "Chacun pour soi"]])}` : ""}
+    <div class="sm" style="margin:10px 0 6px">Il commence</div>${seg("starts", starts)}
+    <button style="width:100%;margin-top:12px" data-act="cmGDefiSend">Proposer au groupe</button><p class="xs mut c">Chacun dit s'il est partant. Celui qui ne répond pas n'est pas compté.</p>`;
+}
+function cmGLeaveSheet() {
+  const G = FR.cm.g[S.cmG]; if (!G) return ""; const me = frMeId(), others = cmGIn(G).filter(m => !m.me), lastAdmin = G.role === "admin" && !others.some(m => m.role === "admin");
+  if (!others.length) return `<div class="c">${cmKet("cmgk")}</div><h2 class="c">Quitter ${esc(G.group.name)} ?</h2><p class="sm mut c">Tu es le dernier : le groupe disparaît. Tes séances restent chez toi.</p>
+    <button class="danger" style="width:100%" data-act="cmGLeaveGo">Quitter</button><button class="sec" style="width:100%;margin-top:8px" data-act="closeSheet">Rester</button>`;
+  if (lastAdmin && S.cmGNext !== undefined) return `<h2 class="c">Qui prend la suite ?</h2><p class="sm mut c">Tu es responsable. Choisis quelqu'un.</p><div class="card cmranks">${others.map(m => `<button class="cmrow cmgbtn" data-act="cmGNextSet" data-v="${m.user_id}" aria-pressed="${S.cmGNext === m.user_id}">${cmAv(m)}<span class="grow sm b">${esc(frName(m))}</span><span class="cmradio${S.cmGNext === m.user_id ? " on" : ""}"></span></button>`).join("")}</div>
+    <button style="width:100%" data-act="cmGLeaveGo"${S.cmGNext ? "" : " disabled"}>${S.cmGNext ? `${esc(frName(others.find(m => m.user_id === S.cmGNext)))} prend la suite, je quitte` : "Choisis quelqu'un"}</button>`;
+  const ad = cmGIn(G).filter(m => m.role === "admin" && !m.me).map(m => frName(m));
+  return `<div class="c">${cmKet("cmgk")}</div><h2 class="c">Quitter ${esc(G.group.name)} ?</h2><p class="sm mut c">Tes séances restent chez toi.<br>${ad.length ? `Seul${ad.length > 1 ? "s" : ""} ${esc(ad.join(", "))} le saur${ad.length > 1 ? "ont" : "a"}.` : "Personne n'est prévenu."}</p>
+    <button class="danger" style="width:100%" data-act="${lastAdmin ? "cmGNextAsk" : "cmGLeaveGo"}">Quitter</button><button class="sec" style="width:100%;margin-top:8px" data-act="closeSheet">Rester</button>`;
+}
+function cmGDelSheet() {
+  const G = FR.cm.g[S.cmG]; if (!G) return ""; const n = cmGIn(G).length;
+  return `<div class="c">${cmKet("cmgk")}</div><h2 class="c">Supprimer le groupe ?</h2><p class="sm mut c">${n > 1 ? `Les ${n} perdent` : "Tu perds"} le groupe${G.defi ? " et le défi en cours" : ""}${G.meet ? ", le rendez-vous" : ""} et les phrases.<br>Personne ne perd ses séances.</p>
+    <button class="danger" style="width:100%" data-act="cmGDelGo">Supprimer</button><button class="sec" style="width:100%;margin-top:8px" data-act="closeSheet">Garder le groupe</button>`;
+}
+function cmGMemberSheet() {
+  const G = FR.cm.g[S.cmG], m = G && G.members.find(x => x.user_id === S.cmGU); if (!m) return ""; const admin = G.role === "admin", fr = FR.people[m.user_id] && FR.people[m.user_id].status === "friends";
+  const row = (act, t, s, cls) => `<button class="cmrow cmgbtn" data-act="${act}" data-v="${m.user_id}"><span class="grow"><span class="sm b ${cls || ""}">${t}</span>${s ? `<span class="xs mut">${s}</span>` : ""}</span><span class="mut">›</span></button>`;
+  return `<div class="c">${cmAv(m, "big")}<h2>${esc(frName(m))}</h2></div><div class="cmranks">
+    ${fr ? row("cmGUser", "Voir sa page") : ""}${admin && m.role !== "admin" ? row("cmGAdmin", S.cmGOk === "ad" ? "Confirmer" : "En faire un responsable", "il pourra inviter et retirer") : ""}
+    ${admin ? row("cmGKick", S.cmGOk === "k" + m.user_id ? "Confirmer : retirer" : "Retirer du groupe", "il ne sera pas prévenu") : ""}
+    ${row("cmGBlock", S.cmGOk === "bl" ? "Confirmer : signaler et bloquer" : "Signaler ou bloquer", "", "cmred")}</div>`;
+}
+
+// ----- l'écran : la page d'un groupe s'ouvre en grand (comme la page d'un ami) -----
+(function () {
+  const v0 = cmView;
+  cmView = function () {
+    if (S.cmG && S.tab === "amis" && frOn() && FR.me && !S.cmFeed && !S.cmU && !S.cmPost) return pfHeadHTML("amis") + cmGroupPageH(S.cmG);
+    return v0.apply(this, arguments);
+  };
+})();
+const cmGCur = () => FR.cm.g[S.cmG];
+const cmGDo = async (el, fn, args, ok, after) => {
+  if (!cmGNet()) return false; if (el) el.disabled = true;
+  try { const r = await frCall(fn, args); if (ok) toast(ok); if (after) after(r); return r == null ? true : r; }
+  catch (e) { toast(/choisis/.test(String(e && e.message)) ? "Choisis qui prend la suite" : /trop de groupes/.test(String(e && e.message)) ? "20 groupes au plus" : /déjà en cours/.test(String(e && e.message)) ? "Un défi est déjà en cours dans ce groupe" : /complet/.test(String(e && e.message)) ? "Ce groupe est complet (50 personnes)" : /code inconnu/.test(String(e && e.message)) ? "Ce code ne marche plus" : frErr(e)); if (el) el.disabled = false; return false; }
+};
+function cmMuteUntil(v) { const d = new Date(); if (v === "soir") { d.setDate(d.getDate() + (d.getHours() < 6 ? 0 : 1)); d.setHours(6, 0, 0, 0); return d.toISOString(); } if (v === "sem") return new Date(Date.now() + 7 * 864e5).toISOString(); return v === "tjs" ? "infinity" : null; }
+Object.assign(ACT, {
+  cmGroupsGo: () => { S.tab = "amis"; S.cmT = "groupes"; S.cmG = null; S.cmGV = ""; S.cmU = null; S.cmFeed = false; S.cmPost = null; S.frV = ""; cmGAfter(); window.scrollTo(0, 0); },
+  cmGOpen: el => { S.cmG = el.dataset.v; S.cmGV = ""; S.cmGDM = false; render(); window.scrollTo(0, 0); },
+  cmGBack: () => { S.cmG = null; S.cmGV = ""; render(); window.scrollTo(0, 0); },
+  cmGSub: el => { const v = (el && el.dataset.v) || ""; S.cmGV = v ? v : S.cmGV === "menu" || !S.cmGV ? "" : "menu"; S.cmGE = null; S.cmGRepOk = false; S.cmGMute = null; render(); window.scrollTo(0, 0); },
+  cmGNew: () => { S.cmGN = { name: "", color: 0, f: {} }; openSheet(cmGNewSheet); },
+  cmGNSet: el => { const F = S.cmGN, i = document.getElementById("cmGName"); if (i) F.name = i.value; if (el.dataset.k === "color") F.color = +el.dataset.v; else F.f[el.dataset.v] = !F.f[el.dataset.v]; renderSheet(); },
+  cmGCreate: async el => {
+    const F = S.cmGN, i = document.getElementById("cmGName"), name = ((i && i.value) || "").trim(); if (!name) { toast("Donne un nom au groupe"); if (i) i.focus(); return; }
+    const id = await cmGDo(el, "fr_group_new", { p_name: name, p_color: F.color, p_friends: Object.keys(F.f).filter(k => F.f[k]) });
+    if (id && typeof id === "string") { S.cmGN = null; closeSheet(); toast("Groupe créé ✓"); S.cmG = id; S.cmGV = ""; cmGAfter(id); window.scrollTo(0, 0); }
+  },
+  cmGAnswer: async el => { const id = el.dataset.v, ok = !!el.dataset.ok; if (await cmGDo(el, "fr_group_answer", { p_group: id, p_ok: ok }, ok ? "Bienvenue dans le groupe ✓" : "Invitation refusée")) { if (ok) S.cmG = id; else FR.cm.groups = (FR.cm.groups || []).filter(g => g.id !== id); cmGAfter(id); } },
+  cmGCodeGo: () => { const i = document.getElementById("cmGCode"), c = ((i && i.value) || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase(); if (c.length < 6) { toast("Le code a 6 lettres"); return; } S.cmJoin = c; FR.cm.peek = null; render(); },
+  cmGJoinX: () => { S.cmJoin = null; FR.cm.peek = null; render(); },
+  cmGJoin: async el => { const id = await cmGDo(el, "fr_group_join", { p_code: S.cmJoin }); if (id && typeof id === "string") { S.cmJoin = null; FR.cm.peek = null; S.cmG = id; S.cmGV = ""; toast("Tu es dans le groupe ✓"); cmGAfter(id); } },
+  cmGInvite: async () => { const G = cmGCur(); if (!G) return; S.cmGC = null; S.cmGNewOk = false; openSheet(cmGInviteSheet); if (!navigator.onLine) return;
+    try { S.cmGC = await frCall("fr_group_code", { p_group: G.id, p_new: false }); } catch (e) { toast(frErr(e)); } renderSheet(); },
+  cmGNewCode: async () => { if (!S.cmGNewOk) { S.cmGNewOk = true; renderSheet(); return; } S.cmGNewOk = false; const r = await cmGDo(null, "fr_group_code", { p_group: S.cmG, p_new: true }, "Nouveau lien ✓"); if (r && r.code) S.cmGC = r; renderSheet(); },
+  cmGSend: async () => { const C = S.cmGC, G = cmGCur(); if (!C || !G) return; const txt = `Rejoins « ${G.group.name} » dans l'app (code ${C.code}, 7 jours) : ${cmGLink(C.code)}`;
+    try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast("Lien copié ✓"); } } catch (e) { if (!e || e.name !== "AbortError") toast(`Code du groupe : ${C.code}`); } },
+  cmGInvF: async el => { const u = el.dataset.v; if (await cmGDo(el, "fr_group_invite", { p_group: S.cmG, p_friends: [u] }, `Invitation envoyée à ${frName(FR.people[u])} ✓`)) { FR.cm.t["g:" + S.cmG] = 0; cmGroupLoad(S.cmG); el.remove(); } },
+  cmGMeetNew: () => { const G = cmGCur(), M = G && G.meet; const nx = typeof nextSessionName === "function" ? nextSessionName() : "";
+    S.cmGM = M ? { day: M.day, at: M.at, session: M.session, place: M.place, weekly: M.weekly } : { day: addDays(todayKey(), 1), at: "19:00", session: nx || "", place: "", weekly: false }; openSheet(cmGMeetSheet); },
+  cmGMSet: el => { const F = S.cmGM; ["At", "Ses", "Place"].forEach((k, i) => { const x = document.getElementById("cmG" + k); if (x) F[["at", "session", "place"][i]] = x.value; }); const w = document.getElementById("cmGWeekly"); if (w) F.weekly = w.checked; F[el.dataset.k] = el.dataset.v; renderSheet(); },
+  cmGMeetSend: async el => { const F = S.cmGM, g = id => document.getElementById(id); const at = (g("cmGAt") || {}).value || F.at; if (!/^\d{2}:\d{2}$/.test(at)) { toast("Choisis une heure"); return; }
+    if (await cmGDo(el, "fr_group_meet", { p_group: S.cmG, p_day: F.day, p_at: at, p_session: ((g("cmGSes") || {}).value || "").trim(), p_place: ((g("cmGPlace") || {}).value || "").trim(), p_weekly: !!(g("cmGWeekly") || {}).checked }, "Rendez-vous proposé ✓")) { S.cmGM = null; closeSheet(); cmGAfter(S.cmG); } },
+  cmGRsvp: async el => { const G = cmGCur(); if (!G || !G.meet) return; const v = el.dataset.v, me = frMeId();
+    if (await cmGDo(el, "fr_group_rsvp", { p_meet: G.meet.id, p_answer: v })) { G.meet.answers = G.meet.answers.filter(a => a.user_id !== me).concat([{ user_id: me, answer: v }]); toast(v === "yes" ? "À tout à l'heure 💪" : v === "maybe" ? "Noté : peut-être" : "Noté"); cmGAfter(S.cmG); } },
+  cmGMeetAll: () => { S.cmGMeetAll = !S.cmGMeetAll; render(); },
+  cmGSay: async el => { const k = +el.dataset.v; if (await cmGDo(el, "fr_group_say", { p_group: S.cmG, p_k: k }, `« ${CM_SAY[k]} » envoyé ✓`)) { const G = cmGCur(); if (G) G.says.unshift({ user_id: frMeId(), k, at: new Date().toISOString() }); el.disabled = false; cmGAfter(S.cmG); } },
+  cmGDefiNew: () => { S.cmGD = { kind: "", target: 0, days: 7, starts: todayKey() }; openSheet(cmGDefiSheet); },
+  cmGDSet: el => { const F = S.cmGD, k = el.dataset.k, v = el.dataset.v, G = cmGCur(), n = Math.max(2, G ? cmGIn(G).length : 2);
+    if (k === "kind") { F.kind = v; F.target = v === "ensemble" ? n * 3 * Math.round(F.days / 7 || 1) : v === "chacun3" ? 3 : v === "repas5" ? 5 : 1; }
+    else if (k === "days") { const d = +v, r = d / F.days; F.days = d; if (F.kind === "ensemble") F.target = Math.max(1, Math.round(F.target * r)); }
+    else if (k === "target") F.target = Math.max(1, Math.min(F.kind === "chacun3" ? 7 : F.kind === "repas5" ? F.days : 200, +v));
+    else F[k] = v; renderSheet(); },
+  cmGDefiSend: async el => { const F = S.cmGD; if (!F || !F.kind) return;
+    if (await cmGDo(el, "fr_group_defi_new", { p_group: S.cmG, p_kind: F.kind, p_target: F.target, p_days: F.days, p_starts: F.starts }, "Défi proposé ✓")) { S.cmGD = null; closeSheet(); cmGAfter(S.cmG); } },
+  cmGDefiAgain: el => { const G = cmGCur(); if (!G || !G.defi) return; const D = G.defi, t = todayKey();
+    S.cmGD = { kind: D.kind, target: +el.dataset.n || D.target, days: D.days, starts: t }; openSheet(cmGDefiSheet); },
+  cmGDefiIn: async el => { const G = cmGCur(); if (!G || !G.defi) return; const ok = !!el.dataset.ok;
+    if (await cmGDo(el, "fr_group_defi_in", { p_defi: G.defi.id, p_ok: ok }, ok ? "C'est parti ! 💪" : "Tu restes dans le groupe")) { const me = frMeId(); G.defi.people = G.defi.people.filter(p => p.user_id !== me).concat([{ user_id: me, ok, n: ok ? ((G.members.find(m => m.me) || {}).week || 0) : 0 }]); S.cmGDM = false; cmGAfter(S.cmG); } },
+  cmGDefiMenu: () => { S.cmGDM = !S.cmGDM; S.cmGStopOk = false; render(); },
+  cmGDefiStop: async el => { const G = cmGCur(); if (!G || !G.defi) return; if (!S.cmGStopOk) { S.cmGStopOk = true; render(); return; } S.cmGStopOk = false;
+    if (await cmGDo(el, "fr_group_defi_stop", { p_defi: G.defi.id }, "Défi arrêté")) { G.defi = null; S.cmGDM = false; cmGAfter(S.cmG); } },
+  cmGMute: async el => { const v = el.dataset.v; if (v !== "on" && S.cmGMute !== v) { S.cmGMute = v; render(); }
+    const u = cmMuteUntil(v); if (await cmGDo(null, "fr_group_mute", { p_group: S.cmG, p_until: u }, u ? "Groupe coupé 🔕" : "Notifications remises ✓")) { const G = cmGCur(); if (G) G.mute_until = u; S.cmGMute = null; cmGAfter(S.cmG); } },
+  cmGECol: el => { const i = document.getElementById("cmGEName"); if (i) S.cmGE.name = i.value; S.cmGE.color = +el.dataset.v; render(); },
+  cmGESave: async el => { const i = document.getElementById("cmGEName"), name = ((i && i.value) || "").trim(); if (!name) { toast("Donne un nom au groupe"); return; }
+    if (await cmGDo(el, "fr_group_edit", { p_group: S.cmG, p_name: name, p_color: S.cmGE.color }, "Enregistré ✓")) { const G = cmGCur(); if (G) Object.assign(G.group, { name, color: S.cmGE.color }); S.cmGE = null; S.cmGV = "menu"; cmGAfter(S.cmG); } },
+  cmGReport: () => { const G = cmGCur(); if (!G) return; if (!S.cmGRepOk) { S.cmGRepOk = true; render(); return; } S.cmGRepOk = false;
+    frQueue("fr_report", { p_user: null, p_share: null, p_comment: null, p_reason: `groupe ${G.id}` }, "rep:g" + G.id); toast("Merci, c'est signalé. On regarde."); render(); },
+  cmGLeave: () => { S.cmGNext = undefined; openSheet(cmGLeaveSheet); },
+  cmGNextAsk: () => { S.cmGNext = null; renderSheet(); },
+  cmGNextSet: el => { S.cmGNext = el.dataset.v; renderSheet(); },
+  cmGLeaveGo: async el => { const id = S.cmG; if (await cmGDo(el, "fr_group_leave", { p_group: id, p_next: S.cmGNext || null }, "Tu as quitté le groupe")) {
+    closeSheet(); delete FR.cm.g[id]; FR.cm.groups = (FR.cm.groups || []).filter(g => g.id !== id); S.cmG = null; S.cmGV = ""; cmGAfter(); window.scrollTo(0, 0); } },
+  cmGDel: () => openSheet(cmGDelSheet),
+  cmGDelGo: async el => { const id = S.cmG; if (await cmGDo(el, "fr_group_delete", { p_group: id }, "Groupe supprimé")) {
+    closeSheet(); delete FR.cm.g[id]; FR.cm.groups = (FR.cm.groups || []).filter(g => g.id !== id); S.cmG = null; S.cmGV = ""; cmGAfter(); window.scrollTo(0, 0); } },
+  cmGMember: el => { S.cmGU = el.dataset.v; S.cmGOk = null; openSheet(cmGMemberSheet); },
+  cmGUser: el => { closeSheet(); S.cmU = el.dataset.v; render(); window.scrollTo(0, 0); },
+  cmGAdmin: async el => { if (S.cmGOk !== "ad") { S.cmGOk = "ad"; renderSheet(); return; } S.cmGOk = null;
+    if (await cmGDo(el, "fr_group_admin", { p_group: S.cmG, p_user: el.dataset.v }, "C'est un responsable ✓")) { closeSheet(); cmGAfter(S.cmG); } },
+  cmGKick: async el => { const u = el.dataset.v, G = cmGCur(), invited = G && (G.members.find(m => m.user_id === u) || {}).role === "invited";
+    if (!invited && S.cmGOk !== "k" + u) { S.cmGOk = "k" + u; renderSheet(); return; } S.cmGOk = null;
+    if (await cmGDo(el, "fr_group_kick", { p_group: S.cmG, p_user: u }, invited ? "Invitation annulée" : "Retiré du groupe")) { if (G) G.members = G.members.filter(m => m.user_id !== u); if (S.sheet) closeSheet(); cmGAfter(S.cmG); } },
+  cmGBlock: el => { const u = el.dataset.v; if (S.cmGOk !== "bl") { S.cmGOk = "bl"; renderSheet(); return; } S.cmGOk = null;
+    frQueue("fr_report", { p_user: u, p_share: null, p_comment: null, p_reason: "membre de groupe" }, "rep:" + u); frQueue("fr_block", { p_user: u }, "bl:" + u);
+    FR.list = (FR.list || []).filter(x => x.user_id !== u); FR.feed = (FR.feed || []).filter(x => x.owner !== u); if (typeof frIndex === "function") frIndex(); frCacheSave();
+    closeSheet(); toast("Signalé et bloqué. Tu ne verras plus ses phrases."); cmGAfter(S.cmG); }
+});
+if (!ACT.closeSheet) ACT.closeSheet = () => closeSheet();
+// lien d'invitation d'un groupe (…/muscu/#groupe=CODE ou QR code) : la Communauté s'ouvre sur « Rejoindre »
+(function cmGHash() {
+  const m = (location.hash || "").match(/groupe=([A-Za-z0-9]{6})\b/); if (!m) return;
+  S.cmJoin = m[1].toUpperCase(); history.replaceState(null, "", location.pathname + location.search);
+  setTimeout(() => { if (frOn()) { S.tab = "amis"; S.cmT = "groupes"; S.cmG = null; render(); } else toast("Active Amis dans Profil pour rejoindre le groupe"); }, 500);
+})();
+// fin de séance : une ligne si la séance compte pour un défi de groupe
+(function () {
+  if (typeof viewFin !== "function") return; const v0 = viewFin;
+  viewFin = function () {
+    const h = v0.apply(this, arguments);
+    try {
+      const w = S.fin && Store.get(S.fin.id); if (!w || !w.end || w.end - w.start < CM_MIN) return h; const me = frMeId();
+      const G = Object.values(FR.cm.g || {}).find(g => g.defi && g.defi.kind !== "repas5" && (g.defi.people.find(p => p.user_id === me) || {}).ok && !cmGState(g.defi).over && !cmGState(g.defi).soon);
+      if (!G) return h; const D = G.defi, st = cmGState(D);
+      const line = `<div class="card cmgfin"><div class="row between"><span class="sm b">Compte pour ${esc(G.group.name)}</span>${D.kind === "ensemble" ? `<span class="sm">${st.sum} sur ${D.target}</span>` : ""}</div>${D.kind === "ensemble" ? `<div class="cmgprog"><i style="width:${Math.min(100, Math.round(st.sum / D.target * 100))}%"></i></div>` : ""}</div>`;
+      return h.replace(/(<\/div>\s*(?:<div class="fsundo|<div class="finbtns))/, line + "$1").replace(line + line, line);
+    } catch (e) { return h; }
+  };
+})();
+(function () {
+  if (document.getElementById("cmcssE")) return; const st = document.createElement("style"); st.id = "cmcssE";
+  st.textContent = `
+.cmgsq{width:28px;height:28px;border-radius:8px;background:var(--gc);flex:none}.cmgh{display:inline-flex;align-items:center;gap:10px}.cmgh .cmgsq{width:22px;height:22px;border-radius:6px}
+.cmgrow .grow{display:flex;flex-direction:column;min-width:0}.cmgbtn{width:100%;background:none;border:0;color:var(--txt);text-align:left;cursor:pointer;border-radius:0}.cmgbtn[disabled]{opacity:1}
+.cmgstack{display:inline-flex}.cmgstack .cmav{width:30px;height:30px;font-size:13px;margin-left:-8px;box-shadow:0 0 0 2px var(--card)}.cmgstack .cmav:first-child{margin-left:0}
+.cmav.sm{width:32px;height:32px;font-size:14px}.cmav.big{width:84px;height:84px;font-size:34px;margin:6px auto}
+.cmgact{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:var(--gc);color:#fff;border-radius:16px;padding:14px 16px;margin:8px 0;min-height:64px;font-size:20px}
+.cmgact .grow{display:flex;flex-direction:column;gap:2px}.cmgact b{font-size:17px}.cmgact .xs{color:rgba(255,255,255,.85)}
+.cmgmeet .cmgmt,.cmghero .cmgmt{font-size:20px;margin:2px 0}.cmgwho{gap:8px;align-items:center;margin:8px 0}.cmgwho .cmav{box-shadow:0 0 0 2px var(--u-hero,#1f2a44)}
+.cmgrs{gap:6px}.cmgrsvp{flex:1;min-height:44px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff}.cmgrsvp.on{background:#fff;color:#1f2a44;font-weight:700}
+.cmgsmall{justify-content:flex-end;gap:4px;margin:-4px 0 8px}.cmgmore{gap:8px;margin:0 0 10px}.cmgmore:empty{display:none}
+.cmgdefi .cmgtop{text-align:center;padding:6px 0 4px}.cmgbign{font-size:40px;font-weight:800;line-height:1.1;margin:2px 0}.cmgbign small{font-size:22px;font-weight:600;opacity:.8}.cmgparty{font-size:40px}
+.cmgprog{height:10px;border-radius:5px;background:rgba(127,127,127,.25);overflow:hidden;margin:10px 0 2px}.cmgprog i{display:block;height:100%;background:#e3b04b;border-radius:5px}
+.cmgdm{color:#fff;min-width:44px;min-height:36px}.cmgbar{display:flex;align-items:center;gap:8px;padding:7px 0}.cmgbn{width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmgseg{flex:1;display:flex;gap:4px}.cmgseg i{flex:1;height:12px;border-radius:6px;background:var(--chip)}.cmgseg i.on{background:var(--u-hero,#33415f)}.cmgseg i.me{background:#e3b04b}
+html.dark .cmgseg i.on{background:#8ea2cf}
+.cmgsay{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.cmgsay .chip{min-height:40px}
+.cmghero{display:flex;align-items:center;gap:10px;background:var(--gc)!important}.cmghero .grow{min-width:0}.cmghero .cmav{box-shadow:0 0 0 2px var(--gc)}
+.cmred{color:#c0263b}html.dark .cmred{color:#ff7a8a}.cmok{color:var(--grn,#2a8a5a);font-weight:700;margin-right:8px}.cmno{color:#c0263b;font-weight:700;margin-right:8px}.cmmay{color:#b9774a}
+.cmglist{list-style:none;margin:0;padding:0}.cmglist li{display:flex;padding:5px 0}
+.cmgjoin{text-align:center;margin:6px 0 10px}.cmgbig{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--gc);color:#fff;font-size:34px;font-weight:700}
+.cmgnew{background:var(--gc)!important;color:#fff;border:0;transition:background .2s}.cmgnew label{display:block;opacity:.85}.cmgname{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(255,255,255,.5);color:#fff;font-size:22px;font-weight:700;padding:4px 0;border-radius:0}
+.cmgname::placeholder{color:rgba(255,255,255,.6)}.cmgcols{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cmgcol{width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.4);padding:0}.cmgcol.on{border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.cmgfr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cmgf{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--txt);padding:4px 0;position:relative;min-height:44px}
+.cmgf .xs{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmgf.on::after{content:"✓";position:absolute;top:30px;left:calc(50% + 10px);width:20px;height:20px;border-radius:50%;background:#2a8a87;color:#fff;font:700 12px/20px system-ui;box-shadow:0 0 0 2px var(--card)}
+.cmgcode{display:inline-block;margin-top:8px;letter-spacing:.22em;font-size:24px}.cmglink{padding:0 4px;min-height:32px;font-weight:700}
+.cmgdays{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.cmgday{flex:1 0 44px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--chip);color:var(--txt);min-height:56px}
+.cmgday.on{background:var(--u-hero,#1f2a44);color:#fff}.cmgfield{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cmgfield input{max-width:60%;text-align:right}.cmgsw input{width:24px;height:24px}.cmgdk{margin:10px 0 0}
+.cmgtg{text-align:center}.cmgtgr{justify-content:center;align-items:center;gap:22px}.cmgtgr b{font-size:52px;min-width:90px}.cmgpm{width:44px;height:44px;border-radius:50%;font-size:22px;background:var(--chip)}
+.cmgseg3{margin:0 0 4px}.cmgk{height:110px;width:auto}.cmradio{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}.cmradio.on{border:7px solid var(--u-hero,#1f2a44)}
+.cmgfin{margin:10px 0}.cmgfin .cmgprog{background:rgba(127,127,127,.2)}
 `; document.head.appendChild(st);
 })();
 

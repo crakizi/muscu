@@ -189,13 +189,14 @@ function frListH() {
     || `<p class="sm mut">Pas encore d'amis. Ajoute-les avec leur pseudo, ton lien ou ton QR code.</p><button style="width:100%" data-act="frGo" data-v="add">👤＋ Ajouter des amis</button>`}</div>`;
 }
 // Notifications (pastille dans l'app ; notification du téléphone : voir docs/domaines/amis.md)
-const FR_NTXT = { request: "veut t'ajouter en ami", accept: "a accepté ta demande", reaction: "a réagi", comment: "a commenté", reply: "a répondu à ton commentaire", nudge: "te motive : on y retourne ? 💪" };
+const FR_NTXT = { request: "veut t'ajouter en ami", accept: "a accepté ta demande", reaction: "a réagi", comment: "a commenté", reply: "a répondu à ton commentaire", nudge: "te motive : on y retourne ? 💪",
+  g_inv: "t'invite dans un groupe", g_meet: "propose de se retrouver", g_defi: "lance un défi au groupe", g_say: "a écrit au groupe" };
 function frInboxH() {
   if ((FR.inbox || []).some(n => !n.read)) { FR.inbox.forEach(n => { n.read = true; }); frQueue("fr_read", {}, "read", false); frCacheSave(); }
   const L = FR.inbox || [];
   return frHeadH(frBack("frGo", "Amis", ""), "Notifications") + frOffH() + `<div class="card">${L.map(n => {
     const t = `<b>${esc(n.name || n.pseudo || "Un ami")}</b> ${esc(FR_NTXT[n.kind] || "")}${n.kind === "reaction" && n.emoji ? ` ${esc(n.emoji)}` : ""}${n.title && /reaction|comment|reply/.test(n.kind) ? ` · « ${esc(n.title)} »` : ""}`;
-    const act = n.share_id ? `data-act="frComments" data-v="${n.share_id}"` : n.kind === "request" ? `data-act="frGo" data-v="req"` : `data-act="frUser" data-v="${n.actor}"`;
+    const act = /^g_/.test(n.kind) ? `data-act="cmGroupsGo"` : n.share_id ? `data-act="frComments" data-v="${n.share_id}"` : n.kind === "request" ? `data-act="frGo" data-v="req"` : `data-act="frUser" data-v="${n.actor}"`;
     return `<button class="fr-person2 fr-rowbtn" ${act}>${frAvH(n)}<span class="grow"><span class="sm">${t}</span><span class="xs mut">${esc(frAgo(n.created_at))}</span></span></button>`; }).join("") || `<p class="sm mut">Rien de nouveau.</p>`}</div>
     <p class="xs mut fr-never">Pas de pub ni de message marketing, jamais. Ce que tu reçois se règle dans ⚙️.</p>`;
 }

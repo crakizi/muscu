@@ -492,6 +492,11 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
     && (await r5("alex", "fr_inbox", "50")).rows.some(n => n.kind === "g_meet"));
   check("lot E : Je viens / Peut-être / Non", !(await r5("alex", "fr_group_rsvp", `'${M}', 'maybe'`)).err && !!(await r5("alex", "fr_group_rsvp", `'${M}', 'peut-etre'`)).err
     && !!(await r5("ines", "fr_group_rsvp", `'${M}', 'yes'`)).err && (await v5("lucas", "fr_group_get", `'${G}'`)).meet.at === "18:30");
+  // chaque semaine : la semaine passée, le rendez-vous revient 7 jours plus tard et les réponses repartent de zéro
+  await L.exec(`update public.fr_gmeets set day = current_date - 6 where id = '${M}'; update public.fr_grsvp set day = current_date - 6 where meet_id = '${M}'`);
+  const wk = (await v5("alex", "fr_group_get", `'${G}'`)).meet;
+  check("lot E : rendez-vous de chaque semaine : prochaine date, réponses remises à zéro", wk.day === (await L.query("select (current_date + 1)::text d")).rows[0].d && wk.answers.length === 0, wk);
+  check("lot E : répondre pour la nouvelle semaine", !(await r5("alex", "fr_group_rsvp", `'${M}', 'yes'`)).err && (await v5("alex", "fr_group_get", `'${G}'`)).meet.answers.length === 1);
   // phrases
   check("lot E : phrases toutes prêtes seulement (1 à 6)", !(await r5("lucas", "fr_group_say", `'${G}', 1`)).err && !!(await r5("lucas", "fr_group_say", `'${G}', 7`)).err
     && (await v5("alex", "fr_group_get", `'${G}'`)).says[0].k === 1 && !!(await r5("ines", "fr_group_say", `'${G}', 4`)).err);

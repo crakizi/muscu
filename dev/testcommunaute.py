@@ -62,7 +62,7 @@ async def main():
       async def ev(e): return json.loads(await pg.evaluate(f"JSON.stringify({e})"))
       SEEN = set()
       async def seen():  # boutons des nouveaux écrans à toucher (inventaire, comparé à la fin à ceux touchés)
-        for a in await ev("[...document.querySelectorAll('#app .cmtabs [data-act], #app .cmpage [data-act], #app .cmvs [data-act], #app .cmcmpc [data-act], #app .cmacts [data-act], #app .cmhello [data-act], #app .fr-head [data-act], #app .pfseg [data-act], #sheet [data-act]')].filter(e => !e.disabled).map(e => e.dataset.act + (/^(cmTab|tab)$/.test(e.dataset.act) ? ':' + e.dataset.v : ''))"):
+        for a in await ev("[...document.querySelectorAll('#app .cmtabs [data-act], #app .cmpage [data-act], #app .cmvs [data-act], #app .cmcmpc [data-act], #app .cmacts [data-act], #app .cmhello [data-act], #app .fr-head [data-act], #app .pfseg [data-act], #app .cmgpage [data-act], #sheet [data-act]')].filter(e => !e.disabled).map(e => e.dataset.act + (/^(cmTab|tab)$/.test(e.dataset.act) ? ':' + e.dataset.v : ''))"):
           SEEN.add(a)
       async def shot(n, full=False):
         await seen(); await pg.wait_for_timeout(250)
@@ -74,7 +74,9 @@ async def main():
       async def flush():
         await pg.evaluate("""(async()=>{ const w = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 60; i++) { if (!FR.busy) { await frFlush();
           if (!frLS.get(FR_OUT, []).length && !frPending().length) return; } await w(150); } })()""")
-      async def fresh(): await pg.evaluate("(async()=>{ cmStale(); FR.cm.board = null; FR.cm.defis = null; FR.cm.cmp = {}; render(); })()"); await pg.wait_for_timeout(700)
+      async def fresh():  # attend la réponse du serveur (PC chargé : un délai fixe ne suffit pas toujours)
+        await pg.evaluate("""(async()=>{ cmStale(); FR.cm.board = null; FR.cm.defis = null; FR.cm.cmp = {}; render(); const w = ms => new Promise(r => setTimeout(r, ms)); await w(150);
+          for (let i = 0; i < 40 && Object.values(FR.cm.busy).some(Boolean); i++) await w(100); render(); })()"""); await pg.wait_for_timeout(300)
       async def click(sel, n=0): await seen(); await pg.locator(sel).nth(n).click(); await pg.wait_for_timeout(300)
       async def toast(): return " ".join(await pg.locator(".toast").all_inner_texts())
       async def app(): return await pg.inner_text("#app")
@@ -310,7 +312,136 @@ async def main():
 
       # ===================== groupes =====================
       SEC[0] = "Groupes"
-      await click("[data-act=cmTab][data-v=groupes]"); check("Groupes : « arrivent bientôt » (lot 4)", "Les groupes arrivent bientôt" in await app()); await shot("10-groupes.png")
+      # lot E du rangement (31/12) : les groupes, contre le vrai SQL
+      async def gre():  # relire le serveur, attendre la réponse, redessiner
+        await pg.evaluate("""(async()=>{ FR.cm.t = {}; render(); const w = ms => new Promise(r => setTimeout(r, ms)); await w(100);
+          for (let i = 0; i < 40 && Object.values(FR.cm.busy).some(Boolean); i++) await w(100); render(); })()"""); await pg.wait_for_timeout(250)
+      await click("[data-act=cmTab][data-v=groupes]"); await pg.wait_for_timeout(600); await pg.evaluate("render()")
+      check("Groupes vide : un grand bouton « Créer un groupe »", "Un groupe pour avancer ensemble" in await app() and await pg.locator(".cmhello [data-act=cmGNew]").count() == 1); await shot("10-groupes.png")
+      gq = rpc("lucas", "fr_group_new", {"p_name": "Course du dimanche", "p_color": 3, "p_friends": [ME]})
+      await gre(); check("invitation reçue : « Lucas t'invite dans Course du dimanche »", "t'invite dans Course du dimanche" in await app(), gq)
+      await click("[data-act=cmGAnswer][data-ok='']"); await gre()
+      check("refuser : l'invitation disparaît, Lucas n'en sait rien", "Course du dimanche" not in await app() and sql(f"select count(*)::int n from public.fr_gmembers where user_id = '{ME}'") == [{"n": 0}])
+      # créer : un nom, une couleur, des amis cochés
+      await click(".cmhello [data-act=cmGNew]"); await pg.fill("#cmGName", "La salle du mardi")
+      await click("#sheet [data-act=cmGNSet][data-k=color]", 2)
+      for nm in ["Lucas", "Malik", "Tom"]: await click(f"#sheet .cmgf:has-text('{nm}')")
+      check("feuille : « Créer avec 3 amis », le nom reste après un choix", "Créer avec 3 amis" in await pg.inner_text("#sheet") and await pg.input_value("#cmGName") == "La salle du mardi"); await shot("16-groupe-nouveau.png")
+      await click("#sheet [data-act=cmGCreate]"); await pg.wait_for_timeout(600)
+      G = (sql(f"select id from public.fr_groups where name = 'La salle du mardi'") or [{}])[0].get("id")
+      check("groupe créé, 3 amis invités, page ouverte", G and sql(f"select count(*)::int n from public.fr_gmembers where group_id = '{G}' and role = 'invited'") == [{"n": 3}] and await pg.evaluate("S.cmG") == G)
+      check("Lucas prévenu de l'invitation", any(n["kind"] == "g_inv" for n in rpc("lucas", "fr_inbox", {"p_limit": 50})[1]))
+      for n in ["lucas", "malik", "tom"]: rpc(n, "fr_group_answer", {"p_group": G, "p_ok": True})
+      await gre(); check("groupe vide : « Vous êtes 4. On fait quoi ? », Se retrouver et Lancer un défi", "Vous êtes 4. On fait quoi ?" in await app() and await pg.locator(".cmgact").count() == 2); await shot("17-groupe-vide.png")
+      # se retrouver
+      await click(".cmgact[data-act=cmGMeetNew]"); await click("#sheet [data-act=cmGMSet][data-k=day]", 2)
+      await pg.fill("#cmGSes", "Jambes"); await pg.fill("#cmGPlace", "Salle du centre"); await pg.check("#cmGWeekly")
+      check("feuille Se retrouver : « Proposer aux 3 autres », pas de GPS", "Proposer aux 3 autres" in await pg.inner_text("#sheet") and "Pas de position GPS" in await pg.inner_text("#sheet")); await shot("18-groupe-retrouver.png")
+      await click("#sheet [data-act=cmGMeetSend]"); await pg.wait_for_timeout(600)
+      M = (sql(f"select id, day::text d, weekly from public.fr_gmeets where group_id = '{G}'") or [{}])[0]
+      check("rendez-vous enregistré (jour choisi, chaque semaine)", M.get("d") == today(2) and M.get("weekly") is True, M)
+      rpc("lucas", "fr_group_rsvp", {"p_meet": M["id"], "p_answer": "yes"}); rpc("tom", "fr_group_rsvp", {"p_meet": M["id"], "p_answer": "maybe"}); await gre()
+      check("carte du rendez-vous : « 2 viennent · 1 peut-être »", "2 viennent" in await app() and "1 peut-être" in await app(), await app())
+      await click("[data-act=cmGRsvp][data-v=maybe]"); await click("[data-act=cmGRsvp][data-v=yes]"); await pg.wait_for_timeout(300)
+      check("Je viens / Peut-être / Non : ma réponse arrive au serveur", sql(f"select answer from public.fr_grsvp where meet_id = '{M['id']}' and user_id = '{ME}'") == [{"answer": "yes"}])
+      await click("[data-act=cmGMeetAll]"); check("Qui vient ? : chacun et sa réponse", "peut-être" in await app() and "pas encore répondu" in await app()); await shot("19-groupe-rdv.png")
+      await click("[data-act=cmGMeetAll]")
+      # lancer un défi
+      await click(".cmgmore [data-act=cmGDefiNew]"); check("cinq défis prêts (sans « plus gros progrès » pour l'instant) et « Créer le mien »", await pg.locator("#sheet .cmgact").count() == 4 and "Créer le mien" in await pg.inner_text("#sheet")); await shot("20-groupe-defis.png")
+      await click("#sheet .cmgact[data-v=ensemble]"); check("12 séances proposées à 4", await pg.inner_text("#sheet .cmgtgr b") == "12")
+      await click("#sheet [data-act=cmGDSet][data-k=target]", 1); await click("#sheet [data-act=cmGDSet][data-k=target]", 0)
+      await click("#sheet [data-act=cmGDSet][data-k=days]", 1); check("2 semaines : le but double", await pg.inner_text("#sheet .cmgtgr b") == "24")
+      await click("#sheet [data-act=cmGDSet][data-k=days]", 0); await click("#sheet [data-act=cmGDSet][data-k=kind]", 1); await click("#sheet [data-act=cmGDSet][data-k=kind]", 0)
+      await click("#sheet [data-act=cmGDSet][data-k=starts]", 1); await click("#sheet [data-act=cmGDSet][data-k=starts]", 0); await shot("21-groupe-defi-reglages.png")
+      await click("#sheet [data-act=cmGDefiSend]"); await pg.wait_for_timeout(600)
+      DF = (sql(f"select id, kind, target, days from public.fr_gdefis where group_id = '{G}'") or [{}])[0]
+      check("défi proposé : 12 séances ensemble, 1 semaine", DF.get("kind") == "ensemble" and DF.get("target") == 12 and DF.get("days") == 7, DF)
+      rpc("lucas", "fr_group_defi_in", {"p_defi": DF["id"], "p_ok": True}); rpc("lucas", "fr_day_set", {"p_days": [{"day": today(), "seances": 2, "noted": False}]}); await gre()
+      check("le défi : « 1 sur 12 » (une séance par jour au plus), Malik et Tom pas comptés", "sur 12" in await app() and await pg.locator(".cmgbar").count() == 2, await app()); await shot("22-groupe-defi.png")
+      await click("[data-act=cmGDefiMenu]"); check("⋯ du défi : ce qui compte (10 minutes)", "au moins 10 minutes" in await app())
+      await click("[data-act=cmGDefiIn][data-ok='']"); await pg.wait_for_timeout(300)
+      check("sortir du défi : on reste dans le groupe, « Finalement, je suis partant » possible", "Finalement, je suis partant" in await app() and sql(f"select ok from public.fr_gdefi_in where defi_id = '{DF['id']}' and user_id = '{ME}'") == [{"ok": False}])
+      await click(".cmgask [data-act=cmGDefiIn][data-ok='1']"); await click("[data-act=cmGDefiMenu]"); await click("[data-act=cmGDefiStop]"); check("arrêter demande une confirmation", "Confirmer" in await app())
+      await click("[data-act=cmGDefiStop]"); await pg.wait_for_timeout(400)
+      check("responsable : arrêter le défi pour tout le monde", sql(f"select status from public.fr_gdefis where id = '{DF['id']}'") == [{"status": "stopped"}])
+      D2 = rpc("alex", "fr_group_defi_new", {"p_group": G, "p_kind": "ensemble", "p_target": 12, "p_days": 7, "p_starts": today()})[1]
+      sql(f"update public.fr_gdefis set starts = current_date - 7 where id = '{D2}'"); await gre()
+      check("défi manqué : « tout près », on propose plus facile sans punir", "tout près" in await app() and "Essayer avec 10" in await app()); await shot("23-groupe-defi-fini.png")
+      await click("[data-act=cmGDefiAgain]"); check("« Essayer avec 10 » ouvre le défi prêt à 10", await pg.inner_text("#sheet .cmgtgr b") == "10"); await pg.evaluate("closeSheet()")
+      # phrases toutes prêtes
+      await click("[data-act=cmGSay][data-v='1']"); await pg.wait_for_timeout(300)
+      check("une phrase en un toucher (« J'arrive »), le groupe est prévenu", sql(f"select k from public.fr_gsays where group_id = '{G}'") == [{"k": 1}] and any(n["kind"] == "g_say" for n in rpc("lucas", "fr_inbox", {"p_limit": 50})[1]))
+      # les trois points
+      await click("[data-act=cmGSub][data-v=menu]"); mt = await app(); check("⋯ : membres, notifications, ce que le groupe voit, inviter, nom et couleur, signaler, quitter, supprimer",
+        all(t in mt for t in ["Membres", "Notifications", "Ce que le groupe voit de moi", "Inviter quelqu'un", "Nom et couleur", "Signaler le groupe", "Quitter le groupe", "Supprimer le groupe"])); await shot("24-groupe-menu.png")
+      await click("[data-act=cmGSub][data-v=voit]"); check("ce que le groupe voit : jamais poids, calories, photos", "Ton poids, tes mensurations, tes photos" in await app()); await click("[data-act=cmGSub]")
+      await click("[data-act=cmGSub][data-v=notif]"); await click("[data-act=cmGMute][data-v=soir]"); await pg.wait_for_timeout(400)
+      check("couper ce soir (le groupe ne le sait pas)", "Coupées" in await app() and sql(f"select mute_until is not null m from public.fr_gmembers where group_id = '{G}' and user_id = '{ME}'") == [{"m": True}]); await shot("25-groupe-notif.png")
+      for v in ["on", "sem", "on", "tjs", "on"]: await click(f"[data-act=cmGMute][data-v={v}]"); await pg.wait_for_timeout(250)
+      check("remettre les notifications", sql(f"select mute_until from public.fr_gmembers where group_id = '{G}' and user_id = '{ME}'") == [{"mute_until": None}])
+      await click("[data-act=cmGSub]"); await click("[data-act=cmGSub][data-v=edit]"); await click("[data-act=cmGECol]", 4); await pg.fill("#cmGEName", "Les lève-tôt"); await click("[data-act=cmGESave]"); await pg.wait_for_timeout(300)
+      check("nom et couleur", sql(f"select name, color from public.fr_groups where id = '{G}'") == [{"name": "Les lève-tôt", "color": 4}])
+      # inviter : QR, lien de 7 jours, code
+      await click("[data-act=cmGInvite]"); await pg.wait_for_timeout(500); code = (await pg.inner_text("#sheet .cmgcode")).strip()
+      check("inviter : QR code, code de 6 lettres, « Le lien marche 7 jours »", await pg.locator("#sheet .fr-qrbox svg").count() == 1 and re.fullmatch(r"[A-HJ-NP-Z]{6}", code) and "marche 7 jours" in await pg.inner_text("#sheet"), code); await shot("26-groupe-inviter.png")
+      await click("#sheet [data-act=cmGSend]"); sh = await ev("window.__shared || null"); check("Envoyer un lien : …#groupe=CODE", sh and f"#groupe={code}" in sh.get("text", ""), sh)
+      await click("#sheet [data-act=cmGNewCode]"); await click("#sheet [data-act=cmGNewCode]"); await pg.wait_for_timeout(400); code2 = (await pg.inner_text("#sheet .cmgcode")).strip()
+      check("changer le lien : l'ancien ne marche plus", code2 != code and rpc("zoe", "fr_group_peek", {"p_code": code})[1] is None)
+      await click("#sheet .chip:has-text('Inès')"); await pg.wait_for_timeout(300); await pg.evaluate("closeSheet()")
+      check("Zoé (pas amie) entre avec le code", ok(rpc("zoe", "fr_group_join", {"p_code": code2})))
+      # membres
+      await click("[data-act=cmGSub][data-v=members]"); await gre()
+      check("membres : Inès en attente, Zoé dedans", "En attente" in await app() and "Zoé" in await app()); await shot("27-groupe-membres.png")
+      await click(".cmgpage [data-act=cmGInvite]"); await pg.evaluate("closeSheet()")
+      await click(".cmrow:has-text('Inès') [data-act=cmGKick]"); await pg.wait_for_timeout(300)
+      check("annuler une invitation", sql(f"select count(*)::int n from public.fr_gmembers where group_id = '{G}' and user_id = '{U['ines']}'") == [{"n": 0}])
+      await click(".cmgbtn[data-act=cmGMember]:has-text('Tom')"); await click("#sheet [data-act=cmGAdmin]"); await click("#sheet [data-act=cmGAdmin]"); await pg.wait_for_timeout(300)
+      check("en faire un responsable", sql(f"select role from public.fr_gmembers where group_id = '{G}' and user_id = '{U['tom']}'") == [{"role": "admin"}])
+      await click(".cmgbtn[data-act=cmGMember]:has-text('Malik')"); await click("#sheet [data-act=cmGKick]"); check("retirer demande une confirmation", "Confirmer" in await pg.inner_text("#sheet"))
+      await click("#sheet [data-act=cmGKick]"); await pg.wait_for_timeout(300)
+      check("retirer du groupe (ses jours restent)", sql(f"select count(*)::int n from public.fr_gmembers where group_id = '{G}' and user_id = '{U['malik']}'") == [{"n": 0}])
+      await click(".cmgbtn[data-act=cmGMember]:has-text('Zoé')"); await shot("28-groupe-membre.png"); await click("#sheet [data-act=cmGBlock]"); await click("#sheet [data-act=cmGBlock]"); await flush()
+      check("signaler et bloquer un membre", sql(f"select count(*)::int n from public.fr_blocks where blocker = '{ME}' and blocked = '{U['zoe']}'") == [{"n": 1}] and sql(f"select count(*)::int n from public.fr_reports where target_user = '{U['zoe']}'") == [{"n": 1}])
+      await click(".cmgbtn[data-act=cmGMember]:has-text('Lucas')"); await click("#sheet [data-act=cmGUser]"); check("voir la page d'un ami depuis le groupe", "Lucas" in await app() and await pg.evaluate("S.cmU") == U["lucas"])
+      await click("[data-act=cmUserBack]"); check("retour : le groupe", await pg.evaluate("S.cmG") == G)
+      await click("[data-act=cmGSub]"); await click("[data-act=cmGReport]"); await click("[data-act=cmGReport]"); await flush()
+      check("signaler le groupe", sql(f"select count(*)::int n from public.fr_reports where reason = 'groupe {G}'") == [{"n": 1}])
+      # 320 et 360 px : rien ne dépasse
+      for w in [320, 360]:
+        await pg.set_viewport_size({"width": w, "height": 740}); await click("[data-act=cmGSub]"); await pg.wait_for_timeout(300)
+        check(f"{w} px : rien ne dépasse sur la page du groupe", await ev("document.documentElement.scrollWidth") <= w, await ev("document.documentElement.scrollWidth")); await shot(f"29-groupe-{w}.png", full=True)
+        await click("[data-act=cmGSub][data-v=menu]")
+      await pg.set_viewport_size({"width": 390, "height": 844})
+      await pg.evaluate("document.documentElement.classList.add('dark')"); await click("[data-act=cmGSub]"); await shot("30-groupe-sombre.png", full=True); await pg.evaluate("document.documentElement.classList.remove('dark')")
+      await click("[data-act=cmGSub][data-v=menu]")
+      # supprimer
+      await click("[data-act=cmGDel]"); check("supprimer : ce qui est perdu, personne ne perd ses séances", "Personne ne perd ses séances" in await pg.inner_text("#sheet")); await shot("31-groupe-supprimer.png")
+      days0 = sql("select count(*)::int n from public.fr_days")[0]["n"]
+      await click("#sheet [data-act=cmGDelGo]"); await pg.wait_for_timeout(500)
+      check("supprimé pour tout le monde, aucune séance effacée", sql(f"select count(*)::int n from public.fr_groups where id = '{G}'") == [{"n": 0}] and sql("select count(*)::int n from public.fr_days")[0]["n"] == days0 and await pg.evaluate("S.cmG") is None)
+      # rejoindre avec un code ; quitter
+      GB = rpc("tom", "fr_group_new", {"p_name": "Le bureau", "p_color": 1, "p_friends": []})[1]; cb = rpc("tom", "fr_group_code", {"p_group": GB})[1]["code"]
+      await click("#app details.cmenter summary"); await pg.fill("#cmGCode", cb.lower()); await click("[data-act=cmGCodeGo]"); await pg.wait_for_timeout(700); await pg.evaluate("render()")
+      check("avant d'entrer : qui invite, ce qu'ils verront et ne verront jamais", "Tom t'invite dans" in await app() and "Ton poids, tes calories, tes photos" in await app()); await shot("32-groupe-rejoindre.png")
+      await click("[data-act=cmGJoinX]"); await click("#app details.cmenter summary"); await pg.fill("#cmGCode", cb); await click("[data-act=cmGCodeGo]"); await pg.wait_for_timeout(700); await pg.evaluate("render()")
+      await click("[data-act=cmGJoin]"); await pg.wait_for_timeout(500)
+      check("rejoindre : la page du groupe s'ouvre", await pg.evaluate("S.cmG") == GB and sql(f"select role from public.fr_gmembers where group_id = '{GB}' and user_id = '{ME}'") == [{"role": "member"}])
+      await click("[data-act=cmGSub][data-v=menu]"); await click("[data-act=cmGLeave]"); check("quitter : « Seul Tom le saura »", "Seul Tom le saura" in await pg.inner_text("#sheet")); await shot("33-groupe-quitter.png")
+      await click("#sheet [data-act=cmGLeaveGo]"); await pg.wait_for_timeout(500)
+      check("quitté : plus dans le groupe", sql(f"select count(*)::int n from public.fr_gmembers where group_id = '{GB}' and user_id = '{ME}'") == [{"n": 0}])
+      GS = rpc("alex", "fr_group_new", {"p_name": "Solo", "p_color": 0, "p_friends": [U["lucas"]]})[1]; rpc("lucas", "fr_group_answer", {"p_group": GS, "p_ok": True}); await gre()
+      await click(f"[data-act=cmGOpen][data-v='{GS}']"); await click("[data-act=cmGSub][data-v=menu]"); await click("[data-act=cmGLeave]"); await click("#sheet [data-act=cmGNextAsk]")
+      check("dernier responsable : « Qui prend la suite ? »", "Qui prend la suite ?" in await pg.inner_text("#sheet")); await click("#sheet [data-act=cmGNextSet]"); await shot("34-groupe-suite.png")
+      await click("#sheet [data-act=cmGLeaveGo]"); await pg.wait_for_timeout(500)
+      check("Lucas prend la suite", sql(f"select role from public.fr_gmembers where group_id = '{GS}' and user_id = '{U['lucas']}'") == [{"role": "admin"}])
+      check("Inès (pas membre) ne lit rien du groupe", not ok(rpc("ines", "fr_group_get", {"p_group": GS})) and shut(asq("ines", "select * from public.fr_groups")))
+      check("visiteur : groupes refusés", not ok(http("POST", "/rest/v1/rpc/fr_groups_mine", {})))
+      await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'nutri'; Store.set('profile', p); render(); })()")
+      GN = rpc("alex", "fr_group_new", {"p_name": "Repas", "p_color": 1, "p_friends": []})[1]; await gre(); await click(f"[data-act=cmGOpen][data-v='{GN}']"); await click(".cmgact[data-act=cmGDefiNew]")
+      check("Nutrition seule : seul « Noter ses repas » est proposé", [x.strip() for x in await pg.locator("#sheet .cmgact b").all_inner_texts()] == ["Noter ses repas 5 jours"])
+      await pg.evaluate("closeSheet()"); await pg.evaluate("(()=>{ const p = profile(); p.appMode = 'both'; Store.set('profile', p); render(); })()"); await click("[data-act=cmGBack]")
+      check("‹ : retour à la liste des groupes", await pg.evaluate("S.cmG") is None and "Repas" in await app()); await shot("35-groupes-liste.png")
+      await click(f"[data-act=cmGOpen][data-v='{GN}']"); await click("[data-act=cmGBack]")
 
       # ===================== page d'un ami =====================
       SEC[0] = "Page d'un ami"

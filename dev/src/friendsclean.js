@@ -87,7 +87,7 @@ const FR_ROW = {
     return Object.assign({ id, owner }, frWho(x), { kind: x.kind, section: FR_KIND[x.kind][1], ref: frTx(x.ref, 200), title: frTx(x.title, 120), summary: frTx(x.summary, 200), payload,
       photo: x.photo === `${owner}/${id}.jpg` ? x.photo : null, created_at: at, updated_at: frIso(x.updated_at) || at, reactions: frReac(x.reactions), my_reaction: frEmo(x.my_reaction), comments: frNb(x.comments, 0, 1e6, 0) || 0 }, ici && x.cut === true ? { cut: true } : {}); },
   comment(x) { const id = frU(x.id); return id && Object.assign({ id, parent_id: frU(x.parent_id), user_id: frU(x.user_id) }, frWho(x), { body: frTx(x.body, 1000, true), created_at: frIso(x.created_at), mine: x.mine === true, can_delete: x.can_delete === true, reactions: frReac(x.reactions), my_reaction: frEmo(x.my_reaction) }); },
-  note(x) { const id = frU(x.id); return id && ["request", "accept", "reaction", "comment", "reply", "nudge", "defi", "defi_ok"].includes(x.kind) ? Object.assign({ id, kind: x.kind, actor: frU(x.actor) }, frWho(x), { share_id: frU(x.share_id), title: frTx(x.title, 120), comment_id: frU(x.comment_id), emoji: frEmo(x.emoji), read: x.read === true, created_at: frIso(x.created_at) }) : null; },
+  note(x) { const id = frU(x.id); return id && ["request", "accept", "reaction", "comment", "reply", "nudge", "defi", "defi_ok", "g_inv", "g_meet", "g_defi", "g_say"].includes(x.kind) ? Object.assign({ id, kind: x.kind, actor: frU(x.actor) }, frWho(x), { share_id: frU(x.share_id), title: frTx(x.title, 120), comment_id: frU(x.comment_id), emoji: frEmo(x.emoji), read: x.read === true, created_at: frIso(x.created_at) }) : null; },
   me(x) { const p = FR_ROW.person(x); if (!p) return null; const prefs = {}; Object.entries(frObj(x.prefs)).slice(0, 30).forEach(([k, v]) => { if (typeof v === "boolean" && /^[a-z_]{1,30}$/i.test(k) && !(k in FR_BADKEY)) prefs[k] = v; }); return { user_id: p.user_id, pseudo: p.pseudo, name: p.name, city: p.city, code: typeof x.code === "string" && /^[A-Z0-9]{4,16}$/.test(x.code) ? x.code : "", prefs }; }
 };
 // lot 3 (30/12) : classement de la semaine, défis à deux, comparaison avec un ami (nombres seulement)
@@ -96,8 +96,25 @@ FR_ROW.defi = x => { const id = frU(x.id), other = frU(x.other); if (!id || !oth
   const days = frNb(x.days, 3, 31, 0) || 7; return Object.assign({ id, other }, frWho(x), { kind: x.kind, target: frNb(x.target, 2, 40, 0) || 2, days, starts: typeof x.starts === "string" && /^\d{4}-\d{2}-\d{2}(T00:00:00(\.000)?Z?)?$/.test(x.starts) ? x.starts.slice(0, 10) : null,
     status: x.status, mine: x.mine === true, my_n: frNb(x.my_n, 0, 400, 0) || 0, his_n: frNb(x.his_n, 0, 400, 0) || 0 }); };
 FR_ROW.cmp = x => { const id = frU(x.user_id); return id && { user_id: id, seances: frNb(x.seances, 0, 400, 0) || 0, jours: frNb(x.jours, 0, 40, 0) || 0 }; };
-const FR_STR = { fr_code_new: /^[A-HJ-NP-Z]{6}$/, fr_defi_new: FR_UUID }; // réponses d'un seul texte
-const FR_OUTS = { fr_board: ["board", 2001], fr_defis: ["defi", 100], fr_compare: ["cmp", 2], fr_me: ["me"], fr_save_profile: ["me"], fr_add: ["person"], fr_request: ["person"], fr_friends: ["person", 2000], fr_search: ["person", 100], fr_suggest: ["person", 100], fr_blocked: ["person", 2000], fr_feed: ["post", 100], fr_thread: ["comment", 2000], fr_inbox: ["note", 100] };
+// lot E du rangement (31/12) : les groupes. Les autres membres ne donnent que pseudo, prénom, un rôle, un nombre de séances, une réponse, un numéro de phrase
+const frDay = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+const frFut = v => v === "infinity" ? "infinity" : typeof v === "string" && isFinite(Date.parse(v)) ? new Date(Date.parse(v)).toISOString() : null; // date à venir (code, sourdine)
+const frGCol = v => frNb(v, 0, 7, 0) || 0;
+FR_ROW.glist = x => { const id = frU(x.id); return id && ["admin", "member", "invited"].includes(x.role) ? { id, name: frTx(x.name, 40), color: frGCol(x.color), role: x.role, mute_until: frFut(x.mute_until), by: frTx(x.by, 40), n: frNb(x.n, 0, 50, 0) || 0 } : null; };
+FR_ROW.gpeek = x => { const id = frU(x.id); return id && { id, name: frTx(x.name, 40), color: frGCol(x.color), by: frTx(x.by, 40), n: frNb(x.n, 0, 50, 0) || 0, in: x.in === true }; };
+FR_ROW.gcode = x => typeof x.code === "string" && /^[A-HJ-NP-Z]{6}$/.test(x.code) ? { code: x.code, until: frFut(x.until) } : null;
+FR_ROW.group = x => {
+  const id = frU(x.id), g = frObj(x.group); if (!id) return null;
+  const members = frArr(x.members, 60).map(m => { m = frObj(m); const u = frU(m.user_id); return u && ["admin", "member", "invited"].includes(m.role) ? Object.assign({ user_id: u }, frWho(m), { role: m.role, me: m.me === true, week: frNb(m.week, 0, 7, 0) || 0 }) : null; }).filter(Boolean);
+  const mt = x.meet && typeof x.meet === "object" ? frObj(x.meet) : null, M = mt && frU(mt.id) && frDay(mt.day) && /^\d{2}:\d{2}$/.test(mt.at) ? { id: frU(mt.id), day: mt.day, at: mt.at, session: frTx(mt.session, 60), place: frTx(mt.place, 60), weekly: mt.weekly === true,
+    answers: frArr(mt.answers, 60).map(a => { a = frObj(a); const u = frU(a.user_id); return u && ["yes", "maybe", "no"].includes(a.answer) ? { user_id: u, answer: a.answer } : null; }).filter(Boolean) } : null;
+  const df = x.defi && typeof x.defi === "object" ? frObj(x.defi) : null, D = df && frU(df.id) && ["ensemble", "chacun3", "repas5", "plus"].includes(df.kind) && frDay(df.starts) ? { id: frU(df.id), kind: df.kind, target: frNb(df.target, 1, 200, 0) || 1, days: frNb(df.days, 7, 31, 0) || 7, starts: df.starts,
+    people: frArr(df.people, 60).map(q => { q = frObj(q); const u = frU(q.user_id); return u && { user_id: u, ok: q.ok === true, n: frNb(q.n, 0, 62, 0) || 0 }; }).filter(Boolean) } : null;
+  const says = frArr(x.says, 20).map(q => { q = frObj(q); const u = frU(q.user_id), k = frNb(q.k, 1, 6, 0); return u && k ? { user_id: u, k, at: frIso(q.at) } : null; }).filter(Boolean);
+  return { id, role: x.role === "admin" ? "admin" : "member", group: { name: frTx(g.name, 40), color: frGCol(g.color), by: frTx(g.by, 40) }, mute_until: frFut(x.mute_until), members, meet: M, defi: D, says };
+};
+const FR_STR = { fr_code_new: /^[A-HJ-NP-Z]{6}$/, fr_defi_new: FR_UUID, fr_group_new: FR_UUID, fr_group_join: FR_UUID, fr_group_meet: FR_UUID, fr_group_defi_new: FR_UUID }; // réponses d'un seul texte
+const FR_OUTS = { fr_groups_mine: ["glist", 50], fr_group_get: ["group"], fr_group_code: ["gcode"], fr_group_peek: ["gpeek"], fr_board: ["board", 2001], fr_defis: ["defi", 100], fr_compare: ["cmp", 2], fr_me: ["me"], fr_save_profile: ["me"], fr_add: ["person"], fr_request: ["person"], fr_friends: ["person", 2000], fr_search: ["person", 100], fr_suggest: ["person", 100], fr_blocked: ["person", 2000], fr_feed: ["post", 100], fr_thread: ["comment", 2000], fr_inbox: ["note", 100] };
 // la porte : réponse d'une fonction du serveur → réponse propre (fonction inconnue : rien ne passe, sauf oui/non et nombres)
 function frClean(fn, v, ici) {
   if (Object.prototype.hasOwnProperty.call(FR_STR, fn)) return typeof v === "string" && FR_STR[fn].test(v) ? v : null;
