@@ -43,8 +43,9 @@ function nutSegHTML(cur) {
 }
 (function () {
   const vT = viewTodayN, vK = viewKitchen, r0_ = render;
-  viewTodayN = function () { return nutSegHTML("today") + vT.apply(this, arguments); };
-  viewKitchen = function () { return nutSegHTML("fridge") + vK.apply(this, arguments); };
+  const top = (h, cur) => { const sb = statusBanner(); return sb && h.startsWith(sb) ? sb + nutSegHTML(cur) + h.slice(sb.length) : nutSegHTML(cur) + h; }; // le bandeau d'état reste au-dessus, comme sur les autres onglets
+  viewTodayN = function () { return top(vT.apply(this, arguments), "today"); };
+  viewKitchen = function () { return top(vK.apply(this, arguments), "fridge"); };
   render = function () { if (S.tab === "today" || S.tab === "fridge") nutSideSave(S.tab); czRedirige(); if (!["fridge", "recettes", "recette"].includes(S.tab)) S.czUrgent = false; return r0_.apply(this, arguments); };
 })();
 
@@ -663,7 +664,7 @@ function homeHTML() {
   const date = new Date().toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
   const sea = mu ? homeSeaHTML(H.sea, H.miss) : ""; // « c'est fait ! » (finseance.js) et les exercices gardés (pendant.js) ont déjà leur Kettle : pas un deuxième
   const K = /class="cfk"/.test(sea) ? null : homeKettle(H, M), kOn = !!K || !!homeHelloHTML(M); // Kettle à l'écran : on ouvre le coach en le touchant, plus d'icône en haut
-  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ICONS.coach && !kOn ? ib("coach", "Coach") : ""}${homeBellHTML(M)}</div></div>
+  return `${statusBanner()}<div class="row between hhead"><div class="hhead-t"><h1>Aujourd'hui</h1><span class="hdate">${esc(date)}</span></div><div class="row hhead-ic">${ICONS.coach && !kOn ? ib("coach", "Coach") : ""}${typeof topIconsHTML === "function" ? topIconsHTML() : homeBellHTML(M)}</div></div>
     ${homeWeekHTML(H.week, M)}${homeHelloHTML(M)}${nu ? homeKettleHTML(K, "nut") + homeNutHTML(H) : ""}${mu ? homeKettleHTML(K, "sea") + sea : ""}${homeShortcutsHTML(M)}${homeStatsHTML(H.sea, M)}${homeFinFrHTML(nu ? H.fin : null, H.amis[0])}${homeForYouHTML(M)}${homeWkHTML(H.wnum, M)}${mu ? homeRecsHTML(H.recs) : ""}`;
 }
 // « Passer » : un petit message « Annuler » pendant 5 s, un seul à la fois
@@ -782,7 +783,7 @@ function exploreBodyHTML() {
     + `<button class="xfav" data-act="rcAll"><span class="grow"><b>⭐ Mes favoris et mes recettes</b><span>${n ? (n === 1 ? "1 recette" : `${n} recettes`) : "Crée ta première recette"}</span></span><span aria-hidden="true">›</span></button>`;
 }
 function viewExplore() {
-  return `${statusBanner()}<h1>Explorer</h1>
+  return `${statusBanner()}${typeof tabHeadHTML === "function" ? tabHeadHTML("Explorer") : "<h1>Explorer</h1>"}
     <div class="xsearch"><input id="xq" type="search" placeholder="Programmes, diètes, recettes…" value="${esc(S.xq || "")}" autocomplete="off" enterkeyhint="search"></div>
     <div id="xres">${exploreBodyHTML()}</div>
     <button class="xamis" data-act="tab" data-v="amis">👥 Amis ›</button>`;
