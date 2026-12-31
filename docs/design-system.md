@@ -11,7 +11,7 @@ _Référence pour toutes les sessions. Mis à jour le 27/11/2026 : design system
 | **Identité commune** (accueil, barre d'onglets, profil, réglages) : **neutre + accents par univers** (« contextuel ») | ✅ Choisie par Vuthy (26/11, « Neutre + accents ») : surfaces neutres, l'onglet actif prend la couleur de son univers. Neutre seul et bleu pétrole écartés |
 | **Intensité** : couleurs **affirmées** demandées (« pas assez prononcé ») d'après sa maquette : fonds bien teintés, grande carte profonde par univers, boutons pastel pleins à texte profond → style **C renforcé** | ✅ Direction validée (26/11) ; C est la valeur par défaut de l'aperçu. A et B restent comparables |
 | Accent unique bleu `#1f6bff` (`sec/design-liftin`, choisi le 26/11 en journée) | ⚠️ Remplacé par les couleurs par univers ; le bleu du logo reste possible pour la marque (identité commune non tranchée) |
-| **Écran Accueil** + barre à 5 onglets (Accueil · Nutrition · Cuisine · [Scanner] · Séance · Progrès) ; Coach et Profil en icônes en haut de l'accueil | ✅ Accueil validé par Vuthy (26/11, « Oui, l'accueil ») ; barre d'onglets validée aussi (27/11, « Oui, elle me va »), avec « Nutrition » à la place de « Aujourd'hui » |
+| **Écran Accueil** + barre à 5 onglets (Accueil · Nutrition · Cuisine · [Scanner] · Séance · Progrès) ; Coach et Profil en icônes en haut de l'accueil | **Barre remplacée le 31/12 : Accueil · Nutrition · Séance · Communauté · Explorer.** ✅ Accueil validé par Vuthy (26/11, « Oui, l'accueil ») ; barre d'onglets validée aussi (27/11, « Oui, elle me va »), avec « Nutrition » à la place de « Aujourd'hui » |
 | Personnalisation par l'utilisateur (mode, palette muscu, intensité) | 🧩 Architecture prête, **pas** dans les réglages avant validation |
 
 ## 0b. Format téléphone (27/11, demande de Vuthy)
@@ -39,7 +39,7 @@ Couleurs pour canvas et 3D : `dsColor(nom, repli, élément)` → « rgb(…) »
 | Fondations | `--font`, `--fs-xs…2xl`, `--fw-*`, `--sp-1…6` (4/8/12/16/24/32), `--r-sm/md/lg/pill` (10/14/20/999), `--dur-fast/--dur/--ease`, `--elev-1/2` | Communes à tous les univers. |
 
 Attributs sur `<html>` : `data-ds` (allumé), `data-u` (univers de l'écran), `data-ds-muscu` (`cherry|ruby|pome|graphite|carbon`), `data-ds-style` (`a|b|c`), `data-ds-commun` (`neutre|petrole|contextuel`), classe `dark`.
-Dans l'aperçu, l'app s'ouvre sur l'**Accueil** (`S.tab = "home"`) ; la barre d'onglets devient Accueil · Nutrition · Cuisine · [Scanner] · Séance · Progrès (`dsNavHTML`), l'onglet « Aujourd'hui » s'appelle « Nutrition », Coach et Profil sont en icônes en haut de l'accueil (barre 7 → 5 onglets + Scanner).
+Dans l'aperçu, l'app s'ouvre sur l'**Accueil** (`S.tab = "home"`) ; la barre d'onglets devient Accueil · Nutrition · Cuisine · [Scanner] · Séance · Progrès (`dsNavHTML`), l'onglet « Aujourd'hui » s'appelle « Nutrition », Coach et Profil sont en icônes en haut de l'accueil (barre 7 → 5 onglets + Scanner). **Remplacé le 31/12 : Accueil · Nutrition · Séance · Communauté · Explorer** (`questions-tranchees.md`, « Rangement »).
 Univers par écran : Accueil → `commun`, Aujourd'hui → `nutrition`, Cuisine → `cuisine`, Séance → `muscu`, Progrès → `progression`, Coach/Profil/barre d'onglets/accueil → `commun`. Le minuteur de repos garde la couleur muscu sur tous les onglets.
 Valeurs par défaut de l'aperçu : Black Cherry et style C (choix de Vuthy) ; identité commune « contextuel » (choix de Vuthy).
 

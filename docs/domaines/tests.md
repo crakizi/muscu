@@ -80,6 +80,11 @@ Source : conversation claude.ai « Test » (cfad9229-2b93-4982-93d7-11503d189a14
 Avant une série : vérifier qu'aucun ancien serveur de test ne tourne encore (`pgrep -fl http.server`). Le 25/12, un serveur oublié servait une vieille copie de l'app sur le port du premier test, qui échouait sans raison. Un test dont toutes les vérifications sont écrites « OK » mais qui ne se termine pas = Chrome qui se ferme mal : le relancer seul.
 Captures du nouveau frigo : `dev/shots/frigo2/` date du début de nuit, certaines montrent encore les 4 anciens onglets ; les écrans à jour sont dans `dev/shots/frigo-avant-apres/` et `dev/shots/semaine/`.
 
+## Tests ajoutés le 31/12/2026
+- `testexpert.py` : mode expert de la séance (effort en couleur, montée en charge) ; `DARK=1` pour le sombre.
+- `testechauf.py` : échauffement et semaine légère.
+- `testessai.py` : Amis sur liste, faux serveur ; page compilée avec `AMIS_ESSAI=1`, variables `PGLITE` et `NORMAL_DIST`.
+
 ## Vieux tests à remettre à jour (vérifié le 25/12/2026)
 Ils échouent aussi sur la version d'avant le nouveau frigo (`50cb6f6`) : l'écran a changé, pas de défaut trouvé dans l'app.
 - `testmuscu.py`, `testsaisie.py`, `testprog2.py` : cherchent « Changer de séance » (`.plink`), qui n'apparaît qu'avec un programme actif.

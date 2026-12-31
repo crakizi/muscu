@@ -887,7 +887,7 @@ _Lot 2 sur 8. Décisions de Vuthy du 28/12 : `docs/questions-tranchees.md`, bloc
 - **RIR** : seule la clé `rirOn` compte (programme : `adv.rirOn` ; séance : `rirOn`). Ne plus jamais lire `adv.rir` ni `w.rir`.
 - **Stockage plein** : `Store.full` dit si la dernière écriture a échoué. **Deux appareils** : `fsMoved` compare la séance et le programme à ce que la fin a écrit. « Annuler » (10 secondes) remet toujours la copie d'avant, même si l'autre appareil a changé la séance entre-temps.
 
-## 46. La séance et les réglages, lot 3 : les réglages (29/12/2026, branche `claude/seance-reglages`, pas publié)
+## 46. La séance et les réglages, lot 3 : les réglages (29/12/2026, branche `claude/seance-reglages`, en ligne, version `1798519230`)
 _Lot 3 sur 8. Décisions de Vuthy du 28/12 : `docs/questions-tranchees.md`, bloc Muscu. Idée vue dans presque toutes les applis : une page Réglages en lignes, la valeur à droite. Ce qu'on fait mieux : une recherche qui trouve le réglage précis et dit où il est, et « Annuler » après chaque changement._
 - **Où** : la roue en haut à droite de l'onglet Profil, sur ses trois parties (`pfHeadHTML`, `profilonglet.js`). Les lignes du Profil sont dans « Moi », sous la semaine et la bonne nouvelle. Attention aux noms : `rgOpen`, `rgBack`, `rgPick`, `.rgrow`, `.rgsub`, `.rgsoon` sont aux rangs ; les réglages disent `rglOpen`, `rglBack`, `rglPick`, `.rglrow`, `.rglsub`, `.rglsoon`. Code : `dev/src/reglages.js` et `reglages.css`, une seule page pour le web, l'iPhone et Android (l'app affiche la page web). Chaque page est une liste de lignes dans `RG_PAGES` ; pour ajouter un réglage, ajouter une ligne : la recherche, « Annuler » et le petit i suivent tout seuls. `pfGearHTML()` rend la roue, `rgGo('page', 'ligne')` ouvre une page depuis n'importe où.
 - **Pages** : Séance (Repos, Exercices écartés), Nutrition (Ma semaine type), Notifications, Sons et vibrations, Apparence, Langue et unités, Compte et données, Aide (questions fréquentes), Nouveautés. Depuis le Profil : Objectif, Mes infos, Mon entraînement. Les anciens chemins (`rmuscu`, `sons`, `notifs`, `unites`) mènent aux nouvelles pages.
@@ -935,7 +935,7 @@ _Demande et décisions de Vuthy : `docs/questions-tranchees.md`, bloc Muscu, 31/
 - **À valider** : V554 à V556, V575 et V576.
 - **App iPhone, noms dans la langue choisie (31/12)** : la séance, les supersets et « Ensuite : » montraient les noms en français dans les autres langues (ancien défaut). Ils sont traduits au seul point de sortie de la page web (`mobile/src/data/noms-inject.ts`) : rien d'enregistré ne change, le nom donné par la personne et les programmes ne sont jamais traduits.
 
-## 49. Fin de séance : « Ta séance », puis la carte seule (31/12/2026, branche `claude/rangement-c`, pas publié)
+## 49. Fin de séance : « Ta séance », puis la carte seule (31/12/2026, branche `claude/rangement-c`, en ligne, version `1798701488`)
 _Lot C du rangement décidé par Vuthy. Lot A (barre, titres) : Accueil. Lot B (Profil, Progrès) : Amis. « Qui peut voir » : lot D, quand Amis sera ouvert._
 - **Parcours** : « Terminer » enregistre la séance tout de suite, avec « Annuler » 10 secondes, y compris sur la carte ; « Annuler » fait aussi repartir le repos en cours. Écran 1, « Ta séance » : trois photos au plus, un petit mot, « Tes records », « Ce qu'il restait », « Continuer ». Écran 2, « Bien joué ! » : la carte seule, Partager et Terminé. Rien n'est obligatoire.
 - **Code web** : `dev/src/souvenirs.js` (photos et mot), `finvue.js` (`S.fin.step`), `finseance.js`. **App** : `mobile/src/data/souvenirs.ts` et `screens/fin-seance` ; un seul moteur, `SVX`, appelé par `souvGet`, `souvAdd`, `souvDel`, `souvUndo`, `souvMot`.
@@ -954,7 +954,7 @@ _Lot C du rangement décidé par Vuthy. Lot A (barre, titres) : Accueil. Lot B (
 - **Limites connues** : pas de retour à « Ta séance » après « Continuer » (les photos se changent depuis ⋯).
 - **À valider** : V570 à V574.
 
-## 50. La séance et les réglages, lot 5 : l'échauffement et la semaine légère (31/12/2026, branche `claude/seance-reglages`, pas publié)
+## 50. La séance et les réglages, lot 5 : l'échauffement et la semaine légère (31/12/2026, branche `claude/seance-reglages`, en ligne, version `1798724428`)
 _Décidé par Vuthy sur maquettes. Web et app iPhone pareils : un seul moteur (`WUX`, `SLX`), appelé par `mobile/src/data/bridge.ts`._
 
 **Échauffement** (`dev/src/echauf.js`, `mobile/src/screens/seance/echauffement.tsx`)

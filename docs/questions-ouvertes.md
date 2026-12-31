@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **324 petits choix à valider**. Ajouté le 25/12 (nouveau frigo) : 4 questions (Q92 à Q95) et 25 petits choix (V460 à V484). Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 31/12/2026 : **51 questions**, **18 choses à faire par Vuthy**, **479 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -76,13 +76,13 @@ _Relevé du 24/12/2026 : **46 questions**, **20 choses à faire par Vuthy**, **3
 | A6 | 06/12 | Muscu | Relire les textes de conseils des 17 exercices de la fiche iPhone | `muscu.md`, `ETAT.md` |
 | A7 | 30/11 | Muscu | Essayer sur l'iPhone le choix d'une photo ou d'une vidéo pour un exercice perso | `journal.md` |
 | A8 | 29/11 | Muscu | Essayer sur l'iPhone le son et la vibration de fin de repos | `journal.md` |
-| A9 | 22/11 | Amis | Les tables Amis sont déjà installées dans Supabase (25/12, avec l'accord de Vuthy). Reste : son accord pour les changements du lot Communauté dans la vraie base, puis pour ouvrir Amis à de vraies personnes | `ETAT.md`, `amis.md` |
+| A9 | 22/11 | Amis | Son accord pour ouvrir Amis à de vraies personnes. La base est installée depuis le 31/12, avec son accord, pour une liste d'essai | `ETAT.md`, `amis.md` |
 | A10 | 22/11 | Amis | Activer les inscriptions dans Supabase, guidé pas à pas — **semble fait** : relevé du 24/12, inscriptions ouvertes avec confirmation par e-mail ; à confirmer | `ETAT.md`, `amis.md` |
-| A11 | 22/11 | Amis | Après l'activation : faire un test réel d'Amis, puis dire si on publie | `ETAT.md`, `amis.md` |
+| A11 | 22/11 | Amis | **Créer son compte dans l'app** (Réglages › Compte et données), confirmer l'e-mail, puis écrire « c'est fait » : la Coordination l'ajoute à la liste, et il essaie Amis avec les comptes de test | `ETAT.md`, `amis.md` |
 | A12 | date inconnue | Coordination | Plus tard : créer l'application développeur Spotify pour brancher la musique | `feuille-de-route.md` |
 | A13 | 24/12 | Comptes | « Mot de passe oublié » : dans Supabase, autoriser l'adresse de l'app comme adresse de retour (`https://crakizi.github.io/muscu/`) | `journal.md` 24/12 |
 | A14 | 24/12 | Comptes | « Mot de passe oublié » pour tout le monde : brancher un service d'envoi d'e-mails dans Supabase (l'envoi de base n'écrit qu'aux membres du projet, 2 e-mails par heure) ; choisir le service ensemble, certains sont payants | `journal.md` 24/12 |
-| A15 | 24/12 | Comptes | « Supprimer mon compte » : installé sur Supabase le 25/12. Reste : créer un compte d'essai (après la publication) et l'essayer en vrai | `journal.md` 24/12 |
+| A15 | 24/12 | Comptes | « Supprimer mon compte » : installé sur Supabase le 25/12. Essayé sur le vrai serveur avec un compte de test le 31/12. Reste : l'essayer depuis l'app | `journal.md` 24/12 |
 | A19 | 24/12 | Sécurité | Activer la double authentification (application ou clé, jamais par SMS) sur GitHub, Supabase, Google et Expo, et garder les codes de secours hors ligne | `checklist-securite.md` |
 | A20 | 24/12 | Sécurité | Activer les réglages gratuits de GitHub : analyse des secrets, blocage à l'envoi, alertes des dépendances, CodeQL, protection de `main` | `checklist-securite.md` |
 | A21 | 25/12 | Sécurité | Inscriptions ouvertes à tous sur le serveur : les fermer jusqu'à ce que l'âge, l'accord d'un parent et la politique de confidentialité soient prêts (conseillé), ou les laisser ouvertes. À faire **après** la création du compte d'essai (A15) : il continuera de marcher | `checklist-securite.md` |
@@ -216,7 +216,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
 | V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
 
-### Muscu (250)
+### Muscu (309)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -530,7 +530,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V602 | 31/12 | Menu ⋯ : la montée peut aussi s'ajouter à un autre exercice (« Ajouter une montée »), seulement si elle est allumée dans les réglages | `domaines/muscu.md` § 51 |
 | V603 | 31/12 | « Pas besoin de montée » : la phrase parle de la barre vide seulement si le poids de la barre est connu ; sinon elle dit « c'est léger ». Une charge de 20 kg ou moins sur un exercice dont la barre n'est pas connue : l'app pense à une barre plus légère | `domaines/muscu.md` § 51 |
 
-### Sécurité et comptes (18)
+### Sécurité et comptes (20)
 | N° | Date | Choix | Source |
 |---|---|---|---|
 | V430 | 24/12 | après « Se déconnecter », l'app est vide ; les données du compte restent sur l'appareil, cachées, et reviennent à sa reconnexion (rien n'est effacé ; quelqu'un qui fouille l'appareil avec des outils pourrait encore les lire). | `journal.md` 24/12 |
@@ -554,7 +554,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V448 | 24/12 | accord à l'inscription : « Non merci, je note à la main » crée quand même le compte, sans aucune analyse ; se change dans Profil (« Analyse des repas et conseils : Couper / Activer »). Le texte cite aussi le sommeil et l'humeur, envoyés pour le bilan. | `journal.md` 25/12 |
 | V449 | 25/12 | Mon entraînement : la question « Tu fais un autre sport ? » n'est pas posée si l'app sert à la nutrition seule, si un sport est déjà noté sur 4 semaines, ou si l'analyse est coupée ; niveaux expliqués : moins de 6 mois, 6 mois à 3 ans, plus de 3 ans | `journal.md` 25/12 |
 
-### Langues (14)
+### Langues (17)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
