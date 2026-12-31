@@ -536,9 +536,9 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V608 | 31/12 | Trois séances sans progrès : « Garder » fait taire la ligne pour cette séance et la suivante ; baisser ou changer les reps, pour quatre séances. Rien en semaine légère. Les quatre choix agissent tout de suite, avec « Annuler » | `domaines/muscu.md` § 52 |
 | V609 | 31/12 | La ligne ne sort pas si une rep de plus a été faite à la même charge, si on est en train de remonter, ou s'il y a eu 14 jours d'arrêt entre deux séances | `domaines/muscu.md` § 52 |
 | V610 | 31/12 | Baisser avec un gros palier (petits haltères) : s'il manquait seulement 1 ou 2 reps, on garde la charge, sinon la baisse serait trop forte | `domaines/muscu.md` § 52 |
-| V611 | 31/12 | « La même séance » : si elle date de 4 semaines de plus que la dernière fois où l'exercice a été fait ailleurs, l'appli prend toutes les séances | `domaines/muscu.md` § 52 |
+| V611 | 31/12 | « La même séance » : si elle date de 4 semaines de plus que la dernière fois où l'exercice a été fait ailleurs, l'appli prend toutes les séances. Pareil si une pause de 14 jours est passée depuis : l'autre séance du programme repart de la reprise | `domaines/muscu.md` § 52 |
 | V612 | 31/12 | Palier proposé : celui du matériel (barre : deux fois le plus petit disque ; haltères 2 kg ; machine 5 kg, ou 2,5 si la charge d'avant le montre), sauf si « Cran de charge » a été changé | `domaines/muscu.md` § 52 |
-| V613 | 31/12 | Barre vide ou plus petits haltères : le bouton « − 10 % et on remonte » disparaît, puisqu'il n'y a rien de plus léger ; « Autres choix » reste | `domaines/muscu.md` § 52 |
+| V613 | 31/12 | Quand un palier de moins fait une trop grosse baisse (20 % ou plus : petits haltères, premières plaques d'une machine) ou à la barre vide, le bouton « − 10 % et on remonte » disparaît ; « Autres choix » reste, avec les reps à changer | `domaines/muscu.md` § 52 |
 
 ### Sécurité et comptes (20)
 | N° | Date | Choix | Source |

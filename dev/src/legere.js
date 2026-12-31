@@ -166,7 +166,7 @@ RG_PAGES.legere = { t: "Semaine légère", up: "seance", s: () => [{ h: "Comment
   planSets = only(planSets); workTop = only(workTop); stalled = only(stalled); exDraft = only(exDraft);
   const sg0 = only(suggestion); suggestion = function (id) {
     const s = sg0.apply(this, arguments); if (!s || s.kind === "first" || (s.mt && s.mt !== "wr") || !((s.kind === "off" ? s.top : s.w) > 0) || !isDeload()) return s;
-    const top = s.top > 0 ? s.top : s.w, kg = slHow() === "kg", b = kg && barOf(id) ? barKg(barOf(id)) || 0 : 0, st = kg ? incOf(id, top) || 2.5 : 1, w = kg ? Math.min(top, Math.max(b, Math.round(top * SL.kg / st) * st)) : top;
+    const top = s.kind === "back" ? s.w : s.top > 0 ? s.top : s.w /* reprise après une pause : on allège la charge de reprise */, kg = slHow() === "kg", b = kg && barOf(id) ? barKg(barOf(id)) || 0 : 0, st = kg ? incOf(id, top) || 2.5 : 1, w = kg ? Math.min(top, Math.max(b, Math.round(top * SL.kg / st) * st)) : top;
     const o = Object.assign({}, s, { w: Math.round(w * 100) / 100, up: false, kind: "light", kg }); o.text = sugPill(o).goal; return o; };
   // la durée : l'habituelle, puis allégée pendant la semaine légère
   const sm0 = only(progSesMin); slMin0 = sm0; progSesMin = function (n) { const m = sm0.apply(this, arguments); if (!m || !isDeload()) return m; const X = slShow(n); return X && X.minL ? X.minL : m; };

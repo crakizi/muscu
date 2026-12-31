@@ -92,3 +92,30 @@ test('livres : crans de 5 lb', () => {
 test('une règle propre à un programme passe devant', () => {
   cas([[3, s(80, 8, 8, 8)]]); j(`(() => { CHG.RULES.essai = x => ({ kind: 'keep', w: x.top + 1, reps: [5] }); const d = clone(Store.get('program')); d.templates.A.rule = 'essai'; Store.set('program', d); })()`); assert.equal(j('G()'), '81×5 81×5 81×5'); j('delete CHG.RULES.essai');
 });
+// ---------- trouvés à la relecture du 31/12 ----------
+const STAG: [number, Set2[], string?][] = [3, 6, 9, 12].map(d => [d, s(80, 7, 6, 6)]);
+test('semaine légère : jamais la ligne « sans progrès » ; après une pause, la charge de reprise', () => {
+  cas(STAG); B.run('slStart(); 1'); assert.deepEqual([j('SG().kind'), j('LI()')], ['light', null]);
+  cas([[35, s(80, 8, 8, 7)]]); B.run('slStart(); 1'); assert.match(j('G()'), /^65×/);
+});
+test('deux séances avec le même exercice : la deuxième repart aussi de la reprise', () => {
+  assert.equal(cas([[2, s(72.5, 8, 8, 8), 'B'], [22, s(80, 8, 8, 7), 'A'], [24, s(80, 8, 8, 7), 'B']]).g, '75×6 75×6 75×6');
+  assert.equal(cas([[2, s(72.5, 8, 8, 8), 'B'], [9, s(80, 8, 8, 7), 'A']]).g, '80×8 80×8 80×8', 'sans pause : la même séance');
+});
+test('« Annuler » ne remet que ce que le choix avait changé', () => {
+  cas(STAG); j(`CDX.pick(0, 'reps')`); j(`(() => { const d = clone(Store.get('program')); d.templates.A.ex.push(DB); d.ranges[DB] = [10, 15]; Store.set('program', d); setProfileKeys({ cdStag: Object.assign({}, profile().cdStag, { [DB]: { t: 1, v: 'keep' } }) }); })()`); j('CDX.undo()');
+  assert.deepEqual(j('[repRange(BAR), repRange(DB), Store.get("program").templates.A.ex.length, Object.keys(profile().cdStag)]'), [[6, 8], [10, 15], 2, [j('DB')]]);
+});
+test('changer les reps : moins de reps, donc un peu plus lourd', () => {
+  cas([3, 6, 9, 12].map(d => [d, s(40, 14, 13, 13)]), '{ rr: [12, 20] }'); assert.equal(j(`CDX.pick(0, 'reps')`), '8 à 12 reps, à 42,5 kg');
+});
+test('un exercice mis deux fois dans une séance compte une fois', () => {
+  cas([[3, s(80, 7, 6, 6)], [6, s(80, 7, 6, 6)]]); j(`['w-1', 'w-2'].forEach(k => { const w = clone(Store.get(k)); w.ex.push(clone(w.ex[0])); Store.set(k, w); })`); assert.equal(j('LI()'), null);
+});
+test('remplacé puis remis : la ligne revient', () => {
+  cas(STAG); j(`CDX.pick(0, 'less')`); j(`updW(o => { delete o.ex[0].cdL; })`); assert.match(j('LI()'), /^= 3 séances/);
+});
+test('séance fermée toute seule : le choix du jour part, la charge annoncée est notée', () => {
+  cas([[3, s(80, 8, 8, 8)]]); j('[12, 12, 11].forEach(r => LOG(80, r))'); j(`(o => { o.ex[0].cdL = { id: BAR, w: 70, r: 8 }; o.start -= 9 * 36e5; o.touch = Date.now() - 8 * 36e5; o.ex[0].sets.forEach(x => { x.t = Date.now() - 8 * 36e5; }); Store.set(liveWorkout()._id, o); })(clone(Store.get(liveWorkout()._id)))`);
+  assert.equal(j('autoCloseCheck()'), true); assert.deepEqual(j('(e => [e.nx, e.cdL || null])(Store.get(workouts()[0]._id).ex[0])'), [85, null]);
+});

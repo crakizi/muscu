@@ -38,7 +38,8 @@ var CHG = (() => {
     return !(Math.abs(a.top - d.top) < 0.01 && a.sum > d.sum && a.n <= d.n);
   }
   // changer de reps : la même force, avec d'autres reps (même formule que le 1RM estimé)
-  const forReps = (top, r, m, st, min) => Math.max(min > 0 && min < top + E ? min : 0, Math.min(top, near(top, top * (1 + r / 30) / (1 + m / 30), st)));
+  // moins de reps qu'avant : la charge monte, de 10 % au plus ; sinon jamais plus lourd
+  const forReps = (top, r, m, st, min) => { const v = near(top, top * (1 + r / 30) / (1 + m / 30), st), cap = m < r ? top + Math.floor(top * 0.1 / st + E) * st : top; return r2(Math.max(min > 0 && min < top + E ? min : 0, Math.min(cap, v))); };
   const NEXT = [[5, 8], [8, 12], [10, 15], [12, 20]];
   const nextRange = ([lo, hi]) => { const x = NEXT.find(z => z[0] > lo && z[1] > hi); return x || [8, 12]; };
   return { RULES, near, advise, stalled, forReps, nextRange };
@@ -48,10 +49,13 @@ var CHG = (() => {
 const cdOn = () => profile().cdOff !== true, cdFol = () => cdOn() && profile().cdFolOff !== true; // allumés de base
 const cdDay = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const cdSes = wid => wSes(Store.get(wid));
-// historique de référence : la même séance du programme ; toutes les séances si le réglage le dit, en séance libre, ou si elle date de plus de 4 semaines
+// historique de référence : la même séance du programme ; toutes les séances si le réglage le dit, en séance libre, si elle date de plus de 4 semaines,
+// ou si une pause de 14 jours est passée depuis : l'exercice a déjà repris dans une autre séance, on part de cette reprise
 function cdHist(H, w) {
   if (profile().cdRef === "all" || !w) return H; const s = wSes(w); if (!s || s === "Séance libre") return H;
-  const L = H.filter(h => cdSes(h.wid) === s); return L.length && cdDay(H[0].date) - cdDay(L[0].date) < 28 ? L : H;
+  const L = H.filter(h => cdSes(h.wid) === s); if (!L.length || cdDay(H[0].date) - cdDay(L[0].date) >= 28) return H;
+  for (let k = H.indexOf(L[0]); k > 0; k--) if (cdDay(H[k - 1].date) - cdDay(H[k].date) >= 14) return H;
+  return L;
 }
 // jours depuis la dernière séance avec l'exercice ou une de ses variantes (les séances légères comptent : on n'a pas arrêté)
 function cdPause(exId, last, now) {
@@ -71,8 +75,9 @@ function cdAdvise(exId, sets, rr, days, w) {
   return Object.assign({ top: R.top, lo: rr[0], hi: rr[1] }, CHG.advise(Object.assign(R, { lo: rr[0], hi: rr[1], st: incOf(exId, R.top), min: cdMin(exId, R.top), days, tous: profile().cdReps === "tous", rule: P && P.rule })));
 }
 // une réponse à « 3 séances sans progrès » : garder la cache pour 2 séances ; baisser ou changer de reps, le temps de remonter
-function cdQuiet(exId, H) { const c = (profile().cdStag || {})[exId]; return !!c && H.filter(h => h.date >= c.t).length < (c.v === "keep" ? 2 : 4); }
-function cdStalled(exId, H) { const bw = bwNow(); return CHG.stalled(H.slice(0, 4).map(h => { const R = cdRef(h.sets); return { d: cdDay(h.date), top: R.top, best: Math.max(...h.sets.map(s => setScore(s, "wr", bw))), sum: R.ref.reduce((a, b) => a + b, 0), n: R.ref.length }; })); }
+const cdOnce = H => H.filter((h, i) => !i || h.wid !== H[i - 1].wid); // un exercice mis deux fois dans une séance ne compte qu'une fois
+function cdQuiet(exId, H, w) { const c = (profile().cdStag || {})[exId]; if (!c || (w && c.t === w.start && c.v !== "keep")) return false; /* choix d'aujourd'hui parti (exercice remplacé puis remis) */ return cdOnce(H).filter(h => h.date >= c.t).length < (c.v === "keep" ? 2 : 4); }
+function cdStalled(exId, H) { const bw = bwNow(); return CHG.stalled(cdOnce(H).slice(0, 4).map(h => { const R = cdRef(h.sets); return { d: cdDay(h.date), top: R.top, best: Math.max(...h.sets.map(s => setScore(s, "wr", bw))), sum: R.ref.reduce((a, b) => a + b, 0), n: R.ref.length }; })); }
 // appelée par suggestion() (core.js) pour les exercices en kilos
 function cdSug(exId, wid, rr) {
   const [lo, hi] = rr, all = exerciseHistory(exId, wid), w = wid ? Store.get(wid) : null, put = s => { s.text = s.kind === "off" ? "" : sugPill(s).goal; return s; };
@@ -81,7 +86,7 @@ function cdSug(exId, wid, rr) {
   const A = cdAdvise(exId, h.sets, rr, cdPause(exId, all[0].date, now), w), e = w && w.live ? (w.ex || []).find(x => x.id === exId && x.cdL && x.cdL.id === exId) : null;
   if (e) return put({ kind: "less", w: e.cdL.w, reps: A.reps.map(() => e.cdL.r), r: e.cdL.r, top: A.top, lo, hi });
   if (A.kind === "up" && A.n > 1) { const o = (Store.get(h.wid) || { ex: [] }).ex.find(x => x.id === exId && x.nx > 0); if (o && Math.abs(o.nx - A.w) < 0.05) A.said = true; } // déjà dit par « La prochaine fois » : la petite flèche suffit
-  if (w && w.live && !w.past && (A.kind === "keep" || A.kind === "under" || A.kind === "more") && !cdQuiet(exId, H) && cdStalled(exId, H)) A.stag = true;
+  if (w && w.live && !w.past && (A.kind === "keep" || A.kind === "under" || A.kind === "more") && !isDeload() && !cdQuiet(exId, H, w) && cdStalled(exId, H)) A.stag = true; // jamais en semaine légère
   return put(A);
 }
 const cdKg = v => (typeof svWTxt === "function" ? svWTxt(v) : `${fmtKg(v)} kg`);
@@ -103,9 +108,9 @@ const cdSnap = v => (svLb() ? uWSnap(v) : v);
 const cdLess = c => cdSnap(Math.max(c.min, CHG.near(c.s.top, c.s.top * 0.9, c.st)));
 function cdReps(c) { const n = CHG.nextRange(c.rr), m = Math.round((n[0] + n[1]) / 2), r = Math.max(...c.s.reps, 1) - 1; return { n, m, w: cdSnap(CHG.forReps(c.s.top, Math.max(1, r), m, c.st, c.min)) }; }
 function cdSet(c, v, L) { // le choix, et la charge d'aujourd'hui s'il y en a une
-  const old = clone(profile().cdStag || {}), id = c.e.id, wid = c.w._id, l0 = c.e.cdL ? clone(c.e.cdL) : null, at = o => (liveWorkout()._id === wid ? o.ex.find(x => x.id === id) : null);
+  const old = clone(profile().cdStag || {}), id = c.e.id, back = () => { const m = clone(profile().cdStag || {}); if (old[id]) m[id] = old[id]; else delete m[id]; setProfileKeys({ cdStag: m }); }, /* « Annuler » ne touche que cet exercice */ wid = c.w._id, l0 = c.e.cdL ? clone(c.e.cdL) : null, at = o => (liveWorkout()._id === wid ? o.ex.find(x => x.id === id) : null);
   setProfileKeys({ cdStag: Object.assign({}, old, { [id]: { t: c.w.start, v } }) }); updW(o => { const x = at(o); if (x) { if (L) x.cdL = Object.assign({ id }, L); else delete x.cdL; } });
-  return () => { setProfileKeys({ cdStag: old }); updW(o => { const x = at(o); if (x) { if (l0) x.cdL = l0; else delete x.cdL; } }); };
+  return () => { back(); updW(o => { const x = at(o); if (x) { if (l0) x.cdL = l0; else delete x.cdL; } }); };
 }
 const CDX = {
   // ce que l'écran de séance montre en plus (ajouté à l'exercice envoyé à l'appli iPhone)
@@ -120,7 +125,9 @@ const CDX = {
   pick(i, k) {
     const c = cdCtx(i); if (!c) return null; let t = null, u = null;
     if (k === "less") { const w = cdLess(c); if (!(w < c.s.top)) return null; u = cdSet(c, "less", { w, r: c.rr[1] }); t = `${cdKg(w)} aujourd'hui`; }
-    else if (k === "reps") { const R = cdReps(c), doc = clone(Store.get("program", {})); const u0 = cdSet(c, "reps", { w: R.w, r: R.m }); setRange(c.e.id, R.n[0], R.n[1]); u = () => { u0(); Store.set("program", doc); }; t = `${R.n[0]} à ${R.n[1]} reps, à ${cdKg(R.w)}`; }
+    else if (k === "reps") { const R = cdReps(c), id = c.e.id, nm = c.w.name, at = d => ((d.templates || {})[nm] || {}).reps, doc = Store.get("program", {}), r0 = clone((doc.ranges || {})[id] || null), t0 = clone((at(doc) || {})[id] || null);
+      const u0 = cdSet(c, "reps", { w: R.w, r: R.m }); setRange(id, R.n[0], R.n[1]);
+      u = () => { u0(); const d = clone(Store.get("program", {})), m = Object.assign({}, d.ranges), t = at(d); if (r0) m[id] = r0; else delete m[id]; d.ranges = m; if (t && t0) t[id] = t0; Store.set("program", d); }; t = `${R.n[0]} à ${R.n[1]} reps, à ${cdKg(R.w)}`; }
     else if (k === "keep") { u = cdSet(c, "keep", null); t = `On garde ${cdKg(c.s.top)}`; }
     cdX = u; render(); return t;
   },
@@ -155,5 +162,7 @@ RG_PAGES.charge = { t: "Conseil de charge", up: "seance", s: () => [
 
 // ---------- fin de séance ----------
 // la charge annoncée par « La prochaine fois » est notée (nx) : la fois d'après, la ligne ne le redit pas ; le choix du jour (cdL) ne reste pas
-(function () { const fw0 = ACT.finishW; ACT.finishW = function () { const w = liveWorkout(); if (w) { const N = w.ex.map((e, i) => { const n = e.ss ? null : pdNext(w, i); return n ? n.kg : 0; });
-  if (N.some(Boolean) || w.ex.some(e => e.cdL || e.nx)) updW(o => { o.ex.forEach((e, i) => { delete e.cdL; if (N[i]) e.nx = N[i]; else delete e.nx; }); }); } return fw0.apply(this, arguments); }; })();
+// (aussi quand la séance se ferme toute seule : autoCloseCheck, seancec.js)
+const cdNx = w => (w.ex || []).map((e, i) => { const n = e.ss ? null : pdNext(w, i); return n ? n.kg : 0; });
+const cdFin = (ex, N) => ex.forEach((e, i) => { delete e.cdL; if (N[i]) e.nx = N[i]; else delete e.nx; });
+(function () { const fw0 = ACT.finishW; ACT.finishW = function () { const w = liveWorkout(); if (w) { const N = cdNx(w); if (N.some(Boolean) || w.ex.some(e => e.cdL || e.nx)) updW(o => cdFin(o.ex, N)); } return fw0.apply(this, arguments); }; })();
