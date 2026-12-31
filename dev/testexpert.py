@@ -110,7 +110,9 @@ async def main():
       await tap(".svblk button.svco[data-act=svOk]"); check("première vraie série : la montée s'efface", await J("$$('.xmp, .xmb').length") == 0)
       await A("go('Pecs / Dos'); top_(0, 25)"); check("25 kg : rien, et l'appli le dit", "Pas besoin de montée" in await txt(".xmn")); await shot("09-pas-besoin")
       await A("go('Pecs / Dos'); top_(0, 82.5); ACT.mtTap({ dataset: { i: '0' } }); ACT.mtTick({ dataset: { i: '0', r: '0' } }); restStop(); ACT.svOk({ dataset: { i: '0', r: '0' } })"); await A("ACT.finishW()"); check("séance finie : aucune marque, une seule série", await J("(w => [w.ex.some(e => 'ru' in e), w.ex.reduce((t, e) => t + e.sets.length, 0)])(workouts().sort((a, b) => b.start - a.start)[0])") == [False, 1])
-      await A("setProfileKeys({ uW: 'lb' }); go('Pecs / Dos'); top_(0, 185 * 0.45359237)"); check("livres : 185 lb donne 85, 135 et 155 lb, comme les disques", await J("$$('.xmb').map(x => x.textContent.trim())") == ["85 · 135 · 155"]); await A("setProfileKeys({ uW: 'kg' })")
+      await A("setProfileKeys({ uW: 'lb' }); go('Pecs / Dos'); top_(0, 185 * 0.45359237)"); check("livres : 185 lb donne 85, 135 et 155 lb, comme les disques", await J("$$('.xmb').map(x => x.textContent.trim())") == ["85 · 135 · 155"])
+      # en livres sous un fuseau européen, l'appli pose une fois « Passer en kg ? » (350 ms après le départ) : on attend et on ferme, sinon elle couvre la suite
+      await pg.wait_for_timeout(600); await A("S.sheet = null; renderSheet(); setProfileKeys({ uW: 'kg' })")
 
       # ---- relecture du 31/12 : la barre, la charge qui change, les cas où elle ne sort pas ----
       await A("""window.seule = (ids, plan) => { const d = clone(Store.get('program', {})); d.templates.Essai = { ex: ids, sets: Object.fromEntries(ids.map(i => [i, 3])), plan: plan || {} }; Store.set('program', d); go('Essai'); };

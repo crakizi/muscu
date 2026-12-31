@@ -73,7 +73,7 @@ async def main():
       # 3. Séance
       await go("seance"); t = await txt()
       check("Séance : tout ce qui marche", all(x in t for x in ["Repos", "Garder l'écran allumé", "Montrer ce qu'il restait", "Fermer si j'oublie", "Comparer avec", "Barres et disques", "Compter l'échauffement", "Exercices écartés", "Échauffement", "Semaine légère"]), t)
-      check("pas d'interrupteur pour ce qui n'existe pas encore", not any(x in t for x in ["Mode expert", "Conseil de charge"])); await shot("04-seance")
+      check("Mode expert est là (lot 6), pas ce qui n'existe pas encore", "Mode expert" in t and not any(x in t for x in ["Conseil de charge", "Tempo", "Pourcentage", "Points de force"]), t); await shot("04-seance")
       await click("[data-act=rgInfo][data-v=awake]"); check("le petit i explique, bouton Compris", "ne se verrouille pas" in await txt(".sheet") and "Compris" in await txt(".sheet")); await pg.screenshot(path=SH + "24-petit-i-clair.png"); await click(".sheet [data-act=closeSheet]")
       await click(row("awake") + " [role=switch]"); check("écran allumé : coupé, enregistré tout seul", await J("profile().keepAwake") is False)
       check("« Changé : … · Annuler »", "Changé" in await txt(".rgundo") and "Annuler" in await txt(".rgundo")); await pg.screenshot(path=SH + "25-annuler-clair.png")

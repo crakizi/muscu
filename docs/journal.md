@@ -3,11 +3,13 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 31/12/2026 — Muscu : le mode expert, lot 6 (branche `claude/seance-reglages`, **pas publié, pas vu à l'écran**)
+## 31/12/2026 — Muscu : le mode expert, lot 6 (branche `claude/seance-reglages`, **prêt à fusionner, pas publié**)
 - **Mode expert**, éteint au départ, dans Réglages › Séance. Pour les autres, rien ne change.
 - **Effort en couleur** : une pastille par série, vide pour le but, pleine pour ce qui est noté. Un programme où le RIR était allumé à la main le garde.
 - **Montée en charge** : quelques séries légères avant le gros exercice, avec les disques à mettre de chaque côté ; jamais comptées. Les séries d'échauffement mises à la main prennent le même calcul.
 - **Relecture** : la barre de la Smith et les barres sans nom sont comptées, jamais de disques faux, « Tous les gros » connaît le soulevé de terre et le développé militaire, les lignes pas faites suivent la charge du jour, mêmes chiffres en livres. Nouveau test avec le vrai catalogue (`monteereel.test.ts`).
+- **À l'écran** : `testexpert.py` 75/75 (clair, sombre, version à publier), 48/48 pour les langues, banc iPhone du PC 111/111 en français (390 points clair et sombre, 320 points) et 55/55 dans cinq autres langues à 320 points. Pas vu sur un vrai iPhone. Corrigé en route : colonnes lisibles sur tout petit écran, cases à cocher de la montée à la bonne taille.
+- **Tests mis à jour** : `testpagereglages.py` attend maintenant le Mode expert. `testpendant.py` s'arrête souvent au même endroit, aussi sur la version en ligne.
 - **En attente** : Tempo, Pourcentage de ton max et Points de force n'ont pas de place sur les maquettes (Q107 à Q109).
 - **Pour les autres domaines** : `ex[i].ru` n'existe que pendant la séance ; `RG_PAGES.expert`, `effort` et `montee` sont trois nouvelles pages des Réglages ; dix couleurs `effort…` de plus. Détails : `docs/domaines/muscu.md` § 51.
 

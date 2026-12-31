@@ -1018,6 +1018,6 @@ _Décidé par Vuthy sur maquettes. Éteint au départ : pour les autres, rien ne
 - Modifier : « + » et « − » s'arrêtent un cran avant la ligne voisine (et un cran avant la charge du jour, sauf pour une ligne déjà cochée) ; une ligne garde donc toujours son rang.
 
 **Pas fait** : Tempo, Pourcentage de ton max, Points de force. Aucune maquette ne dit où les montrer dans la séance : ils ne sont pas dans les réglages (Q107 à Q109).
-- **Tests** : `effort.test.ts`, `montee.test.ts`, `monteevue.test.ts` (règles simplifiées), `monteereel.test.ts` (**toute l'app web avec le vrai catalogue**, par `dev/tools/banc-web.cjs`, sans navigateur). `dev/testexpert.py` est écrit mais **jamais lancé**.
-- **Limites** : rien vu à l'écran, ni web ni iPhone. À relancer aussi : `testseanceweb.py` et `testtypesserie.py` (nouveau calcul des séries W), `testpendant.py`, `testechauf.py`, `testreglages.py`, `testpagereglages.py`, `testclavier.py`.
+- **Tests** : `effort.test.ts`, `montee.test.ts`, `monteevue.test.ts` (règles simplifiées), `monteereel.test.ts` (**toute l'app web avec le vrai catalogue**, par `dev/tools/banc-web.cjs`, sans navigateur). `dev/testexpert.py` : 75/75, en clair, en sombre et sur la version à publier (31/12).
+- **Limites** : vu sur le web et sur le banc iPhone du PC (Chrome), pas sur un vrai iPhone. Sous 351 points, la pastille d'effort (34) et la coche (37) sont plus petites que 44 pour que tout tienne ; dans un superset, le web garde les cases larges et l'iPhone les resserre. À essayer en vrai : les appuis rapides sur « + » et « − ».
 - **À valider** : V591 à V603.
