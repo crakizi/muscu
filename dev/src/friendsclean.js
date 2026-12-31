@@ -116,6 +116,9 @@ FR_ROW.group = x => {
 };
 const FR_STR = { fr_stamp: /^[0-9a-f]{32}$/, fr_code_new: /^[A-HJ-NP-Z]{6}$/, fr_defi_new: FR_UUID, fr_group_new: FR_UUID, fr_group_join: FR_UUID, fr_group_meet: FR_UUID, fr_group_defi_new: FR_UUID }; // réponses d'un seul texte
 const FR_OUTS = { fr_groups_mine: ["glist", 50], fr_group_get: ["group"], fr_group_code: ["gcode"], fr_group_peek: ["gpeek"], fr_board: ["board", 2001], fr_defis: ["defi", 100], fr_compare: ["cmp", 2], fr_me: ["me"], fr_save_profile: ["me"], fr_add: ["person"], fr_request: ["person"], fr_friends: ["person", 2000], fr_search: ["person", 100], fr_suggest: ["person", 100], fr_blocked: ["person", 2000], fr_feed: ["post", 100], fr_thread: ["comment", 2000], fr_inbox: ["note", 100], fr_meal_inbox: ["mealinv", 50], fr_pseudo_ideas: ["psidea", 3] };
+// l'âge pour Amis (O6) : seulement oui / non, l'âge calculé, l'âge demandé, le jour d'ouverture
+FR_ROW.age = x => ({ ok: x.ok === true, set: x.set === true, age: frNb(x.age, 0, 130, 0), min: frNb(x.min, 16, 21, 16) || 16, from: typeof x.from === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.from) ? x.from : null });
+Object.assign(FR_OUTS, { fr_age_set: ["age"], fr_age_state: ["age"] });
 // « On a mangé pareil » : une invitation reçue (le plat, ses valeurs pour 100 g, ma quantité, le jour, le moment du repas)
 FR_ROW.mealinv = x => {
   const id = frU(x.id), from = frU(x.from), d = frObj(x.dish), p = frObj(d.per100), name = frTx(d.name, 80), g = frNb(x.g, 1, 3000, 0), meal = frNb(x.meal, 0, 4, 0);

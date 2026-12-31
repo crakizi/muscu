@@ -84,6 +84,7 @@ async function cmSyncDays() {
 const cmFolderH = cur => `<div class="cmtabs" role="tablist">${CM_TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === cur}" class="cmtab${k === cur ? " on" : ""}" data-act="cmTab" data-v="${k}">${cmSvg(k)}<span>${l}</span></button>`).join("")}</div>`;
 function cmView() {
   const head = pfHeadHTML("amis");
+  if (frAvail() && frOn() && FR.ageNo) return head + cmFolderH("amis") + `<div class="cmpage" role="tabpanel">${cmAgeAskH()}</div>`; // le serveur demande l'âge
   if (!frAvail() || !frOn()) { const t = CM_TABS.some(x => x[0] === S.cmT) ? S.cmT : "amis"; return head + cmFolderH(t) + `<div class="cmpage" role="tabpanel">${cmGateH(t, frAvail())}</div>`; }
   const pg = h => head + cmFolderH("amis") + `<div class="cmpage" role="tabpanel">${h}</div>`; // les quatre onglets restent en haut
   if (FR.me === undefined) { frKick(); return pg(`<div class="card"><p class="sm">${!navigator.onLine ? "Connecte-toi à internet pour créer ton profil Amis (une seule fois)." : FR.err ? esc(FR.err) : "Chargement…"}</p>${FR.err && navigator.onLine ? `<button class="sec small" data-act="frRetry">Réessayer</button>` : ""}</div>`); }
@@ -103,6 +104,7 @@ const CM_WHY = { classement: "Ta semaine face à tes amis : un point par séance
 function cmGateH(t, acc) {
   const why = CM_WHY[t], tit = why ? (CM_TABS.find(x => x[0] === t) || [])[1] : acc ? "Ajoute ton premier ami" : "Ajoute tes amis";
   if (!acc) return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">${tit}</p><p class="xs mut">${why ? `${why} ` : ""}Il te faut un compte, pour qu'ils te retrouvent.</p><button class="cmbig" data-act="cmAccount">Créer mon compte</button></div>`;
+  if (cmAgeSt() === "wait") return cmAgeWaitH(); // pas encore l'âge : Amis fermé, tout le reste marche
   if (why) return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">${tit}</p><p class="xs mut">${why}</p><button class="cmbig" data-act="cmTab" data-v="amis">Ajouter mon premier ami</button></div>`;
   return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">${tit}</p><p class="xs mut">Il verra seulement ce que tu choisis.</p>
     <button class="cmbig" data-act="cmStartGo" data-v="link">Envoyer un lien</button><button class="sec cmbig2" data-act="cmStartGo" data-v="qr">Mon QR code</button><button class="ghost cmbig2 cmhavecode" data-act="cmStartGo" data-v="code">J'ai un code</button>
@@ -1107,3 +1109,58 @@ if (typeof frRefresh === "function") { const f0 = frRefresh; frRefresh = functio
 .cmsidebtn{width:100%;margin:10px 0 0}`;
   document.head.appendChild(st);
 })();
+
+// ---------- l'âge pour Amis (questions O6 réglées le 31/12) ----------
+// Dès 16 ans, ou l'âge du pays s'il est plus haut (le serveur décide, dans chaque porte d'Amis). La date de naissance est demandée à
+// l'activation, l'âge calculé est montré avec « Corriger » ; elle part au serveur pour le calcul et n'est gardée nulle part (ni ici, ni là-bas).
+// L'app garde seulement « oui » ou le jour où Amis s'ouvrira (frSet().frAge) : ce jour-là, Amis s'ouvre tout seul.
+const cmAgeOf = k => { const b = new Date(k + "T12:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; return a; };
+function cmAgeSt() { const a = frSet().frAge || null; return a && a.ok ? "ok" : a && a.from ? (a.from <= todayKey() ? "ok" : "wait") : ""; }
+const cmAgeMin = () => ((frSet().frAge || {}).min || S.cmAgeMin || 16);
+function cmAgeWaitH() {
+  return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">Amis s'ouvre à ${cmAgeMin()} ans.</p><p class="xs mut">Tout le reste de l'appli marche comme avant. Amis s'ouvrira tout seul le jour venu.</p>
+    <button class="ghost cmbig2" data-act="cmAgeAsk">Corriger ma date de naissance</button></div>`;
+}
+function cmAgeAskH() {
+  return `<div class="card cmhello">${cmKet("big")}<p class="b cmht">Ta date de naissance</p><p class="xs mut">Amis s'ouvre à ${cmAgeMin()} ans : il faut ta date de naissance pour continuer. Elle n'est pas gardée.</p>
+    <button class="cmbig" data-act="cmAgeAsk">Donner ma date</button></div>`;
+}
+function cmAgeSheet() {
+  const b = S.cmBirth || "", a = b ? cmAgeOf(b) : null, ok = a != null && a >= 0 && a < 120;
+  return `<h2 style="margin:0 0 6px">Ta date de naissance</h2><p class="xs mut" style="margin:0 0 12px">Amis s'ouvre à ${cmAgeMin()} ans. Elle sert seulement à le vérifier : elle n'est pas gardée.</p>
+    <input id="cmBirth" type="date" min="1900-01-01" max="${todayKey()}" value="${esc(b)}" aria-label="Date de naissance" style="width:100%">
+    ${ok ? `<div class="card cmagecalc"><p class="b">Tu as ${a} an${a > 1 ? "s" : ""}.</p><p class="xs mut">C'est bien ton âge ?</p></div>
+      <button class="cmbig" data-act="cmAgeOk">Oui, c'est ça</button><button class="ghost cmbig2" data-act="cmAgeFix">Corriger</button>` : `<button class="cmbig" disabled>Valider</button>`}`;
+}
+document.addEventListener("change", ev => { const el = ev.target; if (el && el.id === "cmBirth") { S.cmBirth = /^\d{4}-\d{2}-\d{2}$/.test(el.value) ? el.value : ""; el.blur(); renderSheet(); } });
+(function () {
+  const st0 = ACT.cmStart;
+  const ask = then => { S.cmBirth = ""; S.cmAgeThen = then; openSheet(cmAgeSheet); };
+  ACT.cmStart = async function () {
+    const self = this, a = arguments, go = () => st0.apply(self, a);
+    if (cmAgeSt() === "ok") return go();
+    if (cmAgeSt() === "wait") { render(); return; }
+    let r = null; try { r = await frCall("fr_age_state", { p_pays: typeof pnRegion === "function" ? pnRegion() : "" }); } catch (e) { toast(frErr(e)); return; }
+    S.cmAgeMin = (r && r.min) || 16;
+    if (r && r.ok) { frSetSave({ frAge: { ok: true } }); return go(); }
+    if (r && r.set && r.from) { frSetSave({ frAge: { from: r.from, min: r.min } }); render(); return; }
+    ask(go);
+  };
+  Object.assign(ACT, {
+    cmAgeAsk: () => ask(() => { FR.ageNo = false; if (frOn()) { FR.me = undefined; FR._kick = false; frSoon(0); render(); } else st0(); }),
+    cmAgeFix: () => { S.cmBirth = ""; renderSheet(); const i = document.getElementById("cmBirth"); if (i) i.focus(); },
+    cmAgeOk: async () => {
+      const b = S.cmBirth; if (!b) return; let r;
+      try { r = await frCall("fr_age_set", { p_birth: b, p_pays: typeof pnRegion === "function" ? pnRegion() : "" }); } catch (e) { toast(frErr(e)); return; }
+      S.cmBirth = ""; closeSheet(); if (!r) { toast("Réessaie dans un moment"); return; } // la date n'est gardée nulle part, même pas ici
+      if (r.ok) { frSetSave({ frAge: { ok: true } }); FR.ageNo = false; const t = S.cmAgeThen; S.cmAgeThen = null; if (t) t(); else render(); return; }
+      frSetSave({ frAge: { from: r.from, min: r.min }, friendsOn: false }); FR.ageNo = false; S.cmAgeThen = null; /* ce qui a été touché (S.cmAfter) se fera quand Amis s'ouvrira */ S.tab = "amis"; S.cmT = "amis"; render();
+    }
+  });
+})();
+(function () {
+  if (document.getElementById("cmcssA")) return; const st = document.createElement("style"); st.id = "cmcssA";
+  st.textContent = `#cmBirth{font-size:18px;padding:12px;border-radius:12px}.cmagecalc{margin:12px 0 8px;text-align:center;padding:12px}.cmagecalc .b{font-size:20px;margin:0}`;
+  document.head.appendChild(st);
+})();
+

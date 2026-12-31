@@ -45,6 +45,7 @@ async def main():
   try:
     # ---------- les autres comptes (inventés) ----------
     sql("insert into auth.users (id) values " + ",".join(f"('{u}')" for u in U.values()))
+    sql(f"insert into fr_priv.ages (user_id) select id from auth.users where id <> '{ME}' on conflict do nothing")  # les autres ont l'âge pour Amis ; moi, je le donne à l'activation
     for n, ps, nm in [("lucas", "lucas", "Lucas"), ("ines", "ines.fit", "Inès"), ("karim", "karim92", "Karim"), ("zoe", "zoe_run", "Zoé"), ("malik", "malik", "Malik"), ("tom", "tom.b", "Tom"), ("sam", "sam.x", "Sam"), ("lea", "lea.x", "Léa")]:
       rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": "Lyon"}); rpc(n, "fr_set_prefs", {"p_prefs": {"board": True}})  # ils participent au classement
     async with async_playwright() as p:
@@ -112,7 +113,27 @@ async def main():
       check("rien n'est activé tant qu'on n'a rien touché", await pg.evaluate("frOn()") is False and sql(f"select count(*)::int n from public.fr_days where user_id = '{ME}'") == [{"n": 0}])
       await shot("01-premier-jour.png")
       await pg.evaluate("window.__shared = null; 0")
-      await click("[data-act=cmStartGo][data-v=link]"); await pg.wait_for_selector("#frPs", timeout=8000)
+      # l'âge (O6, 31/12) : date de naissance demandée à l'activation, âge montré avec « Corriger » ; 15 ans → Amis fermé, tout le reste marche
+      await click("[data-act=cmStartGo][data-v=link]"); await pg.wait_for_selector("#sheet #cmBirth", timeout=8000)
+      check("âge : « Envoyer un lien » → d'abord la date de naissance (Amis s'ouvre à 16 ans, elle n'est pas gardée)", "Amis s'ouvre à 16 ans" in await pg.inner_text("#sheet") and "pas gardée" in await pg.inner_text("#sheet") and await pg.locator("#sheet [data-act=cmAgeOk]").count() == 0)
+      b15 = await ev("(()=>{ const d = new Date(); d.setFullYear(d.getFullYear() - 15); return dateKey(d); })()"); b25 = await ev("(()=>{ const d = new Date(); d.setFullYear(d.getFullYear() - 25); d.setDate(d.getDate() - 3); return dateKey(d); })()")
+      await pg.fill("#cmBirth", b25); await pg.dispatch_event("#cmBirth", "change"); await pg.wait_for_timeout(200)
+      check("âge : l'âge calculé est montré avant de valider (« Tu as 25 ans »), avec « Corriger »", "Tu as 25 ans" in await pg.inner_text("#sheet") and await pg.locator("#sheet [data-act=cmAgeFix]").count() == 1)
+      await shot("00d-age.png")
+      await click("#sheet [data-act=cmAgeFix]"); check("âge : « Corriger » vide la date", await pg.input_value("#cmBirth") == "" and "Tu as" not in await pg.inner_text("#sheet"))
+      await pg.fill("#cmBirth", b15); await pg.dispatch_event("#cmBirth", "change"); await pg.wait_for_timeout(200); await click("#sheet [data-act=cmAgeOk]"); await pg.wait_for_timeout(500)
+      t15 = await app()
+      check("âge : 15 ans → « Amis s'ouvre à 16 ans. », les quatre onglets restent, Amis pas activé", "Amis s'ouvre à 16 ans." in t15 and await pg.locator(".cmtab").count() == 4 and await pg.evaluate("frOn()") is False and await ev("window.__shared") is None, t15[:300].replace("\n", " "))
+      check("âge : gardé dans l'app : seulement le jour d'ouverture, jamais la date de naissance", await ev("JSON.stringify(frSet().frAge)") == json.dumps({"from": await ev(f"dateKey(new Date(new Date('{b15}T12:00:00').setFullYear(new Date('{b15}T12:00:00').getFullYear() + 16)))"), "min": 16}, separators=(",", ":")) and await ev(f"!Object.keys(localStorage).some(k => (localStorage.getItem(k) || '').includes('{b15}'))"), await ev("frSet().frAge"))
+      check("âge : sur le serveur : fermé, et le jour d'ouverture seulement", sql(f"select ok_from is not null x from fr_priv.ages where user_id = '{ME}'") == [{"x": True}])
+      await shot("00e-age-15.png")
+      await click(".cmtab[data-v=groupes]"); check("âge : Groupes dit aussi « Amis s'ouvre à 16 ans. »", "Amis s'ouvre à 16 ans." in await app()); await click(".cmtab[data-v=amis]")
+      check("âge : le jour de l'anniversaire, Amis s'ouvre tout seul (côté app)", await ev("(()=>{ const a = frSet().frAge; frSetSave({ frAge: { from: todayKey(), min: 16 } }); const r = cmAgeSt(); frSetSave({ frAge: a }); return r; })()") == "ok")
+      # il s'était trompé : 25 ans en vrai
+      await click("[data-act=cmAgeAsk]"); await pg.wait_for_selector("#sheet #cmBirth", timeout=4000)
+      await pg.fill("#cmBirth", b25); await pg.dispatch_event("#cmBirth", "change"); await pg.wait_for_timeout(200); await click("#sheet [data-act=cmAgeOk]")
+      await pg.wait_for_selector("#frPs", timeout=8000)
+      check("âge : corrigée (25 ans) → Amis s'ouvre, on passe à « Crée ton profil »", await ev("JSON.stringify(frSet().frAge)") == '{"ok":true}' and sql(f"select ok_from from fr_priv.ages where user_id = '{ME}'") == [{"ok_from": None}])
       check("« Envoyer un lien » → d'abord « Crée ton profil Amis » (rien de partagé avant)", "Crée ton profil Amis" in await app() and await ev("window.__shared") is None)
       await click("[data-act=frHome]"); check("‹ depuis « Crée ton profil » → retour à la Communauté", await pg.evaluate("S.tab") == "amis")
       await click("[data-act=cmSetup], [data-act=cmStart]"); await pg.wait_for_selector("#frPs", timeout=8000)
@@ -132,6 +153,14 @@ async def main():
       txt = await app()
       check("profil créé → retour à la Communauté, onglet Amis ouvert", await pg.evaluate("S.tab") == "amis" and await pg.locator(".cmtab.on").inner_text() == "Amis")
       check("… puis le lien touché au départ part tout seul, avec mon code", "#ami=" in ((await ev("window.__shared")) or {}).get("text", ""), await ev("window.__shared"))
+      # le serveur ne connaît pas (plus) mon âge : chaque porte refuse ; l'app demande la date, puis tout repart
+      sql(f"delete from fr_priv.ages where user_id = '{ME}'"); await pg.evaluate("(async()=>{ FR._kick = false; await frFlush(); render(); })()"); await pg.wait_for_timeout(600)
+      check("âge : le serveur refuse (âge inconnu) → « Ta date de naissance », « Donner ma date », onglets visibles", "Donner ma date" in await app() and await pg.locator(".cmtab").count() == 4, (await app())[:200].replace("\n", " "))
+      await click("[data-act=cmAgeAsk]"); await pg.wait_for_selector("#sheet #cmBirth", timeout=4000)
+      await pg.fill("#cmBirth", b25); await pg.dispatch_event("#cmBirth", "change"); await pg.wait_for_timeout(200); await click("#sheet [data-act=cmAgeOk]")
+      try: await pg.wait_for_function("FR.me && FR.me.pseudo === 'alex.fit' && !FR.ageNo && document.querySelector('.cmenter')", timeout=8000)
+      except Exception: pass
+      check("âge : date redonnée → Amis repart, rien de perdu (mon profil est là)", await ev("!!(FR.me && FR.me.pseudo === 'alex.fit') && !FR.ageNo") and "Donner ma date" not in await app())
       check("4 petits onglets, nom écrit sous chaque dessin", await ev("[...document.querySelectorAll('.cmtab')].map(b => b.querySelector('svg') ? b.innerText.trim() : '')") == ["Amis", "Classement", "Défis", "Groupes"])
       tb = await ev("(()=>{ const t = document.querySelector('.cmtab.on').getBoundingClientRect(), pgp = document.querySelector('.cmpage').getBoundingClientRect(); return [Math.round(t.bottom), Math.round(pgp.top)]; })()")
       check("l'onglet ouvert touche la page (chemise de bureau)", abs(tb[0] - tb[1]) <= 1, tb)

@@ -113,7 +113,7 @@ function frSetupH() {
   const e = FR.me || {}, f = S.frSetup || {}, ps = f.ps != null ? f.ps : e.pseudo || "";
   const chk = S.frPsOk == null || !ps ? "" : S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(ps)} est libre</span>` : frPsTakenH();
   return frHeadH(frBack(FR.me ? "frGo" : "frHome", FR.me ? "Amis" : "Profil", FR.me ? "set" : ""), FR.me ? "Mon profil Amis" : "Crée ton profil Amis") + frOffH() + (FR.err ? `<div class="banner err">${esc(FR.err)}</div>` : "") +
-    `<div class="card fr-setup"><p class="xs mut">Ton pseudo et ton prénom servent à te trouver. Tes séances, ta ville et tes publications : seulement tes amis acceptés. Jamais public.</p>
+    `<div class="card fr-setup"><p class="xs mut">Ton identifiant sert à te trouver (jamais ton prénom). Tes séances, ta ville et tes publications : seulement tes amis acceptés. Jamais public.</p>
       <label for="frName">Prénom</label><input id="frName" maxlength="40" autocomplete="given-name" placeholder="ex. Alex" value="${esc(f.name != null ? f.name : e.name || "")}">
       <label for="frPs">Pseudo</label><div class="fr-at"><span>@</span><input id="frPs" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ex. alex.fit" value="${esc(ps)}"></div>
       <div id="frPsChk">${chk}</div><p class="xs mut" style="margin:2px 0 0">3 à 20 caractères : lettres minuscules, chiffres, point, tiret bas. Il sert à te retrouver.</p>
@@ -169,7 +169,7 @@ function frAddH() {
   if (sug === undefined && navigator.onLine) { S.frSug = null; frCall("fr_suggest").then(r => { S.frSug = r || []; frPaint(); }).catch(() => { S.frSug = []; }); }
   const st = frSet(), contactsOn = !!st.frContacts;
   return frHeadH(frBack("frGo", "Amis", ""), "Ajouter des amis") + frOffH() +
-    `<div class="card fr-search"><input id="frQ" type="search" autocomplete="off" autocapitalize="none" placeholder="Rechercher un pseudo ou un prénom" value="${esc(q)}" aria-label="Rechercher un pseudo ou un prénom">
+    `<div class="card fr-search"><input id="frQ" type="search" autocomplete="off" autocapitalize="none" placeholder="Rechercher un identifiant (@pseudo)" value="${esc(q)}" aria-label="Rechercher un identifiant">
       <div id="frRes">${frResH(res, q)}</div></div>
     <div class="row fr-inv"><button class="sec grow" data-act="frInvite">🔗 Inviter par lien</button><button class="sec grow" data-act="frQRShow">▦ Mon QR code</button></div>
     <details class="card fr-code"${S.frPrefill ? " open" : ""}><summary class="sm">J'ai un code d'invitation</summary><div class="row" style="gap:8px;margin-top:8px"><input id="frCode" placeholder="Code (8 caractères)" autocapitalize="characters" style="flex:1" value="${esc(S.frPrefill || "")}"><button data-act="frAdd">Ajouter</button></div></details>

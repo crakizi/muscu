@@ -37,6 +37,7 @@ async def main():
   try:
     # ---------- les autres comptes (inventés) ----------
     sql("insert into auth.users (id) values " + ",".join(f"('{u}')" for u in U.values()))
+    sql("insert into fr_priv.ages (user_id) select id from auth.users on conflict do nothing")  # comptes d'essai : tous ont l'âge pour Amis (testé dans testcommunaute.py)
     for n, ps, nm, ct in [("lucas", "lucas", "Lucas", "Lyon"), ("ines", "ines.fit", "Inès", "Lyon"), ("karim", "karim92", "Karim", None), ("zoe", "zoe_run", "Zoé", "Lille")]:
       rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": ct})
     rpc("lucas", "fr_request", {"p_user": U["ines"]}); rpc("ines", "fr_answer", {"p_from": U["lucas"], "p_ok": True})
@@ -105,7 +106,8 @@ async def main():
       check("accepter → amis sur le serveur", sql(f"select status from public.fr_links where requester = '{U['ines']}' and target = '{ME}'") == [{"status": "accepted"}])
       await go("add"); await pg.fill("#frQ", "luc"); await pg.wait_for_function("S.frRes && S.frRes.length > 0", timeout=6000); await pg.wait_for_timeout(200)
       txt = await pg.inner_text("#frRes")
-      check("recherche « luc » → Lucas, @lucas · Lyon · 1 ami en commun", "Lucas" in txt and "@lucas" in txt and "1 ami en commun" in txt, txt.replace("\n", " "))
+      check("recherche « luc » → @lucas · 1 ami en commun, sans son prénom (O6 : on cherche par l'identifiant seulement)", "Lucas" not in txt and "@lucas" in txt and "1 ami en commun" in txt, txt.replace("\n", " "))
+      check("l'écran de recherche ne parle plus de prénom", "prénom" not in (await pg.get_attribute("#frQ", "placeholder") or ""))
       await pg.wait_for_function("Array.isArray(S.frSug)", timeout=6000); await pg.evaluate("render()")
       sug = await ev("S.frSug.map(x => x.pseudo + ':' + x.mutual)")
       check("suggestions = amis d'amis avec « amis en commun »", "karim92:1" in sug and "lucas:1" in sug and not any(s.startswith("zoe") for s in sug), sug)

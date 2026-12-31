@@ -11,6 +11,8 @@ const { PGlite } = await import(P ? pathToFileURL(P).href : "@electric-sql/pglit
 const { pgcrypto } = await import(P ? pathToFileURL(P.replace(/index\.js$/, "contrib/pgcrypto.js")).href : "@electric-sql/pglite/contrib/pgcrypto");
 const here = (await import("node:url")).fileURLToPath(new URL(".", import.meta.url));
 const schema = readFileSync(here + "schema.sql", "utf8");
+// comptes d'essai : tous ont l'âge pour Amis (16 ans ou plus), sauf dans la partie « âge » qui les crée elle-même
+const AGES = ` do $$ begin if to_regclass('fr_priv.ages') is not null then insert into fr_priv.ages (user_id) select id from auth.users on conflict do nothing; end if; end $$;`;
 
 let ok = 0, ko = 0;
 const check = (name, cond, extra) => { if (cond) ok++; else { ko++; console.log("ÉCHEC :", name, extra !== undefined ? JSON.stringify(extra) : ""); } };
@@ -59,7 +61,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   const def = await q("select p.proname n from pg_proc p where p.prosecdef and p.pronamespace = 'public'::regnamespace");
   check("aucune fonction aux pleins pouvoirs dans la partie exposée", def.length === 0, def);
   const FNS = await q("select p.oid, n.nspname s, p.proname n, p.prosecdef d, p.proconfig c, has_function_privilege('anon', p.oid, 'execute') a, has_function_privilege('authenticated', p.oid, 'execute') u from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'fr_priv' or (n.nspname = 'public' and p.proname like 'fr\\_%')");
-  check("Amis : 63 portes et 52 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 ; identifiants : +1 ; signaler passe par fr_priv : +1 ; empreinte du fil : +1 chacun ; copies : +1 chacun)", FNS.filter(f => f.s === "public").length === 63 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 52, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
+  check("Amis : 65 portes et 54 vraies fonctions (lot 3 : +8 chacun ; lot E des groupes : +20 chacun ; repas : +3 ; identifiants : +1 ; signaler passe par fr_priv : +1 ; empreinte du fil : +1 chacun ; copies : +1 chacun ; âge : +2 chacun)", FNS.filter(f => f.s === "public").length === 65 && FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length === 54, [FNS.filter(f => f.s === "public").length, FNS.filter(f => f.s === "fr_priv" && f.n.startsWith("fr_")).length]);
   check("visiteur : aucune fonction Amis", !FNS.some(f => f.a), FNS.filter(f => f.a).map(f => f.n));
   check("toutes ont un search_path vide", FNS.every(f => (f.c || []).some(c => /^search_path=(""|'')?$/.test(c))), FNS.filter(f => !(f.c || []).length).map(f => f.n));
   const inter = ["friends", "status", "notify", "ask", "compter", "limite_jour", "limite_partages", "not_future", "on_link", "on_react", "on_comment", "on_nudge", "check_comment"];
@@ -67,7 +69,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
   check("schéma privé fermé aux visiteurs", !(await q("select has_schema_privilege('anon', 'fr_priv', 'usage') x"))[0].x);
   check("tables Amis : RLS partout, rien pour les visiteurs", (await q("select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind = 'r' and ((n.nspname = 'public' and c.relname like 'fr\\_%') or n.nspname = 'fr_priv') and (not c.relrowsecurity or has_table_privilege('anon', c.oid, 'select,insert,update,delete'))")).length === 0);
 
-  await d.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  await d.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join("") + AGES);
   const as2 = async (who, sql) => { await d.exec(`select set_config('request.jwt.claim.sub', '${U[who] || ""}', false); set role ${U[who] ? "authenticated" : "anon"};`);
     try { const r = await d.query(sql); return { rows: r.rows, n: r.affectedRows }; } catch (x) { return { err: x.message }; } finally { await d.exec("reset role;"); } };
   for (const n of ["alex", "lucas", "ines"]) await as2(n, `select public.fr_save_profile('${n}', '${n}', null)`);
@@ -130,7 +132,7 @@ const U = {}; ["alex", "lucas", "ines", "karim", "emma", "zoe"].forEach((n, i) =
 // --- scénario complet ---
 const db = await fresh();
 await db.exec(schema);
-await db.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+await db.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join("") + AGES);
 // exécute du SQL comme un compte (ou anon) ; renvoie { rows } ou { err }
 async function as(who, sql, params) {
   const sub = who === "anon" ? "" : U[who];
@@ -162,7 +164,8 @@ check("on ne modifie pas le profil d'un autre", (await as("lucas", `update publi
 // recherche
 check("recherche : moins de 3 caractères = rien", (await rpc("alex", "fr_search", "'al'")).rows.length === 0);
 let s = await rpc("alex", "fr_search", "'alex'");
-check("recherche par pseudo ou nom : les deux Alex", s.rows.length === 2 && s.rows.every(r => r.name === "Alex" && r.status === "none"), s.rows);
+check("recherche par identifiant : alex.dupont et alexfit92, sans leur prénom", s.rows.length === 2 && s.rows.every(r => r.name === null && r.status === "none"), s.rows);
+check("O6 : plus de recherche par le prénom (« Inès » ne trouve pas ines.fit)", (await rpc("alex", "fr_search", "'inès'")).rows.length === 0);
 check("recherche avec @", (await rpc("alex", "fr_search", "'@alexfit'")).rows.length === 1);
 check("recherche : jamais soi-même", (await rpc("alex", "fr_search", "'vuth'")).rows.length === 0);
 check("recherche : _ n'est pas un joker", (await rpc("alex", "fr_search", "'lu_'")).rows.length === 0);
@@ -368,7 +371,7 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
 // ===================== lot 3 : la communauté (code de 6 lettres, jours, classement, défis) =====================
 {
   const L = await fresh(); await L.exec(schema);
-  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join("") + AGES);
   const as3 = async (who, sql, params) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
     try { const r = await L.query(sql, params || []); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
   const r3 = (who, fn, args = "") => as3(who, `select * from public.${fn}(${args})`);
@@ -473,7 +476,7 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
 // ===================== lot E du rangement : les groupes =====================
 {
   const L = await fresh(); await L.exec(schema);
-  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join("") + AGES);
   const as5 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
     try { const r = await L.query(sql); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
   const r5 = (who, fn, args = "") => as5(who, `select * from public.${fn}(${args})`);
@@ -575,7 +578,7 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
 // ===================== lot D du rangement : « On a mangé pareil » =====================
 {
   const L = await fresh(); await L.exec(schema);
-  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join("") + AGES);
   const as6 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
     try { const r = await L.query(sql); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
   const r6 = (who, fn, args = "") => as6(who, `select * from public.${fn}(${args})`);
@@ -627,7 +630,7 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
 // ===================== lot D du rangement : identifiants proposés =====================
 {
   const L = await fresh(); await L.exec(schema);
-  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join("") + AGES);
   const as7 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
     try { const r = await L.query(sql); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
   const ideas = async (who, p) => { const r = await as7(who, `select public.fr_pseudo_ideas('${p}') v`); return r.err ? { err: r.err } : r.rows[0].v.map(x => x.p); };
@@ -647,7 +650,7 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
 // ===================== sécurité avant l'ouverture (31/12) =====================
 {
   const L = await fresh(); await L.exec(schema);
-  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join("") + AGES);
   const as8 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
     try { const r = await L.query(sql); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
   const r8 = (who, fn, args = "") => as8(who, `select * from public.${fn}(${args})`);
@@ -859,6 +862,63 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("purge : lancée aussi par un nouveau signalement", !(await kept(RF)));
   check("purge : personne ne peut la lancer ni lire la date d'examen", !!(await as8("lucas", "select fr_priv.purge_signalements(true)")).err && !!(await as8("ines", "select reviewed_at from public.fr_reports")).err);
 
+}
+
+// ===================== l'âge pour Amis (O6, 31/12) : dès 16 ans, ou l'âge du pays s'il est plus haut =====================
+{
+  const L = await fresh(); await L.exec(schema);
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join("")); // sans âge : chacun le donne lui-même
+  const as8 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
+    try { const r = await L.query(sql); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
+  const v8 = async (who, fn, args = "") => { const r = await as8(who, `select * from public.${fn}(${args})`); return r.err ? { err: r.err } : Object.values(r.rows[0] || {})[0] ?? {}; };
+  const ans = (y, extra = "") => `(current_date - interval '${y} years'${extra})::date`;
+  const setAge = (who, birth, pays = "FR") => v8(who, "fr_age_set", `${birth}, '${pays}'`);
+  const fermé = r => /amis_age/.test((r && r.err) || "");
+  // sans date
+  const st0 = await v8("karim", "fr_age_state", "'FR'");
+  check("âge : sans date : « pas donné », Amis fermé, 16 ans demandés", st0.set === false && st0.ok === false && st0.min === 16, st0);
+  check("âge : sans date : les portes d'Amis refusent (profil, recherche, fil)", fermé(await v8("karim", "fr_save_profile", "'karim92', 'Karim', null")) && fermé(await v8("karim", "fr_search", "'alex'")) && fermé(await as8("karim", "select * from public.fr_feed(null, 10, null)")), await v8("karim", "fr_save_profile", "'karim92', 'Karim', null"));
+  check("âge : sans date : écrire directement dans les tables refusé aussi", fermé(await as8("karim", "insert into public.fr_profiles (pseudo, name) values ('karim92', 'Karim')")));
+  // 15 ans
+  const a15 = await setAge("zoe", ans(15));
+  check("âge : 15 ans : refusé, l'âge et le jour d'ouverture sont rendus (pour l'écran)", a15.ok === false && a15.age === 15 && a15.min === 16 && !!a15.from, a15);
+  check("âge : 15 ans : profil, demande d'ami, publication : refusés, même en appelant le serveur directement", fermé(await v8("zoe", "fr_save_profile", "'zoe_run', 'Zoé', null")) && fermé(await v8("zoe", "fr_add", "'ABCDEF'"))
+    && fermé(await as8("zoe", "insert into public.fr_shares (id, section, kind, title, summary, payload) values (gen_random_uuid(), 'sport', 'workout', 't', 's', '{}')")), await v8("zoe", "fr_add", "'ABCDEF'"));
+  check("âge : 15 ans : quitter Amis reste possible", !(await v8("zoe", "fr_leave")).err);
+  // le jour de l'anniversaire, puis la veille
+  await L.exec(`update fr_priv.ages set ok_from = current_date + 1 where user_id = '${U.zoe}'`);
+  check("âge : la veille de ses 16 ans : encore fermé", fermé(await v8("zoe", "fr_me")));
+  await L.exec(`update fr_priv.ages set ok_from = current_date where user_id = '${U.zoe}'`);
+  check("âge : le jour de ses 16 ans : ouvert tout seul, sans rien redonner", !(await v8("zoe", "fr_save_profile", "'zoe_run', 'Zoé', null")).err && (await v8("zoe", "fr_age_state", "'FR'")).ok === true);
+  // 16 ans le jour même
+  const a16 = await setAge("ines", ans(16));
+  check("âge : 16 ans aujourd'hui : ouvert", a16.ok === true && a16.age === 16 && a16.from === null && !(await v8("ines", "fr_save_profile", "'ines.fit', 'Inès', null")).err, a16);
+  const a16b = await setAge("emma", ans(16, " - interval '1 day'")), a16c = await setAge("karim", ans(16, " + interval '1 day'"));
+  check("âge : 16 ans depuis hier : ouvert ; 16 ans demain : fermé jusqu'à demain", a16b.ok === true && a16c.ok === false && a16c.age === 15, [a16b, a16c]);
+  // 25 ans qui s'est trompé d'année, puis corrige
+  const err1 = await setAge("lucas", "date '2015-06-01'"), corr = await setAge("lucas", ans(25));
+  check("âge : 25 ans qui tape 2015 : fermé ; il corrige : ouvert, 25 ans", err1.ok === false && corr.ok === true && corr.age === 25 && !(await v8("lucas", "fr_save_profile", "'lucas_m', 'Lucas', null")).err, [err1, corr]);
+  check("âge : 5 corrections par jour au plus", await (async () => { for (let i = 0; i < 3; i++) await setAge("lucas", ans(25)); return /limite du jour/.test((await setAge("lucas", ans(25))).err || ""); })());
+  // pays plus strict (une ligne dans la table, facile à changer)
+  await L.exec(`insert into fr_priv.age_pays values ('XX', 18, 'essai') on conflict (pays) do update set age = 18`);
+  const sx = await setAge("alex", ans(17), "XX"), sf = await setAge("emma", ans(17), "fr");
+  check("âge : pays qui demande 18 ans : 17 ans fermé (l'écran dira 18) ; en France, 17 ans ouvert", sx.ok === false && sx.min === 18 && sf.ok === true && sf.min === 16, [sx, sf]);
+  check("âge : un pays à 15 ans dans la table ne descend jamais sous 16", !!(await L.query("insert into fr_priv.age_pays values ('YY', 15, 'x')").then(() => null, e => e.message)));
+  // dates impossibles, visiteur
+  check("âge : date future, avant 1900 ou vide : refusée", !!(await setAge("alex", "current_date + 1")).err && !!(await setAge("alex", "date '1890-01-01'")).err && !!(await setAge("alex", "null")).err);
+  check("âge : un visiteur sans compte ne peut rien", !!(await v8("anon", "fr_age_set", `${ans(30)}, 'FR'`)).err && !!(await v8("anon", "fr_age_state", "'FR'")).err);
+  // ce qui est gardé
+  const cols = (await L.query("select column_name from information_schema.columns where table_schema = 'fr_priv' and table_name = 'ages' order by ordinal_position")).rows.map(r => r.column_name);
+  const rowA = (await L.query(`select ok_from from fr_priv.ages where user_id = '${U.lucas}'`)).rows[0], rowZ = (await L.query(`select ok_from from fr_priv.ages where user_id = '${U.karim}'`)).rows[0];
+  check("âge : gardé : seulement le compte et, pour un plus jeune, le jour d'ouverture (ni date de naissance, ni âge, ni pays)", JSON.stringify(cols) === '["user_id","ok_from"]' && rowA.ok_from === null && rowZ.ok_from !== null, [cols, rowA, rowZ]);
+  check("âge : personne ne lit la table des âges ni la table des pays", !!(await as8("lucas", "select * from fr_priv.ages")).err && !!(await as8("lucas", "select * from fr_priv.age_pays")).err);
+  // chaque porte contrôle l'âge, même relancée par un autre fichier
+  const sans = async () => (await L.query("select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'fr\\_%' and p.proname not in ('fr_age_set', 'fr_age_state', 'fr_leave') and position('fr_priv.age_gate()' in p.prosrc) = 0")).rows.map(r => r.proname);
+  check("âge : toutes les portes d'Amis commencent par le contrôle de l'âge", (await sans()).length === 0, await sans());
+  await L.exec(readFileSync(here + "migrations/2026-12-31-amis-copies.sql", "utf8"));
+  const s1 = await sans(); await L.exec(readFileSync(here + "migrations/2026-12-31-amis-age.sql", "utf8"));
+  check("âge : un autre fichier relancé recrée une porte sans contrôle ; relancer le fichier de l'âge le remet", s1.includes("fr_copied") && (await sans()).length === 0, s1);
+  check("âge : relancé deux fois, le contrôle n'est pas mis en double", (await L.query("select prosrc from pg_proc where proname = 'fr_me' and pronamespace = 'public'::regnamespace")).rows[0].prosrc.split("age_gate").length === 2);
 }
 
 console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);

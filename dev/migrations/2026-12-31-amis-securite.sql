@@ -272,3 +272,19 @@ returns table (id uuid, kind text, actor uuid, pseudo text, name text, share_id 
 language sql stable security invoker set search_path = '' as $$ select * from fr_priv.fr_inbox(p_limit); $$;
 revoke all on function public.fr_inbox(integer) from public, anon;
 grant execute on function public.fr_inbox(integer) to authenticated;
+
+-- recherche : seulement par l'identifiant (décision du 3e tour, redite le 31/12) ; plus par le prénom, et le prénom n'est plus renvoyé
+create or replace function fr_priv.fr_search(p_q text)
+returns table (user_id uuid, pseudo text, name text, city text, mutual integer, status text)
+language plpgsql security definer set search_path = '' as $$
+declare q text := lower(btrim(ltrim(btrim(coalesce(p_q, '')), '@'))); me uuid := auth.uid();
+begin
+  if me is null or char_length(q) < 3 then return; end if;
+  perform fr_priv.compter('recherche', 500); -- sinon un compte pourrait relever tous les pseudos
+  return query
+    select p.user_id, p.pseudo, null::text, fr_priv.ville(p.user_id), fr_priv.mutual(me, p.user_id), fr_priv.status(me, p.user_id)
+    from public.fr_profiles p
+    where p.user_id <> me and not fr_priv.blocked(me, p.user_id) and left(lower(p.pseudo), char_length(q)) = q
+    order by (lower(p.pseudo) = q) desc, fr_priv.mutual(me, p.user_id) desc, p.pseudo
+    limit 10;
+end $$;
