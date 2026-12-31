@@ -166,9 +166,11 @@ Object.assign(ACT, {
   ACT.openHist = function (el) { const pf = S.tab === "profile"; const r = o.apply(this, arguments); if (pf && S.hw && S.tab === "histw") { S.hw.from = "profile"; } return r; }; })();
 // le mois se referme dès qu'on quitte Profil (sauf vers une séance ouverte depuis lui, sa modification ou son partage) : l'app iPhone change S.tab sans tabResolve
 (function () { const r0 = render; render = function () { if (S.pfSub && !["profile", "histw", "modif", "partage"].includes(S.tab)) S.pfSub = null; return r0.apply(this, arguments); }; })();
+// l'écran suivait le doigt : il se remet en place (comme les pages du frigo, frigovue.js) ; sinon la page restait décalée
+const pfSnap = () => { const a = $("#app"); a.style.transition = "transform .2s ease-out"; a.style.transform = ""; };
 // geste retour (glisser vers la droite) dans une sous-page de Moi : comme « ‹ », pas l'onglet Explorer (même règle que Progrès)
 if (typeof swipeGo === "function") (function () { const sg = swipeGo;
-  swipeGo = function (dir) { if (dir < 0 && S.tab === "profile" && S.pfSub) { (S.pfSub === "rangs" ? ACT.rgBack : ACT.pfBack)(); return; } return sg.apply(this, arguments); }; })();
+  swipeGo = function (dir) { if (dir < 0 && S.tab === "profile" && S.pfSub) { pfSnap(); (S.pfSub === "rangs" ? ACT.rgBack : ACT.pfBack)(); return; } return sg.apply(this, arguments); }; })();
 // « Muscu » seule : la carte Nutrition n'est plus dans Moi, alors « Mon profil nutrition » (régime, allergies) s'ouvre depuis
 // l'onglet Nutrition, en bas du Journal et de la Cuisine (accès discret), et son « ‹ » y ramène
 const pfPnutHTML = () => `<button class="ghost small pfpnut" data-act="pfPnut">Mon profil nutrition : régime, allergies ›</button>`;

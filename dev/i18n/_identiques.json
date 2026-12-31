@@ -417,10 +417,13 @@
   "Version {s}",
   "+{0} rep",
   "+{0} reps",
+  "−{0} rep",
+  "−{0} reps",
   "{0} reps ({1})",
   "{s}, plus {0}"
  ],
  "es": [
+  "Kilos",
   "reps",
   "Miel",
   "kcal restantes",
@@ -520,6 +523,8 @@
   "simple",
   "+{0} rep",
   "+{0} reps",
+  "−{0} rep",
+  "−{0} reps",
   "{0} reps ({1})",
   "{0} min, de {s}"
  ],
@@ -993,6 +998,8 @@
   "{0} reps ({1})",
   "+{0} rep",
   "+{0} reps",
+  "−{0} rep",
+  "−{0} reps",
   "Bronze",
   "Jamón serrano",
   "Fromage blanc 0%",

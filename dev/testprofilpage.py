@@ -72,9 +72,9 @@ async def main():
       await opens(".ppcell[data-act=quickWeight]", "!!S.sheet", "Poids → feuille Poids du jour", "closeSheet()")
       await opens(".ppinfo[data-act=blOpen]", "!!S.sheet", "Bilans → le bilan", "closeSheet()")
       await opens(".ppinfo[data-act=checkinHist]", "!!S.sheet", "Check-ins → l'historique", "closeSheet()")
-      await opens(".ppinfo[data-act=msOpen]", "S.tab === 'masalle'", "Salle → Ma salle", "S.tab = 'profile'; render()")
-      await opens(".ppinfo[data-v=douleurs]", "S.tab === 'douleurs'", "Douleurs → Mes douleurs", "S.tab = 'profile'; render()")
-      await opens(".ppinfo[data-v=profilnut]", "S.tab === 'profilnut'", "Régime → Mon profil nutrition", "S.tab = 'profile'; render()")
+      await opens(".ppinfo[data-act=msOpen]", "S.tab === 'masalle'", "Salle → Ma salle", "document.querySelector('#app .amback').click()")
+      await opens(".ppinfo[data-v=douleurs]", "S.tab === 'douleurs'", "Douleurs → Mes douleurs", "document.querySelector('#app .amback').click()")
+      await opens(".ppinfo[data-v=profilnut]", "S.tab === 'profilnut'", "Régime → Mon profil nutrition", "document.querySelector('#app .amback').click()")
       await opens(".ppcell[data-act=rgOpen]", "S.pfSub === 'rang'", "Rang → la page des rangs", "ACT.rgBack ? ACT.rgBack() : (S.pfSub = null, render())")
       # retour à l'onglet d'où l'on vient
       for o in ["home", "workout", "today"]:
@@ -102,7 +102,7 @@ async def main():
       n0 = await J("(() => { const L = ppForceList(); return L.every((x, i) => !i || L[i - 1].ss.length >= x.ss.length); })()")
       check("Les plus faits : rangés par nombre de séances", n0)
       await A("document.querySelector('[data-act=ppSort][data-v=meilleurs]').click()")
-      check("Mes meilleurs : le plus gros écart en premier", await J("(() => { const L = ppForceList().map(x => ppStat(x, '3m').d ?? -1e9); return L.every((d, i) => !i || L[i - 1] >= d); })()"))
+      check("Mes meilleurs : le plus gros écart (en pourcentage) en premier", await J("(() => { const L = ppForceList().map(x => ppStat(x, '3m').pct ?? -1e9); return L.every((d, i) => !i || L[i - 1] >= d); })()"))
       await shot("2-force.png")
       await A("document.querySelector('.pprec').click()"); check("Mes records → l'écran Records d'avant", await J("S.progSub") == "records" and "Records" in await J(TXT))
       await A("document.querySelector('.pgrow[data-act=pgEx]').click()"); check("un record touché → la page de l'exercice", await J("S.progSub") == "ex")
@@ -209,6 +209,109 @@ async def main():
       ms2 = await J("(() => { const t = performance.now(); openProfil(); return Math.round(performance.now() - t); })()")
       ms3 = await J("(() => { const t = performance.now(); const i = document.createElement('input'); openProgres('force'); const q = document.querySelector('[data-input=ppQ]'); q.value = 'curl'; q.dispatchEvent(new Event('input', { bubbles: true })); return Math.round(performance.now() - t); })()")
       check("300 exercices : profil et recherche rapides", ms2 < 1500 and ms3 < 1500, [ms2, ms3])
+
+      # ---------- corrections du 31/12 (relecture du lot B) ----------
+      # données inventées : W(jours, [[exercice, séries]…]) ; types de mesure par des exercices perso (temps, reps, distance, assisté)
+      SEED = """const HJ = 864e5, NOW = Date.now(); let NW = 0;
+        const W = (j, ex, o) => { const start = NOW - j * HJ - 7200e3 + (NW++) * 1e3; Store.set('w-' + start, Object.assign({ live: false, name: 'Essai', start, end: start + 3600e3, ex: ex.map(([id, sets]) => ({ id, sets })), warm: {} }, o)); return 'w-' + start; };
+        const cx = (id, name, mt, prim) => { const d = clone(Store.get('program', {})); d.customEx = Object.assign({}, d.customEx, { [id]: { id, name, cat: 'Autre', prim, sec: [], focus: prim, mt } }); Store.set('program', d); };
+        cx('c_gaine', 'Gainage essai', 'time', ['abs']); cx('c_pompe', 'Pompes essai', 'r', ['pec_mid']); cx('c_marche', 'Marche essai', 'dist', ['quads']); cx('c_aide', 'Tractions aidées essai', 'assist', ['lats']);
+        cx('c_dostrap', 'Dos et trapèzes essai', 'wr', ['lats', 'traps_mid', 'traps_up']); cx('c_coiffe', 'Coiffe essai', 'wr', ['rot_cuff']);"""
+      async def tap(sel, wait=350): return await A(f"document.querySelector(`{sel}`).click()", wait)
+      async def donnees(js, seed=False): await fresh(seed=seed, extra="(() => { " + SEED + js + " })()")
+      async def exo(id_): await A(f"openProgres('force'); document.querySelector('.ppxrow[data-v={id_}]').click()")
+      norm = lambda e: f"(({e}) || {{ innerText: '' }}).innerText.replace(/\\s+/g, ' ').trim()"
+      ligne = lambda i: norm(f"document.querySelector('.ppxrow[data-v={i}]')")
+
+      # 1. le ‹ ne tourne pas en rond (vrais boutons)
+      await fresh()
+      for nm, sel in [("Douleurs", ".ppinfo[data-v=douleurs]"), ("Ma salle", ".ppinfo[data-act=msOpen]"), ("Profil nutrition", ".ppinfo[data-v=profilnut]")]:
+        for o in ["home", "workout"]:
+          await tap(f"#nav button[data-v={o}]"); await A("openProfil()"); await tap(sel); sub = await J("S.tab"); await tap("#app .amback"); p1 = await J("S.tab"); await tap("[data-act=ppBackProfil]")
+          check(f"1. {o}, Profil, {nm}, ‹, ‹ : retour à {o}", sub != "profile" and p1 == "profile" and await J("S.tab") == o, [sub, p1, await J("S.tab")])
+      await tap("#nav button[data-v=home]"); await A("openProfil()"); await A("ACT.recupGo({ dataset: { v: 'profile' } })"); await tap("[data-act=recupBack]"); p1 = await J("S.tab"); await tap("[data-act=ppBackProfil]")
+      check("1. Récupérer l'historique, ‹, ‹ : retour à l'Accueil", p1 == "profile" and await J("S.tab") == "home", [p1, await J("S.tab")])
+      await tap("#nav button[data-v=workout]"); await A("openProgres('seances')"); await tap("[data-act=openHist]"); h = await J("S.tab"); await tap("#app [data-act=mfBack]"); g = await J("S.tab"); await tap("[data-act=ppBackProg]")
+      check("1. Séance, Mes progrès, une séance, ‹, ‹ : retour à Séance", h == "histw" and g == "progress" and await J("S.tab") == "workout", [h, g, await J("S.tab")])
+      await tap("#nav button[data-v=home]"); await A("openProfil()"); await tap("[data-act=ppProgres]"); await tap(".ppxrow"); await tap("[data-act=ppExBack]"); await tap("[data-act=ppBackProg]"); p1 = await J("S.tab"); await tap("[data-act=ppBackProfil]")
+      check("1. Accueil, Profil, Mes progrès, un exercice, et trois ‹ : l'Accueil", p1 == "profile" and await J("S.tab") == "home", [p1, await J("S.tab")])
+      await donnees("const m = new Date(); m.setHours(0, 0, 1, 0); [0, 1].forEach(i => { const st = m.getTime() + i * 1e3; Store.set('w-' + st, { live: false, name: 'Double ' + i, start: st, end: st + 1e3, ex: [{ id: 'bench_press', sets: [{ w: 60, r: 8 }] }], warm: {} }); });")
+      await A("ACT.tab({ dataset: { v: 'home' } })"); await A("const b = document.querySelector(`[data-act=homeDay][data-v='${todayKey()}']`); if (b) b.click(); else ACT.homeDay({ dataset: { v: todayKey() } })"); t1 = await J("S.tab"); await tap("[data-act=ppBackProg]")
+      check("1. Accueil, jour à deux séances, ‹ : l'Accueil", t1 == "progress" and await J("S.tab") == "home", [t1, await J("S.tab")])
+
+      # 2. la roue des Réglages
+      await A("openProfil()"); check("2. la roue est dans l'en-tête du profil", await J("!!document.querySelector('.pphd .rggear')"))
+      await tap(".pphd .rggear"); r1 = await J("S.tab"); await tap("#app [data-act=rglBack]"); check("2. la roue ouvre Réglages, ‹ revient au profil", r1 == "reglages" and await J("S.tab") == "profile", [r1, await J("S.tab")])
+      await A("window.topIconsHTML = () => ''; render()"); check("2. avec les icônes du haut : une seule roue, pas de deuxième", await J("!document.querySelector('.pphd .rggear')")); await A("delete window.topIconsHTML; render()")
+
+      # 3. la semaine et le calendrier des repas notés
+      REPAS = "[0, 1, 2, 9].forEach(j => { const k = addDays(todayKey(), -j); Store.set('d-' + k, { entries: [{ id: 'e' + j, name: 'Riz', kcal: 300, p: 5, c: 60, f: 1, g: 200, meal: 'dejeuner' }] }); });"
+      for m, nm in [("nutri", "Nutrition seule"), ("both", "Les deux, sans séance")]:
+        await donnees(REPAS + f"Store.set('profile', {{ appMode: '{m}', pv: 2 }});"); await A("openProgres('corps')")
+        nd = await J("[0, 1, 2].filter(j => addDays(todayKey(), -j) >= weekKey(new Date())).length")
+        check(f"3. {nm} : semaine L à D des repas notés dans Corps", await J("document.querySelectorAll('.ppsem .pfd').length") == 7 and await J("document.querySelectorAll('.ppsem .pfd.on').length") == nd and "séance" not in await J(norm("document.querySelector('.ppsem')")), await J(norm("document.querySelector('.ppsem')")))
+        check(f"3. {nm} : calendrier des repas notés dans Corps", await J("document.querySelectorAll('.pfcal .pfdot').length") >= 1)
+        await A("document.querySelector(`.pfcal [data-v='${todayKey()}']`).click()"); check(f"3. {nm} : un jour touché s'ouvre", await J("!!document.querySelector('.pfsel [data-act=pfMeals]')"))
+      await fresh(); await A("openProgres('corps')"); check("3. avec des séances : le calendrier reste dans Séances", await J("!document.querySelector('.pfcal')"))
+      await fresh(seed=False); await A("openProgres('corps')"); check("3. rien de noté : pas de calendrier vide", await J("!document.querySelector('.pfcal') && !document.querySelector('.ppsem')"))
+
+      # 4. glisser pour revenir : la page se remet en place
+      await fresh(); await A("openProgres('force')"); await tap(".ppxrow"); await A("document.querySelector('#app').style.transform = 'translateX(120px)'; swipeGo(-1)", 600)
+      check("4. glisser depuis un exercice : revenu, page en place", await J("S.progSub") is None and await J("document.querySelector('#app').style.transform") == "", await J("document.querySelector('#app').style.transform"))
+      for sub in ["mois", "rang"]:
+        await A(f"openProfil(); S.pfSub = '{sub}'; render(); document.querySelector('#app').style.transform = 'translateX(120px)'; swipeGo(-1)", 600)
+        check(f"4. glisser depuis « {sub} » : revenu, page en place", await J("S.pfSub") is None and await J("document.querySelector('#app').style.transform") == "", await J("document.querySelector('#app').style.transform"))
+
+      # 5, 8, 10, 14, 17 : charges, temps, reps, distance, lesté, assisté
+      await donnees("""W(40, [['bench_press', [{ w: 100, r: 5 }]], ['preacher_curl', [{ w: 10, r: 10 }]], ['c_gaine', [{ w: 0, r: 0, sec: 30 }]], ['c_pompe', [{ w: 0, r: 10 }]], ['c_marche', [{ w: 0, r: 0, km: 2, sec: 900 }]], ['pull_up', [{ w: 5, r: 6 }]], ['c_aide', [{ w: 30, r: 6 }]]]);
+        W(20, [['bench_press', [{ w: 120, r: 5 }]]]);
+        W(2, [['bench_press', [{ w: 110, r: 5 }]], ['preacher_curl', [{ w: 13, r: 10 }]], ['c_gaine', [{ w: 0, r: 0, sec: 75 }]], ['c_pompe', [{ w: 0, r: 14 }]], ['c_marche', [{ w: 0, r: 0, km: 2.5, sec: 900 }]], ['pull_up', [{ w: 10, r: 6 }]], ['c_aide', [{ w: 20, r: 6 }]]]);""")
+      await A("openProgres('force')"); await tap("[data-act=ppSort][data-v=meilleurs]")
+      ordre = await J("[...document.querySelectorAll('.ppxrow')].map(r => r.dataset.v)")
+      check("5. Mes meilleurs : rangés en pourcentage (temps +150 %, reps +40 %, curl +30 %, distance +25 %, développé +20 %)", [o for o in ordre if o not in ("pull_up", "c_aide")] == ["c_gaine", "c_pompe", "preacher_curl", "c_marche", "bench_press"], ordre)
+      for i, u in [("c_gaine", "+45 s"), ("c_pompe", "+4 reps"), ("c_marche", "+0,5 km"), ("preacher_curl", "+3 kg"), ("bench_press", "+20 kg")]:
+        check(f"5. l'écart avec son unité : {u}", u in await J(ligne(i)), await J(ligne(i)))
+      await exo("bench_press"); big = await J(norm("document.querySelector('.ppcurve .ppbig')"))
+      check("8. un exercice : 120 kg (meilleur de la période) et +20 kg (120 moins 100)", big == "120 kg +20 kg", big)
+      await A("openProfil()"); tr = await J("[...document.querySelector('.pptr[data-v=bench_press]').children].slice(1).map(c => c.textContent.trim())"); check("8. le tableau reste juste : 100, 110, +10", tr == ["100", "110", "+10"], tr)
+      await A("setProfileKeys({ uW: 'lb' }); openProfil()"); tr = await J("[...document.querySelector('.pptr[data-v=bench_press]').children].slice(1).map(c => +c.textContent.trim().replace(',', '.'))")
+      check("8. en livres aussi, l'écart est la différence des deux nombres affichés", isinstance(tr, list) and abs(tr[1] - tr[0] - tr[2]) < 0.001, tr); await A("setProfileKeys({ uW: 'kg' })")
+      for i in ["pull_up", "c_aide"]:
+        await A("openProgres('force')"); l = await J(ligne(i)); check(f"10. {i} : « Force estimée » dans la liste", "Force estimée" in l and "kg" in l, l)
+        await exo(i); l = await J(norm("document.querySelector('.ppcurve')")); check(f"10. {i} : « Force estimée » au-dessus de la courbe", "Force estimée" in l, l)
+      await exo("bench_press"); check("10. un exercice à charge n'est pas dit « estimé »", "estimée" not in await J(norm("document.querySelector('.ppcurve')")))
+
+      # 6. négatives, partielles, rest-pause : comme dans les records
+      await donnees("""W(30, [['bench_press', [{ w: 80, r: 6 }]]]); W(3, [['bench_press', [{ w: 85, r: 5 }, { w: 140, r: 3, k: 'ng' }, { w: 130, r: 4, k: 'pt' }, { w: 70, r: 11, rp: [6, 3, 2], k: 'rp' }]], ['c_pompe', [{ w: 0, r: 11, rp: [6, 3, 2], k: 'rp' }]]]);""")
+      await exo("bench_press"); big = await J(norm("document.querySelector('.ppcurve .ppbig')")); last = await J("[...document.querySelectorAll('.ppsets span')].map(s => s.textContent.trim() + (s.classList.contains('on') ? '*' : ''))")
+      check("6. négatives et partielles : pas dans la charge ni l'écart", big == "85 kg +5 kg", big)
+      check("6. « 6+3+2 » s'affiche ainsi, la vraie meilleure série est allumée", last == ["85 × 5*", "140 × 3", "130 × 4", "70 × 6+3+2"], last)
+      await tap("[data-act=ppPlus]"); reps = await J("[...document.querySelectorAll('.pprep')].map(r => r.innerText.replace(/\\s+/g, ' ').trim())")
+      check("6 et 7. Par nombre de reps : la règle de l'historique (5 reps : 85, 6 reps : 80)", reps == ["5 reps 85 kg", "6 reps 80 kg"], reps)
+      await A("openProgres('force')"); l = await J(ligne("c_pompe")); check("6. reps : la plus longue mini-série (6), pas 11", "6 reps" in l and "11" not in l, l)
+
+      # 7. la meilleure charge pour N reps ou plus
+      await donnees("W(9, [['bench_press', [{ w: 100, r: 8 }, { w: 90, r: 5 }, { w: 60, r: 12 }]]]);"); await exo("bench_press"); await tap("[data-act=ppPlus]"); reps = await J("[...document.querySelectorAll('.pprep')].map(r => r.innerText.replace(/\\s+/g, ' ').trim())")
+      check("7. N reps ou plus : 5 reps = 100 kg (fait à 8)", reps == ["5 reps 100 kg", "8 reps 100 kg", "12 reps 60 kg"], reps)
+
+      # 9. le radar : une série compte une fois par zone, la coiffe dans Épaules
+      await donnees("const s = [1, 2, 3].map(() => ({ w: 50, r: 8 })); W(3, [['c_dostrap', s]]); W(2, [['c_coiffe', s]]);"); await exo("c_dostrap"); await tap("[data-act=ppPlus]")
+      rad = await J("document.querySelector('.ppradar svg').getAttribute('aria-label')"); check("9. radar : Dos 3 (pas 6), Épaules 3 (coiffe), Abdos 0", rad == "Pecs 0, Dos 3, Épaules 3, Bras 0, Jambes 0, Abdos 0", rad)
+
+      # 12 à 17, 21
+      await fresh(); await A("openProgres('force')")
+      await pg.focus("[data-input=ppQ]"); await tap("[data-act=ppSort][data-v=faits]"); check("12. clavier ouvert, « Les plus faits » : la liste se range", await J("document.querySelector('[data-act=ppSort][data-v=faits]').classList.contains('on')"))
+      await pg.focus("[data-input=ppQ]"); await pg.keyboard.type("squat"); await tap("#ppList .ppxrow"); check("12. clavier ouvert, toucher un exercice : il s'ouvre", await J("!!document.querySelector('.pplast')"))
+      await donnees("""W(400, [['preacher_curl', [{ w: 10, r: 10 }]]]); W(30, [['bench_press', [{ w: 80, r: 6 }]]]);
+        W(5, [['bench_press', [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({ w: 0, r: 12 }))]]); W(0, [['squat', [1, 2, 3].map(() => ({ w: 200, r: 20 }))]]); Store.set('profile', { appMode: 'both', pv: 2, height: 180 });""")
+      await A("openProgres('force')"); l = await J(ligne("bench_press")); check("14. dernière séance sans charge : pas « 0 kg », pas de baisse", "80 kg" in l and "−" not in l, l)
+      await exo("bench_press"); check("15. huit séries : toutes montrées", await J("document.querySelectorAll('.ppsets span').length") == 8)
+      d0 = await J("(() => { const s = ppData().ex.bench_press.ss.pop(); PP_C = null; return JOURS[new Date(s.date).getDay()] + ' ' + hcDay(s.date, Date.now()); })()"); t = await J(norm("document.querySelector('.pplast .xs')")); check("13. la dernière fois : avec le mois", t == f"La dernière fois, {d0}", t)
+      await exo("preacher_curl"); t = await J(norm("document.querySelector('.pplast .xs')")); an = await J("String(new Date(Date.now() - 400 * 864e5).getFullYear())"); check("13. une autre année : l'année aussi", an in t, t)
+      await A("openProfil()"); await tap("[data-act=ppBar][data-v=kilos]"); t = await J("document.querySelector('.ppbig b').textContent"); check("17. grands nombres avec espace", t == await J("hcBig(12000) + ' kg'"), t)
+      check("21. « À compléter » sur la case Régime (il manque l'âge, le sexe, le poids)", "À compléter" in await J(norm("document.querySelector('.ppinfo[data-v=profilnut]')")))
+      await A("setProfileKeys({ sex: 'f', age: 30, height: 165, weight: 60 }); openProfil()"); check("21. profil rempli : plus d'alerte", "À compléter" not in await J(TXT))
+      await pg.evaluate("localStorage.setItem('muscu_lang', 'de-DE')"); await pg.reload(); await pg.wait_for_timeout(900); await exo("squat"); await tap("[data-act=ppPlus]"); t = await J(TXT); check("16. « Séries par semaine » traduit", "Séries par semaine" not in t and "Sätze pro Woche" in t, t[:300]); await pg.evaluate("localStorage.removeItem('muscu_lang')")
 
       check("aucune erreur", not errs, errs[:3])
       await b.close()

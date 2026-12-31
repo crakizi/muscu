@@ -19,7 +19,7 @@ async def main():
       J = lambda expr: pg.evaluate(f"JSON.stringify({expr})")
       async def ev(expr): return json.loads(await J(expr))
       async def tab(v):  # barre du bloc 2 (01/12) : Coach et Profil en haut de l'Accueil ; Journal et Cuisine dans Nutrition
-        if v in ("progress", "amis"): await pg.click("nav button[data-v=profile]"); await pg.wait_for_timeout(200); await pg.click(f".pfseg [data-v={v}]")  # 29/12 : Progrès et Communauté sont dans l'onglet Profil
+        if v in ("progress", "amis"): await pg.click("nav button[data-v=profile]"); await pg.wait_for_timeout(200); await pg.click(".ppall" if v == "progress" else f"#app [data-v={v}]")  # 31/12 : Mes progrès s'ouvre par le bouton « Tous mes progrès » du profil
         elif v in ("today", "fridge"): await pg.click("nav button[data-v=nutrition]"); await pg.wait_for_timeout(200); await pg.click(f".nseg [data-v={v}]")
         elif await pg.locator(f"nav button[data-v={v}]").count() == 0: await pg.click("nav button[data-v=home]"); await pg.wait_for_timeout(250); await pg.click(f".dsh-ib[data-v={v}]")
         else: await pg.click(f"nav button[data-v={v}]")
@@ -259,12 +259,12 @@ async def main():
       check("générateur : exercice refusé absent", "tri_oh_cable" not in g[1])
       check("générateur : seulement des exos de la salle", await pg.evaluate("S.gen.days.flatMap(d=>d.ex).every(e=>gymExIds().has(e.id))"))
       await (await pg.query_selector(".sheet")).screenshot(path=SH + "13_generateur.png"); await pg.evaluate("closeSheet()")
-      # progrès (3 onglets depuis le 29/11 : Corps = poids, calories ; Exercices = progression, volume, records)
-      await tab("progress"); await pg.wait_for_timeout(500)
+      # Mes progrès (31/12 : Force = exercices et records ; Corps = poids, calories, muscles travaillés ; Séances)
+      await tab("progress"); await pg.click(".pptabs [data-act=ppSec][data-v=corps]"); await pg.wait_for_timeout(500)
       check("Progrès → Corps : graphiques poids/kcal", await pg.evaluate("charts.length") >= 2 and await pg.locator("#chW").count() == 1)
       await shot("14_progres.png")
-      await pg.click("[data-act=progTab][data-v=exos]"); await pg.wait_for_timeout(500)
-      check("Progrès → Exercices : 3 cartes (bloc 3)", await pg.locator("#app .pgcard").count() == 3)
+      wk = await pg.locator("#app .pgcard.pgweek .pgfig").count(); await pg.click(".pptabs [data-act=ppSec][data-v=force]"); await pg.wait_for_timeout(500)
+      check("Progrès : les 3 cartes d'Exercices sont là (muscles de la semaine dans Corps, records et exercices dans Force)", [wk, await pg.locator("#app .pprec").count()] == [1, 1] and await pg.locator("#app .ppxrow").count() > 2)
       await shot("14b_progres_exercices.png")
       # la liste complète des records est derrière « Tous les records › » (bloc 3, 03/12)
       await pg.click("#app button[data-act=pgSub][data-v=records]"); await pg.wait_for_timeout(400)

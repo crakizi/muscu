@@ -6398,7 +6398,7 @@
 "{0} jours notés · 🔥 {1} d'affilée": "{0} {0|one:giorno segnato|other:giorni segnati} · 🔥 {1} di fila",
 "{0} jour noté · 🔥 {1} d'affilée": "{0} giorno segnato · 🔥 {1} di fila",
 "{0} jours notés": "{0} {0|one:giorno segnato|other:giorni segnati}",
-"{0} jour noté": "{0} giorno segnato",
+"{0} jour noté": "{0} {0|one:giorno segnato|other:giorni segnati}",
 "Muscles travaillés": "Muscoli allenati",
 "Séries par muscle ›": "Serie per muscolo ›",
 "{0} séances en tout": "{0} {0|one:allenamento|other:allenamenti} in tutto",
@@ -6421,5 +6421,8 @@
 "Pas encore de record.": "Ancora nessun record.",
 "{0} bilans": "{0} check-in",
 "{0} bilan": "{0} check-in",
-"La dernière fois, {0}": "L'ultima volta, {0}"
+"La dernière fois, {0}": "L'ultima volta, {0}",
+"Séries par semaine": "Serie a settimana",
+"−{0} reps": "−{0} rip.",
+"−{0} rep": "−{0} rip."
 }

@@ -102,3 +102,7 @@ html.dark .ppsets span.on{background:var(--u-accent,var(--accent));color:#fff}
 html.dark .pppage{--pp-curve:var(--mus-accent-dk,var(--accent))}
 html[data-ds][data-ds-style=c] .pppage .ds-hero{--pp-curve:var(--u-pastel);--fn-up:#9BE3C8;--fn-down:var(--mut)}
 html[data-ds][data-ds-style=c] .pppage .ds-hero .ppfill{opacity:.25}
+/* relecture du 31/12 : la roue à côté de « Modifier », « À compléter », « Force estimée » */
+.pphr{display:flex;align-items:center;gap:8px}
+.ppinfo .ppmiss{font-size:13px;font-weight:700;color:var(--fn-warn,var(--txt))}
+.ppcurve .ppest{display:block;margin-top:2px}
