@@ -27,7 +27,7 @@ STATE = """(() => { const cards = [...document.querySelectorAll('#app .card')], 
   const rgb = c => { const m = c.match(/^color\\(srgb ([\\d.]+) ([\\d.]+) ([\\d.]+)/); if (m) return [m[1], m[2], m[3]].map(x => Math.round(x * 255));
     const n = c.match(/[\\d.]+/g); return n ? n.slice(0, 3).map(Number) : null; };
   const plain = cards.find(c => !c.classList.contains('ds-hero'));
-  const txt = h ? [...h.querySelectorAll('h2, .pgn, .pgkind, .pgval, .pglink, .pgleg span')].filter(e => e.offsetParent).map(e => ({ t: e.textContent.trim().slice(0, 20), c: rgb(getComputedStyle(e).color) })) : [];
+  const txt = h ? [...h.querySelectorAll('h2, .pgn, .pgkind, .pgval, .pglink, .pgleg span, .pprec b, .pprec .xs')].filter(e => e.offsetParent).map(e => ({ t: e.textContent.trim().slice(0, 20), c: rgb(getComputedStyle(e).color) })) : [];
   return { n: heros.length, idx: h ? cards.indexOf(h) : -1, cls: h ? h.className : '', canvas: h ? (h.querySelector('canvas') || {}).id || '' : '',
     title: h ? (h.querySelector('h2') || h).textContent.trim().slice(0, 30) : '', bg: h ? rgb(getComputedStyle(h).backgroundColor) : null,
     plainBg: plain ? rgb(getComputedStyle(plain).backgroundColor) : null, txt,

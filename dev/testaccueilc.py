@@ -250,7 +250,7 @@ async def main():
       check("records : exercice sans photo → la lettre « M », pas d'image, toujours la médaille", await J(UNK) == [False, True, True], await J(UNK))
       NW = "(() => { const e = [...document.querySelectorAll('.hrw .hrec-t span span')].find(x => x.textContent.startsWith('avant')); return e ? [e.textContent, getComputedStyle(e).whiteSpace] : null; })()"
       check("records : « avant : 100 kg » d'un seul morceau (pas coupé en fin de ligne)", await J(NW) == ["avant : 100 kg", "nowrap"], await J(NW))
-      await click(".hrw"); check("records : toucher une ligne → la fiche de l'exercice", await J("[!!S.sheet, S.bodyEx]") == [True, "bench_press"], await J("[!!S.sheet, S.bodyEx]"))
+      await click(".hrw"); check("records : toucher une ligne → la page de l'exercice (lot B, 31/12)", await J("[S.progSub, S.ppExId]") == ["ex", "bench_press"], await J("[S.progSub, S.ppExId]"))
       await home(); await click(".hrecsec [data-act=homeRecs]"); check("records : « Tout voir › » → écran Records", await J("[S.tab, S.progSub]") == ["progress", "records"])
       # Communauté et Explorer l'app (sans amis)
       await home()
@@ -283,7 +283,7 @@ async def main():
       await click(f".hday[data-v='{MON}']"); check("toucher lundi (1 séance) → sa page", await J("S.tab") == "histw")
       await home(); await click(f".hday[data-v='{TUE}']"); check("toucher mardi (pas de séance) → le Journal à ce jour", await J("[S.tab, S.day]") == ["today", TUE])
       await A(f"T_w('{THU}', 8); T_w('{THU}', 18)"); await home()
-      await click(f".hday[data-v='{THU}']"); check("toucher jeudi (2 séances) → Progrès › Séances, calendrier sur ce jour", await J("[S.tab, S.progTab, S.calDay]") == ["progress", "seances", THU])
+      await click(f".hday[data-v='{THU}']"); check("toucher jeudi (2 séances) → Progrès › Séances, calendrier sur ce jour", await J("[S.tab, S.progTab, S.pfDay]") == ["progress", "seances", THU])  # lot B (31/12) : le calendrier du mois ouvre ce jour dessous
       # sans record cette semaine
       await A(f"T_reset(); T_w(addDays('{FRI}', -10)); T_plan({PLAN_MW})"); await home()
       await shot("c-sans-record.png")

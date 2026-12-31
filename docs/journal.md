@@ -2,6 +2,12 @@
 
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
+
+## 31/12/2026 — Rangement, lot B : le profil sur une page et « Mes progrès » (branche `claude/rangement-b`, **pas en ligne**)
+- **Profil** (`openProfil()`) : photo (Kettle), nom, « Modifier », trois cases (rang en ombre, poids, objectif), bonne nouvelle de la semaine, semaine en barres (Temps, Séances, Kilos ; jours notés en nutrition seule), « Mes exercices » (avant, aujourd'hui, écart sur 1 mois, 3 mois ou 1 an), « Tous mes progrès », « Mes informations » (une case par ancienne ligne), « Je m'en sers pour », « Pro (essai) ».
+- **Mes progrès** (`openProgres(section)`, la même page depuis Séance) : Force (Mes records, recherche de l'ajout d'exercice, Récents, Les plus faits, Mes meilleurs, une ligne par exercice avec sa courbe, 40 lignes puis « Voir plus »), Corps (tout l'ancien Corps et les muscles travaillés), Séances (la semaine, le calendrier du mois avec les records, la liste). « Un exercice » et « Plus de détails » sont nouveaux.
+- Rien ne se perd : liste avant, après dans le rapport. Clés d'écran `profile` et `progress` inchangées, anciens liens gardés. Chaque page est une liste de blocs facile à changer.
+
 ## 31/12/2026 — Accueil : nouvel accueil, lot 2 (branche `claude/accueil-2`, **en ligne**, version `1798680835`)
 - **Contrôle de la Coordination** : code relu, séance faite depuis la carte de l'Accueil. Corrigé avant la publication : Kettle annonçait une charge différente de celle de la séance (il lit maintenant la même proposition). `testaccueilc.py` ne dépend plus de l'heure. Tests : accueil 62 + 57 + 88 + 95, pendant 123, mode 51, fin de séance 117, langues 48, scénarios 83/83, hors ligne.
 - **La série à cocher depuis l'Accueil** : pendant une séance, la carte montre la série à faire et ✓ ; elle passe par `svCur` et `svLog` de l'onglet Séance (une seule séance, rien de recopié). Repos avec « Passer », − et + puis « Valider », exercice fini et « Continuer », tout fait et « Terminer », séance libre. Trois points : « Changer de séance ».

@@ -47,7 +47,7 @@ html.dark .ppchips button.on{background:var(--u-accent,var(--accent));color:#fff
 .ppmode{margin-top:0}
 /* Mes progrès */
 .pptabs{display:flex;gap:16px;align-items:flex-end;overflow:hidden}
-.pptabs button{background:transparent;border:0;padding:0 0 8px;font:inherit;font-size:30px;font-weight:800;color:var(--mut);opacity:.6;position:relative;min-height:44px;white-space:nowrap;cursor:pointer;flex:none}
+.pptabs button{background:transparent;border:0;padding:0 0 8px;font:inherit;font-size:30px;font-weight:800;color:var(--mut);position:relative;min-height:44px;white-space:nowrap;cursor:pointer;flex:none}
 .pptabs button.on{color:var(--title,var(--txt));opacity:1}
 .pptabs button.on::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:4px;border-radius:2px;background:var(--title,var(--txt))}
 .pptitle{margin:0}

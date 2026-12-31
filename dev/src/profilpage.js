@@ -155,7 +155,7 @@ const ppProfilHTML = () => `${statusBanner()}<div class="pppage">${PP_PROFIL.map
 // ===================== MES PROGRÈS [6, 13] =====================
 function ppProgHeadHTML() {
   const L = ppSecsOn(), cur = ppSec();
-  return `<div class="pphd pghd ppback"><button class="ghost amback" data-act="ppBackProg" aria-label="Retour">‹ <span>Mes progrès</span></button></div>
+  return `<div class="pphd ppback"><button class="ghost amback" data-act="ppBackProg" aria-label="Retour">‹ <span>Mes progrès</span></button></div>
     ${L.length > 1 ? `<div class="pptabs" role="tablist">${L.map(([k, l]) => `<button role="tab" aria-selected="${k === cur}" class="${k === cur ? "on" : ""}" data-act="ppSec" data-v="${k}">${l}</button>`).join("")}</div>` : `<h1 class="pptitle">Corps</h1>`}`;
 }
 // ---------- Force ----------
@@ -187,7 +187,7 @@ function ppForceListHTML() {
   return L.slice(0, n).map(ppForceRowHTML).join("") + (L.length > n ? `<button class="ghost ppmore" data-act="ppMore">Voir plus (${L.length - n})</button>` : "");
 }
 function ppForceHTML() {
-  if (!Object.keys(ppData().ex).length) return `<div class="card"><p class="mut sm" style="margin:0">Tes exercices apparaîtront ici après ta première séance.</p></div>`;
+  if (!Object.keys(ppData().ex).length) return `<div class="card pgrec"><p class="sm" style="margin:0">Tes exercices apparaîtront ici après ta première séance.</p></div>`; // carte foncée, comme « Records récents » vide avant
   const sort = PP_SORT.some(x => x[0] === S.ppSort) ? S.ppSort : "recents";
   return `${ppRecRowHTML()}<label class="ppq">${rgIc("search")}<input type="search" data-input="ppQ" placeholder="Chercher un exercice" value="${esc(S.ppQ || "")}" autocomplete="off" aria-label="Chercher un exercice"></label>
     <div class="ppchips ppsort" role="radiogroup" aria-label="Ranger">${PP_SORT.map(([v, l]) => `<button role="radio" aria-checked="${v === sort}" class="${v === sort ? "on" : ""}" data-act="ppSort" data-v="${v}">${l}</button>`).join("")}</div>
@@ -319,8 +319,12 @@ Object.assign(ACT, {
   ppBar: el => { S.ppBar = el.dataset.v; render(); },
   ppSort: el => { S.ppSort = el.dataset.v; S.ppMore = 0; render(); },
   ppMore: () => { S.ppMore = (S.ppMore || PP_PAGE) + PP_PAGE; render(); },
-  ppEx: el => { const id = el.dataset.v; if (S.tab === "profile") { S.ppExFrom = "profile"; S.pgOrig = "profile"; S.tab = "progress"; } else S.ppExFrom = S.progSub || ""; ppGoEx(id); },
-  ppExBack: () => { const f = S.ppExFrom; S.ppExFrom = null; if (f === "profile") { S.progSub = null; S.tab = "profile"; render(); window.scrollTo(0, 0); return; } S.progSub = f && f !== "ex" ? f : null; render(); window.scrollTo(0, 0); },
+  // toucher un exercice : depuis Mes progrès (liste, records…) le « ‹ » y revient ; depuis un autre écran (profil, Accueil), il revient à cet écran
+  ppEx: el => { const id = el.dataset.v; if (S.sheet) closeSheet();
+    if (S.tab !== "progress") { S.ppExFrom = { tab: S.tab }; if (S.tab !== "profile") S.pgOrig = S.tab; else S.pgOrig = "profile"; S.tab = "progress"; } else S.ppExFrom = { sub: S.progSub || null };
+    ppGoEx(id); },
+  ppExBack: () => { const f = S.ppExFrom || {}; S.ppExFrom = null; S.progSub = f.sub && f.sub !== "ex" && !PP_SUBS[f.sub] ? f.sub : null;
+    if (f.tab) { S.tab = f.tab; render(); window.scrollTo(0, 0); return; } render(); window.scrollTo(0, 0); },
   ppUp: () => { S.progSub = PP_UP[S.progSub] || null; render(); window.scrollTo(0, 0); },
   ppExPer: el => { S.ppExPer = el.dataset.v; render(); },
   ppRecs: el => ppGoEx(el.dataset.v, "exrec"),
