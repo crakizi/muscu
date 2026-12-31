@@ -154,6 +154,8 @@ nav.tabs button{min-width:0;flex:1;padding:6px 2px;font-size:10.5px}nav.tabs but
 .ring .in .big.over,.mring .over{color:var(--mut)}
 .mrings{display:flex;gap:2px;justify-content:space-between}.mring{text-align:center;flex:1}
 .ring.sm2{width:60px;height:60px;margin:0 auto 2px}.ring.sm2 .in{flex-direction:row;gap:1px;align-items:baseline;justify-content:center;padding-top:20px}.ring.sm2 b{font-size:14px}.mring{min-width:0}.mring .xs{white-space:nowrap}
+/* écran étroit : les petits anneaux rétrécissent jusqu'à 56 px (360 px), puis passent sous le grand s'il leur manque la place (320 px, toutes langues) */
+.rmain{flex-wrap:wrap;justify-content:center;row-gap:10px}.rmain>.grow{flex:1 1 172px;min-width:0}.rmain .ring.sm2{width:100%;max-width:60px;height:auto;aspect-ratio:1}.rmain .ring.sm2 svg{width:100%;height:100%}.mring .xs{overflow:hidden;text-overflow:ellipsis}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
 .dtype{margin:2px 0 6px}.dtpill{background:var(--chip);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
 .mhint{padding:4px 2px;opacity:.85}.pgoal{gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.pgoal input{width:70px;padding:6px}

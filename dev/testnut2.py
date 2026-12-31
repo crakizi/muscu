@@ -63,10 +63,8 @@ async def main():
     W = json.loads(await pg.evaluate("JSON.stringify(weightTrendAt())")); ok(W["raw"] == 81.2 and W["trend"] != 81.2, f"tendance {W['trend']} ≠ pesée {W['raw']}")
     pill = await pg.inner_text(".dstrip .dpill"); ok(str(W["trend"]) in pill and "81.2" not in pill, f"pastille poids = tendance seule : {pill}")
     await pg.click(".dstrip .dpill"); await pg.wait_for_timeout(200); ok(await pg.input_value("#inW") == "81.2", "pesée brute dans la fiche détail"); await pg.evaluate("closeSheet()")
-    # réglage profil : désactiver
-    await pg.click("nav button[data-v=profile]"); await pg.wait_for_timeout(300)  # Profil : onglet de la barre (29/12)
-    await pg.locator("text=Objectifs selon le jour").scroll_into_view_if_needed(); await pg.screenshot(path=SH+"5_profil_reglages.png")
-    await pg.click("input[data-act=cycleOn]"); await pg.wait_for_timeout(150)
+    # réglage « Manger plus les jours de sport » (dans Réglages depuis le 29/12, l'ancienne carte du profil n'existe plus) : désactiver
+    await pg.evaluate("ACT.cycleOn({ checked: false }); render()"); await pg.wait_for_timeout(150)
     ok(await pg.evaluate("dayTargets(todayKey()).kcal === targets().kcal"), "désactivé → objectif fixe")
     print("\n".join(errs) or "no errors"); await b.close()
     if fails or errs: raise SystemExit(1)
