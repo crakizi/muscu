@@ -69,5 +69,5 @@ test('conseil de charge du 31/12 : mêmes phrases que le web', () => {
   assert.equal(sugPill({ kind: 'less', w: 72.5, top: 80, lo: 6, hi: 8, r: 8 }).goal, 'Objectif 72,5 kg × 8');
   // copie conforme : les mêmes phrases sont écrites dans dev/src/core.js
   const web = readFileSync(new URL('../../../dev/src/core.js', import.meta.url), 'utf8'), ici = readFileSync(new URL('./sug.ts', import.meta.url), 'utf8');
-  for (const t of ['on baisse un peu et on vise', 'Tu reprends après une pause : on repart plus léger, puis on remonte.', "D'abord les reps, puis la charge : on monte quand toutes tes séries font", 'Tu as choisi une autre charge aujourd\'hui, pour mieux progresser ensuite.']) { assert.ok(web.includes(t), t); assert.ok(ici.includes(t), t); }
+  for (const t of ['on baisse un peu et on vise', 'Tu reprends après une pause : on repart plus léger, puis on remonte.', "D'abord les reps, puis la charge : on monte quand toutes tes séries font", 'Tu as changé l\'objectif aujourd\'hui, pour mieux progresser ensuite.']) { assert.ok(web.includes(t), t); assert.ok(ici.includes(t), t); }
 });

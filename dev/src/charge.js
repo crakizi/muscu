@@ -48,19 +48,20 @@ var CHG = (() => {
 // ---------- branché sur l'app ----------
 const cdOn = () => profile().cdOff !== true, cdFol = () => cdOn() && profile().cdFolOff !== true; // allumés de base
 const cdDay = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
-const cdSes = wid => wSes(Store.get(wid));
+const cdNom = w => { const n = wSes(w); return typeof progSesName === "function" ? progSesName((progDocR().progs || {})[progActiveId()], n) : n; }; // une séance renommée dans le programme reste la même
+const cdSes = wid => cdNom(Store.get(wid));
 // historique de référence : la même séance du programme, même si l'exercice a été fait depuis dans une autre (jamais les kilos d'une autre séance,
 // souvent à d'autres reps) ; toutes les séances si le réglage le dit, en séance libre, ou si elle n'a jamais été faite dans celle-ci
 function cdHist(H, w) {
-  if (profile().cdRef === "all" || !w) return H; const s = wSes(w); if (!s || s === "Séance libre") return H;
+  if (profile().cdRef === "all" || !w) return H; const s = cdNom(w); if (!s || s === "Séance libre") return H;
   const L = H.filter(h => cdSes(h.wid) === s); return L.length ? L : H;
 }
 // la plus longue pause depuis la séance de référence, sans l'exercice ni une de ses variantes (les séances légères comptent : on n'a pas arrêté) ;
-// une pause déjà finie compte aussi : reprise lundi dans la séance A, la séance B de mercredi part de sa charge à elle, baissée pareil
+// une pause déjà finie compte aussi : reprise lundi dans la séance A, la séance B de mercredi part de sa charge à elle, baissée pareil ; finie depuis plus de 4 semaines, elle ne compte plus
 function cdPause(exId, last, now) {
   const D = (a, b) => cdDay(b) - cdDay(a); if (D(last, now) < 14) return D(last, now); const root = varRoot(exId); let to = now, gap = 0;
-  for (const w of workouts()) { if (w.live || w.start >= now) continue; if (w.start <= last) break; if ((w.ex || []).some(e => (e.id === exId || varRoot(e.id) === root) && workSets(e).length)) { gap = Math.max(gap, D(w.start, to)); to = w.start; } }
-  return Math.max(gap, D(last, to));
+  for (const w of workouts()) { if (w.live || w.start >= now) continue; if (w.start <= last) break; if ((w.ex || []).some(e => (e.id === exId || varRoot(e.id) === root) && workSets(e).length)) { if (D(to, now) <= 28) gap = Math.max(gap, D(w.start, to)); to = w.start; } }
+  return D(to, now) <= 28 ? Math.max(gap, D(last, to)) : gap;
 }
 // séries d'une séance → ce que lisent les règles ; dégressives, partielles et négatives ne servent pas de référence
 function cdRef(sets) {

@@ -109,6 +109,16 @@ test('deux séances avec le même exercice : chacune repart de sa charge, baiss�
   const mid = (f: string) => { cas([[2, s(60, 8, 8, 8), 'B'], [9, s(60, 8, 8, 8), 'B'], [17, s(80, 7, 7, 7), 'A']]); B.run(`{ const l = liveWorkout()._id, w = Store.docs['w-2']; delete Store.docs[l]; ${f}; ACT.startW({ dataset: { v: 'A' } }); } 1`); return j('G()'); };
   assert.equal(mid('w.light = true'), '80×8 80×8 80×8'); assert.equal(mid("w.ex[0].id = 'v_bench_press_t'; Store.docs.program.customEx = { v_bench_press_t: { ...EX[BAR], id: 'v_bench_press_t', parent: BAR } }"), '80×8 80×8 80×8');
 });
+test('séance renommée dans le programme : elle garde ses kilos, dans les deux sens', () => {
+  const ren = (from: string, to: string) => { B.run(`{ const d = Store.docs.program; delete Store.docs[liveWorkout()._id]; d.templates.A.reps = { [BAR]: [4, 6] }; d.templates.B.reps = { [BAR]: [10, 12] }; d.templates['${to}'] = d.templates['${from}']; delete d.templates['${from}']; d.progs = { mine: { renamed: { ${from}: '${to}' } } }; d.active = 'mine'; ACT.startW({ dataset: { v: '${to}' } }); } 1`); return j('G()'); };
+  cas([[5, s(60, 12, 11, 11), 'B'], [3, s(100, 5, 5, 5), 'A']]); assert.match(ren('B', 'B2'), /^60×/);
+  cas([[5, s(100, 5, 5, 5), 'A'], [3, s(60, 12, 11, 11), 'B']]); assert.match(ren('A', 'A2'), /^100×/);
+});
+test('une pause finie depuis plus de 4 semaines ne compte plus', () => {
+  const suite = (n: number) => Array.from({ length: n }, (_, i) => [2 + 3 * i, s(80, 8, 7, 7), 'B'] as [number, Set2[], string]);
+  assert.deepEqual(cas([...suite(12), [100, s(80, 8, 8, 7), 'A']]), { g: '80×8 80×8 80×8', l: null });
+  assert.match(cas([...suite(3), [100, s(80, 8, 8, 7), 'A']]).l || '', /Reprise/);
+});
 test('« Annuler » ne remet que ce que le choix avait changé', () => {
   cas(STAG); j(`CDX.pick(0, 'reps')`); j(`(() => { const d = clone(Store.get('program')); d.templates.A.ex.push(DB); d.ranges[DB] = [10, 15]; Store.set('program', d); setProfileKeys({ cdStag: Object.assign({}, profile().cdStag, { [DB]: { t: 1, v: 'keep' } }) }); })()`); j('CDX.undo()');
   assert.deepEqual(j('[repRange(BAR), repRange(DB), Store.get("program").templates.A.ex.length, Object.keys(profile().cdStag)]'), [[6, 8], [10, 15], 2, [j('DB')]]);
