@@ -797,7 +797,7 @@ if (!ACT.closeSheet) ACT.closeSheet = () => closeSheet();
   if (document.getElementById("cmcssE")) return; const st = document.createElement("style"); st.id = "cmcssE";
   st.textContent = `
 .cmgsq{width:28px;height:28px;border-radius:8px;background:var(--gc);flex:none}.cmgh{display:inline-flex;align-items:center;gap:10px}.cmgh .cmgsq{width:22px;height:22px;border-radius:6px}
-.cmgrow .grow{display:flex;flex-direction:column;min-width:0}.cmgbtn{width:100%;background:none;border:0;color:var(--txt);text-align:left;cursor:pointer;border-radius:0}.cmgbtn[disabled]{opacity:1}
+.cmgrow .grow,.cmgbtn .grow{display:flex;flex-direction:column;min-width:0}.cmgbtn{width:100%;background:none;border:0;color:var(--txt);text-align:left;cursor:pointer;border-radius:0}.cmgbtn[disabled]{opacity:1}
 .cmgstack{display:inline-flex}.cmgstack .cmav{width:30px;height:30px;font-size:13px;margin-left:-8px;box-shadow:0 0 0 2px var(--card)}.cmgstack .cmav:first-child{margin-left:0}
 .cmav.sm{width:32px;height:32px;font-size:14px}.cmav.big{width:84px;height:84px;font-size:34px;margin:6px auto}
 .cmgact{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:var(--gc);color:#fff;border-radius:16px;padding:14px 16px;margin:8px 0;min-height:64px;font-size:20px}

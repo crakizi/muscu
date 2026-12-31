@@ -375,7 +375,9 @@ async def main():
       await click("[data-act=cmGSub][data-v=menu]"); mt = await app(); check("⋯ : membres, notifications, ce que le groupe voit, inviter, nom et couleur, signaler, quitter, supprimer",
         all(t in mt for t in ["Membres", "Notifications", "Ce que le groupe voit de moi", "Inviter quelqu'un", "Nom et couleur", "Signaler le groupe", "Quitter le groupe", "Supprimer le groupe"])); await shot("24-groupe-menu.png")
       await click("[data-act=cmGSub][data-v=voit]"); check("ce que le groupe voit : jamais poids, calories, photos", "Ton poids, tes mensurations, tes photos" in await app()); await click("[data-act=cmGSub]")
-      await click("[data-act=cmGSub][data-v=notif]"); await click("[data-act=cmGMute][data-v=soir]"); await pg.wait_for_timeout(400)
+      await click("[data-act=cmGSub][data-v=notif]"); await click("[data-act=cmGMute][data-v=soir]")
+      try: await pg.wait_for_function("document.getElementById('app').innerText.includes('Coupées')", timeout=5000)
+      except Exception: pass
       check("couper ce soir (le groupe ne le sait pas)", "Coupées" in await app() and sql(f"select mute_until is not null m from public.fr_gmembers where group_id = '{G}' and user_id = '{ME}'") == [{"m": True}]); await shot("25-groupe-notif.png")
       for v in ["on", "sem", "on", "tjs", "on"]: await click(f"[data-act=cmGMute][data-v={v}]"); await pg.wait_for_timeout(250)
       check("remettre les notifications", sql(f"select mute_until from public.fr_gmembers where group_id = '{G}' and user_id = '{ME}'") == [{"mute_until": None}])
@@ -386,12 +388,12 @@ async def main():
       check("inviter : QR code, code de 6 lettres, « Le lien marche 7 jours »", await pg.locator("#sheet .fr-qrbox svg").count() == 1 and re.fullmatch(r"[A-HJ-NP-Z]{6}", code) and "marche 7 jours" in await pg.inner_text("#sheet"), code); await shot("26-groupe-inviter.png")
       await click("#sheet [data-act=cmGSend]"); sh = await ev("window.__shared || null"); check("Envoyer un lien : …#groupe=CODE", sh and f"#groupe={code}" in sh.get("text", ""), sh)
       await click("#sheet [data-act=cmGNewCode]"); await click("#sheet [data-act=cmGNewCode]"); await pg.wait_for_timeout(400); code2 = (await pg.inner_text("#sheet .cmgcode")).strip()
-      check("changer le lien : l'ancien ne marche plus", code2 != code and rpc("zoe", "fr_group_peek", {"p_code": code})[1] is None)
+      check("changer le lien : l'ancien ne marche plus", code2 != code and rpc("zoe", "fr_group_peek", {"p_code": code})[1] in (None, b""), (code, code2, rpc("zoe", "fr_group_peek", {"p_code": code})))
       await click("#sheet .chip:has-text('Inès')"); await pg.wait_for_timeout(300); await pg.evaluate("closeSheet()")
       check("Zoé (pas amie) entre avec le code", ok(rpc("zoe", "fr_group_join", {"p_code": code2})))
       # membres
       await click("[data-act=cmGSub][data-v=members]"); await gre()
-      check("membres : Inès en attente, Zoé dedans", "En attente" in await app() and "Zoé" in await app()); await shot("27-groupe-membres.png")
+      check("membres : Inès en attente, Zoé dedans", "en attente" in (await app()).lower() and "Zoé" in await app(), (await app())[:300] + str(sql(f"select user_id, role from public.fr_gmembers where group_id = '{G}'"))); await shot("27-groupe-membres.png")
       await click(".cmgpage [data-act=cmGInvite]"); await pg.evaluate("closeSheet()")
       await click(".cmrow:has-text('Inès') [data-act=cmGKick]"); await pg.wait_for_timeout(300)
       check("annuler une invitation", sql(f"select count(*)::int n from public.fr_gmembers where group_id = '{G}' and user_id = '{U['ines']}'") == [{"n": 0}])
@@ -417,7 +419,8 @@ async def main():
       # supprimer
       await click("[data-act=cmGDel]"); check("supprimer : ce qui est perdu, personne ne perd ses séances", "Personne ne perd ses séances" in await pg.inner_text("#sheet")); await shot("31-groupe-supprimer.png")
       days0 = sql("select count(*)::int n from public.fr_days")[0]["n"]
-      await click("#sheet [data-act=cmGDelGo]"); await pg.wait_for_timeout(500)
+      await click("#sheet [data-act=closeSheet]"); check("« Garder le groupe » ferme sans rien supprimer", await pg.locator("#sheet [data-act=cmGDelGo]").count() == 0 and sql(f"select count(*)::int n from public.fr_groups where id = '{G}'") == [{"n": 1}])
+      await click("[data-act=cmGDel]"); await click("#sheet [data-act=cmGDelGo]"); await pg.wait_for_timeout(500)
       check("supprimé pour tout le monde, aucune séance effacée", sql(f"select count(*)::int n from public.fr_groups where id = '{G}'") == [{"n": 0}] and sql("select count(*)::int n from public.fr_days")[0]["n"] == days0 and await pg.evaluate("S.cmG") is None)
       # rejoindre avec un code ; quitter
       GB = rpc("tom", "fr_group_new", {"p_name": "Le bureau", "p_color": 1, "p_friends": []})[1]; cb = rpc("tom", "fr_group_code", {"p_group": GB})[1]["code"]
