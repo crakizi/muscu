@@ -44,7 +44,7 @@ async def main():
     # ---------- les autres comptes (inventés) ----------
     sql("insert into auth.users (id) values " + ",".join(f"('{u}')" for u in U.values()))
     for n, ps, nm in [("lucas", "lucas", "Lucas"), ("ines", "ines.fit", "Inès"), ("karim", "karim92", "Karim"), ("zoe", "zoe_run", "Zoé"), ("malik", "malik", "Malik"), ("tom", "tom.b", "Tom")]:
-      rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": "Lyon"})
+      rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": "Lyon"}); rpc(n, "fr_set_prefs", {"p_prefs": {"board": True}})  # ils participent au classement
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist"])
       ctx = await b.new_context(bypass_csp=True, viewport={"width": 390, "height": 844}, device_scale_factor=2, service_workers="block")
@@ -224,6 +224,15 @@ async def main():
 
       # ===================== mes jours (pour le classement et les défis) =====================
       SEC[0] = "Mes jours"
+      # O3 : rien ne part avant le choix « Participer au classement et aux défis » (éteint au départ)
+      await pg.evaluate("cmSyncDays()"); await flush(); await pg.wait_for_timeout(600)
+      check("choix éteint au départ : aucun jour envoyé", sql(f"select count(*)::int n from public.fr_days where user_id = '{ME}'") == [{"n": 0}])
+      await click("[data-act=cmTab][data-v=classement]")
+      check("Classement sans le choix : la carte « Participer au classement et aux défis », avec ce que les amis verront", await pg.locator(".cmjoin").count() == 1 and "même « Moi seul »" in await pg.inner_text(".cmjoin"))
+      await shot("06a-participer.png")
+      await click("[data-act=cmJoin]"); await flush()
+      check("« Participer » : le choix arrive au serveur", sql(f"select prefs->>'board' b from public.fr_profiles where user_id = '{ME}'") == [{"b": "true"}])
+      await click("[data-act=cmTab][data-v=amis]")
       await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
       loc = {d["day"]: d for d in await ev("cmDays()")}
       srv = {r["day"]: r for r in sql(f"select to_char(day, 'YYYY-MM-DD') as day, seances, noted from public.fr_days where user_id = '{ME}'")}

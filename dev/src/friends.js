@@ -194,6 +194,7 @@ async function frForget(wipe) {
   if (st.friendsOn || st.frLeave) frSetSave({ friendsOn: false, frLeave: false, frLeavePh: [] });
   const q = frLS.get(FR_OUT, []); if (q.length) frLS.set(FR_OUT, q.filter(x => !frMine(x)));
   const c = frLS.get("muscu_fr_cache", null); if (c && (!c.u || c.u === me)) frLS.del("muscu_fr_cache");
+  if (typeof cmForgetMine === "function") cmForgetMine(); // jours envoyés, « Copiée », pastilles : effacés avec le compte
   const n = frLS.get("muscu_fr_nudged", null); if (n) { Object.keys(n).forEach(k => { if (k.startsWith(me + ":")) delete n[k]; }); frLS.set("muscu_fr_nudged", n); }
 }
 

@@ -278,6 +278,7 @@ function frSetH() {
       <div class="sm" style="margin-bottom:6px">Mes séances, par défaut</div><div class="chips"><button class="chip ${st.frVis !== "me" ? "on" : ""}" data-act="frDefVis" data-v="friends">👥 Amis</button><button class="chip ${st.frVis === "me" ? "on" : ""}" data-act="frDefVis" data-v="me">🔒 Moi seul</button></div>
       ${frSw("frSetSw", st.frLoads !== false, "Montrer mes charges", "Sinon tes amis voient tes exercices et tes reps, sans les kilos.", ' data-k="frLoads"')}
       ${frSw("frSetSw", st.frRecAuto !== false, "Partager mes records automatiquement", "Chaque nouveau record part chez tes amis.", ' data-k="frRecAuto"')}
+      ${typeof cmBoardOn === "function" ? frSw("frBoard", cmBoardOn(), "Participer au classement et aux défis", CM_JOIN_TXT, "") : ""}
       ${frSw("frPref", on("nudge"), "Mes amis peuvent me relancer", "Une fois par jour au plus, quand tu ne t'es pas entraîné depuis 2 jours.", ' data-k="nudge"')}
       <p class="xs mut fr-never">Jamais partagés : poids, mensurations, photos du corps, calories de la journée, pas, santé, notes perso. Pas de profil public.</p></div>
     <div class="card"><h2>Notifications</h2><p class="xs mut">Une pastille dans l'app. Jamais de pub ni de message marketing.</p>
@@ -534,6 +535,7 @@ var FR_ACT2 = {
   frSkipLast: el => { const L = (frSet().frSkip || []).concat(el.dataset.v).slice(-20); frSetSave({ frSkip: L }); render(); },
   frDefVis: el => { frSetSave({ frVis: el.dataset.v === "me" ? "me" : "friends" }); render(); },
   frSetSw: el => { frBlur(); const k = el.dataset.k; frSetSave({ [k]: !!el.checked }); if (k === "frRecAuto") FR._recSig = null; if (k === "frRecAuto" && el.checked && !frSet().frSince) frSetSave({ frSince: Date.now() }); frSoon(); },
+  frBoard: el => { frBlur(); if (typeof cmBoardSet === "function") cmBoardSet(!!el.checked); render(); frSoon(0); },
   frPref: el => { frBlur(); const k = el.dataset.k, pr = Object.assign({}, (FR.me && FR.me.prefs) || {}); pr[k] = !!el.checked; if (k === "nudge") pr.n_nudge = !!el.checked;
     if (FR.me) FR.me.prefs = pr; frQueue("fr_set_prefs", { p_prefs: pr }, "prefs", true); frCacheSave(); render(); },
   frContactsOn: () => { S.frPhone = true; render(); },
@@ -555,7 +557,8 @@ var FR_ACT2 = {
     if (S.frConfirm !== "off") { S.frConfirm = "off"; render(); return; } S.frConfirm = null;
     const mine = frPosts(), ph = mine.filter(p => p.photo && p.photo.path).flatMap(p => [p.photo.path].concat((p.more || []).map(m => m.path).filter(Boolean))); // photos retirées du serveur avec le reste (au retour d'internet si besoin)
     frPostsHome();
-    frLS.set(FR_OUT, []); frLS.del("muscu_fr_cache"); frSetSave({ friendsOn: false, frLeave: true, frLeavePh: [...new Set((frSet().frLeavePh || []).concat(ph))] });
+    frLS.set(FR_OUT, frLS.get(FR_OUT, []).filter(x => !frMine(x))); frLS.del("muscu_fr_cache"); if (typeof cmForgetMine === "function") cmForgetMine(); // seulement ce compte : les autres comptes du téléphone gardent leurs envois en attente
+    frSetSave({ friendsOn: false, frLeave: true, frLeavePh: [...new Set((frSet().frLeavePh || []).concat(ph))] });
     Object.assign(FR, { me: undefined, list: [], feed: [], inbox: [], shares: {}, people: {}, own: {}, threads: {}, loaded: false, err: "" });
     S.tab = "profile"; S.frV = ""; toast("Amis désactivé : ton profil et tes publications sont retirés de chez tes amis"); render(); frFlush();
   }

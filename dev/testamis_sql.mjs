@@ -371,6 +371,10 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   for (const n of ["alex", "lucas", "ines", "karim", "zoe"]) await as3(n, `select public.fr_save_profile('${n}x', '${n}', null)`);
   const friends = async (a, b) => { await r3(a, "fr_request", `'${U[b]}'`); await r3(b, "fr_answer", `'${U[a]}', true`); };
   await friends("alex", "lucas"); await friends("alex", "ines"); await friends("lucas", "karim");
+  // O3 : sans le choix « Participer au classement et aux défis », rien ne part
+  check("O3 : choix éteint au départ : mes jours sont refusés", /classement coupé/.test((await r3("alex", "fr_day_set", `jsonb_build_array(jsonb_build_object('day', current_date, 'seances', 1))`)).err || ""));
+  check("O3 : choix éteint : pas de défi", /active d'abord/.test((await r3("alex", "fr_defi_new", `'${U.lucas}', 'seances', 3`)).err || ""));
+  for (const n of ["alex", "lucas", "ines", "karim"]) await as3(n, `select public.fr_set_prefs('{"board": true}'::jsonb)`); // Zoé ne participe pas
   const code = async who => (await r3(who, "fr_me")).rows[0].fr_me.code;
   const codes = []; for (const n of ["alex", "lucas", "ines", "karim", "zoe"]) codes.push(await code(n)); // l'un après l'autre : une seule session
   check("lot 3 : codes de 6 lettres, sans I ni O, tous différents", codes.every(c => /^[A-HJ-NP-Z]{6}$/.test(c)) && new Set(codes).size === 5, codes);
@@ -404,6 +408,8 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("lot 3 : classement d'une semaine trop ancienne ou d'un mardi refusé", !!(await r3("alex", "fr_board", "current_date - 30")).err
     && !!(await r3("alex", "fr_board", `'${mon}'::date + 1`)).err);
   check("lot 3 : comparer avec un ami", (await r3("alex", "fr_compare", `'${U.lucas}', '${mon}'`)).rows.length === 2);
+  check("O1 : comparer seulement depuis le 1er du mois ou un lundi (jamais jour par jour)", !(await r3("alex", "fr_compare", `'${U.lucas}', date_trunc('month', current_date)::date`)).err
+    && !!(await r3("alex", "fr_compare", `'${U.lucas}', (select d::date from generate_series(current_date - 6, current_date, interval '1 day') d where extract(isodow from d) <> 1 and extract(day from d) <> 1 limit 1)`)).err);
   check("lot 3 : comparer avec quelqu'un qui n'est pas ami refusé", !!(await r3("alex", "fr_compare", `'${U.karim}', '${mon}'`)).err && !!(await r3("alex", "fr_compare", `'${U.lucas}', current_date - 40`)).err);
 
   // défis
@@ -632,6 +638,44 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("identifiants : visiteur refusé", !!(await ideas("anon", "karim")).err);
   await L.exec(`insert into fr_priv.compteurs values ('${U.alex}', 'pseudo', current_date, 300) on conflict (user_id, k) do update set n = 300, jour = current_date`);
   check("identifiants : même limite du jour que « est-il libre ? »", /limite du jour/.test((await ideas("alex", "karim")).err || ""));
+}
+
+// ===================== sécurité avant l'ouverture (31/12) =====================
+{
+  const L = await fresh(); await L.exec(schema);
+  await L.exec(Object.values(U).map(id => `insert into auth.users values ('${id}');`).join(""));
+  const as8 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${who === "anon" ? "" : U[who]}', false); set role ${who === "anon" ? "anon" : "authenticated"};`);
+    try { const r = await L.query(sql); return { rows: r.rows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
+  const r8 = (who, fn, args = "") => as8(who, `select * from public.${fn}(${args})`);
+  const v8 = async (who, fn, args = "") => { const r = await r8(who, fn, args); return r.err ? { err: r.err } : Object.values(r.rows[0] || {})[0]; };
+  const n8 = async (t, w) => (await L.query(`select count(*)::int n from public.${t} where ${w}`)).rows[0].n;
+  for (const n of ["alex", "lucas", "ines", "karim", "zoe"]) await as8(n, `select public.fr_save_profile('${n}x', '${n}', null)`);
+  const friends = async (a, b) => { await r8(a, "fr_request", `'${U[b]}'`); await r8(b, "fr_answer", `'${U[a]}', true`); };
+  await friends("alex", "lucas"); await friends("alex", "ines");
+  const prefs = (who, j) => as8(who, `select public.fr_set_prefs('${j}'::jsonb)`);
+  // O3 : le choix « Participer au classement et aux défis »
+  await prefs("alex", '{"board": true}'); await prefs("lucas", '{"board": true}');
+  const day1 = who => as8(who, `select public.fr_day_set(jsonb_build_array(jsonb_build_object('day', current_date, 'seances', 2, 'noted', true)))`);
+  await day1("alex"); await day1("lucas");
+  const mon8 = (await L.query("select (current_date - (extract(isodow from current_date)::int - 1))::text m")).rows[0].m;
+  const bd = (await r8("alex", "fr_board", `'${mon8}'`)).rows.map(r => r.name).sort();
+  check("O3 : classement : seulement ceux qui participent (Inès n'a rien choisi : absente)", JSON.stringify(bd) === '["alex","lucas"]', bd);
+  check("O3 : comparer avec quelqu'un qui ne participe pas : rien de lui", (await r8("alex", "fr_compare", `'${U.ines}', date_trunc('month', current_date)::date`)).rows?.every(r => r.user_id !== U.ines));
+  await prefs("lucas", '{"board": false}');
+  check("O3 : éteindre le choix efface tout de suite ses jours", await n8("fr_days", `user_id = '${U.lucas}'`) === 0 && !(await r8("alex", "fr_board", `'${mon8}'`)).rows.some(r => r.name === "lucas"));
+  await prefs("lucas", '{"board": true}');
+  // O2 : Désactiver retire tout
+  await as8("alex", `select public.fr_day_set(jsonb_build_array(jsonb_build_object('day', current_date, 'seances', 1, 'noted', true)))`);
+  await r8("alex", "fr_defi_new", `'${U.lucas}', 'seances', 3, 7`);
+  const G1 = await v8("alex", "fr_group_new", `'Midi', 0, array['${U.lucas}']::uuid[]`); await r8("lucas", "fr_group_answer", `'${G1}', true`);
+  const G2 = await v8("alex", "fr_group_new", "'Seul', 0, '{}'");
+  await r8("alex", "fr_meal_send", `'e1000000-0000-4000-8000-000000000001', current_date, 3, '{"name":"X","per100":{"kcal":1,"p":1,"c":1,"f":1}}'::jsonb, '[{"u":"${U.ines}","g":100}]'::jsonb`);
+  const avant = [await n8("fr_days", `user_id = '${U.alex}'`), await n8("fr_defis", `a = '${U.alex}'`), await n8("fr_gmembers", `user_id = '${U.alex}'`), await n8("fr_meals", `from_u = '${U.alex}'`)];
+  check("O2 : avant : des jours, un défi, deux groupes, un repas", JSON.stringify(avant) === "[1,1,2,1]", avant);
+  check("O2 : Désactiver Amis", !(await r8("alex", "fr_leave")).err);
+  const apres = [await n8("fr_days", `user_id = '${U.alex}'`), await n8("fr_defis", `'${U.alex}' in (a, b)`), await n8("fr_gmembers", `user_id = '${U.alex}'`), await n8("fr_meals", `'${U.alex}' in (from_u, to_u)`)];
+  check("O2 : après : plus de jours, de défis, de groupes, de repas", JSON.stringify(apres) === "[0,0,0,0]", apres);
+  check("O2 : le groupe où il reste Lucas lui revient ; le groupe vide disparaît", (await v8("lucas", "fr_groups_mine")).some(g => g.id === G1 && g.role === "admin") && await n8("fr_groups", `id = '${G2}'`) === 0);
 }
 
 console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);

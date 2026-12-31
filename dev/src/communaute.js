@@ -53,8 +53,22 @@ function cmDays() {
 }
 const CM_MIN = 10 * 60e3; // une séance compte dans le classement et les défis à partir de 10 minutes (rangement du 31/12, remplace 15)
 const CM_SIG = "muscu_cm_days"; // ce qui a déjà été envoyé (par compte), pour n'envoyer que ce qui change
+// « Participer au classement et aux défis » : éteint au départ ; tant qu'il est éteint (et sans groupe), aucun jour ne part
+const CM_JOIN_TXT = "Tes amis voient combien de séances tu fais (toutes, même « Moi seul » : juste le nombre) et quels jours tu notes tes repas (oui ou non). Jamais ce que tu manges, tes charges ni le détail de tes séances. Tu peux l'éteindre quand tu veux : tes jours sont alors retirés.";
+const cmBoardOn = () => !!(FR.me && FR.me.prefs && FR.me.prefs.board === true);
+const cmInGroup = () => (FR.cm.groups || []).some(g => g.role === "admin" || g.role === "member");
+function cmJoinH(what) {
+  return `<div class="card cmhello cmjoin">${cmKet("big")}<p class="b cmht">Participer au classement et aux défis</p><p class="xs mut">${esc(CM_JOIN_TXT)}</p>
+    <button class="cmbig" data-act="cmJoin">Participer</button><p class="xs mut cmnever">${what === "defis" ? "Sans ça, pas de défi à deux." : "Sans ça, tu n'apparais pas dans le classement."}</p></div>`;
+}
+function cmBoardSet(on) {
+  const pr = Object.assign({}, (FR.me && FR.me.prefs) || {}, { board: !!on }); if (FR.me) FR.me.prefs = pr;
+  const a = frLS.get(CM_SIG, null); if (a && a[frMeId()]) { delete a[frMeId()]; frLS.set(CM_SIG, a); } // tout repartira au prochain envoi
+  frQueue("fr_set_prefs", { p_prefs: pr }, "prefs", true); frCacheSave(); cmStale();
+}
 async function cmSyncDays() {
   if (!frOn() || !FR.me || !navigator.onLine || FR.cm.syncing) return;
+  if (!cmBoardOn() && !cmInGroup()) return;
   const me = frMeId(), all = cmDays(), sent = (frLS.get(CM_SIG, {}) || {})[me] || {};
   const ch = all.filter(d => sent[d.day] !== `${d.seances}|${d.noted ? 1 : 0}`);
   if (!ch.length) return;
@@ -78,7 +92,7 @@ function cmView() {
   if (S.cmFeed) return head + frFeedH().replace('data-act="amisBack"', 'data-act="cmFeedX"'); // le fil complet (lot 2) : publications, commentaires, Copier
   if (S.cmU) { const p = FR.people[S.cmU]; if (p && p.status === "friends") return head + cmUserH(S.cmU); S.cmU = null; }
   const t = CM_TABS.some(x => x[0] === S.cmT) ? S.cmT : "amis";
-  const body = t === "classement" ? cmBoardH() : t === "defis" ? cmDefisH() : t === "groupes" ? cmGroupsH() : cmAmisH();
+  const body = t === "classement" ? (cmBoardOn() ? cmBoardH() : cmJoinH("classement")) : t === "defis" ? (cmBoardOn() ? cmDefisH() : cmJoinH("defis")) : t === "groupes" ? cmGroupsH() : cmAmisH();
   return head + frOffH() + cmFolderH(t) + `<div class="cmpage" role="tabpanel">${body}</div>`;
 }
 // premier jour : un seul grand bouton (maquette « Invite ton premier ami »)
@@ -265,7 +279,8 @@ Object.assign(ACT, {
     if (s && s.my_reaction !== "👏") { ACT.frReact({ dataset: { v: s.id, e: "👏" } }); toast(`👏 envoyé à ${nm}`); return; }
     toast(frNudgedToday(u) || (s && s.my_reaction === "👏") ? `Tu as déjà encouragé ${nm} aujourd'hui` : `${nm} s'est entraîné il y a peu : il est lancé !`);
   },
-  cmDefiNew: el => { const fr = frFriends(); if (!fr.length) return; S.cmD = { to: (el && el.dataset.v) || (fr.length === 1 ? fr[0].user_id : null) }; openSheet(cmDefiSheet); },
+  cmJoin: () => { cmBoardSet(true); toast("Tu participes au classement et aux défis ✓"); render(); frSoon(0); },
+  cmDefiNew: el => { const fr = frFriends(); if (!fr.length) return; if (!cmBoardOn()) { S.cmT = "defis"; S.cmU = null; render(); return; } S.cmD = { to: (el && el.dataset.v) || (fr.length === 1 ? fr[0].user_id : null) }; openSheet(cmDefiSheet); },
   cmDSet: el => { const k = el.dataset.k; S.cmD = Object.assign({}, S.cmD, { [k]: k === "target" ? +el.dataset.v : el.dataset.v }); if (k === "kind") S.cmD.target = null; renderSheet(); },
   cmDefiSend: async el => {
     const F = S.cmD || {}; if (!F.to) return; if (!navigator.onLine) { toast("Il faut internet pour lancer un défi"); return; }
@@ -319,7 +334,11 @@ document.addEventListener("toggle", e => { if (e.target && e.target.classList &&
 // et une séance copiée attend sous « Prochaine séance » dans l'onglet Séance.
 // La semaine de chacun en images (lot 3) est gardée sur la page de l'ami.
 const CM_CP = "muscu_cm_copied", CM_BADGE = "muscu_cm_badge", CM_CP_DAYS = 3;
-const cmCopiedAll = () => frLS.get(CM_CP, {}) || {};
+// rangés par compte (deux comptes sur le même téléphone ne mélangent rien ; effacés avec le compte ou en désactivant Amis)
+const cmMineGet = k => ((frLS.get(k, {}) || {})[frMeId()]) || {};
+function cmMineSet(k, v) { const a = frLS.get(k, {}) || {}; a[frMeId()] = v; frLS.set(k, a); }
+function cmForgetMine() { const me = frMeId(); [CM_CP, CM_BADGE, CM_SIG].forEach(k => { const a = frLS.get(k, null); if (a && a[me]) { delete a[me]; frLS.set(k, a); } }); }
+const cmCopiedAll = () => cmMineGet(CM_CP);
 const cmCopied = id => cmCopiedAll()[id] || null;
 const cmTabOf = kind => (["workout", "program"].includes(kind) ? "workout" : "nutrition");
 function cmPostList() {
@@ -396,16 +415,16 @@ function cmWeekTilesH(u) {
     const r = cp0.apply(this, arguments);
     if (S.frConfirm === "copy" + s.id) return r; // diète : on attend « Remplacer ma diète ? »
     const added = Object.keys(typeof program === "function" ? program() : {}).find(n => !before.has(n));
-    const all = cmCopiedAll(); all[s.id] = { t: Date.now(), kind: s.kind, name: added || s.title || "", from: frName(FR.people[s.owner]) || frName(s) || "" }; frLS.set(CM_CP, all);
-    const b = frLS.get(CM_BADGE, {}) || {}, tb = cmTabOf(s.kind); b[tb] = (b[tb] || 0) + 1; frLS.set(CM_BADGE, b);
+    const all = cmCopiedAll(); all[s.id] = { t: Date.now(), kind: s.kind, name: added || s.title || "", from: frName(FR.people[s.owner]) || frName(s) || "" }; cmMineSet(CM_CP, all);
+    const b = cmMineGet(CM_BADGE), tb = cmTabOf(s.kind); b[tb] = (b[tb] || 0) + 1; cmMineSet(CM_BADGE, b);
     render(); return r;
   };
   // la pastille : sur le bouton de la barre, effacée quand on ouvre l'onglet (la barre elle-même ne change pas)
   const NUT = ["nutrition", "today", "fridge", "recipes", "cuisine"];
   const r0 = render; render = function () {
-    const b = frLS.get(CM_BADGE, {}) || {}; let ch = false;
+    const b = cmMineGet(CM_BADGE); let ch = false;
     if (S.tab === "workout" && b.workout) { b.workout = 0; ch = true; } if (NUT.includes(S.tab) && b.nutrition) { b.nutrition = 0; ch = true; }
-    if (ch) frLS.set(CM_BADGE, b);
+    if (ch) cmMineSet(CM_BADGE, b);
     const out = r0.apply(this, arguments);
     try { ["workout", "nutrition"].forEach(k => { const btn = document.querySelector(`#nav [data-v="${k}"]`); if (!btn) return; let i = btn.querySelector(".cmbadge");
       if (b[k] > 0) { if (!i) { i = document.createElement("i"); i.className = "cmbadge"; btn.appendChild(i); } i.textContent = b[k] > 9 ? "9+" : String(b[k]); i.setAttribute("aria-label", `${b[k]} nouveau${b[k] > 1 ? "x" : ""}`); } else if (i) i.remove(); }); } catch (e) {}

@@ -74,6 +74,9 @@ language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); x jsonb; d date; n integer;
 begin
   if me is null then raise exception 'connexion requise'; end if;
+  -- rien ne part sans le choix « Participer au classement et aux défis » (éteint au départ), ou sans être dans un groupe
+  if coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = me), '') <> 'true'
+    and not exists (select 1 from public.fr_gmembers m where m.user_id = me and m.role in ('admin', 'member')) then raise exception 'classement coupé'; end if;
   if jsonb_typeof(p_days) <> 'array' or jsonb_array_length(p_days) > 15 then raise exception 'trop de jours'; end if;
   perform fr_priv.compter('jours', 300);
   for x in select * from jsonb_array_elements(p_days) loop
@@ -98,7 +101,7 @@ begin
       coalesce((select sum(d.seances) from public.fr_days d where d.user_id = p.user_id and d.day between p_monday and p_monday + 6), 0)::integer,
       coalesce((select count(*) from public.fr_days d where d.user_id = p.user_id and d.noted and d.day between p_monday and p_monday + 6), 0)::integer,
       p.user_id = u
-    from public.fr_profiles p where p.user_id = u or fr_priv.friends(u, p.user_id);
+    from public.fr_profiles p where (p.user_id = u or fr_priv.friends(u, p.user_id)) and p.prefs ->> 'board' = 'true';
 end $$;
 create or replace function public.fr_board(p_monday date)
 returns table (user_id uuid, pseudo text, name text, seances integer, jours integer, me boolean) language sql stable security invoker set search_path = '' as $$ select * from fr_priv.fr_board(p_monday); $$;
@@ -111,10 +114,12 @@ declare u uuid := auth.uid();
 begin
   if u is null or not fr_priv.friends(u, p_user) then raise exception 'introuvable'; end if;
   if p_from < current_date - 31 or p_from > current_date then raise exception 'période refusée'; end if;
+  -- seulement depuis le 1er du mois ou un lundi : jamais de détail jour par jour
+  if extract(day from p_from) <> 1 and extract(isodow from p_from) <> 1 then raise exception 'période refusée'; end if;
   return query select x.id,
       coalesce((select sum(d.seances) from public.fr_days d where d.user_id = x.id and d.day between p_from and current_date + 1), 0)::integer,
       coalesce((select count(*) from public.fr_days d where d.user_id = x.id and d.noted and d.day between p_from and current_date + 1), 0)::integer
-    from (values (u), (p_user)) x(id);
+    from (values (u), (p_user)) x(id) where exists (select 1 from public.fr_profiles p where p.user_id = x.id and p.prefs ->> 'board' = 'true');
 end $$;
 create or replace function public.fr_compare(p_user uuid, p_from date)
 returns table (user_id uuid, seances integer, jours integer) language sql stable security invoker set search_path = '' as $$ select * from fr_priv.fr_compare(p_user, p_from); $$;
@@ -167,6 +172,7 @@ begin
   if me is null or not fr_priv.friends(me, p_to) then raise exception 'introuvable'; end if;
   if p_kind not in ('seances', 'jours') or p_target not between 2 and 40 or coalesce(p_days, 7) not between 3 and 31 then raise exception 'défi refusé'; end if;
   if p_kind = 'jours' and p_target > coalesce(p_days, 7) * 2 then raise exception 'défi refusé'; end if;
+  if coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = me), '') <> 'true' then raise exception 'active d''abord le classement et les défis'; end if;
   if (select count(*) from public.fr_defis d where me in (d.a, d.b) and (d.status = 'pending' and d.created_at > now() - interval '7 days'
       or d.status = 'active' and d.starts + d.days > current_date)) >= 10 then raise exception 'trop de défis en cours'; end if;
   perform fr_priv.compter('defi', 20);
@@ -253,6 +259,7 @@ declare me uuid := auth.uid(); d public.fr_defis;
 begin
   select * into d from public.fr_defis where id = p_id and b = me and status = 'pending' and created_at > now() - interval '7 days';
   if d.id is null or not fr_priv.friends(d.a, d.b) then raise exception 'introuvable'; end if;
+  if p_ok and coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = me), '') <> 'true' then raise exception 'active d''abord le classement et les défis'; end if;
   if p_ok then update public.fr_defis set status = 'active', starts = case when p_day between current_date - 1 and current_date + 1 then p_day else current_date end where id = p_id; perform fr_priv.notify(d.a, 'defi_ok', me, null, null, null);
   else update public.fr_defis set status = 'declined' where id = p_id; end if;
 end $$;
