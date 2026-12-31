@@ -167,7 +167,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
                       <Text style={[s.numTxt, { color: row.kind === 'n' ? L.texte : kc }, row.label.length > 1 && !rec && s.numTxt2]}>{rec ? '🏆' : row.label}</Text>
                     </View>
                   </Pressable>
-                  <Text style={[s.cPrev, serre && s.cPrevP, s.prev, serre && s.prevP, { color: L.doux }]} numberOfLines={1}>{prevTxt}</Text>
+                  <Text style={[s.cPrev, serre && s.cPrevP, s.prev, serre && s.prevP, serre && !!effort && prevTxt.length > 8 && { fontSize: prevTxt.length > 9 ? 10 : 11, letterSpacing: -0.4 }, { color: L.doux }]} numberOfLines={1} adjustsFontSizeToFit={serre} minimumFontScale={0.8}>{prevTxt}</Text>
                   <RowCells L={L} row={row} mt={mt} on={on} effort={effort?.(k)} plus={mt === 'wr' && !!ex.sug.up && !row.fol && row.kind === 'n'} focus={focus?.row === k ? focus.field : null} pad={pad} ch={ch} go={k === nextTodo}
                     onCell={f => onCell(k, f)} onCheck={() => onCheck(k)} onChrono={() => onChrono(k)} onChronoStop={onChronoStop} />
                 </View></View>

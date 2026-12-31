@@ -96,12 +96,12 @@ const Rond = ({ L, t, lab, off, go }: { L: Look; t: string; lab: string; off: bo
 );
 // − et + : le chiffre change tout de suite ici, et part dans la séance (pour aujourd'hui)
 function Modifier({ L, P, x, i, k }: { L: Look; P: Pleine; x: RuRow; i: number; k: number }) {
-  const [v, setV] = useState({ w: x.v, r: x.r }), { w, r } = v, lo = x.lo ?? P.lo, hi = x.hi ?? P.hi; // un cran avant ses voisines : elle garde son rang
+  const petit = usePetit(); const [v, setV] = useState({ w: x.v, r: x.r }), { w, r } = v, lo = x.lo ?? P.lo, hi = x.hi ?? P.hi; // un cran avant ses voisines : elle garde son rang
   const put = (dw: number, dr: number) => { const n = { w: dw && lo <= hi ? Math.min(hi, Math.max(lo, Math.round((w + dw * P.st) * 100) / 100)) : w, r: Math.min(30, Math.max(1, r + dr)) }; setV(n); Haptics.selectionAsync(); mt('set', i, k, n.w, n.r); };
   return (<>
     <Titre L={L} t={k === 0 ? '1re série de montée' : `${k + 1}e série de montée`} />
-    <View style={[pdS.set, relief.bulle(L)]}><Text style={[pdS.setN, { color: L.texte }]}>{tr('Charge')}</Text><Rond L={L} t="−" lab="Moins lourd" off={w <= lo} go={() => put(-1, 0)} /><Text style={[pdS.setV, s.large, { color: L.texte }]}>{num(w)} {P.u}</Text><Rond L={L} t="+" lab="Plus lourd" off={w + P.st > hi + 1e-6} go={() => put(1, 0)} /></View>
-    <View style={[pdS.set, relief.bulle(L)]}><Text style={[pdS.setN, { color: L.texte }]}>{tr('Reps')}</Text><Rond L={L} t="−" lab="Moins de reps" off={r <= 1} go={() => put(0, -1)} /><Text style={[pdS.setV, s.large, { color: L.texte }]}>{r}</Text><Rond L={L} t="+" lab="Plus de reps" off={r >= 30} go={() => put(0, 1)} /></View>
+    <View style={[pdS.set, petit && s.setP, relief.bulle(L)]}><Text style={[pdS.setN, { color: L.texte }]}>{tr('Charge')}</Text><Rond L={L} t="−" lab="Moins lourd" off={w <= lo} go={() => put(-1, 0)} /><Text style={[pdS.setV, s.large, petit && s.largeP, { color: L.texte }]}>{num(w)} {P.u}</Text><Rond L={L} t="+" lab="Plus lourd" off={w + P.st > hi + 1e-6} go={() => put(1, 0)} /></View>
+    <View style={[pdS.set, petit && s.setP, relief.bulle(L)]}><Text style={[pdS.setN, { color: L.texte }]}>{tr('Reps')}</Text><Rond L={L} t="−" lab="Moins de reps" off={r <= 1} go={() => put(0, -1)} /><Text style={[pdS.setV, s.large, petit && s.largeP, { color: L.texte }]}>{r}</Text><Rond L={L} t="+" lab="Plus de reps" off={r >= 30} go={() => put(0, 1)} /></View>
     <Text style={[s.note, { color: L.texte }]}>{tr("Pour aujourd'hui seulement, sauf si tu les gardes.")}</Text>
   </>);
 }
@@ -113,5 +113,5 @@ const s = StyleSheet.create({
   plier: { marginLeft: 'auto', flexShrink: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 5 }, pasC: { flexShrink: 1, textAlign: 'right', fontSize: 14, fontWeight: '700', opacity: 0.78 },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 58, borderTopWidth: 1 }, ligneP: { gap: 6 }, valP: { width: 72 }, okP: { width: 38 }, val: { width: 84, minHeight: 52, justifyContent: 'center' }, kg: { fontSize: 18, fontWeight: '800' }, reps: { fontSize: 14, opacity: 0.78 },
   cote: { flex: 1, minWidth: 0, fontSize: 14, opacity: 0.78 }, ok: { width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center' }, rond: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  deux: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', columnGap: 16 }, large: { minWidth: 92 }, note: { fontSize: 15, opacity: 0.78 },
+  deux: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', columnGap: 16 }, large: { minWidth: 92 }, largeP: { minWidth: 84, fontSize: 20 }, setP: { gap: 6, paddingHorizontal: 12 }, note: { fontSize: 15, opacity: 0.78 },
 });

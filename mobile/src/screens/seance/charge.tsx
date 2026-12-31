@@ -9,6 +9,7 @@ import { space } from '@/theme';
 // LE CONSEIL DE CHARGE (lot 7, 31/12/2026) : la ligne au-dessus des séries (forte hausse, baisse, reprise, trois séances sans progrès) et la
 // feuille « Autres choix ». Les règles, les phrases et ce qui est gardé sont dans l'app web (CDX, dev/src/charge.js) ; ici on dessine.
 export const cd = <T,>(name: string, ...a: unknown[]) => call<T | null>('cd', name, ...a).catch(() => null);
+const colle = (t: string) => t.replace(/ (kg|lb|%)/g, '\u00a0$1'); // « 10 % » ne se coupe pas en fin de ligne
 export type CdVers = (k: 'less' | 'more') => void;
 
 export function ChargeLigne({ ex, L, go, name }: { ex: LiveEx; L: Look; go?: CdVers; name?: string }) {
@@ -18,7 +19,7 @@ export function ChargeLigne({ ex, L, go, name }: { ex: LiveEx; L: Look; go?: CdV
       <Text style={[s.ic, { color: L.accent }]} accessible={false}>{x.ic}</Text>
       <View style={s.corps}>
         {!!name && <Text style={[s.nom, { color: L.accent }]}>{name}</Text>}
-        <Text style={[s.t, { color: L.texte }]}><Text style={s.gras}>{tr(x.b)}</Text>{x.k === 'stag' ? ' ' : ' · '}{tr(x.t)}</Text>
+        <Text style={[s.t, { color: L.texte }]}><Text style={s.gras}>{tr(x.b)}</Text>{x.k === 'stag' ? ' ' : ' · '}{colle(tr(x.t))}</Text>
         {x.k === 'stag' && <View style={s.deux}>
           {!x.no && <Pressable onPress={() => go('less')} style={[s.b, relief.creux(L)]} accessibilityRole="button"><Text style={[s.bT, { color: L.creuxTexte }]}>{tr('− 10 % et on remonte')}</Text></Pressable>}
           <Pressable onPress={() => go('more')} style={[s.b, s.lien]} accessibilityRole="button"><Text style={[s.bT, { color: L.accent }]}>{tr('Autres choix')}</Text></Pressable>
