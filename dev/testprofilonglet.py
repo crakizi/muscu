@@ -63,11 +63,12 @@ async def main():
       # ---------- le mois ----------
       await A("ACT.pfMois()")
       check("la semaine ouvre le mois", await J("S.pfSub") == "mois" and await J("document.querySelectorAll('.pfcal .pfc').length") >= 28)
+      await A("if (![...document.querySelectorAll('.pfc.ses')].length) { S.pfMonth = monthOf(workouts().filter(w => !w.live)[0].start); render(); }") # le 1er du mois, le mois en cours est vide (01/01/2027)
       check("mois : jours de séance marqués", await J("document.querySelectorAll('.pfc.ses').length") > 0)
       check("mois : l'onglet d'origine allumé", await J(lit) == "home")
       await A("[...document.querySelectorAll('.pfc.ses')].pop().click()")
       sel = await J("(document.querySelector('.pfsel') || {}).innerText || ''")
-      check("un jour touché montre ses séances et ses repas", "min" in sel, sel[:80])
+      check("un jour touché montre ses séances et ses repas", ("min" in sel or " h " in sel) and "repas" in sel, sel[:80])
       await shot("2-mois-jour.png")
       await A("document.querySelector('.pfsel [data-act=openHist]').click()", 400)
       check("la séance du jour s'ouvre", await J("S.tab") == "histw")

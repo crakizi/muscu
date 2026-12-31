@@ -142,6 +142,7 @@ async def main():
       await shot("5-corps.png")
       await A("openProgres('seances')"); t = await J(TXT)
       check("Séances : la semaine, noter une séance passée", "Cette semaine" in t and "Noter une séance passée" in t)
+      await A("if (![...document.querySelectorAll('.pfc.ses')].length) { S.pfMonth = monthOf(workouts().filter(w => !w.live)[0].start); render(); }") # le 1er du mois, le mois en cours est vide (01/01/2027)
       check("Séances : le calendrier avec les records (cercle)", await J("document.querySelectorAll('.pfcal .pfc.rec').length") > 0)
       nW = await J("pgDone().length"); check("Séances : la liste entière et le total", await J("document.querySelectorAll('[data-act=openHist]').length") == nW and f"{nW} séances en tout" in t, nW)
       await A("[...document.querySelectorAll('.pfc.ses')].pop().click()"); check("un jour du calendrier s'ouvre dessous", await J("!!document.querySelector('.pfsel')"))

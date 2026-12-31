@@ -95,7 +95,9 @@ async def main():
       await pg.locator("#app [data-act=mfBack]").click(); await pg.wait_for_timeout(200)
       # 5) calendrier du mois : toujours affiché dans Séances depuis le rangement du 31/12 (lot B), sans bouton liste / calendrier
       await pg.evaluate("S.tab = 'progress'; S.progTab = 'seances'; S.progSub = null; S.pfMonth = null; render(); window.scrollTo(0, 0)"); await pg.wait_for_timeout(400)
-      mk = await J("monthOf(Date.now())")
+      check("› bloqué au mois en cours", not await pg.locator("#app [data-act=pfNav][data-v='1']").is_enabled())
+      mk = await J("monthOf(workouts().filter(w => !w.live)[0].start)") # le mois de la dernière séance : le 1er du mois, le mois en cours est vide (01/01/2027)
+      await pg.evaluate(f"S.pfMonth = '{mk}'; render()"); await pg.wait_for_timeout(200)
       exp = await J(f"[...new Set(workouts().filter(w => !w.live && monthOf(w.start) === '{mk}').map(w => dateKey(new Date(w.start))))].length")
       check("calendrier : jours d'entraînement en couleur", await pg.locator("#app .pfc.ses").count() == exp and exp > 0, f"{exp} jours")
       check("calendrier puis liste sur la même page", await pg.locator("#app .pfcal").count() == 1 and await pg.locator("#app .mhead").count() > 0)
@@ -103,7 +105,6 @@ async def main():
       await pg.evaluate("document.documentElement.classList.add('dark')"); await pg.wait_for_timeout(150); await pg.screenshot(path=SH + "calendrier_sombre.png"); await pg.evaluate("document.documentElement.classList.remove('dark')")
       await pg.locator("#app .pfc.ses").first.click(); await pg.wait_for_timeout(300)
       check("tap sur un jour = ce jour choisi", bool(await J("S.pfDay")), await J("S.pfDay"))
-      check("› bloqué au mois en cours", not await pg.locator("#app [data-act=pfNav][data-v='1']").is_enabled())
       await pg.locator("#app [data-act=pfNav][data-v='-1']").click(); await pg.wait_for_timeout(250)
       check("‹ mois précédent, puis › possible", await J("S.pfMonth") < mk and await pg.locator("#app [data-act=pfNav][data-v='1']").is_enabled())
       check("aucune erreur JS", not errs, errs[:2])

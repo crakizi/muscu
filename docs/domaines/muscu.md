@@ -1022,7 +1022,7 @@ _Décidé par Vuthy sur maquettes. Éteint au départ : pour les autres, rien ne
 - **Limites** : vu sur le web et sur le banc iPhone du PC (Chrome), pas sur un vrai iPhone. Sous 351 points, la pastille d'effort (34) et la coche (37) sont plus petites que 44 pour que tout tienne ; dans un superset, le web garde les cases larges et l'iPhone les resserre. À essayer en vrai : les appuis rapides sur « + » et « − ».
 - **À valider** : V591 à V603.
 
-## 52. La séance et les réglages, lot 7 : le conseil de charge (31/12/2026, branche `claude/seance-reglages`, pas encore en ligne)
+## 52. La séance et les réglages, lot 7 : le conseil de charge (31/12/2026, branche `claude/seance-reglages`, en ligne le 01/01/2027, version `1798760033`)
 _Décidé par Vuthy le 10/12 (cahier et maquettes privés). Web et app iPhone pareils : un seul moteur, `dev/src/charge.js` (`CHG`, `CDX`), appelé par `mobile/src/data/bridge.ts` ; l'iPhone dessine (`mobile/src/screens/seance/charge.tsx`)._
 
 **Les règles** (`CHG.advise`, la première qui s'applique gagne ; elles lisent les séries validées, jamais le RIR)

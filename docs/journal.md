@@ -3,7 +3,7 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 31/12/2026 — Muscu : le conseil de charge, lot 7 (branche `claude/seance-reglages`, prêt à fusionner, pas en ligne)
+## 31/12/2026 — Muscu : le conseil de charge, lot 7 (branche `claude/seance-reglages`, **en ligne** le 01/01/2027, version `1798760033`)
 - **La charge proposée** suit de vraies règles : monter (au plus 10 %), baisser, reprendre plus léger après 14, 28 ou 90 jours d'arrêt, d'abord plus de reps quand le palier est gros. Jamais sous la barre.
 - **Suivre ma série du jour** : une autre charge à la première série, et les suivantes la reprennent. Une valeur tapée ne bouge pas.
 - **Une ligne au-dessus des séries**, dans quatre cas seulement : forte hausse, baisse, reprise, trois séances sans progrès (« − 10 % et on remonte » ou « Autres choix », toujours avec « Annuler »).
@@ -12,7 +12,8 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Corrigé aussi** : séries d'échauffement (W) à charge légère, phrases du mode expert, « 102,5 » dans sa case, colonne « Précédent » et fenêtre d'une série de montée à 320 points.
 - **Relecture par un autre agent** : dix défauts reproduits, aucun plantage. Huit corrigés avec un test ; deux expliqués (V613 à relire ; programme « Progressif » : au changement de bloc, la phrase « aucune série n'a atteint 8 reps » peut sembler injuste). Recontrôle : ma première correction de la reprise pouvait donner à une séance les kilos d'une autre ; refaite, chaque séance repart de sa propre charge, même renommée dans le programme. Relecture de la Coordination, à l'écran : « Cocher » et le bilan notaient d'autres kilos que ceux affichés (corrigé, les reps aussi, déjà fausses en ligne) ; une séance pas refaite depuis plus de 5 semaines ne propose plus une charge trop haute ; la barre vide en livres reste à 45 lb ; « Annuler » ne cache plus « Cocher ».
 - **Tests** : `testcharge7.py` 41/41 (clair, sombre, version à publier, huit langues), `testscenarios.py` 83/83, langues 48/48, banc iPhone du PC 102/102. Pas vu sur un vrai iPhone. `testcharge.py` et `testpagereglages.py` mis à jour. `testaccueil.py` et `testremplacer.py` échouent pareil sur la version en ligne.
-- **Pour les autres domaines** : `suggestion()` rend de nouveaux `kind` (`off`, `down`, `back`, `more`, `less`) et `reps` (visées, série par série) ; `incOf(exId, top)`. Détails : `docs/domaines/muscu.md` § 52, choix V604 à V613.
+- **Pour les autres domaines** : `suggestion()` rend de nouveaux `kind` (`off`, `down`, `back`, `more`, `less`) et `reps` (visées, série par série) ; `incOf(exId, top)`. Détails : `docs/domaines/muscu.md` § 52, choix V604 à V614.
+- **Coordination, avant la publication** : 21 séries de tests web vertes. Trois tests de calendrier (`testhistorique`, `testprofilonglet`, `testprofilpage`) échouaient le 1er du mois, sur la version en ligne aussi, car le mois est encore vide : tests corrigés, l'app s'affichait bien.
 
 ## 31/12/2026 — Muscu : le mode expert, lot 6 (branche `claude/seance-reglages`, **en ligne**, version `1798742329`)
 - **Mode expert**, éteint au départ, dans Réglages › Séance. Pour les autres, rien ne change.
