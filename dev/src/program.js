@@ -646,7 +646,7 @@ function exDraft(w, e, i) {
   // reps toujours pré-remplies : la série précédente, sinon l'objectif du conseil (charge montée → bas de fourchette ; sinon +1 rep vs la dernière fois)
   // reps seules : la charge ne monte pas, donc au-dessus de la fourchette on continue à +1 rep (relecture du 30/11)
   if ((dr.r === "" || dr.r == null) && mt === "r") dr.r = lastW?.r ?? (gs ? (lt ? sage(gs.r) : Math.max(gs.r + 1, lo)) : lt ? lo : hi);
-  if (dr.r === "" || dr.r == null) dr.r = lastW?.r ?? (sug.up || sug.kind === "light" ? lo : lt && gs ? sage(gs.r) : gs ? Math.min(Math.max(gs.r + 1, lo), hi) : hi);
+  if (dr.r === "" || dr.r == null) dr.r = lastW?.r ?? (sug.up || sug.kind === "light" ? lo : sug.reps && sug.reps.length ? sug.reps[Math.min(ws.length, sug.reps.length - 1)] : lt && gs ? sage(gs.r) : gs ? Math.min(Math.max(gs.r + 1, lo), hi) : hi);
   return dr;
 }
 // livres (Profil › Unités, relecture du 20/12) : la carte de la Salle 3D montre et prend la charge dans l'unité choisie, tout reste en kg ;
@@ -685,6 +685,7 @@ function chronoTick() {
 }
 // charge conseillée : pastille courte + « ? » ; la raison (une phrase) s'ouvre / se ferme d'un tap, fermée par défaut
 function sugPillHTML(sug, exId) {
+  if (!cdOn()) return ""; // conseil de charge coupé (charge.js)
   const p = sugPill(sug), open = !!(S.sugWhy || {})[exId];
   return `<div class="sugp"><button class="sugpill" data-act="sugWhy" data-v="${esc(exId)}" aria-expanded="${open}" aria-label="${esc(p.goal.replace("▲", "On monte :"))}. Pourquoi ?"><span>${esc(p.goal)}</span><span class="sugq" aria-hidden="true">?</span></button></div>
     <div class="sugwhy xs" ${open ? "" : "hidden"}>${esc(p.why)}</div>`;

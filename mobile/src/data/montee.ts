@@ -23,6 +23,7 @@ export function ramp(x: RampIn): RampSet[] {
 }
 // une série mise en échauffement (W) à la main : la n° « rank » sur « n » ; même calcul, et toujours une réponse
 export function wSet(x: RampIn, rank: number): RampSet {
-  const L = ramp(x), top = nz(x.top); if (L.length) return L[Math.min(rank, L.length - 1)];
-  const s = nz(x.step) > 0 ? nz(x.step) : 2.5; return { w: Math.min(top, Math.max(nz(x.bar), r2(Math.round(top * 0.5 / s) * s))), r: 10 };
+  const L = ramp(x), top = nz(x.top), k = Math.min(rank, 2), R = [10, 6, 3][k]; if (L[rank]) return L[rank];
+  if (L.length) { const z = L[L.length - 1]; return { w: z.w, r: Math.min(z.r, R) }; } // plus de W que de paliers : même charge, moins de reps
+  const s = nz(x.step) > 0 ? nz(x.step) : 2.5; return { w: Math.min(top, Math.max(nz(x.bar), r2(Math.round(top * [0.5, 0.7, 0.85][k] / s) * s))), r: R }; // charge légère : pas de montée, mais les W montent quand même
 }

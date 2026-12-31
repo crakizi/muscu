@@ -50,12 +50,17 @@ export type LiveEx = {
   prev?: { date: number; sets: LSet[] } | null; planK?: string[] | null; planN?: number; pend?: Pend[] | null; eq?: string | null;
   sib?: Sib | null; best?: { all: Bests | null; year: Bests | null } | null;
   ru?: RuEx | null; // montée en charge (mode expert, lot 6, 31/12) : null = rien à montrer
+  cd?: CdEx | null; // conseil de charge (lot 7, 31/12) : absent avec une app web publiée plus ancienne
   pd?: PdEx | null; // pendant la séance (lot 4, 30/12) : absent avec une app web publiée plus ancienne
   risk?: string | null; // 4c (09/12) : « ton épaule » si l'exercice peut charger une zone douloureuse déclarée
 };
 // Pendant la séance (lot 4, 30/12) : le moteur est dans l'app web (PDX, dev/src/pendant.js) ; l'appli dessine (screens/seance/pendant.tsx)
 export type PdEx = { put: boolean; tag: boolean; later: string; book: boolean; next: { txt: string; why: string } | null; sep: { name: string; min: number } | null };
 export type PdDone = { t: string; undo: boolean } | null; // ce qui vient d'être fait, et s'il y a un « Annuler » (gardé dans la page web)
+// le conseil de charge (lot 7) : le moteur est dans l'app web (CDX, dev/src/charge.js) ; l'appli dessine (screens/seance/charge.tsx)
+export type CdLine = { k: 'up' | 'down' | 'back' | 'stag'; ic: string; b: string; t: string };
+export type CdEx = { off: boolean; fol: boolean; line: CdLine | null };
+export type CdChoices = { name: string; kg: string; L: { k: 'less' | 'reps' | 'swap' | 'keep'; t: string; s: string }[] };
 // la montée en charge, déjà calculée par l'app web (MTX.ex, dev/src/monteevue.js) ; v, st, lo, hi : dans l'unité affichée
 export type RuRow = { w: number; v: number; lo?: number; hi?: number; n: string; t: string; r: number; on: boolean; out: number[] | null; side: string };
 export type RuEx = { none: string } | { none?: undefined; open: boolean; vu: boolean; top: string; txt: string; u: string; kept: boolean; st: number; lo: number; hi: number; say: string; L: RuRow[] };
@@ -402,8 +407,8 @@ export const INJECT = `(function(){
         var st0 = mt === 'wr' ? (typeof lineStart === 'function' ? lineStart(e) : e.start) : null; if (!(st0 > 0)) st0 = null;
         if (st0 != null && sug.kind === 'first' && !ws.length) sug = Object.assign({}, sug, { start: st0 });
         var dw = lastW ? lastW.w : (sug.w != null ? sug.w : (gs ? gs.w : (st0 != null ? st0 : '')));
-        var drr = lastW ? lastW.r : (sug.up ? rr[0] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
-        return { id: e.id, name: typeof pdName === 'function' ? pdName(e.id) : x.name, pd: typeof PDX === 'object' ? PDX.ex(lw, i) : null, ru: typeof MTX === 'object' ? MTX.ex(lw, i) : null, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
+        var drr = lastW ? lastW.r : (sug.up ? rr[0] : sug.reps && sug.reps.length ? sug.reps[Math.min(ws.length, sug.reps.length - 1)] : gs ? Math.min(Math.max(gs.r + 1, rr[0]), rr[1]) : rr[1]);
+        return { id: e.id, name: typeof pdName === 'function' ? pdName(e.id) : x.name, pd: typeof PDX === 'object' ? PDX.ex(lw, i) : null, ru: typeof MTX === 'object' ? MTX.ex(lw, i) : null, cd: typeof CDX === 'object' ? CDX.ex(lw, i, sug) : null, img: thumb(e.id), focus: (x.focus || []).map(function(m){ return (MUSCLES[m] || [m])[0]; }), done: !!e.done, hidden: !!e.hidden, sets: e.sets || [],
           last: last ? { date: last.date, sets: last.sets } : null, note: e.note || '', lastNote: lastNote(e.id),
           sug: sug, rr: rr, draft: { w: dw, r: drr }, start: st0, rest: restDefault(e.id), prior: prior, dayOther: dayOther, wuStats: wuS, bar: barInfo(e.id), wb: typeof mtBarKg === 'function' ? mtBarKg(e.id) : undefined, barSup: typeof mtBarSup === 'function' ? mtBarSup(e.id) : false, mt: mt, bw: bw,
           hint: typeof progSetHint === 'function' ? progSetHint(lw, e.id, ws.length) : '', rirOff: typeof progRirOff === 'function' ? !!progRirOff() : false,
@@ -521,6 +526,7 @@ export const INJECT = `(function(){
       wu: function(name){ return typeof WUX === 'object' && typeof WUX[name] === 'function' ? (function(r){ if (/^(go|hold|next)$/.test(name)) setTimeout(function(){ window.__mb.send(); }, 0); /* le minuteur n'est qu'en mémoire : prévenir l'écran */ return r; })(WUX[name].apply(WUX, [].slice.call(arguments, 1))) : null; },
       sl: function(name){ return typeof SLX === 'object' && typeof SLX[name] === 'function' ? SLX[name].apply(SLX, [].slice.call(arguments, 1)) : null; },
       mt: function(name){ return typeof MTX === 'object' && typeof MTX[name] === 'function' ? MTX[name].apply(MTX, [].slice.call(arguments, 1)) : null; }, // la montée en charge (mode expert, lot 6)
+      cd: function(name){ return typeof CDX === 'object' && typeof CDX[name] === 'function' ? CDX[name].apply(CDX, [].slice.call(arguments, 1)) : null; }, // le conseil de charge (lot 7)
       pd: function(name){ return typeof PDX === 'object' && typeof PDX[name] === 'function' ? PDX[name].apply(PDX, [].slice.call(arguments, 1)) : null; },
       fsOn: function(){ return typeof FSX === 'object'; },
       fsAsk: function(){ return typeof FSX === 'object' ? FSX.ask() : null; },

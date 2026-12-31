@@ -270,31 +270,28 @@ function exHistHTML(exId, excludeId) {
 // note d'exercice qui revient à la séance suivante (manque chez d'autres applis, analyse du 28/11)
 function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
 function suggestion(exId, excludeId, routine) {
-  const h = exerciseHistory(exId, excludeId, routine); const [lo, hi] = repRange(exId); const inc = typeof incOf === "function" ? incOf(exId) : profile().increment; /* barres : 2 × plus petit disque */
+  const mt = mtOf(exId), rr = repRange(exId); if (mt === "wr") return cdSug(exId, excludeId, rr); // en kilos : les règles du conseil de charge (charge.js)
   // reps seules, lesté, assisté, durée, distance (30/11) : règles de measure.js ; « mt » dit à sugPill quelles phrases écrire
-  const mt = mtOf(exId);
-  if (mt !== "wr") { const s = sugM(mt, h.length ? h[0].sets : null, [lo, hi], inc || 2.5); return Object.assign(s, { mt, up: s.kind === "up", text: sugPillM(s, mt).goal }); }
-  // kind / top / lo / hi : seulement pour écrire la pastille (sugPill) ; le calcul du conseil est inchangé
-  if (!h.length) return { text: `Première fois : trouve une charge pour ${lo}-${hi} reps à RIR 1-2.`, w: null, kind: "first", lo, hi };
-  const last = (L => (L.length ? L : h[0].sets))(h[0].sets.map(mRecView).filter(Boolean)); /* types de série (18/12) : « 6+3+2 » = sa plus longue mini-série ; partielles, négatives à part */ const topW = Math.max(...last.map(s => s.w));
-  const atTop = last.filter(s => s.w === topW);
-  if (atTop.every(s => s.r >= hi)) return { text: `Toutes tes séries à ${topW} kg ont atteint ${hi} reps → monte à ${r1(topW + inc)} kg (ou le cran suivant) et vise ${lo}+ reps.`, w: r1(topW + inc), up: true, kind: "up", top: topW, lo, hi };
-  if (atTop.some(s => s.r < lo)) return { text: `En dessous de ${lo} reps la dernière fois : garde ${topW} kg et vise ${lo}-${hi} reps.`, w: topW, kind: "under", top: topW, lo, hi };
-  return { text: `Garde ${topW} kg et essaie de faire +1 rep sur chaque série (objectif ${hi} reps partout).`, w: topW, kind: "keep", top: topW, lo, hi };
+  const h = exerciseHistory(exId, excludeId, routine), s = sugM(mt, h.length ? h[0].sets : null, rr, incOf(exId) || 2.5); return Object.assign(s, { mt, up: s.kind === "up", text: sugPillM(s, mt).goal });
 }
 // Charge conseillée, option B (décidée avec Vuthy le 29/11) : le même conseil, dit en une pastille courte ; « ? » = la raison
 // en une phrase. Mêmes textes dans l'app iPhone : mobile/src/data/sug.ts.
 function sugPill(s) {
   if (s.mt && s.mt !== "wr") return sugPillM(s, s.mt);
   const kg = n => (typeof uW === "function" && uW() === "lb" ? uWTxt(n) : `${fmtKg(n)} kg`) /* livres : unites.js */, at = s.top > 0 ? `à ${kg(s.top)}` : "au poids du corps", same = s.top > 0 ? kg(s.top) : "la même charge";
-  if (s.kind === "up") return { up: true, goal: `▲ Objectif ${kg(s.w)} × ${s.lo}+`, why: `Toutes tes séries ${at} ont atteint ${s.hi} reps : on monte d'un cran et on repart à ${s.lo}.` };
+  if (s.kind === "up") return { up: true, goal: `▲ Objectif ${kg(s.w)} × ${s.lo}+`, why: `Toutes tes séries ${at} ont atteint ${s.hi} reps : ${s.n > 1 ? `on monte de ${s.pct} %` : "on monte d'un cran"} et on repart à ${s.lo}.` };
   if (s.kind === "under") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.lo}-${s.hi}` : `Objectif ${s.lo}-${s.hi} reps`, why: `En dessous de ${s.lo} reps la dernière fois : on garde ${same} et on vise ${s.lo} à ${s.hi} reps.` };
   if (s.kind === "keep") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.hi}` : `Objectif ${s.hi} reps`, why: `On garde ${same} et on fait +1 rep par série, jusqu'à ${s.hi} reps partout.` };
+  // conseil de charge du 31/12 (charge.js) : baisser, reprendre après une pause, d'abord les reps, choix du jour
+  if (s.kind === "down") return { up: false, goal: `Objectif ${kg(s.w)} × ${s.lo}-${s.hi}`, why: `Aucune série n'a atteint ${s.lo} reps la dernière fois : on baisse un peu et on vise ${s.lo} à ${s.hi} reps.` };
+  if (s.kind === "back") return { up: false, goal: `Objectif ${kg(s.w)} × ${s.lo}-${s.hi}`, why: "Tu reprends après une pause : on repart plus léger, puis on remonte." };
+  if (s.kind === "more") return { up: false, goal: s.top > 0 ? `Objectif ${kg(s.top)} × ${s.to}` : `Objectif ${s.to} reps`, why: `D'abord les reps, puis la charge : on monte quand toutes tes séries font ${s.to} reps.` };
+  if (s.kind === "less") return { up: false, goal: `Objectif ${kg(s.w)} × ${s.r}`, why: "Tu as choisi une charge plus légère aujourd'hui, pour mieux remonter ensuite." };
   // semaine légère, ou « Séance légère » aujourd'hui (legere.js) : mêmes kilos (ou 40 % en moins), sans forcer
   if (s.kind === "light") return { up: false, goal: s.w > 0 ? `Léger : ${kg(s.w)} × ${s.lo}` : `Léger : ${s.lo} reps`, why: s.kg ? "Séance légère : 40 % de kilos en moins, pour récupérer. Garde 3 reps en réserve." : "Séance légère : les mêmes kilos, moins de séries. Garde 3 reps en réserve." };
   // remplaçant jamais fait, même mouvement avec un autre matériel : le poids de départ estimé, tant qu'aucune série n'est notée (Vuthy, 10/12)
-  if (s.start > 0) return { up: false, goal: `Départ : environ ${kg(s.start)} × ${s.lo}-${s.hi}`, why: "Première fois : poids estimé d'après l'exercice remplacé. Change-le pour garder 1 à 2 reps en réserve (RIR 1-2)." };
-  return { up: false, goal: `Trouve une charge pour ${s.lo}-${s.hi} reps`, why: "Première fois : choisis une charge qui te laisse 1 à 2 reps en réserve (RIR 1-2)." };
+  if (s.start > 0) return { up: false, goal: `Départ : environ ${kg(s.start)} × ${s.lo}-${s.hi}`, why: "Première fois : poids estimé d'après l'exercice remplacé. Change-le pour garder 1 à 2 reps en réserve." };
+  return { up: false, goal: `Trouve une charge pour ${s.lo}-${s.hi} reps`, why: "Première fois : choisis une charge qui te laisse 1 à 2 reps en réserve." };
 }
 function stalled(exId) {
   const h = exerciseHistory(exId); if (h.length < 4) return false; const mt = mtOf(exId), bw = bwNow();

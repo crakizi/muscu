@@ -1,0 +1,90 @@
+/// <reference types="node" />
+// Conseil de charge (lot 7, 31/12) : les exemples chiffrés du cahier (§ 11), avec TOUTE l'app web (vrai catalogue, vrais réglages) dans Node.
+// Lancer depuis mobile/ : node --test src/data/charge.test.ts
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { test } from 'node:test';
+
+const B = createRequire(import.meta.url)('../../../dev/tools/banc-web.cjs') as { load: () => void; run: (s: string) => unknown };
+B.load();
+B.run(`Store.loaded = true; Store.mode = 'local'; render = () => {}; renderSheet = () => {}; openSheet = f => { S.sheet = f; }; closeSheet = () => { S.sheet = null; }; toast = () => {};
+  var N = n => { const id = Object.keys(EX).find(i => EX[i].name === n); if (!id) throw new Error('absent du catalogue : ' + n); return id; };
+  var BAR = 'bench', DB = Object.keys(EX).find(i => EX[i].name && svEqOf(i) === 'halteres' && mtOf(i) === 'wr'), J = 864e5;
+  // d : jours avant aujourd'hui → séries [charge, reps] ; o : { p profil, rr fourchette, id }
+  var T = (H, o) => { o = o || {}; Object.keys(Store.docs).forEach(k => delete Store.docs[k]); const id = o.id || BAR;
+    Store.docs.program = { only: true, templates: { A: { ex: [id], sets: { [id]: 3 } }, B: { ex: [id], sets: { [id]: 3 } } }, ranges: { [id]: o.rr || [6, 8] } }; Store.docs.profile = Object.assign({ pv: 1 }, o.p);
+    H.forEach(([d, L, n], k) => { const t = Date.now() - d * J; Store.docs['w-' + (k + 1)] = { name: n || 'A', start: t, end: t + 1e6, live: false, ex: [{ id, sets: L.map(([w, r]) => ({ w, r })) }] }; });
+    ACT.startW({ dataset: { v: 'A' } }); S.tab = 'workout'; };
+  var G = () => svRows(0).filter(r => r.kind !== 'w').map(r => r.vals.w + '×' + r.vals.r).join(' '), SG = () => suggestion(liveWorkout().ex[0].id, liveWorkout()._id), LI = () => { const l = cdLine(liveWorkout(), 0, SG()); return l ? l.ic + ' ' + l.b + ' · ' + l.t : null; };
+  var LOG = (w, r) => updW(o => { o.ex[0].sets.push({ w, r, t: Date.now() }); });
+  var FIN = () => { const id = liveWorkout()._id; ACT.finishW(); return id; };`);
+const j = (s: string) => JSON.parse(JSON.stringify(B.run(s) ?? null));
+type Set2 = [number, number];
+const cas = (H: [number, Set2[], string?][], o = '{}') => { B.run(`T(${JSON.stringify(H)}, ${o})`); return { g: j('G()') as string, l: j('LI()') as string | null }; };
+const s = (w: number, ...r: number[]): Set2[] => r.map(x => [w, x]);
+
+test('monter : un palier sans ligne, deux paliers, au plus 10 %', () => {
+  assert.deepEqual(cas([[3, s(80, 8, 8, 8)]]), { g: '82.5×6 82.5×6 82.5×6', l: null });
+  assert.deepEqual(cas([[3, s(80, 11, 11, 12)]]), { g: '85×6 85×6 85×6', l: '▲ 85 kg · 12 reps au lieu de 8 la dernière fois : on monte de 6 %' });
+  assert.deepEqual(cas([[3, s(50, 15, 15, 14)]]), { g: '55×6 55×6 55×6', l: '▲ 55 kg · 15 reps au lieu de 8 la dernière fois : on monte de 10 %' });
+});
+test('petits haltères : d’abord les reps', () => {
+  const o = '{ id: DB, rr: [10, 15] }';
+  assert.deepEqual(cas([[3, s(8, 15, 15, 15)]], o), { g: '8×16 8×16 8×16', l: null });
+  assert.deepEqual(cas([[3, s(8, 16, 16, 16)]], o), { g: '8×17 8×17 8×17', l: null });
+  assert.deepEqual(cas([[3, s(8, 17, 17, 17)]], o), { g: '10×10 10×10 10×10', l: null });
+});
+test('réglage « Toujours » : 80 kg visent 9, puis 82,5 après 10, 10, 10', () => {
+  assert.equal(cas([[3, s(80, 8, 8, 8)]], "{ p: { cdReps: 'tous' } }").g, '80×9 80×9 80×9');
+  assert.equal(cas([[3, s(80, 10, 10, 10)]], "{ p: { cdReps: 'tous' } }").g, '82.5×6 82.5×6 82.5×6');
+});
+test('garder, baisser', () => {
+  assert.deepEqual(cas([[3, s(80, 6, 5, 5)]]), { g: '80×7 80×6 80×6', l: null });
+  assert.deepEqual(cas([[3, s(80, 5, 5, 4)]]), { g: '77.5×6 77.5×6 77.5×6', l: "▼ 77,5 kg · Aucune série n'a atteint 6 reps la dernière fois" });
+  assert.equal(cas([[3, s(80, 3, 3, 2)]]).g, '75×6 75×6 75×6');
+  assert.equal(cas([[3, s(20, 5, 5, 4)]]).g, '20×6 20×6 20×6', 'jamais sous la barre');
+});
+test('reprise après une pause', () => {
+  assert.deepEqual(cas([[10, s(80, 7, 7, 6)]]), { g: '80×8 80×8 80×7', l: null });
+  assert.deepEqual(cas([[20, s(80, 8, 8, 7)]]), { g: '72.5×8 72.5×8 72.5×7', l: '↺ Reprise après 3 semaines · On repart à 72,5 kg' });
+  assert.deepEqual(cas([[35, s(80, 8, 8, 7)]]), { g: '65×8 65×8 65×7', l: '↺ Reprise après 5 semaines · On repart à 65 kg' });
+  assert.deepEqual(cas([[120, s(80, 8, 8, 7)]]), { g: '55×8 55×8 55×7', l: '↺ Reprise après 4 mois · On repart à 55 kg' });
+});
+test('trois séances sans progrès : la ligne, puis les choix', () => {
+  const H: [number, Set2[]][] = [3, 6, 9, 12].map(d => [d, s(80, 7, 6, 6)]), l = '= 3 séances sans progrès · à 80 kg';
+  assert.deepEqual(cas(H), { g: '80×8 80×7 80×7', l });
+  assert.equal(j(`CDX.pick(0, 'less')`), "72,5 kg aujourd'hui"); assert.deepEqual([j('G()'), j('LI()')], ['72.5×8 72.5×8 72.5×8', null]);
+  j('CDX.undo()'); assert.deepEqual([j('G()'), j('LI()')], ['80×8 80×7 80×7', l]);
+  assert.equal(j(`CDX.pick(0, 'reps')`), '8 à 12 reps, à 75 kg'); assert.equal(j('G()'), '75×10 75×10 75×10'); j('CDX.undo()'); assert.deepEqual(j('repRange(BAR)'), [6, 8]);
+  assert.equal(j(`CDX.pick(0, 'keep')`), 'On garde 80 kg'); assert.equal(j('LI()'), null);
+  // la séance d'après : rien ; encore une : la ligne revient
+  const suite = () => { j(`(() => { [7, 6, 6].forEach(r => LOG(80, r)); const id = FIN(); ACT.startW({ dataset: { v: 'A' } }); updW(o => { o.start = Date.now() + 1000; }); })()`); return j('LI()'); };
+  assert.equal(suite(), null); assert.equal(suite(), l);
+  assert.equal(cas([3, 6, 9, 12].map((d, k) => [d, s(80, 7, 6 + (k === 0 ? 1 : 0), 6)] as [number, Set2[]])).l, null, 'une rep de plus : un progrès');
+  assert.equal(cas([[3, s(80, 7, 6, 6)], [6, s(77.5, 7, 6, 6)], [9, s(75, 7, 6, 6)], [12, s(82.5, 7, 6, 6)]]).l, null, 'une charge qu’on remonte');
+});
+test('suivre ma série du jour : la charge seulement, jamais une valeur tapée', () => {
+  cas([[3, s(47.5, 8, 8, 8)]]); assert.equal(j('G()'), '50×6 50×6 50×6'); j(`svPend(0, SVR.typePending(svRows(0), 2, 'w', 70)); (() => { const r = SVR.afterLog(svRows(0).map((x, k) => (k ? x : Object.assign(x, { vals: { w: 80, r: 6 } }))), 0); updW(o => { o.ex[0].sets.push(r.set); o.ex[0].pend = r.pend; }); })()`);
+  assert.equal(j('G()'), '80×6 80×6 70×6');
+  cas([[3, s(47.5, 8, 8, 8)]], '{ p: { cdFolOff: true } }'); j('LOG(80, 6)'); assert.equal(j('G()'), '80×6 50×6 50×6');
+});
+test('conseil coupé : la dernière séance, aucune ligne', () => {
+  assert.deepEqual(cas([[3, s(80, 5, 5, 4)]], '{ p: { cdOff: true } }'), { g: '80×5 80×5 80×4', l: null });
+  assert.deepEqual(cas([[40, s(80, 8, 8, 8)]], '{ p: { cdOff: true } }'), { g: '80×8 80×8 80×8', l: null });
+});
+test('séance de référence : la même séance, ou toutes', () => {
+  const H: [number, Set2[], string?][] = [[2, s(60, 8, 8, 8), 'B'], [5, s(80, 7, 7, 7), 'A']];
+  assert.equal(cas(H).g, '80×8 80×8 80×8'); assert.equal(cas(H, "{ p: { cdRef: 'all' } }").g, '62.5×6 62.5×6 62.5×6');
+  assert.equal(cas([[2, s(60, 8, 8, 8), 'B'], [50, s(80, 7, 7, 7), 'A']]).g, '62.5×6 62.5×6 62.5×6', 'trop vieille : toutes les séances');
+});
+test('« La prochaine fois » dit la même charge que la séance d’après, et la ligne ne la redit pas', () => {
+  cas([[3, s(80, 8, 8, 8)]]); j('[12, 12, 11].forEach(r => LOG(80, r))'); assert.equal(j('pdNext(liveWorkout(), 0).txt'), '85 kg');
+  j(`FIN(); ACT.startW({ dataset: { v: 'A' } })`); assert.deepEqual([j('G()'), j('LI()')], ['85×6 85×6 85×6', null]);
+  cas([[3, s(8, 15, 15, 15)]], '{ id: DB, rr: [10, 15] }'); j('[15, 15, 15].forEach(r => LOG(8, r))'); assert.equal(j('pdNext(liveWorkout(), 0)'), null, 'd’abord les reps');
+});
+test('livres : crans de 5 lb', () => {
+  B.run(`T([[3, [[61.235, 12], [61.235, 12], [61.235, 12]]]], { p: { uW: 'lb' } })`); assert.equal(j('uWNum(svRows(0)[0].vals.w)'), '145');
+});
+test('une règle propre à un programme passe devant', () => {
+  cas([[3, s(80, 8, 8, 8)]]); j(`(() => { CHG.RULES.essai = x => ({ kind: 'keep', w: x.top + 1, reps: [5] }); const d = clone(Store.get('program')); d.templates.A.rule = 'essai'; Store.set('program', d); })()`); assert.equal(j('G()'), '81×5 81×5 81×5'); j('delete CHG.RULES.essai');
+});

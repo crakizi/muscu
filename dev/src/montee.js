@@ -21,8 +21,9 @@ var MTE = (() => {
   }
   // une série mise en échauffement (W) à la main : la n° « rank » sur « n » ; même calcul, et toujours une réponse
   function wSet(x, rank) {
-    const L = ramp(x), top = +x.top || 0; if (L.length) return L[Math.min(rank, L.length - 1)];
-    const s = +x.step > 0 ? +x.step : 2.5; return { w: Math.min(top, Math.max(+x.bar || 0, r2(Math.round(top * 0.5 / s) * s))), r: 10 };
+    const L = ramp(x), top = +x.top || 0, k = Math.min(rank, 2), R = [10, 6, 3][k]; if (L[rank]) return L[rank];
+    if (L.length) { const z = L[L.length - 1]; return { w: z.w, r: Math.min(z.r, R) }; } // plus de W que de paliers : même charge, moins de reps
+    const s = +x.step > 0 ? +x.step : 2.5; return { w: Math.min(top, Math.max(+x.bar || 0, r2(Math.round(top * [0.5, 0.7, 0.85][k] / s) * s))), r: R }; // charge légère : pas de montée, mais les W montent quand même
   }
   return { ramp, wSet };
 })();

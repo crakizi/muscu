@@ -104,8 +104,9 @@ function pdBookSave(i, id, lieu, sets, note) { const w = liveWorkout(), e = w &&
 function pdNext(w, i, rows) {
   const e = w.ex[i]; if (!e || mtOf(e.id) !== "wr" || w.light || (typeof isDeload === "function" && isDeload())) return null; const R = rows || svRows(i);
   if (R.some(r => !r.logged && r.kind !== "w")) return null; const s = (e.sets || []).filter(x => !x.wu).map(mRecView).filter(Boolean), plan = SV_PLAN0 ? SV_PLAN0(w)(e.id) : 0; if (!s.length || (!e.cut && s.length < plan)) return null;
-  const top = Math.max(...s.map(x => +x.w || 0)), at = s.filter(x => (+x.w || 0) === top), hi = repRange(e.id)[1]; if (!(top > 0) || !at.every(x => (+x.r || 0) >= hi)) return null;
-  const kg = r1(top + incOf(e.id)); return { kg, txt: svWTxt(svLb() ? uWSnap(kg) : kg), why: at.length < 2 ? `${hi} reps, c'est gagné` : at.length === 2 ? `${hi} reps aux deux séries` : at.length === 3 ? `${hi} reps aux trois séries` : `${hi} reps aux ${at.length} séries` };
+  const top = Math.max(...s.map(x => +x.w || 0)), at = s.filter(x => (+x.w || 0) === top), rr = repRange(e.id), hi = rr[1]; if (!cdOn() || !(top > 0) || !at.every(x => (+x.r || 0) >= hi)) return null;
+  // même calcul que la séance d'après (charge.js) ; d'abord les reps (gros palier) : la charge ne monte pas encore, rien à annoncer
+  const A = cdAdvise(e.id, e.sets, rr, 0, w); if (A.kind !== "up") return null; const kg = A.w; return { kg, txt: svWTxt(svLb() ? uWSnap(kg) : kg), why: at.length < 2 ? `${hi} reps, c'est gagné` : at.length === 2 ? `${hi} reps aux deux séries` : at.length === 3 ? `${hi} reps aux trois séries` : `${hi} reps aux ${at.length} séries` };
 }
 
 // ---------- le repos, en grand ----------

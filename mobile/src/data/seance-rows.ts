@@ -28,16 +28,18 @@ export type Row = {
   prev: LSet | null;                   // la même série la dernière fois (même classe, même rang)
   vals: Vals; rir: number | null;      // valeurs affichées (notées, tapées ou grises) ; RIR noté ou choisi
   typed: { w: boolean; r: boolean; sec: boolean; km: boolean }; // pas validée : tapé (noir) ou proposé (gris)
+  fol?: boolean;                       // « Suivre ma série du jour » : cette charge grise vient de la série faite juste avant
   up: boolean;                         // validée et mieux que la même série la dernière fois (▲ verte ; pareil ou moins bien : rien)
 };
 export type Sib = { name: string; eq: string | null; date: number; sets: LSet[] }; // la dernière fois avec une AUTRE variante
 export type RowsIn = {
   sets: LSet[]; pend?: Pend[] | null; prev: LSet[] | null; // prev = la dernière séance, toutes ses séries (échauffements compris)
   planK?: string[] | null; planN?: number;                // plan série par série du programme / séries prévues (décharge, rattrapage)
-  sug?: { w: number | null; up?: boolean; kind?: string; kg?: boolean } | null; light?: boolean; rr: [number, number]; mt: Mt; step: number;
+  sug?: { w: number | null; up?: boolean; kind?: string; kg?: boolean; reps?: number[] } | null; /* reps : visées, série par série (conseil de charge, 31/12) */ light?: boolean; rr: [number, number]; mt: Mt; step: number;
   eq?: string | null; sib?: Sib | null; bw?: number; // poids du corps (lesté / assisté)
   bar?: number | null; // poids de la barre réglé : l'échauffement proposé ne descend jamais dessous (17/12)
   barSup?: boolean; // barre supposée, pas nommée par le catalogue : ignorée si la charge du jour ne la dépasse pas (curl à 15 kg)
+  fol?: boolean; off?: boolean; // conseil de charge (31/12) : suivre ma série du jour ; conseil coupé = la dernière séance, sans rien ajouter
   lb?: boolean; // appli en livres : le calcul se fait en livres rondes, rendu en kg
   start?: number | null; // remplaçant jamais fait pris par « Prendre » : son poids de départ « environ » (app web, conseil.js liveStart)
 };
@@ -137,11 +139,17 @@ export function buildRows(x: RowsIn): Row[] {
     const h = head(p.k), above = rows[rows.length - 1]?.vals ?? null;
     const g = grey(h, p, above), typed = { w: p.w != null, r: p.r != null, sec: p.sec != null, km: p.km != null };
     rows.push({ ...h, logged: false, idx, typed, up: false, rir: p.rir ?? null,
-      vals: { w: typed.w ? nz(p.w) : g.w, r: typed.r ? nz(p.r) : g.r, sec: typed.sec ? nz(p.sec) : g.sec ?? null, km: typed.km ? nz(p.km) : g.km ?? null } });
+      fol: !typed.w && h.cls === 'work' && folW(h.rank) != null, vals: { w: typed.w ? nz(p.w) : g.w, r: typed.r ? nz(p.r) : g.r, sec: typed.sec ? nz(p.sec) : g.sec ?? null, km: typed.km ? nz(p.km) : g.km ?? null } });
     const rp = !isMulti(h.kind) ? null : typed.r ? (Array.isArray(p.rp) && p.rp.length > 1 ? p.rp.map(nz) : null) : g.rp || null; if (rp) rows[rows.length - 1].vals.rp = rp; // « 6+3+2 »
   });
   return rows;
 
+  // « Suivre ma série du jour » (réglage, 31/12) : la dernière série de travail validée avec une autre charge que la proposée → les suivantes la
+  // reprennent en gris. Seule la charge suit, jamais les reps ; une valeur tapée n'est jamais remplacée. Copie web : seancerows.js.
+  function folW(rank: number): number | null {
+    if (!x.fol || mt === 'time' || mt === 'dist') return null; const l = rows.filter(r => r.logged && r.cls === 'work').pop(); if (!l || rank <= l.rank || l.kind === 'pt' || l.kind === 'ng') return null;
+    const pr = (mt === 'wr' && x.sug?.w != null ? x.sug.w : null) ?? (l.prev ? nz(l.prev.w) : null); return l.vals.w != null && (pr == null || Math.abs(l.vals.w - pr) > 0.3) ? l.vals.w : null;
+  }
   // valeurs grises d'une ligne à faire : charge conseillée, sinon la dernière fois, sinon le poids de départ « environ »
   // (« Prendre », ou variante jamais faite du programme), sinon la ligne du dessus
   function grey(h: { kind: Kind; cls: Cls; rank: number; prev: LSet | null }, p: Pend, above: Vals | null): Vals {
@@ -149,8 +157,8 @@ export function buildRows(x: RowsIn): Row[] {
     const pv = h.prev ? valsOf(h.prev) : null;
     if (mt === 'time') return { w: 0, r: 0, sec: pv?.sec || above?.sec || 30, km: null };
     if (mt === 'dist') return { w: 0, r: 0, km: pv?.km || above?.km || 1, sec: pv?.sec || above?.sec || 600 };
-    const kgL = x.sug?.kind === 'light' && !!x.sug.kg; // semaine légère en kilos : échauffement et dégressives baissent aussi
-    const repsNext = (r0: number | null | undefined) => (r0 ? (x.light ? Math.min(r0, Math.max(r0 - 3, lo)) : mt === 'r' ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
+    const kgL = (x.sug?.kind === 'light' && !!x.sug.kg) || x.sug?.kind === 'back' || x.sug?.kind === 'less'; // semaine légère en kilos, reprise, − 10 % choisi : échauffement et dégressives baissent aussi
+    const repsNext = (r0: number | null | undefined) => (r0 ? (x.off && !x.light ? r0 : x.light ? Math.min(r0, Math.max(r0 - 3, lo)) : mt === 'r' ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
     if (h.cls === 'w') {
       if (pv && !kgL) return { w: pv.w, r: pv.r };
       const top = x.sug?.w ?? byCls(x.prev).work[0]?.w ?? st ?? null, nW = Math.min(3, sets.filter(z => clsOf(kindOf(z)) === 'w').length + pend.filter(z => clsOf(z.k) === 'w').length), M = wSet({ top: mt === 'r' ? 0 : sh(top), eq: x.eq, bar: x.barSup && nz(top) <= nz(x.bar) ? 0 : sh(x.bar), step: sh(step), n: nW, lb: !!x.lb }, h.rank); // même calcul que la montée en charge (montee.ts), en livres si l'appli est en livres
@@ -162,9 +170,9 @@ export function buildRows(x: RowsIn): Row[] {
     }
     // série de travail
     const sw = sibW[h.rank] ?? sibW[sibW.length - 1];
-    const w = mt === 'r' ? 0 : (mt === 'wr' && x.sug?.w != null ? x.sug.w : null) ?? pv?.w ?? st ?? above?.w ?? null;
+    const w = mt === 'r' ? 0 : folW(h.rank) ?? (mt === 'wr' && x.sug?.w != null ? x.sug.w : null) ?? pv?.w ?? st ?? above?.w ?? null;
     if (isMulti(h.kind) && pv?.rp) return { w, r: pv.r, rp: pv.rp }; // rest-pause, myo-reps : les mêmes mini-séries que la dernière fois
-    const r = mt !== 'r' && (x.sug?.up || x.sug?.kind === 'light') ? lo : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : above?.r ?? hi;
+    const R = mt !== 'r' ? x.sug?.reps : null, r = mt !== 'r' && (x.sug?.up || x.sug?.kind === 'light') ? lo : R?.length ? R[Math.min(h.rank, R.length - 1)] : pv ? repsNext(pv.r) : sw ? clamp(nz(sw.r), lo, hi) : above?.r ?? hi;
     return { w, r };
   }
 }

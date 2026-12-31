@@ -19,6 +19,7 @@ import { goalTag } from '@/data/seance-extra';
 import { kindSay, moreLastTime, repsTxt, type Row, startLine, variantLine } from '@/data/seance-rows';
 import { sxPdc } from '@/data/superset-tours';
 import { type EffortCell, EffortPastille, EffortTete, usePetit } from '@/screens/seance/effort';
+import { ChargeLigne, type CdVers } from '@/screens/seance/charge';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
 import { Coche, Minuteur } from '@/screens/seance/icones';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
@@ -57,9 +58,10 @@ type Props = {
   onPd?: (k: 'menu' | 'book' | 'day' | 'rest') => void; // pendant la séance (lot 4) ; absent avec une app web plus ancienne : le menu et le repos d'avant
   onRemoved?: (text: string) => void; // exercice retiré de la séance : bandeau « Annuler » 5 s (décision 7, 18/12)
   onMontee?: MonteeVers; // la montée en charge (lot 6) : ce qu'on touche dans le bouton et le panneau
+  onCharge?: CdVers; // conseil de charge (lot 7) : les boutons de la ligne « 3 séances sans progrès »
   effort?: (row: number) => EffortCell; // mode expert (lot 6) : la colonne RIR ; absent = pas de colonne
 };
-export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onNum, onDone, onSuperset, chrono, onChrono, onChronoStop, onRemoved, onPd, effort, onMontee }: Props) {
+export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, bubble, onCell, onCheck, onRemove, onAdd, onRec, onNum, onDone, onSuperset, chrono, onChrono, onChronoStop, onRemoved, onPd, effort, onMontee, onCharge }: Props) {
   const mt = ex.mt ?? 'wr', cols = colsOf(mt), A = exActions(ex, i, onRemoved);
   // « Retirer » : la ligne se referme d'abord, puis elle est retirée. Retirée tout de suite, elle disparaissait pendant que
   // le geste de glissement était encore en cours, et plus aucune ligne ne se laissait glisser ensuite (jusqu'au redémarrage)
@@ -136,6 +138,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
         {!!pace && <Text style={[s.subTxt, { color: L.doux }]}>{pace}</Text>}
       </View>
       <ExInfo ex={ex} L={L} onReplace={A.replace} onNote={onPd && (() => onPd('book'))} />
+      <ChargeLigne ex={ex} L={L} go={onCharge} />
 
       {!!onMontee && !!ex.ru && <MonteePanneau L={L} R={ex.ru} go={onMontee} />}
       {rows.length > 0 && <View style={[s.panel, relief.panneau(L)]}>
@@ -165,7 +168,7 @@ export function ExerciseBlock({ ex, i, t, L, rows, recs, ssOk, cur, focus, pad, 
                     </View>
                   </Pressable>
                   <Text style={[s.cPrev, serre && s.cPrevP, s.prev, serre && s.prevP, { color: L.doux }]} numberOfLines={1}>{prevTxt}</Text>
-                  <RowCells L={L} row={row} mt={mt} on={on} effort={effort?.(k)} plus={mt === 'wr' && !!ex.sug.up && row.kind === 'n'} focus={focus?.row === k ? focus.field : null} pad={pad} ch={ch} go={k === nextTodo}
+                  <RowCells L={L} row={row} mt={mt} on={on} effort={effort?.(k)} plus={mt === 'wr' && !!ex.sug.up && !row.fol && row.kind === 'n'} focus={focus?.row === k ? focus.field : null} pad={pad} ch={ch} go={k === nextTodo}
                     onCell={f => onCell(k, f)} onCheck={() => onCheck(k)} onChrono={() => onChrono(k)} onChronoStop={onChronoStop} />
                 </View></View>
               </ReanimatedSwipeable>

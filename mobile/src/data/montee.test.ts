@@ -27,6 +27,8 @@ test('série mise en échauffement à la main : toujours une réponse, jamais pl
   assert.deepEqual(wSet(barre(82.5, { n: 2 }), 1), { w: 60, r: 5 });
   assert.deepEqual(wSet(barre(25), 0), { w: 20, r: 10 });
   assert.deepEqual(wSet(barre(15), 0), { w: 15, r: 10 });
+  assert.deepEqual([0, 1, 2].map(k => wSet(barre(25, { n: 3 }), k)), [{ w: 20, r: 10 }, { w: 20, r: 6 }, { w: 22.5, r: 3 }]); // charge légère (31/12)
+  const presse = [0, 1, 2].map(k => wSet({ top: 25, eq: 'machine', bar: 0, step: 5, n: 3 } as RampIn, k)); assert.deepEqual(presse.map(z => z.r), [10, 6, 3]);
 });
 test('toujours plus léger que la série, en montant, jamais sous la barre ; web et iPhone pareils', () => {
   const src = readFileSync(new URL('../../../dev/src/montee.js', import.meta.url), 'utf8');
@@ -37,7 +39,7 @@ test('toujours plus léger que la série, en montant, jamais sous la barre ; web
       const x = { top, eq, bar, step: 2.5, n: k, lb, empty }, L = ramp(x);
       L.forEach((s, i) => { assert.ok(s.w > 0 && s.w < top && (!i || s.w > L[i - 1].w), JSON.stringify([x, L])); assert.ok(s.w >= (bar ?? 0), JSON.stringify([x, L])); });
       const m = wSet(x, 0); if (top > (bar ?? 0)) assert.ok(m.w >= (bar ?? 0), JSON.stringify([x, m]));
-      assert.equal(JSON.stringify(web.ramp(x)), JSON.stringify(L)); assert.equal(JSON.stringify(web.wSet(x, 1)), JSON.stringify(wSet(x, 1))); n++;
+      assert.equal(JSON.stringify(web.ramp(x)), JSON.stringify(L)); [0, 1, 2, 3].forEach(k => assert.equal(JSON.stringify(web.wSet(x, k)), JSON.stringify(wSet(x, k)))); n++;
     }
   assert.ok(n > 50000);
 });

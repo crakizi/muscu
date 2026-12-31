@@ -18,6 +18,7 @@ import { Chevron } from '@/screens/seance/chevron';
 import { exActions, restTxt } from '@/screens/seance/ex-actions';
 import { Coche } from '@/screens/seance/icones';
 import type { EffortCell } from '@/screens/seance/effort';
+import { ChargeLigne, type CdVers } from '@/screens/seance/charge';
 import { type ChronoOn, ExInfo, RecBubble, RemoveAction, RowCells } from '@/screens/seance/exercise-block';
 import { kindLook, type Look, relief } from '@/screens/seance/look';
 import { font, radius, space, type Tokens } from '@/theme';
@@ -37,6 +38,7 @@ type At = { i: number; row: number };
 type Props = {
   L: Look; t: Tokens; members: Member[]; cur: At | null; focus: (At & { field: Field }) | null; pad: PadState | null; bubble: At | null;
   onCell: (i: number, row: number, f: Field) => void; onCheck: (i: number, row: number) => void; onRemove: (i: number, row: number) => void;
+  onCharge?: (i: number, k: Parameters<CdVers>[0]) => void; // conseil de charge (lot 7)
   onNum: (i: number, row: number) => void; onRec: (at: At | null) => void; onAddTour: () => void;
   onChrono: (i: number, row: number) => void; onChronoStop: () => void; onDone: (i: number) => void; onRemoved?: (text: string) => void;
   onPd?: (k: 'menu' | 'rest' | 'book', i: number) => void; // pendant la séance (lot 4) : le même menu « C'est pris ? » que les autres exercices
@@ -45,7 +47,7 @@ type Props = {
 export const workRows = (rows: Row[]) => rows.map((r, k) => (r.kind !== 'w' ? k : -1)).filter(k => k >= 0);
 export const supersetTitle = (n: number) => (n === 2 ? tr('Superset, repos après les deux') : n === 3 ? tr('Superset, repos après les trois') : tr(`Superset, repos après les ${n}`));
 
-export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, onCheck, onRemove, onNum, onRec, onAddTour, onChrono, onChronoStop, onDone, onRemoved, onPd }: Props) {
+export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, onCheck, onRemove, onNum, onRec, onAddTour, onChrono, onChronoStop, onDone, onRemoved, onPd, onCharge }: Props) {
   const [open, setOpen] = useState<number[]>([]); // tours finis dépliés
   const swipes = useRef<Record<string, SwipeableMethods | null>>({});
   const byI = new Map(members.map(m => [m.i, m])), exs: TourEx[] = [], noms: { name?: string | null; ss?: string | null }[] = []; members.forEach(m => { exs[m.i] = m.ex; noms[m.i] = m.ex; });
@@ -110,6 +112,7 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
         </Pressable>
       </View>
       {members.map(m => <ExInfo key={m.i} ex={m.ex} L={L} name={m.ex.name} onReplace={exActions(m.ex, m.i).replace} onNote={onPd && (() => onPd('book', m.i))} />)}
+      {members.map(m => <ChargeLigne key={m.i} ex={m.ex} L={L} name={sxShort(noms, m.i)} go={onCharge && (k => onCharge(m.i, k))} />)}
       <View style={s.body}>
         <View style={[s.rail, { backgroundColor: L.accent }]} />
         <View style={s.tours}>

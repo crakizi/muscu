@@ -46,7 +46,7 @@ export function ResumeView({ x, at, i, live, t, dark, show3d, onRefus }: {
   const last: { date: number; sets: MSet[] } | null = live ? (me?.prev ?? me?.last ?? null) : past ?? null;
   const work = (last?.sets ?? []).filter(isWorkSet), known = live ? !!me : past !== undefined; // pas de « Pas encore de séance » avant de savoir
   // charge conseillée : le même conseil que la séance (poids × reps : sugPill ; autres types de mesure : sugPillM)
-  const pill = live && me ? (mt === 'wr' ? sugPill(me.sug) : sugPillM(sugM(mt, me.last?.sets ?? null, me.rr, vm?.inc ?? 2.5), mt)) : null;
+  const pill = live && me && !me.cd?.off ? (mt === 'wr' ? sugPill(me.sug) : sugPillM(sugM(mt, me.last?.sets ?? null, me.rr, vm?.inc ?? 2.5), mt)) : null;
 
   const rirOf = (z: MSet) => (z as { rir?: number | null }).rir ?? null;
   const goal = live && me ? nextGoal(me.hint, me.sets) : null, rests = live && me ? realRests(me.sets) : [];
