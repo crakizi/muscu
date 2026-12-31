@@ -23,7 +23,7 @@ console.log(JSON.stringify({ ch: C.changes.map(c => sessionChanges(C.tpl, c.ex))
   sets: C.sets.map(c => (sessionChanges(C.tpl, c.ex, c.o) || { changes: [] }).changes),
   keep: C.keep.map(c => { const r = sessionChanges(C.tpl, c.ex); return applyChanges(C.tpl, r, keptOf(r, c.keys)); }),
   all: C.changes.concat(C.sets).every(c => { const r = sessionChanges(C.tpl, c.ex, c.o); return !r || (JSON.stringify(applyChanges(C.tpl, r, keptOf(r, true))) === JSON.stringify(r.next) && JSON.stringify(applyChanges(C.tpl, r, keptOf(r, []))) === JSON.stringify(C.tpl)); }) }));"""
-  r = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
+  r = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, encoding="utf-8")
   if r.returncode: print(r.stderr[-800:]); check("seanceend.js se charge dans Node", False); return
   o = json.loads(r.stdout)
   for c, got in zip(cases["changes"], o["ch"]): check(c["why"], got == c["got"], got)

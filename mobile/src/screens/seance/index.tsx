@@ -708,7 +708,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
           accessibilityLabel={`Nouveau record ! ${banner.name}, ${banner.label}. ${banner.before ? `Avant ${banner.before}, ` : ''}maintenant ${banner.after}`}>
           <Text style={[s.bnT, { color: L.surRecord }]}>🏆 Nouveau record !</Text>
           {/* le type de record reste toujours visible : seul un nom d'exercice trop long est coupé */}
-          <View style={s.bnRow}><Text style={[s.bnS, { flexShrink: 1, color: L.surRecord }]} numberOfLines={1}>{banner.name}</Text><Text style={[s.bnS, { color: L.surRecord }]}>· {banner.label}</Text></View>
+          <View style={s.bnRow}><Text style={[s.bnS, { flexShrink: 1, color: L.surRecord }]} numberOfLines={2}>{banner.name}</Text><Text style={[s.bnS, { color: L.surRecord }]}>· {banner.label}</Text></View>
           {banner.before && <View style={s.bnRow}><Text style={[s.bnK, { color: L.surRecord }]}>avant</Text><View style={[s.bnBar, { width: `${Math.round(banner.ratio * 62)}%`, opacity: 0.55, backgroundColor: L.surRecord }]} /><Text style={[s.bnV, { color: L.surRecord }]}>{banner.before}</Text></View>}
           <View style={s.bnRow}><Text style={[s.bnK, { color: L.surRecord }]}>maintenant</Text><View style={[s.bnBar, { width: '62%', backgroundColor: L.surRecord }]} /><Text style={[s.bnV, { color: L.surRecord }]}>{banner.after}</Text></View>
         </View>

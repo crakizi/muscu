@@ -39,11 +39,11 @@ async def main():
         ids = [x["id"] for x in items] if isinstance(items, list) else []
         check("liste : catalogue, nos exercices, exercices perso", all(i in ids for i in ["f_Barbell_Curl", "lat_raise_db", "c_mine"]), str(items)[:120])
         v = next((x for x in items if x["id"] == "v_lat_raise_db_assis"), None) if ids else None
-        check("liste : variante pas encore prise, « variante de … », mannequin du parent", bool(v) and v["sub"] == "variante de Élévation latérale haltères" and v["anim"] and v["eq"] == "halteres", v)
+        check("liste : variante pas encore prise, son nom complet, mannequin du parent", bool(v) and v["name"] == "Élévations latérales assis (haltères)" and "sub" not in v and v["anim"] and v["eq"] == "halteres", v)
         check("liste : exercice perso supprimé absent", "c_old" not in ids)
         check("liste : pas de doublon d'id", len(ids) == len(set(ids)), len(ids) - len(set(ids)))
         bc = next((x for x in items if x["id"] == "f_Barbell_Curl"), {}) if ids else {}
-        check("liste : champs d'un exercice du catalogue", bc.get("name") == "Curl barre" and bc.get("en") == ["Barbell Curl"] and bc.get("eq") == "barre" and bc.get("img") == "Barbell_Curl" and bc.get("mine") is False and bc.get("anim") is False, bc)
+        check("liste : champs d'un exercice du catalogue", bc.get("name") == "Curl (barre droite)" and bc.get("en") == ["Barbell Curl"] and bc.get("eq") == "barre" and bc.get("img") == "Barbell_Curl" and bc.get("mine") is False and bc.get("anim") is False, bc)
         ld = next((x for x in items if x["id"] == "lat_raise_db"), {}) if ids else {}
         check("liste : nos exercices ont leurs noms anglais (doublons)", "Side Lateral Raise" in ld.get("en", []) and ld.get("mine") is True and ld.get("eq") == "halteres", ld)
         # filtres B1 (09/12) : popularité, catégorie, lieux, matériel précis sur chaque exercice

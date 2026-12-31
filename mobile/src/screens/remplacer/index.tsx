@@ -119,7 +119,7 @@ export function ReplaceSheet({ i, onCancel, pop = 1 }: { i: number; onCancel?: (
         <ExThumb size={44} uri={v.img} exId={v.id} t={t} />
         <View style={{ flex: 1 }}>
           <Text style={[s.small, { color: t.muted }]}>Remplacer</Text>
-          <Text style={[s.title, { color: t.text }]} numberOfLines={2}>{v.name}</Text>
+          <Text style={[s.title, { color: t.text }]} numberOfLines={3}>{v.name}</Text>
         </View>
         <Pressable onPress={() => (onCancel ? onCancel() : router.back())} hitSlop={10} accessibilityRole="button"><Text style={[s.link, { color: t.accent }]}>Annuler</Text></Pressable>
       </View>

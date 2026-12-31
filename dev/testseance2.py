@@ -26,7 +26,7 @@ console.log(JSON.stringify({
   diff: [sxDiff({}, { a: 'A', c: 'A' }, id => id.toUpperCase()), sxDiff({ a: 'A', c: 'A' }, {}, id => id), sxDiff({ a: 'A', c: 'A' }, { a: 'B', c: 'B' }, id => id)],
   un: sxUnchecked([{ id: 'a', sets: [{ wu: true }, {}, {}, {}] }, { id: 'b', sets: [{}] }, { id: 'c', sets: [], hidden: true }, { id: 'd', sets: [] }], id => ({ a: 4, b: 1, c: 3, d: 0 })[id])
 }));"""
-  r = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
+  r = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, encoding="utf-8")
   if r.returncode: print(r.stderr[-600:]); check("seancerules.js se charge dans Node", False); return
   o = json.loads(r.stdout)
   check("durée : début → maintenant, moins les pauses (finies et en cours) et la correction ; fin = dernière heure", o["dur"] == [40, 40, 35, 40], o["dur"])

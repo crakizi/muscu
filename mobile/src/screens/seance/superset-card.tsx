@@ -82,7 +82,7 @@ export function SupersetCard({ L, t, members, cur, focus, pad, bubble, onCell, o
               accessibilityLabel={`${say}${rec ? ` Record : ${REC_WHY[rec]}.` : ''} Type de série${rec ? ' et record' : ''}, retirer la série`}>
               <ExThumb size={40} uri={m.ex.img} exId={m.ex.id} t={t} />
               <View style={s.whoTxt}>
-                <Text style={[s.name, { color: L.texte }]} numberOfLines={2}>{sxShort(noms, m.i)}</Text>
+                <Text style={[s.name, { color: L.texte }]} numberOfLines={3}>{sxShort(noms, m.i)}</Text>
                 <Text style={[s.prev, { color: L.doux }]} numberOfLines={1}>
                   {rec ? '🏆 ' : ''}{row.kind !== 'n' && <Text style={{ color: kindLook(row.kind, L), fontWeight: '800' }}>{row.label} · </Text>}{sub}
                 </Text>

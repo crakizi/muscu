@@ -134,9 +134,9 @@ async def main():
       expH = await J("(() => { const y = new Date().getFullYear(), lab = t => { const d = new Date(t); return MOIS_LONG[d.getMonth()] + (d.getFullYear() !== y ? ' ' + d.getFullYear() : ''); }, w = k => +k.slice(2); const l = [lab(w(__ids.w3)), lab(w(__ids.w2))]; return ['Cette semaine', ...l.filter((x, i) => l.indexOf(x) === i)]; })()")
       check("groupes : « Cette semaine » puis les mois (avec l'année si ce n'est pas cette année)", heads == expH, [heads, expH])
       d3, d2 = await J("pgDay(+__ids.w3.slice(2))"), await J("pgDay(+__ids.w2.slice(2))")
-      check("Cette semaine : nom, « 110 kg × 6 » (avec kg), type sans date", vals and vals[0] == ["Développé couché barre", "110 kg × 6", "charge max"], vals[:1])
+      check("Cette semaine : nom, « 110 kg × 6 » (avec kg), type sans date", vals and vals[0] == ["Développé couché (barre)", "110 kg × 6", "charge max"], vals[:1])
       check("mois : type et date sous le nom (« charge max · 23 nov. »), la vraie série à droite",
-        vals[1:] == [["Développé couché barre", "105 kg × 3", f"charge max · {d3}"], ["Développé couché barre", "80 kg × 12", f"volume max (série) · {d3}"], ["Développé couché barre", "60 kg × 15", f"reps max · {d2}"]], vals[1:])
+        vals[1:] == [["Développé couché (barre)", "105 kg × 3", f"charge max · {d3}"], ["Développé couché (barre)", "80 kg × 12", f"volume max (série) · {d3}"], ["Développé couché (barre)", "60 kg × 15", f"reps max · {d2}"]], vals[1:])
       check("séance en cours (200 kg) absente", "200" not in t)
       check("pas d'onglets Moi | Amis sans Amis (règle 3)", await pg.locator("#app .segtabs").count() == 0)
       check("plus de pastille 1RM / CHARGE / REPS, plus de légende", await pg.locator("#app .pgtag, #app .pglegend, #app .pgnew").count() == 0 and "1RM :" not in t and "CHARGE" not in t, t[:300])
@@ -180,7 +180,7 @@ async def main():
       rr = await J("recentRecords().map(r => [r.exId, r.label, r.isNew, pgRecVal(r.set, r.mt)])")
       check("Records récents : bench 110 kg × 6 (charge max, nouveau), un seul par exercice", rr == [["bench_press", "charge max", True, "110 kg × 6"]], rr)
       ct = await J("[...document.querySelectorAll('#app .pgrec .pgrow')].map(r => [r.querySelector('.pgn').textContent, r.querySelector('.pgkind').textContent, r.querySelector('.pgval').textContent])")
-      check("Records récents : sous le nom « charge max · nouveau », « 110 kg × 6 » à droite, sans pastille", ct == [["Développé couché barre", "charge max · nouveau", "110 kg × 6"]] and await pg.locator("#app .pgrec .pgtag, #app .pgrec .pgnew").count() == 0, ct)
+      check("Records récents : sous le nom « charge max · nouveau », « 110 kg × 6 » à droite, sans pastille", ct == [["Développé couché (barre)", "charge max · nouveau", "110 kg × 6"]] and await pg.locator("#app .pgrec .pgtag, #app .pgrec .pgnew").count() == 0, ct)
       cnt = await J("(() => { const R = workoutRecords(), mon = weekKey(new Date()); return workouts().filter(w => !w.live && dateKey(new Date(w.start)) >= mon).reduce((t, w) => t + (R[w._id] || 0), 0); })()")
       check("records de la semaine (tuile Accueil) = groupe « Cette semaine » (1)", cnt == 1, cnt)
       # une seule séance : pas encore de record

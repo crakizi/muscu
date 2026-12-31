@@ -46,7 +46,7 @@ export function RestBar({ L, bottom, next, onHeight }: { L: Look; bottom: number
       </View>
       {!!next && (
         <View style={[s.next, { borderTopColor: L.reposTrait }]}>
-          <Text style={[s.nextTxt, { color: fg }]} numberOfLines={1}>{tr('Ensuite :')} <Text style={s.nextName}>{next}</Text></Text>
+          <Text style={[s.nextTxt, { color: fg }]} numberOfLines={3}>{tr('Ensuite :')} <Text style={s.nextName}>{next}</Text></Text>
         </View>
       )}
     </View>

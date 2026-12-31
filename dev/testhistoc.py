@@ -28,7 +28,7 @@ const out = !has ? null : {
   reps: C.reps.map(c => hcRepBest(rowsOf(c.d), C.data[c.d].mt).map(x => [x.n, x.val, x.one, x.isNew])),
   hasCurve: typeof hcHasCurve !== "function" ? null : C.hasCurve.map(c => hcHasCurve(rowsOf(c.d), C.data[c.d].mt, C.data[c.d].bw)) };
 console.log(JSON.stringify(out));"""
-  r = subprocess.run([NODE, "-e", js], capture_output=True, text=True)
+  r = subprocess.run([NODE, "-"], input=js, capture_output=True, text=True, encoding="utf-8")
   if r.returncode: print(r.stderr[-800:]); check("measure.js + exhist.js se chargent dans Node", False); return
   o = json.loads(r.stdout)
   if not o: check("exhist.js : hcCurve existe", False); return

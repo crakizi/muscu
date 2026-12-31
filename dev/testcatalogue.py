@@ -30,14 +30,14 @@ async def main():
         if not dark:
           # 1) données
           bc = await J("getEx('f_Barbell_Curl')")
-          check("Curl barre (f_Barbell_Curl) chargé, nom FR, marqué catalogue", bc.get("name") == "Curl barre" and bc.get("lib") is True and bc.get("en") == "Barbell Curl", bc.get("name"))
+          check("Curl barre (f_Barbell_Curl) chargé, nom FR, marqué catalogue", bc.get("name") == "Curl (barre droite)" and bc.get("lib") is True and bc.get("en") == "Barbell Curl", bc.get("name"))
           check("768 exercices f_ de la base dans EX", await J("Object.keys(EX).filter(k => k.startsWith('f_') && !k.startsWith('f_cat_')).length") == 768)
           ncat = await J("Object.keys(EX).filter(k => k.startsWith('f_cat_')).length")
           check("fiches du catalogue (09/12) chargées", isinstance(ncat, int) and ncat >= 650, ncat)
           fp = await J("getEx('f_cat_fente_bulgare_halteres') && null || getEx('f_cat_pompes_archer')")
           check("fiche « Pompes archer » : sans image, avancé, calisthénie", fp.get("img") is None and fp.get("niv") == 3 and fp.get("cat2") == "calisthenie", [fp.get("img"), fp.get("niv"), fp.get("cat2")])
-          check("étiquettes ajoutées à notre développé couché, nom inchangé", await J("[EX.bench_press.name, EX.bench_press.fam]") == ["Développé couché barre", "Développé couché"])
-          check("nos 44 exercices toujours là, inchangés", await J("['lat_raise_cable','bench_press','squat'].map(k => EX[k].name)") == ["Élévation latérale unilatérale – poulie basse (cuff)", "Développé couché barre", "Squat barre"])
+          check("étiquettes ajoutées à notre développé couché, nom complet (31/12)", await J("[EX.bench_press.name, EX.bench_press.fam]") == ["Développé couché (barre)", "Développé couché"])
+          check("nos 44 exercices toujours là, avec leur nom complet (31/12)", await J("['lat_raise_cable','bench_press','squat'].map(k => EX[k].name)") == ["Élévations latérales unilatérales (poulie basse)", "Développé couché (barre)", "Squat (barre)"])
           check("muscles reliés aux nôtres + catégorie", await J("[getEx('f_Barbell_Curl').prim, getEx('f_Barbell_Curl').cat, getEx('f_Plank').cat, getEx('f_Hamstring_Stretch').cat]") == [["biceps_long", "biceps_short"], "Biceps", "Abdos", "Étirements"])
           check("doublon fusionné : la photo de « Side Lateral Raise » reste à notre exercice", await J("!EX.f_Side_Lateral_Raise && EX_EN.lat_raise_db.includes('Side Lateral Raise')"))
           # 2) mannequin : immobile si aucun mouvement connu (plus de mouvement deviné d'après le muscle)
@@ -72,7 +72,7 @@ async def main():
         # 5) fiche d'un exercice de la base : 2 photos, consignes s'il y en a
         await pg.evaluate("closeSheet && closeSheet(); openSheet(exMuscleSheet('f_Barbell_Curl'))"); await pg.wait_for_timeout(500)
         sh = pg.locator("#sheet")
-        check(("[sombre] " if dark else "") + "fiche : titre « Curl barre »", "Curl barre" in await sh.locator("h2").first.inner_text())
+        check(("[sombre] " if dark else "") + "fiche : titre « Curl barre »", "Curl (barre droite)" in await sh.locator("h2").first.inner_text())
         check(("[sombre] " if dark else "") + "fiche : 2 photos début/fin", await sh.locator("img[src*='Barbell_Curl/0.jpg'], img[src*='Barbell_Curl/1.jpg']").count() == 2)
         if not dark:
           await pg.evaluate("closeSheet(); openSheet(exMuscleSheet('f_Kettlebell_Halo'))"); await pg.wait_for_timeout(300)
@@ -115,7 +115,7 @@ async def main():
           # variante pas encore créée : sa fiche s'ouvre (créée comme en séance)
           await pg.evaluate("closeSheet(); openSheet(exMuscleSheet('bench_press')); document.querySelector('#sheet details.exhow').open = true; document.querySelector('#sheet details.exfold[data-fold=va]').open = true"); await pg.wait_for_timeout(300)
           await sh.locator(".exvp [data-act=ficheOpen][data-v=v_bench_press_halteres]").click(); await pg.wait_for_timeout(400)
-          check("B : toucher une variante ouvre sa fiche", "Haltères" in await sh.locator("h2").first.inner_text())
+          check("B : toucher une variante ouvre sa fiche", "(haltères)" in await sh.locator("h2").first.inner_text())
           # exercice perso : aucun ajout
           await pg.evaluate("(() => { const d = clone(Store.get('program', {})); d.customEx = Object.assign(d.customEx || {}, { c_b: { id: 'c_b', name: 'Mon exo', cat: 'Mes exercices', prim: ['biceps_long'], sec: [], focus: ['biceps_long'] } }); Store.set('program', d); closeSheet(); openSheet(exMuscleSheet('c_b')); })()"); await pg.wait_for_timeout(300)
           check("B : exercice perso → ni aussi appelé, ni description, ni astuces, ni variantes", await sh.locator(".exaka, .exdesc, .extips, details.exfold").count() == 0)

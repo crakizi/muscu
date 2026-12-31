@@ -491,7 +491,7 @@ body:has(.restbar) .svundo{bottom:calc(160px + env(safe-area-inset-bottom))}body
 .restbar .restin .svrl span{font-size:14px;color:rgba(255,255,255,.8);opacity:1}.restbar .restin .svrl b{font-size:34px;font-weight:800;line-height:38px;margin:0;font-variant-numeric:tabular-nums}
 .restbar button{min-height:44px;min-width:44px;padding:8px 12px;font-size:14px;font-weight:600}
 .restbar button.main{background:#fff;color:var(--mus-hero)}.restbar.over button.main{color:var(--fn-ok)}
-.svchin .grow{min-width:0}.restbar .restin .svchl{opacity:1;display:block;font-size:14px;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svchin .grow{min-width:0}.restbar .restin .svchl{opacity:1;display:block;font-size:14px;line-height:1.25;color:rgba(255,255,255,.8)}
 .svchrow{display:flex;align-items:baseline;gap:8px}.restbar .restin .svchrow b{margin:0;font-size:34px;font-weight:800;line-height:38px;font-variant-numeric:tabular-nums;color:#fff}.svchrow em{font-style:normal;font-size:14px;font-weight:600;color:rgba(255,255,255,.8)}
 .restbar.over{background:var(--fn-ok)}.restbar.over .restfill{background:rgba(255,255,255,.13)}
 html.dark .svpills .pchip,html.dark .svrest,html.dark .svgen{background:color-mix(in srgb,var(--mus-accent-dk) 18%,var(--card));color:var(--mus-accent-dk)}
