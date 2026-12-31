@@ -25,7 +25,7 @@ const MC = {
     S.mc = {}; openSheet(this.rec ? this.newSheet : this.askSheet);
   },
   // Amis : les photos publiées partent d'abord (le serveur refuse de supprimer un compte qui en possède encore, et effacer le compte ne les efface pas).
-  // Vrai = il n'en reste aucune (ou le dossier n'existe pas sur le serveur). S.mc.ph : il y en avait, à dire si la suite échoue. Seulement quand Amis est dans l'app (frForget existe) : sans Amis, la suppression reste celle d'avant.
+  // Vrai = il n'en reste aucune (ou le dossier n'existe pas sur le serveur). S.mc.ph : il y en avait, à dire si la suite échoue. Quand Amis est dans l'app (frForget existe), ou quand le serveur dit qu'il en reste (essai refermé) ; sinon, la suppression reste celle d'avant.
   async photos(id, token) {
     for (let n = 0; n < 5; n++) {
       const l = await this.call("/storage/v1/object/list/fr-photos", "POST", { prefix: id, limit: 1000, offset: 0 }, token);
@@ -119,8 +119,12 @@ const MC_ACT = {
       const a = await MC.call("/auth/v1/token?grant_type=password", "POST", { email: s0.user.email, password: m.pw });
       if (!a.ok || !a.j.access_token || a.j.user?.id !== Store.meta.own) m.err = a.status === 429 ? "Trop d'essais : attends un peu." : "Ce n'est pas le bon mot de passe.";
       else { // photos d'Amis : effacées d'abord ; si le stockage est en panne, on essaie quand même : le serveur refuse seulement s'il en reste (compte sans Amis : jamais bloqué)
-        const phOk = typeof frForget !== "function" || await MC.photos(a.j.user.id, a.j.access_token).catch(() => false);
-        const r = await MC.call("/rest/v1/rpc/supprimer_mon_compte", "POST", { confirmer: true }, a.j.access_token); gone = r.ok;
+        let phOk = typeof frForget !== "function" || await MC.photos(a.j.user.id, a.j.access_token).catch(() => false);
+        const del = () => MC.call("/rest/v1/rpc/supprimer_mon_compte", "POST", { confirmer: true }, a.j.access_token);
+        let r = await del();
+        // page sans Amis (essai refermé) mais photos d'Amis restées sur le serveur : il refuse ; on les efface, puis on redemande une fois
+        if (!r.ok && typeof frForget !== "function" && /photos à effacer/.test(JSON.stringify(r.j || ""))) { phOk = await MC.photos(a.j.user.id, a.j.access_token).catch(() => false); r = await del(); }
+        gone = r.ok;
         if (!gone && !phOk) m.err = "Tes photos publiées n'ont pas pu être toutes effacées : ton compte n'est pas supprimé. Réessaie.";
         else if (!gone) m.err = m.ph ? "Ça n'a pas marché : ton compte existe toujours, mais tes photos publiées sont déjà effacées. Réessaie." : "Ça n'a pas marché, réessaie. Rien n'a été effacé."; }
     } catch (e) { m.err = "Connexion coupée : vérifie si ton compte existe encore avant de réessayer."; }

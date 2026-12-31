@@ -1504,7 +1504,7 @@ begin
   if me is null then raise exception 'connexion requise'; end if;
   perform fr_priv.compter('code', 30);
   select * into g from public.fr_groups where code = c and code_until > now();
-  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and fr_priv.blocked(m.user_id, me)) then return null; end if;
+  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and exists (select 1 from public.fr_blocks k where (k.blocker = m.user_id and k.blocked = me) or (k.blocker = me and k.blocked = m.user_id))) then return null; end if;
   return json_build_object('id', g.id, 'name', g.name, 'color', g.color,
     'by', (select coalesce(p.name, p.pseudo) from public.fr_profiles p where p.user_id = g.created_by and not fr_priv.blocked(me, p.user_id)),
     'n', (select count(*) from public.fr_gmembers m where m.group_id = g.id and m.role in ('admin', 'member')),
@@ -1519,7 +1519,7 @@ begin
   if me is null or not exists (select 1 from public.fr_profiles where user_id = me) then raise exception 'crée d''abord ton profil Amis'; end if;
   perform fr_priv.compter('code', 30);
   select * into g from public.fr_groups where code = c and code_until > now();
-  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and fr_priv.blocked(m.user_id, me)) then return null; end if; -- une erreur annulerait le compteur des 30 essais
+  if g.id is null or exists (select 1 from public.fr_gmembers m where m.group_id = g.id and m.role = 'admin' and exists (select 1 from public.fr_blocks k where (k.blocker = m.user_id and k.blocked = me) or (k.blocker = me and k.blocked = m.user_id))) then return null; end if; -- une erreur annulerait le compteur des 30 essais
   if fr_priv.gin(g.id, me) then return g.id; end if;
   if (select count(*) from public.fr_gmembers where group_id = g.id) >= 50 then raise exception 'groupe complet'; end if;
   if (select count(*) from public.fr_gmembers where user_id = me and role in ('admin', 'member')) >= 20 then raise exception 'trop de groupes'; end if;
@@ -1866,6 +1866,15 @@ grant execute on function public.fr_pseudo_ideas(text) to authenticated;
 -- « Désactiver Amis » retire tout ce que la personne a mis dans Amis : aussi ses jours, ses défis, ses repas envoyés ou reçus,
 -- et sa place dans les groupes (un groupe dont elle était la seule responsable passe au membre le plus ancien ; un groupe
 -- où il ne reste personne disparaît).
+-- « compte caché » (hors liste ou sans l'âge) : la vraie fonction est dans 2026-12-31-amis-acces.sql, installé après.
+-- Ici, seulement si elle n'existe pas encore (relancer ce fichier ne l'écrase pas) : personne n'est caché.
+do $$ begin
+  if to_regprocedure('fr_priv.masque(uuid)') is null then
+    execute 'create function fr_priv.masque(u uuid) returns boolean language sql stable security definer set search_path = '''' as $f$ select false; $f$';
+    execute 'revoke all on function fr_priv.masque(uuid) from public, anon, authenticated';
+  end if;
+end $$;
+
 create or replace function fr_priv.fr_leave() returns void
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); g uuid;
@@ -1876,7 +1885,7 @@ begin
       delete from public.fr_groups where id = g;
     elsif not exists (select 1 from public.fr_gmembers m where m.group_id = g and m.user_id <> me and m.role = 'admin') then
       update public.fr_gmembers set role = 'admin' where group_id = g and user_id = (select m.user_id from public.fr_gmembers m
-        where m.group_id = g and m.user_id <> me and m.role = 'member' order by m.joined_at, m.user_id limit 1);
+        where m.group_id = g and m.user_id <> me and m.role = 'member' order by fr_priv.masque(m.user_id), m.joined_at, m.user_id limit 1);
     end if;
   end loop;
   delete from public.fr_gmembers where user_id = me;

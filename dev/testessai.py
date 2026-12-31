@@ -146,6 +146,21 @@ async def main():
       await pg.evaluate("(async () => { S.mc = { pw: 'x' }; Store.meta.own = '%s'; await ACT.mcDelOk(); })()" % U["dehors"]); await pg.wait_for_timeout(500)
       check("suppression du compte, stockage des photos en panne : elle est quand même demandée au serveur", asked == [1], [asked, await pg.evaluate("S.mc && S.mc.err")])
       await ctx.close()
+      # R4 : une publication avec photo, le compte retiré de la liste entre-temps : le stockage refuse la photo sans dire « fermé » ;
+      # l'app demande alors au serveur, apprend que c'est fermé, et la publication reste en attente (pas « Pas envoyée » pour de bon)
+      ctx, pg, calls, bl = await page("ami")
+      await pg.wait_for_function("!!FR.me", timeout=15000)
+      async def ph403(route):
+        if route.request.method == "POST": await route.fulfill(status=400, content_type="application/json", body=json.dumps({"statusCode": "403", "error": "Unauthorized", "message": "new row violates row-level security policy"}))
+        else: await route.continue_()
+      await pg.route(re.compile(r"/storage/v1/object/fr-photos/"), ph403)
+      sql(f"delete from fr_priv.acces where user_id = '{U['ami']}'")
+      PID = "aaaaaaaa-0000-4000-8000-0000000000e4"
+      etat = await pg.evaluate("""(async () => { const id = '%s'; FR.ph['L:' + id] = 'data:image/jpeg;base64,/9j/4AAQ';
+        Store.set('fp-' + id, { id, kind: 'recipe', section: 'food', ref: 'r', title: 'Essai', summary: '', payload: { name: 'Essai', portions: 1, ings: [] }, vis: 'friends', created: Date.now() - 1e4, upd: Date.now() - 5e3, photo: { path: frMeId() + '/' + id + '.jpg', local: true } });
+        FR._kick = false; await frFlush(); const p = Store.get('fp-' + id); return [frPostState(p), p.fail || '', frPending().some(x => x.id === id)]; })()""" % PID)
+      check("publication avec photo, compte retiré entre-temps : elle reste en attente, sans « Pas envoyée »", etat == ["wait", "", True], etat)
+      await ctx.close()
       # M1 : la page « Bientôt » de l'essai est la même que celle en ligne (textes, styles, geste des onglets)
       nd = os.environ.get("NORMAL_DIST")
       if not nd: check("page « Bientôt » identique : NORMAL_DIST manquant (dist de la page normale)", False)
@@ -164,6 +179,26 @@ async def main():
             sigs.append(json.loads(await p2.evaluate(SIG))); await c2.close()
           diff = [(a, b2) for a, b2 in zip(*sigs) if a != b2] + ([("longueur", len(sigs[0]), len(sigs[1]))] if len(sigs[0]) != len(sigs[1]) else [])
           check("page « Bientôt » de l'essai identique à celle en ligne (textes, styles, onglet gardé au clavier, retour en haut)", not diff and sigs[0][-1] == "geste|0|cmt-defis", diff[:4] or sigs[0][-1])
+          # R5 : page normale (essai refermé), le serveur dit qu'il reste des photos d'Amis : l'app les efface puis redemande la suppression
+          c3 = await b.new_context(bypass_csp=True, viewport={"width": 390, "height": 844}, locale="fr-FR", service_workers="block")
+          await c3.add_init_script(f"""localStorage.setItem('muscu_lang', 'fr-FR'); if (!localStorage.getItem('muscu_cfg')) {{ localStorage.setItem('muscu_cfg', JSON.stringify({{ url: 'http://127.0.0.1:{FAKE}', anon: 'anon' }}));
+            localStorage.setItem('muscu_sess', JSON.stringify({{ access_token: '{U["dehors"]}', refresh_token: '{U["dehors"]}', expires_at: 4102444800000, user: {{ id: '{U["dehors"]}', email: 'dehors@example.test' }} }}));}}""")
+          p3 = await c3.new_page(); seq = []; left = {"n": 1}
+          async def tok3(route): await route.fulfill(status=200, content_type="application/json", body=json.dumps({"access_token": U["dehors"], "user": {"id": U["dehors"], "email": "dehors@example.test"}}))
+          async def lst3(route): seq.append("liste"); await route.fulfill(status=200, content_type="application/json", body=json.dumps([{"name": "p.jpg"}] if left["n"] else []))
+          async def del3(route):
+            if route.request.method == "DELETE": seq.append("efface"); left["n"] = 0; await route.fulfill(status=200, content_type="application/json", body="[]")
+            else: await route.continue_()
+          async def sup3(route):
+            seq.append("supprimer")
+            if left["n"]: await route.fulfill(status=400, content_type="application/json", body=json.dumps({"code": "55000", "message": "photos à effacer d'abord"}))
+            else: await route.fulfill(status=200, content_type="application/json", body="true")
+          await p3.route(re.compile(r"/auth/v1/token\?grant_type=password"), tok3); await p3.route(re.compile(r"/storage/v1/object/list/fr-photos"), lst3)
+          await p3.route(re.compile(r"/storage/v1/object/fr-photos$"), del3); await p3.route(re.compile(r"/rpc/supprimer_mon_compte"), sup3)
+          await p3.goto(f"http://127.0.0.1:{WEB + 1}/index.html", timeout=90000); await p3.wait_for_function(PRET); await p3.wait_for_timeout(800)
+          await p3.evaluate("(async () => { try { closeSheet(); } catch (e) {} S.mc = { pw: 'x' }; Store.meta.own = '%s'; ACC.restart = () => { window.__fini = 1; }; await ACT.mcDelOk(); })()" % U["dehors"]); await p3.wait_for_timeout(500)
+          check("page normale, photos d'Amis restées sur le serveur : effacées, puis le compte est supprimé", seq == ["supprimer", "liste", "efface", "liste", "supprimer"] and await p3.evaluate("window.__fini === 1"), [seq, await p3.evaluate("S.mc && S.mc.err")])
+          await c3.close()
         finally: w2.terminate()
       check("aucune erreur JavaScript", errs == [], errs); await b.close()
   finally: fs.terminate(); web.terminate()

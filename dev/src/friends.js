@@ -257,7 +257,7 @@ async function frFlush() {
   try {
     if (FR.me === undefined || !FR.me) FR.me = (await frCall("fr_me")) || null;
     if (FR.me) {
-      for (const p of frPending()) { try { await frSendPost(p); } catch (e) { if (frKeep(e)) throw e; frPostFail(p, e); } } // refusée (ex. trop longue) : marquée « pas envoyée », les autres partent
+      for (const p of frPending()) { try { await frSendPost(p); } catch (e) { if (frKeep(e)) throw e; await frCall("fr_me"); frPostFail(p, e); } } // refusée (ex. trop longue) : marquée « pas envoyée », les autres partent ; mais d'abord, Amis encore ouvert ? (une photo refusée par le stockage ne le dit pas : fermé ou trop jeune, fr_me répond amis_ferme ou amis_age et la file attend)
       await frSendOut();
     }
     await frRefresh(); FR.net = true; FR.err = "";

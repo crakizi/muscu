@@ -1044,5 +1044,31 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("quitter : rendez-vous écrits, créateur du groupe et du défi, « invité par » : plus rien à son nom", t0 >= 3 && t1 == 0 && (await team(`select count(*)::int n from public.fr_groups where id = '${g}'`))[0].n === 1, [t0, t1]);
 }
 
+// ===================== relecture de caac222 : un responsable caché ne ferme pas le code, et ne reprend pas le groupe =====================
+{
+  const L = await fresh(); await L.exec("alter table auth.users add column email text;"); await L.exec(schema);
+  await L.exec(Object.values(U).map((id, i) => `insert into auth.users values ('${id}', 'essai${i + 1}@example.test');`).join("") + " insert into fr_priv.ages (user_id) select id from auth.users; insert into fr_priv.acces (user_id) select id from auth.users;");
+  const as9 = async (who, sql) => { await L.exec(`select set_config('request.jwt.claim.sub', '${U[who]}', false); set role authenticated;`);
+    try { const r = await L.query(sql); return { rows: r.rows, n: r.affectedRows }; } catch (x) { return { err: x.message }; } finally { await L.exec("reset role;"); } };
+  const v9 = async (who, fn, args = "") => { const r = await as9(who, `select public.${fn}(${args}) v`); return r.err ? { err: r.err } : r.rows[0].v; };
+  const team = sql => L.query(sql).then(r => r.rows, x => ({ err: x.message }));
+  for (const n of Object.keys(U)) await v9(n, "fr_save_profile", `'${n}.x', '${n[0].toUpperCase() + n.slice(1)}', ''`);
+  const pals = async (a, b) => { await v9(a, "fr_request", `'${U[b]}'`); await v9(b, "fr_answer", `'${U[a]}', true`); };
+  await pals("alex", "lucas"); await pals("alex", "ines");
+  const g = await v9("alex", "fr_group_new", `'G', 1, array['${U.lucas}', '${U.ines}']::uuid[]`); await v9("lucas", "fr_group_answer", `'${g}', true`); await v9("ines", "fr_group_answer", `'${g}', true`);
+  await v9("alex", "fr_group_admin", `'${g}', '${U.lucas}'`); const co = (await v9("alex", "fr_group_code", `'${g}'`)).code;
+  await team(`select fr_priv.acces_retirer('${U.lucas}')`);
+  const pk = await v9("karim", "fr_group_peek", `'${co}'`);
+  check("code de groupe : un 2e responsable caché ne rend pas le code « inconnu » pour les autres", pk && pk.id === g && (await v9("karim", "fr_group_join", `'${co}'`)) === g, pk);
+  await v9("emma", "fr_block", `'${U.alex}'`);
+  check("code de groupe : un vrai blocage avec un responsable le rend toujours « inconnu »", (await v9("emma", "fr_group_peek", `'${co}'`)) === null && (await v9("emma", "fr_group_join", `'${co}'`)) === null);
+  // lucas (caché) redevient simple membre, plus ancien qu'Inès : quand Alex, seul responsable, part, c'est Inès qui reprend
+  await team(`update public.fr_gmembers set role = 'member', joined_at = now() - interval '10 days' where group_id = '${g}' and user_id = '${U.lucas}'`);
+  await v9("alex", "fr_leave");
+  const ro = await team(`select user_id, role from public.fr_gmembers where group_id = '${g}' and role = 'admin'`);
+  check("quitter : le seul responsable part, un membre non caché reprend (même s'il est plus récent)", ro.length === 1 && ro[0].user_id === U.ines, ro);
+  check("le fichier de la sécurité relancé n'écrase pas la vraie fonction « compte caché »", !(await L.exec(readFileSync(here + "migrations/2026-12-31-amis-securite.sql", "utf8")).then(() => null, e => e)) && (await team(`select fr_priv.masque('${U.lucas}') m`))[0].m === true);
+}
+
 console.log(`SQL Amis : ${ok}/${ok + ko} vérifications OK`);
 process.exit(ko ? 1 : 0);
