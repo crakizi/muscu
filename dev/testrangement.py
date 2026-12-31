@@ -1,4 +1,4 @@
-# Nouveau rangement, lot A (cahier privé du 31/12/2026) : barre du bas sans Profil (4 onglets, 5 avec Communauté quand Amis est
+# Nouveau rangement, lot A (cahier privé du 31/12/2026) : barre du bas sans Profil (5 onglets, Communauté toujours là ; avant, quand Amis est
 # ouvert, l'onglet de l'autre partie absent en Nutrition seule ou sport seul), en haut à droite de chaque onglet cloche (seulement
 # s'il y a quelque chose à voir) · roue · photo, toujours dans cet ordre, zones de 44 px, grands titres « Journal · Cuisine » et
 # « Séance · Progrès », le ‹ du profil, de Mes progrès et des Réglages revient à l'onglet d'où l'on vient, aucun lien vers l'ancien
@@ -50,13 +50,13 @@ async def main():
 
       # ===================== la barre du bas =====================
       await fresh(); await setMode("both"); await go("home")
-      check("barre : Accueil, Nutrition, Séance, Explorer (Amis fermé : pas de Communauté)", await bar() == ["home", "nutrition", "workout", "explore"], await bar())
+      check("barre : cinq onglets, Communauté comprise, même quand Amis est fermé (31/12)", await bar() == ["home", "nutrition", "workout", "amis", "explore"], await bar())
       check("barre : plus de bouton Profil", not await has("#nav [data-v=profile]"))
       await A("window.frOn = () => true; window.frFriends = window.frFriends || (() => []); if (typeof FR === 'undefined') window.FR = { shares: {} }; render()")
       check("barre : Communauté entre Séance et Explorer quand Amis est ouvert", await bar() == ["home", "nutrition", "workout", "amis", "explore"], await bar())
       await A("window.frOn = () => false; render()")
-      await setMode("nutri"); check("Nutrition seule : pas d'onglet Séance", await bar() == ["home", "nutrition", "explore"], await bar())
-      await setMode("muscu"); check("sport seul : pas d'onglet Nutrition", await bar() == ["home", "workout", "explore"], await bar())
+      await setMode("nutri"); check("Nutrition seule : pas d'onglet Séance", await bar() == ["home", "nutrition", "amis", "explore"], await bar())
+      await setMode("muscu"); check("sport seul : pas d'onglet Nutrition", await bar() == ["home", "workout", "amis", "explore"], await bar())
       await setMode("both")
 
       # ===================== en haut à droite de chaque onglet =====================
@@ -140,7 +140,7 @@ async def main():
       await go("home"); await click("#app .tpi-row [data-act=rglOpen]"); await swipe_right()
       check("glisser sur les Réglages : retour à l'Accueil", await J("S.tab") == "home", await J("S.tab"))
       await go("explore"); await A("ACT.tab({ dataset: { v: 'amis' } })"); await swipe_right()
-      check("glisser sur la page Amis (sans onglet Communauté) : retour à Explorer", await J("S.tab") == "explore", await J("S.tab"))
+      check("glisser vers la droite sur Communauté : la Séance, l'onglet d'à côté (31/12)", await J("S.tab") == "workout", await J("S.tab"))
       await go("home"); await swipe_right(); check("glisser sur un onglet : toujours le changement d'onglet (rien à gauche de l'Accueil)", await J("S.tab") == "home")
       await go("today"); await swipe_right(); check("glisser à droite sur le Journal : l'Accueil", await J("S.tab") == "home", await J("S.tab"))
       await setMode("nutri"); await go("fridge")
@@ -148,7 +148,7 @@ async def main():
       await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 360, "y": 420}]})
       for i in range(1, 9): await cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": 360 - i * 32, "y": 420}]}); await st["pg"].wait_for_timeout(16)
       await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); await st["pg"].wait_for_timeout(500)
-      check("Nutrition seule : glisser à gauche depuis la Cuisine ouvre Explorer, jamais Séance", await J("S.tab") == "explore", await J("S.tab"))
+      check("Nutrition seule : glisser à gauche depuis la Cuisine ouvre Communauté, jamais Séance", await J("S.tab") == "amis", await J("S.tab"))
       await setMode("both"); await go("workout"); await click("#app .tpi-row [data-act=raProfil]"); await setMode("nutri"); await click("#app [data-act=ppBackProfil]")
       check("‹ vers un onglet disparu (mode changé entre-temps) : l'Accueil", await J("S.tab") == "home", await J("S.tab"))
       await setMode("both")

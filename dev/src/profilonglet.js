@@ -149,8 +149,7 @@ const PF_SUBS = { mois: () => pfMoisHTML() }; // sous-pages de Moi (S.pfSub) ; r
   if (vA) viewAmis = function () {
     const h = vA.apply(this, arguments); if (S.tab !== "amis") return h;
     return h.replace(/<div class="row" style="gap:6px;align-items:center"><button class="ghost amback"[^>]*>‹<\/button><h1 style="margin:0">Amis<\/h1><\/div>/, "<span></span>")
-      .replace('<div class="row between amhead">', pfHeadHTML("amis") + '<div class="row between amhead">')
-      .replace(/<div class="card amempty">[\s\S]*$/, m => amisOn() ? m : `<div class="card amempty pfsoon">${pfKettle("big")}<p><b>La communauté arrive bientôt</b></p><p class="xs mut">Tu pourras partager tes séances et tes recettes avec tes amis.</p></div>`);
+      .replace('<div class="row between amhead">', pfHeadHTML("amis") + '<div class="row between amhead">');
   };
   tabResolve = function () { const v = tR.apply(this, arguments); if (v === "profile") S.pfSub = null; return v; };
 })();

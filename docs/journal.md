@@ -3,6 +3,13 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 31/12/2026 — L'onglet Communauté se voit toujours (Coordination, **en ligne**, version `1798718023`)
+- **Corrigé par Vuthy** : il n'a jamais demandé de cacher cet onglet. La barre a toujours cinq onglets : Accueil, Nutrition, Séance, Communauté, Explorer. En nutrition seule ou sport seul, seul l'onglet de l'autre partie manque.
+- **Avant l'ouverture d'Amis** : Amis, Classement, Défis et Groupes en haut, Kettle, « Bientôt, ajoute tes amis », une phrase par onglet, aucun bouton mort. Fichier `dev/src/communautebientot.js`, mis dans la page seulement sans la partie Amis : toujours aucun appel d'Amis.
+- Les noms de la barre rapetissent ensemble s'ils ne tiennent pas (320 px, séance en cours en italien). 18 textes traduits, relus par deux agents.
+- **Décisions notées** : Amis dès 16 ans, date de naissance à l'activation, recherche sans le prénom (`questions-tranchees.md`). Pas encore codées. La vraie base et l'ouverture attendent le oui de Vuthy.
+- **Tests** : nouveau `testonglet.py` ; les anciens tests qui attendaient quatre onglets sont mis à jour.
+
 ## 31/12/2026 — Langues : relecture des textes de la nuit (branche `claude/langues-3` `238115f`, **en ligne**, version `1798708826`)
 - 159 textes des rangements A à E relus, 64 corrigés, puis 4 repris par un deuxième agent : rang, reps et « non noté » dits pareil partout, « Kilos » du graphique traduit par « Volume », équilibre musculaire, mots mexicains. En anglais, la cloche dit « To check » (« For you » est déjà une section de l'Accueil).
 - **Contrôle** : langues 48, scénarios 83/83, accueil 114, profil 145, rangement 92, Journal 320 px 96. Pas relu par des personnes dont c'est la langue.

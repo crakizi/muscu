@@ -378,7 +378,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 
 ## Rangement, profil, progrès et communauté (31/12, cahier en 9 tours ; remplace ce qui dit autre chose)
 
-- 31/12 — Barre du bas : Accueil, Nutrition, Séance, Communauté, Explorer. Séance au milieu, Explorer tout à droite, sans couleur spéciale. Tant qu'Amis n'est pas ouvert, Communauté ne s'affiche pas
+- 31/12 — Barre du bas : Accueil, Nutrition, Séance, Communauté, Explorer. Séance au milieu, Explorer tout à droite, sans couleur spéciale. **Communauté se voit toujours**, même avant l'ouverture d'Amis (page « Bientôt, ajoute tes amis »), sans compte ou sans Amis activé (corrigé par Vuthy le 31/12 : il n'a jamais demandé de la cacher). Seule exception : en nutrition seule ou sport seul, l'onglet de l'autre partie n'est pas là
 - 31/12 — En haut à droite des cinq onglets, toujours dans cet ordre : la cloche, les réglages, la photo (Kettle sans photo). La photo ouvre le profil. Pas de cloche tant qu'elle n'ouvre rien
 - 31/12 — « Séance » et « Progrès », « Journal » et « Cuisine » : de grands mots sur la ligne du titre, à la place de la rangée grise
 - 31/12 — Le profil tient sur une seule page : photo, trois cases (rang, poids, objectif), semaine en barres, « Mes exercices », « Tous mes progrès », « Mes informations » ; la bonne nouvelle avec Kettle reste
@@ -391,4 +391,8 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 31/12 — Nom libre et identifiant unique ; recherche par l'identifiant
 - 31/12 — Le contenu exact des statistiques sera revu par Vuthy à la toute fin : chaque bloc doit se déplacer ou se retirer facilement
 - 31/12 — Refusé : un troisième onglet dans Nutrition, les amis dans l'accueil, la communauté cachée dans Explorer, choisir ses boutons du bas, le profil en quatre cases, les chiffres comme onglets, Explorer en magazine, un défi au-dessus des onglets
-- 31/12 — Reste à trancher avant d'ouvrir Amis : ce que peuvent faire les 13 à 17 ans. La vraie base et l'ouverture d'Amis attendent son oui
+- 31/12 — **Amis dès 16 ans**, comme les adultes, sans version à part ; si un pays demande plus de 16 ans, l'âge du pays. L'inscription à l'app garde sa règle du 24/12 (13 ans, accord d'un parent) ; l'IA reste à 18 ans et plus
+- 31/12 — L'âge pour Amis : la date de naissance (pas une case à cocher), demandée quand on active Amis tant que l'inscription ne la demande pas ; l'âge calculé est montré avant de valider, avec « Corriger » ; contrôle sur le serveur ; garder le moins possible
+- 31/12 — Avant 16 ans : Amis reste fermé, tout le reste marche ; l'onglet reste visible, avec « Amis s'ouvre à 16 ans. »
+- 31/12 — Chercher un ami : seulement par l'identifiant, le code, le QR code ou le lien ; plus jamais par le prénom
+- 31/12 — La vraie base et l'ouverture d'Amis attendent son oui
