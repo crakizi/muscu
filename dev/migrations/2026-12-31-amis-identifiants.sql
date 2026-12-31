@@ -30,7 +30,8 @@ grant execute on function public.fr_pseudo_ideas(text) to authenticated;
 -- pseudos réservés (relecture sécurité) : personne ne peut se faire passer pour l'équipe (« admin », « support »…)
 create or replace function fr_priv.pseudo_reserve(p text) returns boolean
 language sql immutable set search_path = '' as $$
-  select lower(coalesce(p, '')) ~ '^(admin|administrat[a-z]*|support|staff|modo|moderat[a-z]*|officiel|official|equipe|team|root|system|systeme|securite|security|service|muscu|app)([._0-9].*)?$';
+  select l ~ r or translate(l, '013457', 'oieast') ~ r
+  from (select lower(coalesce(p, '')) l, '^(admin|administrat[a-z]*|support|staff|modo|moderat[a-z]*|officiel|official|equipe|team|root|system|systeme|securite|security|service|muscu|app)([._0-9].*)?$' r) x;
 $$;
 revoke all on function fr_priv.pseudo_reserve(text) from public, anon;
 grant execute on function fr_priv.pseudo_reserve(text) to authenticated;

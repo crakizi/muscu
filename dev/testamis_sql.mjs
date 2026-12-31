@@ -749,6 +749,46 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("M14 : « admin » et « support.fr » refusés à l'enregistrement", !!(await as8("zoe", "select public.fr_save_profile('admin', 'Zoé', null)")).err && !!(await as8("zoe", "select public.fr_save_profile('support.fr', 'Zoé', null)")).err);
   check("M14 : « admin » n'est pas libre ; « adminette » et « zoe.team » le sont", await v8("zoe", "fr_pseudo_free", "'admin'") === false && await v8("zoe", "fr_pseudo_free", "'adminette'") === true && await v8("zoe", "fr_pseudo_free", "'zoe.team'") === true);
   check("M14 : jamais proposé", !JSON.stringify(await v8("zoe", "fr_pseudo_ideas", "'admin'")).includes("admin"));
+  // relecture du 31/12 : pseudos écrits avec des chiffres
+  check("relecture : « adm1n » et « s3curite.fr » ne sont pas libres ; « team1 » non plus", await v8("zoe", "fr_pseudo_free", "'adm1n'") === false && await v8("zoe", "fr_pseudo_free", "'s3curite.fr'") === false && await v8("zoe", "fr_pseudo_free", "'team1'") === false);
+  // relecture : un seul signalement par personne et par contenu
+  await r8("karim", "fr_report", `null, '${S5}', null, 'publication encore'`);
+  check("relecture : signaler deux fois la même publication : une seule copie", await n8("fr_reports", `reporter = '${U.karim}' and share_id = '${S5}' and comment_id is null`) === 1);
+  // relecture : éteindre le classement arrête aussi les défis à deux, même dans un groupe ; sans participer, on ne voit pas les autres
+  await prefs("lucas", '{"board": true}'); await prefs("ines", '{"board": true}');
+  const GR = await v8("lucas", "fr_group_new", `'Relecture', 0, array['${U.ines}']::uuid[]`); await r8("ines", "fr_group_answer", `'${GR}', true`);
+  const DR = await v8("lucas", "fr_defi_new", `'${U.ines}', 'seances', 3, 7`); await r8("ines", "fr_defi_answer", `'${DR}', true`);
+  await as8("ines", `select public.fr_day_set(jsonb_build_array(jsonb_build_object('day', current_date, 'seances', 1, 'min', 40, 'noted', true)))`);
+  await prefs("ines", '{"board": false}');
+  check("relecture : classement éteint dans un groupe : jours gardés pour le groupe, défi à deux arrêté", await n8("fr_days", `user_id = '${U.ines}'`) > 0
+    && (await L.query(`select status from public.fr_defis where id = '${DR}'`)).rows[0]?.status === "cancelled" && !(await r8("lucas", "fr_defis")).rows.some(d => d.id === DR));
+  check("relecture : … et Lucas ne la voit plus au classement", !(await r8("lucas", "fr_board", `'${mon8}'`)).rows.some(r => r.user_id === U.ines));
+  const bi = await r8("ines", "fr_board", `'${mon8}'`), ci = await r8("ines", "fr_compare", `'${U.lucas}', date_trunc('month', current_date)::date`);
+  check("relecture : sans participer, Inès ne voit ni le classement ni la comparaison", !bi.err && bi.rows.length === 0 && !ci.err && ci.rows.length === 0, [bi, ci]);
+  await prefs("ines", '{"board": true}');
+  // relecture : dans un groupe, rien de qui m'a bloqué
+  const CR = (await v8("lucas", "fr_group_code", `'${GR}', false`)).code;
+  check("relecture : Karim (bloqué par Inès) entre par le code", !(await r8("karim", "fr_group_join", `'${CR}'`)).err);
+  const MR = await v8("lucas", "fr_group_meet", `'${GR}', current_date + 1, '18:00', 'Jambes', 'Salle', false`); await r8("ines", "fr_group_rsvp", `'${MR}', 'yes'`);
+  const DG = await v8("lucas", "fr_group_defi_new", `'${GR}', 'seances', 3, 7, current_date`); await r8("ines", "fr_group_defi_in", `'${DG}', true`);
+  const gk = await v8("karim", "fr_group_get", `'${GR}'`), gl = await v8("lucas", "fr_group_get", `'${GR}'`);
+  const has = (g, id) => JSON.stringify([g?.members, g?.meet, g?.defi]).includes(id);
+  check("relecture : Karim ne voit Inès nulle part (membres, rendez-vous, défi) ; Lucas la voit", !has(gk, U.ines) && has(gl, U.ines), [gk, gl]);
+  // relecture : retirer quelqu'un périme le code du groupe
+  await r8("lucas", "fr_group_kick", `'${GR}', '${U.karim}'`);
+  check("relecture : retiré, Karim ne rentre plus avec l'ancien code", !!(await r8("karim", "fr_group_join", `'${CR}'`)).err && (await v8("lucas", "fr_group_code", `'${GR}', false`)).code !== CR);
+  // relecture : supprimer son compte passe par « quitter Amis » (groupe transmis, groupe vide effacé, traces effacées)
+  await L.exec(`create or replace function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$; grant execute on function auth.jwt() to authenticated;`);
+  await L.exec(readFileSync(here + "supprimer-compte.sql", "utf8")); // installé après schema.sql, comme sur une base neuve
+  await as8("emma", "select public.fr_save_profile('emmax', 'emma', null)"); await friends("emma", "lucas");
+  const GZ = await v8("emma", "fr_group_new", `'Emma', 0, array['${U.lucas}']::uuid[]`); await r8("lucas", "fr_group_answer", `'${GZ}', true`);
+  const GV = await v8("emma", "fr_group_new", "'Vide', 0, '{}'");
+  await L.exec(`select set_config('request.jwt.claims', json_build_object('amr', json_build_array(json_build_object('method', 'password', 'timestamp', extract(epoch from now())::bigint)))::text, false)`);
+  const sup = await as8("emma", "select public.supprimer_mon_compte(true)");
+  check("relecture : compte de Emma supprimé", !sup.err && await n8("fr_profiles", `user_id = '${U.emma}'`) === 0, sup);
+  check("relecture : son groupe passe à Lucas, le groupe vide disparaît", (await v8("lucas", "fr_groups_mine")).some(g => g.id === GZ && g.role === "admin") && await n8("fr_groups", `id = '${GV}'`) === 0);
+  const tr = (await L.query(`select (select count(*) from fr_priv.notif_vu where '${U.emma}' in (user_id, actor)) + (select count(*) from fr_priv.refus where '${U.emma}' in (user_id, actor)) n`)).rows[0].n;
+  check("relecture : plus aucune trace de Emma dans les notifications vues et les refus", Number(tr) === 0, tr);
   // O9 : empreinte du fil, et fil sans les très gros contenus
   const st1 = await v8("lucas", "fr_stamp"), st2 = await v8("lucas", "fr_stamp");
   check("O9 : empreinte : la même tant que rien ne change", typeof st1 === "string" && st1.length === 32 && st1 === st2, [st1, st2]);

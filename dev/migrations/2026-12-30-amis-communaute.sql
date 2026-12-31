@@ -90,7 +90,15 @@ begin
 end $$;
 create or replace function public.fr_day_set(p_days jsonb) returns void language sql security invoker set search_path = '' as $$ select fr_priv.fr_day_set(p_days); $$;
 
+-- « Participer au classement et aux défis » allumé
+create or replace function fr_priv.board_on(o uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select p.prefs ->> 'board' from public.fr_profiles p where p.user_id = o), '') = 'true';
+$$;
+revoke all on function fr_priv.board_on(uuid) from public, anon, authenticated;
+
 -- le classement de la semaine (lundi donné par l'appli, cette semaine ou la précédente) : moi et mes amis, totaux seulement
+-- (seulement pour qui participe lui-même : on ne voit pas les autres sans se montrer)
 create or replace function fr_priv.fr_board(p_monday date)
 returns table (user_id uuid, pseudo text, name text, seances integer, jours integer, me boolean)
 language plpgsql stable security definer set search_path = '' as $$
@@ -98,6 +106,7 @@ declare u uuid := auth.uid();
 begin
   if u is null then raise exception 'connexion requise'; end if;
   if extract(isodow from p_monday) <> 1 or p_monday < current_date - 14 or p_monday > current_date + 1 then raise exception 'semaine refusée'; end if;
+  if not fr_priv.board_on(u) then return; end if;
   return query
     select p.user_id, p.pseudo, p.name,
       coalesce((select sum(d.seances) from public.fr_days d where d.user_id = p.user_id and d.day between p_monday and p_monday + 6), 0)::integer,
@@ -118,6 +127,7 @@ begin
   if p_from < current_date - 31 or p_from > current_date then raise exception 'période refusée'; end if;
   -- seulement depuis le 1er du mois ou un lundi : jamais de détail jour par jour
   if extract(day from p_from) <> 1 and extract(isodow from p_from) <> 1 then raise exception 'période refusée'; end if;
+  if not fr_priv.board_on(u) then return; end if;
   return query select x.id,
       coalesce((select sum(d.seances) from public.fr_days d where d.user_id = x.id and d.day between p_from and current_date + 1), 0)::integer,
       coalesce((select count(*) from public.fr_days d where d.user_id = x.id and d.noted and d.day between p_from and current_date + 1), 0)::integer
@@ -307,10 +317,10 @@ begin
              when d.status = 'active' and d.starts + d.days <= current_date then 'done' else d.status end st
       from public.fr_defis d where u in (d.a, d.b))
     select l.id, l.o, p.pseudo, p.name, l.kind, l.target::integer, l.days::integer, l.starts, l.st, l.a = u,
-      case when l.starts is null then 0 when l.kind = 'seances'
+      case when l.starts is null or not fr_priv.board_on(u) or not fr_priv.board_on(l.o) then 0 when l.kind = 'seances'
         then coalesce((select sum(x.seances) from public.fr_days x where x.user_id = u and x.day >= l.starts and x.day < l.starts + l.days), 0)
         else coalesce((select count(*) from public.fr_days x where x.user_id = u and x.noted and x.day >= l.starts and x.day < l.starts + l.days), 0) end::integer,
-      case when l.starts is null then 0 when l.kind = 'seances'
+      case when l.starts is null or not fr_priv.board_on(u) or not fr_priv.board_on(l.o) then 0 when l.kind = 'seances'
         then coalesce((select sum(x.seances) from public.fr_days x where x.user_id = l.o and x.day >= l.starts and x.day < l.starts + l.days), 0)
         else coalesce((select count(*) from public.fr_days x where x.user_id = l.o and x.noted and x.day >= l.starts and x.day < l.starts + l.days), 0) end::integer
     from l join public.fr_profiles p on p.user_id = l.o

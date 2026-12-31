@@ -248,12 +248,12 @@ begin
       from public.fr_gmembers m join public.fr_profiles p on p.user_id = m.user_id
       where m.group_id = p_group and (m.role <> 'invited' or adm) and not fr_priv.blocked(me, m.user_id)),
     'meet', case when mt.id is null then null else json_build_object('id', mt.id, 'day', fr_priv.gnext(mt.day, mt.weekly, td), 'at', to_char(mt.at, 'HH24:MI'), 'session', mt.session, 'place', mt.place, 'weekly', mt.weekly,
-      'answers', (select coalesce(json_agg(json_build_object('user_id', r.user_id, 'answer', r.answer)), '[]'::json) from public.fr_grsvp r where r.meet_id = mt.id and r.day = fr_priv.gnext(mt.day, mt.weekly, td) and fr_priv.gin(p_group, r.user_id))) end,
+      'answers', (select coalesce(json_agg(json_build_object('user_id', r.user_id, 'answer', r.answer)), '[]'::json) from public.fr_grsvp r where r.meet_id = mt.id and r.day = fr_priv.gnext(mt.day, mt.weekly, td) and fr_priv.gin(p_group, r.user_id) and not fr_priv.blocked(me, r.user_id))) end,
     'defi', case when d.id is null then null else json_build_object('id', d.id, 'kind', d.kind, 'target', d.target, 'days', d.days, 'starts', d.starts,
       'people', (select coalesce(json_agg(json_build_object('user_id', i.user_id, 'ok', i.ok,
           'n', case when not i.ok then 0 when d.kind = 'repas5' then (select count(*) from public.fr_days x where x.user_id = i.user_id and x.noted and x.day >= d.starts and x.day < d.starts + d.days and x.day <= td)
             else (select coalesce(sum(least(x.seances, 1)), 0) from public.fr_days x where x.user_id = i.user_id and x.day >= d.starts and x.day < d.starts + d.days and x.day <= td) end)), '[]'::json)
-        from public.fr_gdefi_in i where i.defi_id = d.id and fr_priv.gin(p_group, i.user_id))) end,
+        from public.fr_gdefi_in i where i.defi_id = d.id and fr_priv.gin(p_group, i.user_id) and not fr_priv.blocked(me, i.user_id))) end,
     'says', (select coalesce(json_agg(json_build_object('user_id', s.user_id, 'k', s.k, 'at', s.created_at) order by s.created_at desc), '[]'::json)
       from (select * from public.fr_gsays s where s.group_id = p_group and not fr_priv.blocked(me, s.user_id) order by s.created_at desc limit 20) s));
 end $$;
@@ -282,6 +282,7 @@ begin
   if not fr_priv.gadmin(p_group, auth.uid()) or p_user = auth.uid() then raise exception 'introuvable'; end if;
   delete from public.fr_gmembers where group_id = p_group and user_id = p_user;
   delete from public.fr_gdefi_in i using public.fr_gdefis d where d.id = i.defi_id and d.group_id = p_group and i.user_id = p_user;
+  update public.fr_groups set code_until = now() where id = p_group; -- l'ancien code ne fait plus rentrer personne
 end $$;
 create or replace function fr_priv.fr_group_admin(p_group uuid, p_user uuid) returns void
 language plpgsql security definer set search_path = '' as $$

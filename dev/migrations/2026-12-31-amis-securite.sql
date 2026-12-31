@@ -45,7 +45,7 @@ revoke all on function fr_priv.fr_leave() from public, anon;
 grant execute on function fr_priv.fr_leave() to authenticated;
 
 -- éteindre « Participer au classement et aux défis » efface tout de suite mes jours chez les autres (sauf si je suis dans un groupe :
--- le groupe voit toujours mes séances par jour, comme dit à l'entrée)
+-- le groupe voit toujours mes séances par jour, comme dit à l'entrée) et arrête mes défis à deux
 create or replace function fr_priv.board_off() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -53,11 +53,44 @@ begin
     and not exists (select 1 from public.fr_gmembers m where m.user_id = new.user_id and m.role in ('admin', 'member')) then
     delete from public.fr_days where user_id = new.user_id;
   end if;
+  if coalesce(old.prefs ->> 'board', '') = 'true' and coalesce(new.prefs ->> 'board', '') <> 'true' then
+    update public.fr_defis set status = 'cancelled' where status in ('pending', 'active', 'declined') and new.user_id in (a, b);
+  end if;
   return new;
 end $$;
 revoke all on function fr_priv.board_off() from public, anon, authenticated;
 drop trigger if exists fr_board_off on public.fr_profiles;
 create trigger fr_board_off after update of prefs on public.fr_profiles for each row execute function fr_priv.board_off();
+
+-- supprimer son compte : passe d'abord par « quitter Amis » (même texte que dev/supprimer-compte.sql, à relancer avec lui)
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+create or replace function private.supprimer_mon_compte(confirmer boolean)
+returns boolean
+language plpgsql
+security definer          -- une personne n'a pas le droit de toucher à auth.users : la fonction le fait pour elle, et seulement sur son compte
+set search_path = ''
+as $$
+declare moi uuid := auth.uid();
+begin
+  if moi is null then raise exception 'non connecté' using errcode = '28000'; end if;
+  if confirmer is not true then return false; end if;
+  -- mot de passe tapé il y a moins de 10 minutes : un téléphone déverrouillé ou un jeton volé ne suffit pas
+  if not exists (
+    select 1 from jsonb_array_elements(coalesce(auth.jwt() -> 'amr', '[]'::jsonb)) as a
+    where a ->> 'method' = 'password' and (a ->> 'timestamp')::bigint > extract(epoch from now()) - 600
+  ) then raise exception 'mot de passe à redonner' using errcode = '28000'; end if;
+  -- photos d'Amis : l'app les efface avant ; effacer le compte les laisserait sur le serveur sans propriétaire
+  if exists (select 1 from storage.objects o where o.bucket_id = 'fr-photos' and o.name like moi::text || '/%') then raise exception 'photos à effacer d''abord' using errcode = '55000'; end if;
+  -- Amis : comme « Désactiver Amis » d'abord (un groupe passe au membre le plus ancien, un groupe vide est effacé, traces effacées)
+  if to_regprocedure('fr_priv.fr_leave()') is not null then execute 'select fr_priv.fr_leave()'; end if;
+  delete from auth.users where id = moi;
+  return true;
+end
+$$;
+revoke all on function private.supprimer_mon_compte(boolean) from public, anon, authenticated;
+grant execute on function private.supprimer_mon_compte(boolean) to authenticated;
 
 -- signaler : une copie de ce qui est signalé est gardée au moment du signalement (le contenu peut être supprimé ensuite,
 -- ou effacé par un blocage). La copie n'est lue par aucun compte, seulement par l'équipe, dans le tableau du serveur.
@@ -87,6 +120,11 @@ begin
   end if;
   if u = me then raise exception 'impossible'; end if;
   if u is not null and not exists (select 1 from public.fr_profiles p where p.user_id = u) then raise exception 'introuvable'; end if;
+  -- déjà signalé par moi : rien de plus (pas de copie en double)
+  if (p_comment is not null and exists (select 1 from public.fr_reports r where r.reporter = me and r.comment_id = p_comment))
+    or (p_comment is null and p_share is not null and exists (select 1 from public.fr_reports r where r.reporter = me and r.share_id = p_share and r.comment_id is null)) then return; end if;
+  -- copie de 20 Ko au plus : au-delà, le contenu détaillé n'est pas gardé
+  if octet_length(ev::text) > 20000 then ev := jsonb_set(ev, '{share,payload}', jsonb_build_object('_cut', true, 'octets', octet_length(ev::text))); end if;
   insert into public.fr_reports (reporter, target_user, share_id, comment_id, reason, evidence, target_name)
     values (me, u, sh, p_comment, left(p_reason, 300), ev,
       (select left(coalesce(p.pseudo, '') || ' · ' || coalesce(p.name, ''), 80) from public.fr_profiles p where p.user_id = u));
@@ -101,11 +139,11 @@ grant execute on function public.fr_report(uuid, uuid, uuid, text) to authentica
 -- notifications : une seule par personne et par sujet en 24 h (demande, réaction, relance, défi), même si on annule et recommence ;
 -- après un refus, une nouvelle demande de la même personne n'envoie plus de notification pendant 30 jours (elle reste dans la liste)
 create table if not exists fr_priv.notif_vu (
-  user_id uuid not null, kind text not null, actor uuid not null, sujet uuid not null, at timestamptz not null default now(),
+  user_id uuid not null references auth.users on delete cascade, kind text not null, actor uuid not null references auth.users on delete cascade, sujet uuid not null, at timestamptz not null default now(),
   primary key (user_id, kind, actor, sujet)
 );
 create table if not exists fr_priv.refus (
-  user_id uuid not null, actor uuid not null, at timestamptz not null default now(),
+  user_id uuid not null references auth.users on delete cascade, actor uuid not null references auth.users on delete cascade, at timestamptz not null default now(),
   primary key (user_id, actor)
 );
 alter table fr_priv.notif_vu enable row level security;
@@ -154,10 +192,16 @@ grant execute on function fr_priv.photo_ok(text) to authenticated;
 -- empreinte du fil : l'app ne recharge amis, fil et notifications que si quelque chose a changé (au lieu de tout, chaque minute)
 create or replace function fr_priv.fr_stamp() returns text
 language sql stable security definer set search_path = '' as $$
+  with f as (
+    select auth.uid() id
+    union select case when l.requester = auth.uid() then l.target else l.requester end from public.fr_links l
+      where l.status = 'accepted' and auth.uid() in (l.requester, l.target)
+        and not fr_priv.blocked(l.requester, l.target)),
+  sh as (select s.id, s.updated_at from public.fr_shares s join f on s.owner = f.id)
   select md5(concat_ws('|',
-    (select count(*) || ':' || coalesce(max(s.updated_at)::text, '') from public.fr_shares s where fr_priv.can_see(s.owner)),
-    (select count(*) || ':' || coalesce(max(r.created_at)::text, '') from public.fr_reactions r join public.fr_shares s on s.id = r.share_id where fr_priv.can_see(s.owner)),
-    (select count(*) || ':' || coalesce(max(c.created_at)::text, '') from public.fr_comments c join public.fr_shares s on s.id = c.share_id where fr_priv.can_see(s.owner)),
+    (select count(*) || ':' || coalesce(max(sh.updated_at)::text, '') from sh),
+    (select count(*) || ':' || coalesce(max(r.created_at)::text, '') from public.fr_reactions r join sh on sh.id = r.share_id),
+    (select count(*) || ':' || coalesce(max(c.created_at)::text, '') from public.fr_comments c join sh on sh.id = c.share_id),
     (select count(*) || ':' || count(*) filter (where n.read) || ':' || coalesce(max(n.created_at)::text, '') from public.fr_notifs n where n.user_id = auth.uid()),
     (select count(*) || ':' || count(*) filter (where l.status = 'accepted') from public.fr_links l where l.requester = auth.uid() or l.target = auth.uid()),
     (select count(*) from public.fr_blocks k where k.blocker = auth.uid() or k.blocked = auth.uid()),

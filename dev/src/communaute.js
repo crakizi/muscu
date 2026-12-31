@@ -54,7 +54,7 @@ function cmDays() {
 const CM_MIN = 10 * 60e3; // une séance compte dans le classement et les défis à partir de 10 minutes (rangement du 31/12, remplace 15)
 const CM_SIG = "muscu_cm_days"; // ce qui a déjà été envoyé (par compte), pour n'envoyer que ce qui change
 // « Participer au classement et aux défis » : éteint au départ ; tant qu'il est éteint (et sans groupe), aucun jour ne part
-const CM_JOIN_TXT = "Tes amis voient combien de séances tu fais (toutes, même « Moi seul » : juste le nombre) et quels jours tu notes tes repas (oui ou non). Jamais ce que tu manges, tes charges ni le détail de tes séances. Tu peux l'éteindre quand tu veux : tes jours sont alors retirés.";
+const CM_JOIN_TXT = "Tes amis voient combien de séances tu fais (toutes, même « Moi seul » : juste le nombre) et quels jours tu notes tes repas (oui ou non). Jamais ce que tu manges, tes charges ni le détail de tes séances. Tu peux l'éteindre quand tu veux : tes jours sont alors retirés et tes défis s'arrêtent (tes groupes voient toujours tes séances).";
 const cmBoardOn = () => !!(FR.me && FR.me.prefs && FR.me.prefs.board === true);
 const cmInGroup = () => (FR.cm.groups || []).some(g => g.role === "admin" || g.role === "member");
 function cmJoinH(what) {

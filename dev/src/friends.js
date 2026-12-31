@@ -210,8 +210,9 @@ async function frForget(wipe) {
 
 // ---------- file d'attente des petites actions (réagir, commenter, accepter, relancer…) : propre à cet appareil ----------
 var FR_OUT = "muscu_fr_out";
-const frMine = x => !!x && (!x.u || x.u === frMeId()); // les actions d'un autre compte de cet appareil attendent son retour
+const frMine = x => !!x && !!x.u && x.u === frMeId(); // les actions d'un autre compte de cet appareil attendent son retour (sans compte : à personne)
 function frQueue(fn, args, key, say) {
+  if (!frMeId()) return; // pas de compte chargé : rien en attente (sinon l'action partirait sous le prochain compte)
   let q = frLS.get(FR_OUT, []); if (key) q = q.filter(x => x.key !== key || !frMine(x));
   q.push({ i: uid(), u: frMeId(), fn, args: args || {}, key: key || null, say: say !== false });
   if (!frLS.set(FR_OUT, q)) toast("Stockage du téléphone plein : cette action partira seulement si l'app reste ouverte"); // (gardée en mémoire par l'écran en cours)
