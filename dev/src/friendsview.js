@@ -328,7 +328,7 @@ function frBravoSheet() {
     <div class="fr-share2"><div class="sm b" style="margin-bottom:8px">Partager ta séance</div>
       ${B.photo ? `<div class="fr-phprev"><img src="${esc(B.photo)}" alt="Ta photo"><button class="ghost small" data-act="frBravoPhX" aria-label="Retirer la photo">✕</button></div>`
         : `<label class="fr-phbtn" role="button" tabindex="0">📷 Ajouter une photo <span class="xs mut">facultatif</span><input type="file" accept="image/*" data-frfile="bravo" hidden></label>`}
-      <div class="row between fr-visrow"><span class="sm">Visible par</span><select data-frsel="bravoVis" aria-label="Visible par"><option value="friends"${B.vis !== "me" ? " selected" : ""}>👥 Amis</option><option value="me"${B.vis === "me" ? " selected" : ""}>🔒 Moi seul</option></select></div>
+      <div class="row between fr-visrow"><span class="sm">Visible par</span><select data-frsel="bravoVis" aria-label="Visible par"><option value="me"${B.vis === "me" ? " selected" : ""}>🔒 Moi seul</option><option value="friends"${B.vis !== "me" ? " selected" : ""}>👥 Amis</option><option value="all" disabled>🌍 Tout le monde · plus tard</option></select></div>
       <button style="width:100%" data-act="frBravoPub"${B.busy ? " disabled" : ""}>Publier</button><button class="ghost" style="width:100%" data-act="frBravoLater">Plus tard</button>
       <p class="xs mut c" style="margin:6px 0 0">${navigator.onLine ? "Elle va dans ton profil, puis chez tes amis." : "Pas de connexion : elle partira toute seule dès que tu as internet."}</p></div></div>`;
 }
@@ -360,7 +360,7 @@ function frMenuSheet() {
   if (p && !p.gone) {
     const vis = p.vis === "me" ? "me" : "friends";
     return `<h2 style="margin-bottom:4px">${esc(p.title)}</h2><div class="xs mut" style="margin-bottom:10px">${frStateH(frPostState(p))}</div>
-      <div class="sm" style="margin-bottom:6px">Visible par</div><div class="chips"><button class="chip ${vis === "friends" ? "on" : ""}" data-act="frVis" data-v="friends">👥 Amis</button><button class="chip ${vis === "me" ? "on" : ""}" data-act="frVis" data-v="me">🔒 Moi seul</button></div>
+      <div class="sm" style="margin-bottom:6px">Visible par</div><div class="chips"><button class="chip ${vis === "me" ? "on" : ""}" data-act="frVis" data-v="me">🔒 Moi seul</button><button class="chip ${vis === "friends" ? "on" : ""}" data-act="frVis" data-v="friends">👥 Amis</button><button class="chip fr-visall" disabled aria-disabled="true" title="Pas encore ouvert">🌍 Tout le monde · plus tard</button></div>
       ${p.kind === "workout" ? `<label class="sec fr-phbtn" role="button" tabindex="0">📷 ${p.photo ? "Changer la photo" : "Ajouter une photo"}<input type="file" accept="image/*" data-frfile="post" hidden></label>` : ""}
       ${p.kind === "workout" || p.kind === "record" ? `<button class="sec" style="width:100%;margin-top:8px" data-act="frStory" data-v="${id}">📤 Partager en image</button>` : ""}
       <button class="danger" style="width:100%;margin-top:8px" data-act="frDelPost" data-v="${id}">${S.frConfirm === "del" + id ? "Confirmer : la retirer de chez mes amis" : "Supprimer la publication"}</button>

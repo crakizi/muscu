@@ -48,9 +48,10 @@ function cmStale() { FR.cm.t = {}; }
 // recalculés à chaque fois : une séance annulée, modifiée ou supprimée sort du classement et des défis au prochain envoi
 function cmDays() {
   const tk = todayKey(), from = addDays(tk, -13), ses = {};
-  workouts().forEach(w => { if (w.live || !w.end) return; const k = dateKey(new Date(w.start)); if (k >= from && k <= tk) ses[k] = (ses[k] || 0) + 1; });
+  workouts().forEach(w => { if (w.live || !w.end || w.end - w.start < CM_MIN) return; const k = dateKey(new Date(w.start)); if (k >= from && k <= tk) ses[k] = (ses[k] || 0) + 1; });
   return [...Array(14)].map((_, i) => { const k = addDays(from, i); return { day: k, seances: Math.min(ses[k] || 0, 10), noted: ((day(k) || {}).entries || []).length > 0 }; });
 }
+const CM_MIN = 10 * 60e3; // une séance compte dans le classement et les défis à partir de 10 minutes (rangement du 31/12, remplace 15)
 const CM_SIG = "muscu_cm_days"; // ce qui a déjà été envoyé (par compte), pour n'envoyer que ce qui change
 async function cmSyncDays() {
   if (!frOn() || !FR.me || !navigator.onLine || FR.cm.syncing) return;
@@ -280,7 +281,7 @@ Object.assign(ACT, {
   cmDefiOk: async el => {
     const id = el.dataset.v, ok = !!el.dataset.ok; if (!navigator.onLine) { toast("Il faut internet pour répondre"); return; }
     el.disabled = true;
-    try { await frCall("fr_defi_answer", { p_id: id, p_ok: ok }); toast(ok ? "C'est parti ! 💪" : "Défi refusé"); FR.cm.defis = (FR.cm.defis || []).filter(d => ok || d.id !== id); cmStale(); }
+    try { await frCall("fr_defi_answer", { p_id: id, p_ok: ok, p_day: todayKey() }); toast(ok ? "C'est parti ! 💪" : "Défi refusé"); FR.cm.defis = (FR.cm.defis || []).filter(d => ok || d.id !== id); cmStale(); }
     catch (e) { toast(frErr(e)); }
     render();
   },

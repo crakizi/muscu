@@ -178,16 +178,27 @@ create or replace function public.fr_defi_new(p_to uuid, p_kind text, p_target i
 language sql security invoker set search_path = '' as $$ select fr_priv.fr_defi_new(p_to, p_kind, p_target, p_days); $$;
 
 -- accepter (le défi commence aujourd'hui) ou refuser (rien n'est dit à l'autre)
-create or replace function fr_priv.fr_defi_answer(p_id uuid, p_ok boolean) returns void
+-- « Qui peut voir » (rangement du 31/12, lot D) : trois valeurs dans l'app, moi · mes amis · tout le monde.
+-- « moi » ne part jamais sur le serveur (la publication reste dans le téléphone) ; « mes amis » est la seule valeur acceptée ici ;
+-- « tout le monde » est prévue mais refusée par le serveur tant que Vuthy n'a pas décidé de l'ouvrir (avec la sécurité : signaler, bloquer, filtres).
+alter table public.fr_shares add column if not exists vis text not null default 'friends';
+alter table public.fr_shares drop constraint if exists fr_shares_vis_ok;
+alter table public.fr_shares add constraint fr_shares_vis_ok check (vis = 'friends');
+
+-- p_day : le jour de la personne qui accepte (son heure locale). Entre minuit et 1 h à Madrid, le serveur (heure UTC) est encore la veille :
+-- sans ce jour, le défi commençait la veille et l'app affichait « encore 6 jours » au lieu de 7. Borné à la veille, aujourd'hui ou demain.
+drop function if exists public.fr_defi_answer(uuid, boolean);
+drop function if exists fr_priv.fr_defi_answer(uuid, boolean);
+create or replace function fr_priv.fr_defi_answer(p_id uuid, p_ok boolean, p_day date default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); d public.fr_defis;
 begin
   select * into d from public.fr_defis where id = p_id and b = me and status = 'pending' and created_at > now() - interval '7 days';
   if d.id is null or not fr_priv.friends(d.a, d.b) then raise exception 'introuvable'; end if;
-  if p_ok then update public.fr_defis set status = 'active', starts = current_date where id = p_id; perform fr_priv.notify(d.a, 'defi_ok', me, null, null, null);
+  if p_ok then update public.fr_defis set status = 'active', starts = case when p_day between current_date - 1 and current_date + 1 then p_day else current_date end where id = p_id; perform fr_priv.notify(d.a, 'defi_ok', me, null, null, null);
   else update public.fr_defis set status = 'declined' where id = p_id; end if;
 end $$;
-create or replace function public.fr_defi_answer(p_id uuid, p_ok boolean) returns void language sql security invoker set search_path = '' as $$ select fr_priv.fr_defi_answer(p_id, p_ok); $$;
+create or replace function public.fr_defi_answer(p_id uuid, p_ok boolean, p_day date default null) returns void language sql security invoker set search_path = '' as $$ select fr_priv.fr_defi_answer(p_id, p_ok, p_day); $$;
 
 -- arrêter un défi (en attente ou en cours), par l'un ou l'autre
 create or replace function fr_priv.fr_defi_stop(p_id uuid) returns void
@@ -231,12 +242,12 @@ language sql stable security invoker set search_path = '' as $$ select * from fr
 
 -- ---------- droits des nouvelles fonctions : comptes connectés seulement ----------
 revoke all on function fr_priv.fr_code_new(), fr_priv.fr_day_set(jsonb), fr_priv.fr_board(date), fr_priv.fr_compare(uuid, date),
-  fr_priv.fr_defi_new(uuid, text, integer, integer), fr_priv.fr_defi_answer(uuid, boolean), fr_priv.fr_defi_stop(uuid), fr_priv.fr_defis() from public, anon;
+  fr_priv.fr_defi_new(uuid, text, integer, integer), fr_priv.fr_defi_answer(uuid, boolean, date), fr_priv.fr_defi_stop(uuid), fr_priv.fr_defis() from public, anon;
 grant execute on function fr_priv.fr_code_new(), fr_priv.fr_day_set(jsonb), fr_priv.fr_board(date), fr_priv.fr_compare(uuid, date),
-  fr_priv.fr_defi_new(uuid, text, integer, integer), fr_priv.fr_defi_answer(uuid, boolean), fr_priv.fr_defi_stop(uuid), fr_priv.fr_defis() to authenticated;
+  fr_priv.fr_defi_new(uuid, text, integer, integer), fr_priv.fr_defi_answer(uuid, boolean, date), fr_priv.fr_defi_stop(uuid), fr_priv.fr_defis() to authenticated;
 revoke all on function public.fr_code_new(), public.fr_day_set(jsonb), public.fr_board(date), public.fr_compare(uuid, date),
-  public.fr_defi_new(uuid, text, integer, integer), public.fr_defi_answer(uuid, boolean), public.fr_defi_stop(uuid), public.fr_defis() from public, anon;
+  public.fr_defi_new(uuid, text, integer, integer), public.fr_defi_answer(uuid, boolean, date), public.fr_defi_stop(uuid), public.fr_defis() from public, anon;
 grant execute on function public.fr_code_new(), public.fr_day_set(jsonb), public.fr_board(date), public.fr_compare(uuid, date),
-  public.fr_defi_new(uuid, text, integer, integer), public.fr_defi_answer(uuid, boolean), public.fr_defi_stop(uuid), public.fr_defis() to authenticated;
+  public.fr_defi_new(uuid, text, integer, integer), public.fr_defi_answer(uuid, boolean, date), public.fr_defi_stop(uuid), public.fr_defis() to authenticated;
 -- notify et code6 : déjà fermées (fr_priv) ; notify ne sert qu'entre fonctions
 revoke all on function fr_priv.notify(uuid, text, uuid, uuid, uuid, text) from public, anon, authenticated;
