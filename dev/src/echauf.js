@@ -60,7 +60,7 @@ const wuMine = () => { const d = Store.get("echauf", {}) || {}; return (Array.is
 function wuMineSet(L) { Store.set("echauf", Object.assign(clone(Store.get("echauf", {}) || {}), { mine: [...new Set(L)] })); }
 function wuZones(w) { const out = []; (w ? w.ex : []).filter(e => fsVis(e)).slice(0, 6).forEach(e => (getEx(e.id).prim || []).forEach(m => { const z = wuZoneOf(m); if (z && !out.includes(z)) out.push(z); })); return out.length ? out : ["epaules", "dos", "jambes", "tronc"]; }
 const wuHash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h / 9973; };
-const wuFree = (() => { let k = "", C = null; return id => { const l = lieuDuJour(), q = l + "|" + JSON.stringify(Store.get("salle", {}) || {}).length; if (q !== k) { k = q; C = salleCtx(l); } return exFaisable(id, null, C); }; })();
+const wuFree = (() => { let k = "", C = null; return id => { const l = lieuDuJour(), q = l + "|" + JSON.stringify(Store.get("salle", {}) || {}); if (q !== k) { k = q; C = salleCtx(l); } return exFaisable(id, null, C); }; })();
 // du plus utile au moins utile pour ces muscles ; turn : fait tourner (« Changer les mouvements », « Changer un peu »)
 function wuRank(Z, turn) {
   return WU_POOL.map((x, k) => { const s = Z.reduce((t, z, i) => t + (x.z.includes(z) ? (i === 0 ? 3 : i === 1 ? 2 : 1) : 0), 0) / Math.sqrt(x.z.length); return { x, s: s ? s + (turn ? wuHash(turn + x.id + turn) * 4 : 0) - k * 0.001 : 0 }; })
@@ -167,7 +167,7 @@ function wuRunSheet() {
   return `<div class="pdm pdpage wurun" data-u="muscu"><div class="wurt"><button class="pdback" data-act="wuStop" aria-label="Fermer le minuteur">${PD_X}</button><span>${R.i + 1} sur ${n}</span><b id="wuTot">${svClock(wuTot(R))}</b></div>
     <div class="wuseg" aria-hidden="true">${R.L.map((_, k) => `<i><u style="width:${k < R.i ? 100 : 0}%"></u></i>`).join("")}</div>
     ${wuPic(x.id, true)}<h2>${esc(wuName(x.id))}</h2><p class="wudose">${wuDose(x)}</p><strong id="wuT" role="timer">${svClock(Math.ceil(wuLeft(R) / 1000) * 1000)}</strong>
-    <div class="pdr wunx"><span class="grow"><span>${nx ? "Ensuite" : "C'est le dernier"}</span>${nx ? `<b>${esc(wuName(nx))}</b>` : ""}</span><button class="pdsm" data-act="wuSkip">${nx ? "Passer" : "Finir"}</button></div>
+    <div class="pdr wunx">${nx ? wuPic(nx) : ""}<span class="grow"><span>${nx ? "Ensuite" : "C'est le dernier"}</span>${nx ? `<b>${esc(wuName(nx))}</b>` : ""}</span><button class="pdsm" data-act="wuSkip">${nx ? "Passer" : "Finir"}</button></div>
     <button class="pdgo" data-act="${manu ? "wuSkip" : "wuHold"}">${manu ? (nx ? "Suivant" : "Finir") : R.left != null ? "Reprendre" : "Pause"}</button></div>`;
 }
 const wuMenuHTML = w => (w && !w.past && !w.ten ? `<button data-act="wuMenu"><span class="wumi">🔥 <span>Échauffement</span></span><span class="xs mut">Le remettre ou le régler</span></button>` : "");
@@ -224,7 +224,7 @@ const WUX = {
   rows(tab, q) { return { tabs: WU_TABS, L: wuAddRows(tab, q).map(wuVM) }; },
   add(ids) { wuAdd(ids || []); render(); return WUX.list(); },
   // le minuteur : l'appli compte avec « left » et demande la suite (next) quand c'est fini
-  run() { const R = wuRunNow(); return R ? { i: R.i, n: R.L.length, cur: wuVM(R.L[R.i]), next: R.L[R.i + 1] ? { name: wuName(R.L[R.i + 1]) } : null, left: wuLeft(R), rest: wuSum(R.L.slice(R.i + 1)) * 1000, paused: R.left != null, manu: !!profile().wuManu } : null; },
+  run() { const R = wuRunNow(); return R ? { i: R.i, n: R.L.length, cur: wuVM(R.L[R.i]), next: R.L[R.i + 1] ? wuVM(R.L[R.i + 1]) : null, left: wuLeft(R), rest: wuSum(R.L.slice(R.i + 1)) * 1000, paused: R.left != null, manu: !!profile().wuManu } : null; },
   go() { wuGo(); render(); return WUX.run(); },
   hold(on) { wuHold(on); render(); return WUX.run(); },
   next() { const r = wuNext(); if (r === "fin") render(); return WUX.run(); }

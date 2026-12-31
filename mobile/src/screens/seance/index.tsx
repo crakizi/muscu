@@ -353,7 +353,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const padStepOf = (e: LiveEx, f: string) => (isLb() && f === 'w' ? STEP_LB : stepOf(e));
   type Edit = { i: number; rows: Row[]; sets: SetRow[] };
   const rowsOf = (i: number, pend?: Pend[], sets?: SetRow[]) => { const e = exOf(i), mt = e.mt ?? 'wr';
-    const rows = buildRows({ sets: sets ?? e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null,
+    const rows = buildRows({ sets: sets ?? e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null, light: !!live.light,
       rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.bar?.kg });
     if (isLb()) rows.forEach(r => { if (!r.logged && !r.typed.w && r.vals.w != null && r.vals.w > 0) r.vals.w = wSnap(r.vals.w); }); // livres : vraies charges en lb (unites.ts)
     return rows; };

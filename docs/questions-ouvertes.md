@@ -213,7 +213,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
 | V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
 
-### Muscu (235)
+### Muscu (237)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -510,6 +510,8 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V585 | 31/12 | Une séance légère ne sert plus de « dernière fois » pour les poids et les reps suivants, et n'augmente aucune charge | `domaines/muscu.md` § 50 |
 | V586 | 31/12 | Accueil : la carte « Semaine légère » est une petite carte au-dessus de celle de la séance, rien d'autre ne bouge | `domaines/muscu.md` § 50 |
 | V587 | 31/12 | Écran de 320 points : la carte de fin est plus petite pour rester entière au-dessus de « Annuler » | `domaines/muscu.md` § 50 |
+| V588 | 31/12 | Semaine légère, exercices en reps seules : 3 reps de moins que la dernière fois (jamais sous le bas de la fourchette, jamais plus que la dernière fois) | `domaines/muscu.md` § 50 |
+| V589 | 31/12 | La grande carte « On se repose un peu ? » reste aussi dans le Journal, où l'ancienne carte se montrait déjà | `domaines/muscu.md` § 50 |
 
 ### Sécurité et comptes (18)
 | N° | Date | Choix | Source |

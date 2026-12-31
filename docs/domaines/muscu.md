@@ -976,4 +976,5 @@ _Décidé par Vuthy sur maquettes. Web et app iPhone pareils : un seul moteur (`
 **Deux petits ajouts** : un import annulé efface aussi les photos et le mot des séances retirées (10 secondes après, comme une séance supprimée) ; sur un écran de 320 points, « Annuler » ne cache plus la carte de fin (la carte est un peu plus petite).
 - **Tests** : `dev/testechauf.py` (clair, sombre, 320 points, 6 langues) ; ajouts dans `testsouvenirs.py`, `testfinseance.py`, `mobile/src/data/sug.test.ts` et `seance-rows.test.ts`.
 - **Limites** : pas vu sur un vrai iPhone ni sur Android. Les 8 mouvements à la poulie n'ont pas de photo.
-- **À valider** : V577 à V587.
+- **Relu par un autre agent (31/12)**, défauts corrigés : une séance suit le jour où elle a **commencé** (`slOnDay`), donc finie après minuit ou fermée toute seule elle reste légère, et une séance d'un jour passé ne le devient pas ; semaine du programme finie plus tôt : plus annoncée ; deux semaines légères en même temps finies d'un coup ; reps seules et échauffement baissent aussi ; poids de départ d'un remplaçant et « stagnation » sans les séances légères ; l'iPhone prend le même repère que le web ; matériel décoché suivi tout de suite ; photo du mouvement suivant dans le minuteur.
+- **À valider** : V577 à V589.

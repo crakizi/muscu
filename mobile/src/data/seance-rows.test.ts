@@ -215,3 +215,9 @@ test('séance légère : mêmes kilos, le bas de la fourchette de reps', () => {
   const rows = buildRows(base({ prev: [S(80, 8), S(80, 8)], planN: 1, sug: { w: 80, up: false, kind: 'light' } }));
   assert.deepEqual(rows.map(r => [r.vals.w, r.vals.r]), [[80, 6]]);
 });
+
+test('semaine légère (relecture du 31/12) : reps seules 3 de moins, jamais plus ; en kilos, l’échauffement baisse aussi', () => {
+  const r = (light: boolean) => buildRows(base({ prev: [S(0, 15), S(0, 9)], planN: 2, mt: 'r', rr: [8, 12], sug: null, light })).map(x => x.vals.r);
+  assert.deepEqual(r(true), [12, 8]); assert.deepEqual(r(false), [16, 10]);
+  assert.ok(buildRows(base({ prev: [{ ...S(40, 10), wu: true }, S(80, 8)], planN: 1, light: true, sug: { w: 48, kind: 'light', kg: true } }))[0].vals.w! < 40);
+});

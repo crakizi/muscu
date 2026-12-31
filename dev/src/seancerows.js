@@ -93,14 +93,15 @@ const SVR = (() => {
       const pv = h.prev ? valsOf(h.prev) : null;
       if (mt === "time") return { w: 0, r: 0, sec: (pv && pv.sec) || (above && above.sec) || 30, km: null };
       if (mt === "dist") return { w: 0, r: 0, km: (pv && pv.km) || (above && above.km) || 1, sec: (pv && pv.sec) || (above && above.sec) || 600 };
-      const repsNext = r0 => (r0 ? (mt === "r" ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
+      const kgL = !!(x.sug && x.sug.kind === "light" && x.sug.kg); // semaine légère en kilos : échauffement et dégressives baissent aussi
+      const repsNext = r0 => (r0 ? (x.light ? Math.min(r0, Math.max(r0 - 3, lo)) : mt === "r" ? Math.max(r0 + 1, lo) : clamp(r0 + 1, lo, hi)) : null);
       if (h.cls === "w") {
-        if (pv) return { w: pv.w, r: pv.r };
+        if (pv && !kgL) return { w: pv.w, r: pv.r };
         const top = (x.sug && x.sug.w) ?? (byCls(x.prev).work[0] || {}).w ?? st ?? null, [k, r] = W_RAMP[Math.min(h.rank, 2)];
         return { w: mt === "r" ? 0 : top ? Math.max(roundTo(nz(top) * k, step), Math.min(nz(x.bar), nz(top))) : null, r };
       }
       if (h.cls === "d") {
-        if (pv) return { w: pv.w, r: pv.r };
+        if (pv && !(kgL && above)) return { w: pv.w, r: pv.r };
         return above ? { w: mt === "r" ? 0 : above.w != null ? roundTo(above.w * 0.75, step) : null, r: above.r } : { w: null, r: null };
       }
       const sw = sibW[h.rank] ?? sibW[sibW.length - 1];

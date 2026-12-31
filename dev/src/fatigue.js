@@ -80,7 +80,7 @@ function deloadCardHTML() {
 // + la décharge programmée du programme actif (bloc 2, réglages avancés : toutes les N semaines)
 // décharge en cours (fatigue ou programme) ; isDeload : pour la séance, « Séance légère » de la séance en cours l'emporte (bloc 2)
 const isDeloadReal = () => { const P = Store.get("deload", {}) || {}; return !!(P.until && P.until >= todayKey()) || (typeof progDeloadNow === "function" && progDeloadNow()); };
-const isDeload = () => { const lw = typeof liveWorkout === "function" ? liveWorkout() : null; if (lw && lw.light != null) return !!lw.light; return isDeloadReal(); };
+const isDeload = () => { const lw = typeof liveWorkout === "function" ? liveWorkout() : null; if (lw && lw.light != null) return !!lw.light; if (lw && typeof slOnDay === "function") return slOnDay(dateKey(new Date(lw.start))); /* le jour de la séance, pas l'heure qu'il est : minuit, séance oubliée, séance d'un jour passé */ return isDeloadReal(); };
 const FAT_ACT = {
   deloadStart: () => { const P = clone(Store.get("deload", {}) || {}); P.until = addDays(todayKey(), 6); P.last = todayKey(); P.hist = [...(P.hist || []), todayKey()]; Store.set("deload", P); toast("Décharge activée pour 7 jours"); render(); },
   deloadStop: () => { const P = clone(Store.get("deload", {}) || {}); P.until = addDays(todayKey(), -1); Store.set("deload", P); render(); },

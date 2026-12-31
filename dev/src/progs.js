@@ -150,7 +150,7 @@ function progSkipInfo() { const L = progSkips(), x = L[L.length - 1]; return x ?
 // résumé pour l'onglet Séance (web et app iPhone, par le pont)
 function progInfo() {
   const id = progActiveId(), R = progRec(id) || progMineVirtual(), S_ = progCur(), nx = progNext(), wk = progWeekNow();
-  return { id, name: R.name, days: R.days || Object.keys(S_).length, week: wk, deload: !!(wk && R.adv && R.adv.deload && prDeloadWeek(wk, R.adv.every)),
+  return { id, name: R.name, days: R.days || Object.keys(S_).length, week: wk, deload: !!(wk && R.adv && R.adv.deload && prDeloadWeek(wk, R.adv.every)) && (Store.get("deload", {}) || {}).offW !== weekStartKey(todayKey()), // finie plus tôt : plus annoncée
     next: nx, sessions: Object.keys(S_).map(n => ({ name: n, n: (S_[n].ex || []).length })) };
 }
 

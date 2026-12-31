@@ -131,6 +131,7 @@ function Minuteur({ L, t, R, at, onR, onClose }: { L: Look; t: Tokens; R: WuRun;
     <Text style={[s.dose, s.curD, { color: L.texte }]}>{tr(R.cur.dose)}</Text>
     <Text style={[s.temps, { color: L.texte }]} accessibilityRole="timer">{clock(left)}</Text>
     <View style={[pdS.r, relief.bulle(L)]}>
+      {!!R.next && <Photo x={R.next} t={t} L={L} size={46} />}
       <View style={pdS.rT}><Text style={[s.dose, { color: L.texte }]}>{tr(R.next ? 'Ensuite' : "C'est le dernier")}</Text>{!!R.next && <Text style={[pdS.rN, { color: L.texte }]}>{tr(R.next.name)}</Text>}</View>
       <Pressable onPress={() => { Haptics.selectionAsync(); suite(); }} style={[pdS.sm, relief.pastille(L)]} accessibilityRole="button"><Text style={[pdS.smT, { color: L.pastilleTexte }]}>{tr(R.next ? 'Passer' : 'Finir')}</Text></Pressable>
     </View>

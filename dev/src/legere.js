@@ -29,10 +29,16 @@ function slNow() {
   else { const m = weekStartKey(t); if (!slProg(t) || P.offW === m) return null; prog = true; start = m; until = addDays(m, 6); }
   const days = daysBetweenK(start, until) + 1, day = Math.min(days, Math.max(1, daysBetweenK(start, t) + 1)); return { until, start, day, days, left: days - day + 1, prog };
 }
+// la semaine légère couvrait-elle ce jour-là ? Une séance suit le jour où elle a commencé, même finie après minuit ou fermée toute seule
+function slOnDay(k) {
+  const P = slDoc(); if (P.until && k <= P.until && k >= (P.last || addDays(P.until, 1 - SL.days))) return true;
+  return P.offW !== weekStartKey(k) && slProg(k);
+}
 // la prochaine date fixe : 6 semaines après la dernière semaine légère (ou après le jour où on l'a demandé)
 function slDue() { const P = slDoc(), a = [P.last, profile().slFrom].filter(Boolean).sort().pop(); return a ? addDays(a, SL.weeks * 7) : null; }
 function slStart() { const P = slDoc(), t = todayKey(); return slWrite({ until: addDays(t, SL.days - 1), last: t, hist: [...(P.hist || []), t], snooze: null, bye: null }); }
-function slStop() { const N = slNow(), y = addDays(todayKey(), -1); if (!N) return null; return N.prog ? slWrite({ offW: weekStartKey(todayKey()), last: N.start, bye: y }) : slWrite({ until: y, bye: y }); }
+// la sienne et celle du programme en même temps : les deux s'arrêtent d'un coup
+function slStop() { const N = slNow(), t = todayKey(), y = addDays(t, -1); if (!N) return null; const m = slProg(t) ? { offW: weekStartKey(t) } : {}; return slWrite(Object.assign(m, { bye: y }, N.prog ? { last: N.start } : { until: y })); }
 function slMore() { const N = slNow(); return N ? slWrite({ until: addDays(N.until, SL.more), last: N.start, bye: null }) : null; }
 const slSnooze = () => slWrite({ snooze: addDays(todayKey(), 6) });
 
@@ -63,7 +69,7 @@ function slToday(on) {
     o.ex.forEach(e => { if (Array.isArray(e.pend) && !(e.sets || []).length && !e.cut && !e.kept && !e.alw && e.pend.every(p => p.w == null && p.r == null && p.sec == null && p.km == null)) delete e.pend; }); });
   return () => { const x = liveWorkout(); if (!x || x._id !== id) return false; updW(o => { if (was == null) delete o.light; else o.light = was; o.ex.forEach((e, i) => { if (P[i] && !e.pend && !(e.sets || []).length && w.ex[i] && w.ex[i].id === e.id) e.pend = P[i]; }); }); return true; };
 }
-const isDeloadReal2 = () => !!slNow();
+const isDeloadReal2 = () => { const w = liveWorkout(); return w ? slOnDay(dateKey(new Date(w.start))) : !!slNow(); };
 
 // ---------- dessin ----------
 const slI = lab => `<button class="sli" data-act="slInfo" aria-label="${lab}">i</button>`;
@@ -100,7 +106,7 @@ function slOpenSheet() {
 }
 // dans la séance : un bandeau, une croix
 const slBandOn = w => !!w && isDeload() && !w.slX && !w.ten;
-const slBandT = w => (w.light && !slNow() ? "Séance légère" : "Semaine légère");
+const slBandT = w => (w.light && !slOnDay(dateKey(new Date(w.start))) ? "Séance légère" : "Semaine légère");
 const slBandHTML = w => (slBandOn(w) ? `<div class="wuline ok slband"><span class="grow"><b>${slBandT(w)}</b><span>Garde 3 reps en réserve</span></span><button class="wux" data-act="slBand" aria-label="Cacher ce message">✕</button></div>` : "");
 const slMenuT = () => (isDeload() ? ["Séance normale", "Juste aujourd'hui, toutes tes séries"] : ["Séance légère", `Juste aujourd'hui, ${slWhat()}`]);
 const slMenuHTML = w => { if (!w || w.past || w.ten) return ""; const [a, b] = slMenuT(); return `<button data-act="slToday"><span class="wumi">🪶 <span>${a}</span></span><span class="xs mut">${b}</span></button>`; };
@@ -157,7 +163,7 @@ RG_PAGES.legere = { t: "Semaine légère", up: "seance", s: () => [{ h: "Comment
   // les séances légères ne servent pas de repère : kilos conseillés, nombre de séries
   let skip = 0; const only = f => function () { skip++; try { return f.apply(this, arguments); } finally { skip--; } };
   const eh0 = exerciseHistory; exerciseHistory = function () { const L = eh0.apply(this, arguments); if (!skip) return L; const F = L.filter(x => !(Store.get(x.wid) || {}).light); return F.length ? F : L; };
-  planSets = only(planSets);
+  planSets = only(planSets); workTop = only(workTop); stalled = only(stalled); exDraft = only(exDraft);
   const sg0 = only(suggestion); suggestion = function (id) {
     const s = sg0.apply(this, arguments); if (!s || s.kind === "first" || (s.mt && s.mt !== "wr") || !(s.w > 0) || !isDeload()) return s;
     const top = s.top > 0 ? s.top : s.w, kg = slHow() === "kg", b = kg && barOf(id) ? barKg(barOf(id)) || 0 : 0, st = kg ? incOf(id) || 2.5 : 1, w = kg ? Math.min(top, Math.max(b, Math.round(top * SL.kg / st) * st)) : top;

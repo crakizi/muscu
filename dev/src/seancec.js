@@ -26,7 +26,8 @@ function autoCloseCheck() {
   const last = sxAutoClose(w, Date.now(), autoCloseH()); if (last == null) return false;
   if (!(w.ex || []).some(e => (e.sets || []).length)) { Store.del(w._id); if (typeof restStop === "function") restStop(); return true; } // sans série : retirée comme « Abandonner »
   const end = w.paused ? Math.min(last, w.paused) : last; // en pause : arrêtée au début de la pause (la pause reste enlevée)
-  updW(o => { o.live = false; o.end = end; o.auto = Date.now(); o.autoEx = clone(o.ex || []); // la séance telle quelle, pour « Annuler »
+  const lg = isDeload(); // semaine légère : notée comme par « Terminer » (legere.js), sinon cette séance servirait de repère pour la suite
+  updW(o => { if (lg) o.light = true; else delete o.light; delete o.slX; o.live = false; o.end = end; o.auto = Date.now(); o.autoEx = clone(o.ex || []); // la séance telle quelle, pour « Annuler »
     (o.pauses || []).forEach(p => { if (!p.b) p.b = Math.max(p.a, end); }); delete o.paused;
     o.ex = (o.ex || []).filter(e => (e.sets || []).length); o.ex.forEach(e => { delete e.hidden; }); sxSettle(o); /* séance d'un jour passé : fin ce jour-là */ });
   if (typeof restStop === "function") restStop(); return true;
@@ -47,7 +48,7 @@ Store.on && Store.on(() => { if (!S._acBusy) { S._acBusy = true; try { if (autoC
 function sxPlanOf(w) {
   const t = program()[w.name] || {}, inT = id => (t.ex || []).includes(id);
   return id => { const e = (w.ex || []).find(x => x.id === id && !x.swapped), src = inT(id) ? id : e && e.from && inT(e.from) ? e.from : null;
-    let n = src ? planSets(t, src) : 0; if (n && isDeload()) n = slSets(n, id);
+    let n = src ? planSets(t, src) : 0; if (n && isDeload()) n = slSets(n, src);
     if (src && src !== id) n -= (w.ex || []).filter(x => x.swapped && x.id === src).reduce((s, x) => s + (x.sets || []).filter(z => !z.wu).length, 0); // remplacé en cours de route : seulement le reste
     return Math.max(0, n) + ((w.extra && w.extra[id]) || 0); };
 }

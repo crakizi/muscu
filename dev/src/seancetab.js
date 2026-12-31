@@ -54,7 +54,7 @@ function svEx(w, i) {
 }
 function svRowsOf(X, sets, pend) {
   const e = X.e, rows = SVR.buildRows({ sets: sets || e.sets || [], pend: pend !== undefined ? pend : e.pend, prev: X.prev ? X.prev.sets : null, planK: X.planK, planN: X.planN,
-    sug: X.mt === "wr" ? X.sug : null, rr: X.rr, mt: X.mt, step: X.step, eq: X.eq, sib: X.sib, bw: X.bw, start: X.start, bar: X.bar ? X.bar.kg : null });
+    sug: X.mt === "wr" ? X.sug : null, light: isDeload(), rr: X.rr, mt: X.mt, step: X.step, eq: X.eq, sib: X.sib, bw: X.bw, start: X.start, bar: X.bar ? X.bar.kg : null });
   if (svLb()) rows.forEach(r => { if (!r.logged && !r.typed.w && r.vals.w > 0) r.vals.w = uWSnap(r.vals.w); }); // livres : vraies charges en lb (unites.js)
   return rows;
 }

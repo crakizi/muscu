@@ -67,7 +67,7 @@ export type PdFit = { min: number; k: number; set: number; move: number; L: PdFi
 export type WuMove = { id: string; name: string; dose: string; sec: number; img: string | null; nw?: boolean; mine?: boolean };
 export type WuList = { min: number; L: WuMove[]; was: boolean; done: boolean; run: boolean };
 export type WuRows = { tabs: [string, string][]; L: WuMove[] };
-export type WuRun = { i: number; n: number; cur: WuMove; next: { name: string } | null; left: number; rest: number; paused: boolean; manu: boolean };
+export type WuRun = { i: number; n: number; cur: WuMove; next: WuMove | null; left: number; rest: number; paused: boolean; manu: boolean };
 export type SlCard = { now?: { until: string; day: number; days: number; left: string; t: string; back: string }; ask?: [string, string][] };
 export type SlInfo = { kg: boolean; sets: { a: number; b: number } | null; min: { a: string; b: string } | null; why: string[]; on: boolean };
 export type BarKind = 'barre' | 'ez' | 'smith';
@@ -275,7 +275,7 @@ export const INJECT = `(function(){
   // séances passées d'un exercice (séries de travail), plus récente d'abord ; all = workouts()
   // w.ses : séance du programme quand la séance a reçu un autre nom après coup (« Modifier », app web : modifseance.js, 23/12)
   var histOf = function(all, exId, excludeId, routine){ var o = []; all.forEach(function(w){ if (w._id === excludeId || (routine && (w.ses || w.name) !== routine)) return;
-    (w.ex || []).forEach(function(e){ if (e.id !== exId) return; var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws, wid: w._id }); }); }); return o; };
+    (w.ex || []).forEach(function(e){ if (e.id !== exId) return; var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws, wid: w._id, light: !!w.light }); }); }); return o; };
   var patOf = function(id){ var x = getEx(id), r = x.like && typeof likeRoot === 'function' ? likeRoot(x.like, id) : null;
     return EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like]) || (r && EX_ANIM[r]) || 'still'; };
   var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
@@ -368,7 +368,7 @@ export const INJECT = `(function(){
         paused: lw.paused || null, ask: ask, notes: lw.notes || '', lastAct: typeof sxActAsk === 'function' ? sxActAsk(lw) : null, /* séries et reprises seulement (pas une note) */ askOff: lw.askOff || null,
         rirToday: lw.rirOn != null ? !!lw.rirOn : (typeof progAdv === 'function' ? !!progAdv().rir : false), light: lw.light != null ? !!lw.light : (typeof isDeload === 'function' ? isDeload() : false),
         ex: lw.ex.map(function(e, i){
-        var x = getEx(e.id), h = hist(e.id, true), last = h[0], rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
+        var x = getEx(e.id), h = hist(e.id, true), last = (typeof SLX === 'object' && h.find(function(z){ return !z.light; })) || h[0], /* comme le web : une séance légère n'est pas un repère */ rr = repRange(e.id), sug = suggestion(e.id, lw._id, routine || undefined);
         // pastille « Objectif » : le cas du conseil (une app web pas encore mise à jour ne le donne pas : mêmes règles que suggestion())
         if (!sug.kind) { var top = last ? Math.max.apply(null, last.sets.map(function(s){ return s.w; })) : 0;
           sug = Object.assign({}, sug, { lo: rr[0], hi: rr[1], top: top, kind: !last ? 'first' : sug.up ? 'up'
