@@ -68,6 +68,12 @@ async def main():
       check("les anciens noms trouvent toujours leur exercice (recherche)", o["n"] > 100 and not o["bad"], o["bad"])
       check("… et sont reconnus à l'import", not o["imp"] and o["dc"] == {"id": "bench_press", "sure": True} and o["sq"]["sure"], (o["imp"], o["dc"], o["sq"]))
 
+      # lot 3 (01/01/2027) : matériel entre parenthèses dans le reste de la base ; tous les anciens noms, celui de la fiche compris, trouvés en premier rang
+      o = await pg.evaluate(r"""() => { S.exItems = null; const it = exPickItems(), by = {}; it.forEach(x => { by[x.id] = x; }); const ids = Object.keys(EX_NOM_BASE), RX = /\b(haltères?|barre|poulies?|machine|smith|kettlebells?|élastiques?|disque|chaînes|traîneau)\b/i;
+        return { n: ids.length, abs: ids.filter(i => !by[i] || by[i].name !== EX_NOM_BASE[i]), hors: ids.filter(i => RX.test(EX_NOM_BASE[i].replace(/\([^)]*\)$/, '').replace('avec élastique', '').replace('Barre au front', ''))), sans: ids.filter(i => !(by[i].anc || []).length),
+          perdu: ids.flatMap(i => by[i].anc.filter(n => !exSearch(it, { q: n, tab: 'all' }, {}).slice(0, 3).some(y => y.id === i || (by[i].meme && y.meme === by[i].meme)))) }; }""")
+      check("lot 3 : le nouveau nom partout, le matériel entre parenthèses, l'ancien nom toujours trouvé", o["n"] > 200 and not o["abs"] and not o["hors"] and not o["sans"] and not o["perdu"], o)
+
       # ===== 4. la ligne de la liste =====
       await cherche(pg, "développé couché")
       rows = await pg.evaluate("() => [...document.querySelectorAll('#sheet .exrow')].slice(0, 12).map(e => [e.dataset.v, e.querySelector('.b').textContent, e.querySelector('.xs').textContent])")

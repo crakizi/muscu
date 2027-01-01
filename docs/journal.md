@@ -3,6 +3,10 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Muscu : noms des exercices, lot 3, en français (branche `claude/noms-exercices`, **pas publié**, attend Langues)
+- **218 noms** de plus avec le matériel entre parenthèses ; les anciens noms restent trouvés, rien d'enregistré ne change.
+- **Calculs** comparés sur les 1 674 exercices : identiques. Un exercice en double possible, laissé tel quel et noté. Détails : `docs/domaines/muscu.md` § 55.
+
 ## 01/01/2027 — Muscu : lot 8, partie 1, petits défauts de la séance (branche `claude/seance-reglages`, **en ligne**, version `1798776805`)
 - **« Cocher »** ne fait plus revenir une ligne retirée ou changée de type ; le bilan ne demande plus une série de trop.
 - **Messages du bas** : ils ne se recouvrent plus, même à 320 points.

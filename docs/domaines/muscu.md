@@ -1061,3 +1061,13 @@ _Partie 2 (écran verrouillé, île, widgets) : branche `claude/widgets-lot8`._
 - **Reste** : l'ancien nom d'une séance redonné à une autre, ou deux noms échangés, peuvent encore mélanger leurs kilos jusqu'à la séance suivante.
 - **Choix à montrer à Vuthy** : V604 à V614, dont le seuil de 35 jours : au-delà, si l'exercice a été fait ailleurs depuis, la charge part des séances récentes.
 - **Tests** : `charge.test.ts` (4 de plus), `testcharge7.py` section « 4 ter » (390 et 320 points).
+
+## 55. Noms des exercices, lot 3 : le reste de la base (01/01/2027, branche `claude/noms-exercices`, **pas publié : attend les traductions**)
+_Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets-lot8`._
+- **218 noms** : mouvement, détail, puis le matériel entre parenthèses (« Curl haltères » devient « Curl (haltères) »). Table `EX_NOM_BASE`, `dev/src/exnoms.js`. Identifiants, historique et programmes ne changent pas.
+- **Anciens noms** : le tout premier et celui de la fiche restent trouvés par la recherche et l'import (`x.anc`).
+- **Calculs** : comparés sur les 1 674 exercices, aucune différence (charges, barre, disques, repos, type de mesure, montée en charge). `exNomCalc` lit le tout premier nom ; la montée en charge a ses règles écrites sur les noms du lot 1 et lit `exNomMt` (`x.av`). **Une nouvelle règle ne doit jamais lire le nom affiché.**
+- **Gardés tels quels** : le matériel qui fait le mouvement (« Dips aux anneaux », « Extension poulie haute », « Développé landmine ») et les charges ajoutées (« Squat avec chaînes »).
+- **Douteux, pas touché** : « Développé décliné à la Smith » (`f_Decline_Smith_Press`) porterait le nom de `f_Smith_Machine_Decline_Press` ; sans doute le même exercice, à réunir dans `EX_MEME` après vérification.
+- **Traductions** : Langues, à partir de la liste rangée avec le cahier privé. Les publier ensemble, sinon ces noms repassent en français dans les autres langues.
+- **Tests** : `dev/testnoms.py`, bloc « lot 3 ».

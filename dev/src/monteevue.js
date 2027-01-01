@@ -34,7 +34,7 @@ function mtBase(w, i, xr) {
 const MT_OUI = /^(souleve de terre|squat|front squat|hack squat|v squat|presse a cuisses|hip thrust|good morning|developpe|chest press|floor press|spoto press|push press|rowing (penche|barre|yates|pendlay|seal|t bar|poitrine|sur banc|assis|kroc|deux)|tirage (vertical|horizontal)|fentes? (barre|avant|arriere|bulgare|marchees)|split squat|epaule|arrache|jete|thruster|glute drive|rowing (machine iso|haut))/;
 const MT_NON = /saute|goblet|cosaque|pistol|une jambe|sur une|unilat|un bras|une main|alterne|landmine|bosu|trx|rebond|chaise|disques? tenu|deplacement|rapide|kettlebell|sac leste|arriere d epaule|corde|a genoux|anti gravite|prise serree puis|viking|\bjm\b|elastique couche|vers le cou|equilibre/;
 function mtGros(id) {
-  if (restClass(id) === "gros") return true; const eq = svEqOf(id), n = exNorm((getEx(id) || {}).name); if (/^(souleve de terre (trap bar|barre epaisse)|rowing t bar landmine|developpe log)/.test(n)) return true;
+  if (restClass(id) === "gros") return true; const eq = svEqOf(id), n = exNorm(exNomMt(getEx(id))); if (/^(souleve de terre (trap bar|barre epaisse)|rowing t bar landmine|developpe log)/.test(n)) return true;
   return (["barre", "machine", "halteres"].includes(eq) || (eq === "poulie" && /^(tirage|rowing|developpe)/.test(n))) && MT_OUI.test(n) && !MT_NON.test(n);
 }
 // proposée d'elle-même : le premier exercice avec une charge (même déjà fait : elle ne saute pas au suivant), ou tous les gros
@@ -62,7 +62,7 @@ function mtList(b) {
   return out.filter(x => x.on || !fait.some(w => Math.abs(w - x.w) < 1e-6)).sort((a, b) => a.w - b.w).filter((x, k, A) => x.on || !k || x.w > A[k - 1].w + 1e-6);
 }
 // « un dans chaque main » : seulement si le nom dit « haltères », au pluriel
-const mtDeux = id => { const n = exNorm((getEx(id) || {}).name); return /halteres/.test(n) && !/un bras|une main|unilat/.test(n); };
+const mtDeux = id => { const n = exNorm(exNomMt(getEx(id))); return /halteres/.test(n) && !/un bras|une main|unilat/.test(n); };
 const MT_DESS = { 45: 20, 35: 15, 25: 10, 10: 5, 5: 2.5, 2.5: 1.25 }; // disques en livres : la taille du disque en kilos le plus proche
 function mtLine(b, { w: kg, r, on }) {
   const bar = b.X.wb, v = mtShow(kg), o = { w: kg, v, n: mtNum(kg), t: svWTxt(kg), r, on, out: null, side: "" };
