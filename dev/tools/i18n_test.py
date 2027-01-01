@@ -56,7 +56,8 @@ FEN.update({"fen:import2": IMPORT, "fen:importcol": IMPORT + "ACT.recupFix()", "
   "fen:importdeja": IMPORT, "fen:importcompte": "S.imp=null;S.rgO='';rgGo('compte')"})
 # « Restaurer » et « Remplacer » : les dates écrites dans ces deux fenêtres, avec trois éléments (le dernier texte finit par « … »)
 DON4 = "S.don={docs:{},date:'2021-03-06T12:00:00',add:['w-1'],same:[],diff:['d-2021-03-07','d-2021-03-08','profile','d-2021-03-09']};"
-FEN.update({"fen:restaurer": DON4 + "openSheet(donPlanSheet)", "fen:remplacerdon": DON4 + "ACT.donAll()", "fen:restaurer2": DON4 + "S.don.diff=['profile','program','settings'];openSheet(donPlanSheet)", "fen:restaurer3": DON4 + "S.don.diff=['program','settings','profile'];openSheet(donPlanSheet)",
+FEN.update({"fen:courses": "S.shop={};openSheet(fridgeShopSheet)", **{"fen:aj" + k: "closeSheet();resetAdd('');S.add.tab='" + k + "';" + x + "openSheet(addSheet)" for k, x in {"search": "S.add.q='zzqx';", "scan": "", "photo": "", "ia": "", "recipes": ""}.items()},
+  "fen:etiquette": "closeSheet();resetAdd('');S.add.tab='scan';S.add.scan={step:'label',barcode:'123'};openSheet(addSheet)", "fen:plat": "S.dishSheet='Zorglub';openSheet(dishSheet)", "fen:restaurer": DON4 + "openSheet(donPlanSheet)", "fen:remplacerdon": DON4 + "ACT.donAll()", "fen:restaurer2": DON4 + "S.don.diff=['profile','program','settings'];openSheet(donPlanSheet)", "fen:restaurer3": DON4 + "S.don.diff=['program','settings','profile'];openSheet(donPlanSheet)",
   "fen:restaurer4": DON4.replace("['w-1']", "['w-1','w-2','d-2021-03-27','card-1']") + "S.don.date='2021-03-26T12:00:00';S.don.diff=['d-2021-03-27'];openSheet(donPlanSheet)", "fen:restaurer5": DON4.replace("['w-1']", "['w-1','d-2021-03-27','d-2021-03-28']") + "S.don.diff=['d-2021-03-27'];ACT.donAll()", "fen:restaurer6": DON4.replace("['w-1']", "['w-1','d-2021-03-27']") + "openSheet(donPlanSheet)"})
 # Dates en chiffres (01/01/2027) : (texte, ce qui doit s'afficher en en-US, en de-DE). Celles de l'appli suivent le pays, celles tapées par la personne ne changent jamais.
 DATES = [(x, x, x) for x in ["Leg day, 03/06/2021", "Leg day, 06/03/2021", "✎ Seat 4, 03/06/2021", "Leg day · 03/06/2021", "03/06/2021, Leg day", "Leg day 03/06/2021", "Leg day (03/06/2021)", "Leg day : 03/06/2021", "03/06/2021 : Leg day", "03/06/2021"]] + [
@@ -77,6 +78,24 @@ DATES = [(x, x, x) for x in ["Leg day, 03/06/2021", "Leg day, 06/03/2021", "✎ 
 # Chaque endroit du code qui écrit une date en chiffres doit la mettre juste après « du » ou « le » : c'est à cela que le moteur reconnaît une date de l'appli (i18nTokVal).
 CHIFFRES = r"""\$\{(?:recupDate\(|[^{}]*toLocaleDateString\("fr-FR"\)|k\.slice\(10, 12\)\}/)"""
 SANS = ["const date = `${k.slice(10, 12)}"]  # le tableau pour Excel, jamais affiché
+# Le mot « IA » ne s'écrit pas dans l'app (Vuthy, 23/12/2026) : on dit ce que fait la fonction. Seules exceptions, gardées exprès : la mention des photos créées par ordinateur, et le repère officiel « AI » des vitamines.
+IA_GARDE = ["Photo générée par IA pour illustrer le plat", "Une photo réaliste générée pour chaque plat, collation ou recette créé par l'IA", "AI (peu de soleil)", "; AI = apport jugé suffisant)"]
+IA_MOT = re.compile(r"\b(?:IA|AI|KI)\b|\bI\.A\.|intelligence artificielle|inteligencia artificial|inteligência artificial|intelligenza artificiale|artificial intelligence|künstliche.? intelligenz", re.I)
+def part_ia():
+  def mots(t):  # « ia » en minuscules : un nom dans le code (data-v="ia", iaCtx), pas un texte
+    for g in IA_GARDE: t = t.replace(g, "")
+    return [t[max(0, m.start() - 40):m.end() + 30] for m in IA_MOT.finditer(t) if m.group() not in ("ia", "ai", "ki")]
+  faux = []; fich = [f"{D}/src/{f}" for f in os.listdir(f"{D}/src") if f.endswith((".js", ".html"))]
+  for d, _, L in os.walk(f"{D}/../mobile/src"): fich += [os.path.join(d, f) for f in L if f.endswith((".ts", ".tsx")) and ".test." not in f and f not in ("i18n-core.ts",)]
+  for f in sorted(fich):
+    t = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group().count("\n"), open(f, encoding="utf-8").read(), flags=re.S)
+    for i, l in enumerate(t.split("\n"), 1):
+      l = re.sub(r"(^|[\s;,{})])//.*", "", l)
+      if f.endswith("nutrition.js"): l = l.replace('"AI"', "")  # colonne « type » des vitamines : apport satisfaisant
+      faux += [f"{os.path.basename(f)}:{i} …{x}" for x in mots(l)]
+  check(f"code : le mot « IA » n'est écrit nulle part hors des mentions gardées ({len(fich)} fichiers)", not faux, faux[:8])
+  dicts = load(); faux = [f"{c} : {k[:60]} → {v[:60]}" for c, d in dicts.items() for k, v in d.items() if not any(g in k for g in IA_GARDE) and (mots(k) or mots(v))]
+  check("traductions : pas le mot « IA » non plus (AI, KI…)", not faux, faux[:8])
 def part_dates():
   n, faux = 0, []
   for f in sorted(os.listdir(f"{D}/src")):
@@ -141,6 +160,6 @@ async def part23():
     check(f"{lang} : aucun texte resté en français sur les écrans", not real, f"{len(real)} : {real[:12]}")
     new = sorted({f"{t} › {c}" for t in cuts for c in cuts[t] if norm(c) not in {norm(x) for x in fr_cuts.get(t, set())}})
     check(f"{lang} : aucun texte coupé sur 375 × 667 (en plus du français)", not new, f"{len(new)} : {new[:10]}")
-part1(); part_dates()
+part1(); part_dates(); part_ia()
 if "--dico" not in sys.argv: asyncio.run(part23())
 print(f"\n{RES['ok']} OK, {len(RES['bad'])} échecs"); sys.exit(1 if RES["bad"] else 0)

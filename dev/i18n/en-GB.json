@@ -135,7 +135,7 @@
 "La distance parcourue est ajustée à ta taille ({0} cm).": "The distance travelled is adjusted to your height ({0} cm).",
 "🛒 + courses": "🛒 + shopping",
 "Vérifie tes courses": "Check your shopping",
-"Courses (IA)": "Shopping (AI)",
+"Ranger mes courses": "Put away my shopping",
 "📷 Photo du ticket ou des courses": "📷 Photo of your receipt or shopping",
 "Voici une photo du ticket de caisse ou des courses : lis chaque produit alimentaire.": "Here is a photo of the receipt or the shopping: read every food product.",
 "lait demi-écrémé": "semi-skimmed milk",
@@ -156,7 +156,6 @@
 "Supprimer (ni mangé, ni jeté)": "Delete (not eaten or binned)",
 "Décrire ou photographier mes courses ›": "Describe or snap my shopping ›",
 "au placard, sans peser": "in the cupboard, no weighing",
-"Ranger mes courses": "Put away my shopping",
 "Regarde sur le paquet, ou laisse vide.": "Check the pack, or leave it blank.",
 "{0} produits cochés au magasin.": "{0} {0|one:item|other:items} ticked off at the shop.",
 "1 produit coché au magasin.": "1 item ticked off at the shop.",
@@ -255,7 +254,6 @@
 "les jours de ton programme": "your programme days",
 "Les jours de mon programme": "My programme days",
 "Les jours se cochent seuls et suivent ton programme.": "Days are ticked automatically and follow your programme.",
-"Micronutriments (estimés pour les aliments analysés par l'IA)": "Micronutrients (estimated for foods analysed by AI)",
 "Ton programme est préchargé. Pendant la séance, « Remplacer… » (fiche de l'exercice) change un exercice.": "Your programme is preloaded. During a workout, “Replace…” (on the exercise page) swaps an exercise.",
 "✨ Créer un programme pour ma salle": "✨ Create a programme for my gym",
 "Touche un jour en couleur pour ouvrir la séance.": "Tap a coloured day to open the workout.",
@@ -329,5 +327,6 @@
 "Réduire la séance (elle continue)": "Minimise the workout (it keeps going)",
 "L {0} g), ton frigo, tes magasins et ton matériel de cuisine.": "F {0} g), your fridge, your shops and your kitchen kit.",
 "catalogue": "catalogue",
-"La charge part de ta dernière fois dans cette séance du programme, ou dans n'importe laquelle.": "The weight is based on your last time in this workout of the programme, or in any workout."
+"La charge part de ta dernière fois dans cette séance du programme, ou dans n'importe laquelle.": "The weight is based on your last time in this workout of the programme, or in any workout.",
+"Analyse impossible : {s}": "Couldn't analyse: {s}"
 }

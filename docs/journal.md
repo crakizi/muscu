@@ -3,6 +3,12 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Textes sans le mot « IA » (branche `claude/sans-ia`, **pas publié**, relecture à faire)
+- **19 textes changés** dans l'app web et l'app iPhone, en français et dans les 7 versions : ils disent ce que fait la fonction (« Décrire », « Analyse de la semaine », « Ranger mes courses »). Aucune fonction ne change.
+- **Gardé exprès** : la mention des photos créées par ordinateur (elle restait en français dans les autres langues, maintenant traduite). Les textes de confidentialité ne sont pas touchés.
+- **Test des langues** : refuse un nouveau « IA » dans le code ou les traductions ; ouvre aussi « Ajouter un aliment », l'étiquette et les courses. Deux libellés de l'étiquette (sucres, sel) traduits. Langues 58/58, parcours complet 83/83, règles iPhone 699/699.
+- **Avant de publier** : faire vérifier que le coach n'a pas besoin de dire que ses réponses sont faites par une machine.
+
 ## 01/01/2027 — Muscu : import, noms étrangers et propositions jamais touchées (branche `claude/import-suite-3`, **en ligne**, version `1798801605`)
 - Une proposition que la personne n'a jamais touchée reste « à vérifier » au prochain import, au lieu de devenir « reconnue » même fausse. Un vrai choix de la personne reste sûr.
 - Les noms courants en espagnol, allemand, italien et portugais du Brésil sont reconnus avec leur matériel (« Levantamento terra » proposait le VTT). Ceux qui peuvent vouloir dire deux choses restent à vérifier.

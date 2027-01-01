@@ -75,7 +75,7 @@ function labelStepHTML(sc, A) {
     <div class="grid2" style="margin-top:6px">${LABEL_MAIN.map(cell).join("")}</div>
     <details class="ndet" style="margin-top:6px"${more ? " open" : ""}><summary class="xs" style="color:var(--acc)">Fibres, sucres, sel (facultatif)</summary><div class="grid2" style="margin-top:6px">${LABEL_MORE.map(cell).join("")}</div></details>
     <button style="width:100%;margin-top:10px" data-act="labelSave">Enregistrer</button>
-    <p class="xs mut c" style="margin:12px 0 6px">ou, avec ta clé IA :</p>
+    <p class="xs mut c" style="margin:12px 0 6px">ou, avec ta clé Gemini :</p>
     <label class="btn" style="display:block;text-align:center;background:var(--chip);color:var(--txt)">📸 Photo(s) de l'étiquette<input type="file" accept="image/*" multiple data-file="prodphotos" style="display:none"></label>
     ${A.busy ? `<p class="c"><span class="spin"></span> Lecture de l'étiquette…</p>` : ""}`;
 }
