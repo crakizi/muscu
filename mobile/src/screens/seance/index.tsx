@@ -343,7 +343,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const [restH, setRestH] = useState(0); // hauteur de la grande barre de repos (0 = fermée)
   const asked = useRef(new Set<string>());
   // la fin de la séance (étape 2, 28/12) : le personnage qui voit des séries oubliées, « Séance effacée · Annuler », « Séance oubliée ? »
-  const [ko, setKo] = useState<{ i: number; id: string; name: string; nums: number[] } | null>(null);
+  const [ko, setKo] = useState<{ i: number; id: string; T: number[]; name: string; nums: number[] } | null>(null);
   useEffect(() => { // 3 h sans série : la question est posée une fois à l'ouverture et à chaque retour dans l'appli
     const see = () => { call<{ t: number } | null>('fsForgot').then(f => { if (f && navOnce()) router.push('/seance-oubliee' as never); }).catch(() => {}); };
     see(); const sub = AppState.addEventListener('change', st => { if (st === 'active') see(); }); return () => sub.remove();
@@ -471,9 +471,9 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const askBig = (i: number, at: number, a: NonNullable<ReturnType<typeof bigAsk>>, fromPad = false) => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     Alert.alert('C’est bon ?', `${exOf(i).name}\n${bigMsg(a, isLb() ? wTxt : undefined)}`, [{ text: 'Corriger', style: 'cancel', onPress: () => openCell(i, at, a.f) }, { text: 'Oui, c’est bon', onPress: () => check(i, at, true, fromPad) }]); };
   // « Cocher » du personnage : mêmes valeurs que les cases, et la même question si l'une d'elles est énorme
-  const tick = (i: number, id: string, ok = false) => { fsTick(i, id, ok).then(r => { if (!r || typeof r !== 'object') return; const { a, name } = r.big; Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+  const tick = (i: number, id: string, ok = false, T?: number[]) => { fsTick(i, id, ok, T).then(r => { if (!r || typeof r !== 'object') return; const { a, name } = r.big; Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     Alert.alert('C’est bon ?', `${name}\n${bigMsg(a, isLb() ? wTxt : undefined)}`, [{ text: 'Corriger', style: 'cancel', onPress: () => { const at = rowsOf(i).findIndex(x => !x.logged && x.kind !== 'w' && x.vals[a.f] === a.v); if (at >= 0) openCell(i, at, a.f); } },
-      { text: 'Oui, c’est bon', onPress: () => tick(i, id, true) }]); }).catch(() => {}); };
+      { text: 'Oui, c’est bon', onPress: () => tick(i, id, true, T) }]); }).catch(() => {}); };
   const check = (i: number, at: number, ok = false, fromPad = false) => { // fromPad : touche ✓ du pavé, qui reste ouvert sur la série
     const res = focus?.i === i ? commit() : null, e = exOf(i), mt = e.mt ?? 'wr'; let rows = res?.rows ?? rowsOf(i), row = rows[at]; if (!row) return;
     // ✓ pendant le chrono : arrêter et noter (le bouton « Arrêter et noter » du web)
@@ -666,20 +666,20 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const fe = focus ? exOf(focus.i) : null, frows = focus ? rowsOf(focus.i) : null, fr = frows && focus ? frows[focus.row] : null;
   const fcol = focus ? colOf(focus.i, focus.field) : null;
   const fpf = focus?.field === 'r' && fr && isMulti(fr.kind) ? 'rp' : fcol?.pf ?? focus?.field ?? 'w', fval = !focus || !fr ? null : pad && !pad.fresh ? cellVal(fpf, pad.text) : fr.vals[focus.field] ?? null; // valeur affichée dans la case ouverte
-  const padH = usePadH(), koH = 92, koWait = useRef(false);
+  const padH = usePadH(), koH = 92, koWait = useRef(false), [hdrH, setHdrH] = useState(0), [vueH, setVueH] = useState(H); // hdrH : bas de l'en-tête, où est « Terminer » ; vueH : hauteur de la séance, sans la barre d'onglets
   // « Cocher » : au-dessus d'« Annuler », du repos et du clavier de chiffres. Clavier ouvert sans la place au-dessus : il attend sa
   // fermeture, et ses 8 secondes partent là ; relu à ce moment (des séries ont pu être cochées). Même règle que le web (fsStack)
-  const koB = (focus ? padH : 0) + (undo ? (restH ? restH + space[5] : 84) + undoH + 8 : restH ? restH + space[5] : focus ? 8 : ins.bottom + 10), koAtt = !!ko && !!focus && H - koB - koH < ins.top;
+  const koB = (focus ? padH : 0) + (undo ? (restH ? restH + space[5] : 84) + undoH + 8 : restH ? restH + space[5] : focus ? 8 : ins.bottom + 10), koAtt = !!ko && !!focus && vueH - koB - koH < Math.max(hdrH, ins.top);
   useEffect(() => { if (!ko) { koWait.current = false; return; } if (koAtt) { koWait.current = true; return; }
-    if (koWait.current) { koWait.current = false; call<typeof ko>('fsMiss', ko.i).then(m => setKo(m || null)).catch(() => setKo(null)); return; }
+    if (koWait.current) { koWait.current = false; call<typeof ko>('fsAgain', ko).then(m => setKo(m || null)).catch(() => setKo(null)); return; }
     const to = setTimeout(() => setKo(null), 8000); return () => clearTimeout(to); }, [ko, koAtt]);
   const onRemoved = (text: string) => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } });
 
   return (
-    <Reanimated.View style={[StyleSheet.absoluteFill, s.sheet, { backgroundColor: L.page, shadowColor: L.bulleOmbre }, sheetSt]} onAccessibilityEscape={reduce}>
+    <Reanimated.View onLayout={e => setVueH(Math.round(e.nativeEvent.layout.height))} style={[StyleSheet.absoluteFill, s.sheet, { backgroundColor: L.page, shadowColor: L.bulleOmbre }, sheetSt]} onAccessibilityEscape={reduce}>
       <Glow L={L} />
       <GestureDetector gesture={pan}>
-      <View style={[s.hdrWrap, { paddingTop: ins.top }]}>
+      <View onLayout={e => setHdrH(Math.round(e.nativeEvent.layout.height))} style={[s.hdrWrap, { paddingTop: ins.top }]}>
       {/* poignée : la séance se glisse vers le bas (comme une feuille iOS) */}
       <View style={[s.grab, { backgroundColor: L.bulleTrait }]} />
       <View style={s.hdr}>
@@ -811,7 +811,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
           <View style={s.koK}><Kettle k="content" height={84} /></View>
           <View style={[s.koB, relief.feuille(L), { borderWidth: 1 }]}>
             <View style={{ flex: 1 }}><Text style={[s.koT, { color: L.texte }]}>{tr(ko.nums.length > 1 ? `Séries ${ko.nums.slice(0, -1).join(', ')} et ${ko.nums[ko.nums.length - 1]} faites\u00a0?` : `Série ${ko.nums[0]} faite\u00a0?`)}</Text><Text style={[s.koS, { color: L.doux }]} numberOfLines={1}>{ko.name}</Text></View>
-            <Pressable onPress={() => { Haptics.selectionAsync(); tick(ko.i, ko.id); setKo(null); }} style={[s.koOk, relief.bouton(L), { boxShadow: undefined }]} accessibilityRole="button"><Text style={[s.doneBT, { color: L.surBouton }]}>{tr('Cocher')}</Text></Pressable>
+            <Pressable onPress={() => { Haptics.selectionAsync(); tick(ko.i, ko.id, false, ko.T); setKo(null); }} style={[s.koOk, relief.bouton(L), { boxShadow: undefined }]} accessibilityRole="button"><Text style={[s.doneBT, { color: L.surBouton }]}>{tr('Cocher')}</Text></Pressable>
           </View>
         </View>
       )}
