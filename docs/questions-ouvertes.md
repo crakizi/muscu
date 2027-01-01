@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 01/01/2027 : **51 questions**, **18 choses à faire par Vuthy**, **493 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 01/01/2027 : **52 questions**, **18 choses à faire par Vuthy**, **493 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -63,6 +63,7 @@ _Relevé du 01/01/2027 : **51 questions**, **18 choses à faire par Vuthy**, **4
 | Q107 | 31/12 | Muscu | Mode expert, **Tempo** (la vitesse de chaque rep) : où le montrer pendant la séance ? Aucune maquette ne lui donne une place. Caché en attendant | `muscu.md` § 51 |
 | Q108 | 31/12 | Muscu | Mode expert, **Pourcentage de ton max** (« 82,5 kg, c'est 78 % ») : où l'écrire sans charger la ligne d'une série ? Caché en attendant | `muscu.md` § 51 |
 | Q109 | 31/12 | Muscu | Mode expert, **Points de force** (te comparer à poids égal) : dans la séance, ou plutôt dans Progrès ? Caché en attendant | `muscu.md` § 51 |
+| Q110 | 01/01 | Coach | Petite ligne grise près du champ, visible avant la première question : **A** « Réponses faites par une IA, qui peut se tromper. » (conseillé) ou **B** « Réponses écrites par une machine, pas par une personne. » ? Le titre « Bilan IA de la semaine » change une fois la ligne en place | `journal.md`, 01/01/2027 |
 
 ## 2. À faire par Vuthy (guidé pas à pas)
 

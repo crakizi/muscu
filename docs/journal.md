@@ -3,6 +3,13 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Textes sans le mot « IA » (branche `claude/sans-ia`, **en ligne**, version `1798805367`)
+- **18 textes changés** dans l'app web et l'app iPhone, en français et dans les 7 versions : ils disent ce que fait la fonction (« Décrire », « Ranger mes courses »). Aucune fonction ne change.
+- **Gardé exprès** : la mention des photos créées par ordinateur (elle restait en français dans les autres langues, maintenant traduite). Les textes de confidentialité ne sont pas touchés.
+- **Test des langues** : refuse un nouveau « IA » dans le code ou les traductions ; ouvre aussi « Ajouter un aliment », l'étiquette et les courses. Deux libellés de l'étiquette (sucres, sel) traduits. Langues 58/58, parcours complet 83/83, règles iPhone 699/699.
+- **Un texte gardé en attendant un choix** : « Bilan IA de la semaine » (Q110).
+- **Relu par un autre agent**, tests complets relancés (21 séries web, langues 58/58, règles de l'app iPhone 699/699). **Petits restes, à corriger dans un prochain lot** : la recherche cite « Code-barres » alors que l'onglet s'appelle « Scanner » ; « Analyse impossible » s'affiche aussi pour le coach et le plan de repas ; le bouton « Produits de marque (en ligne) » reste en français dans les autres langues ; en espagnol du Mexique, 26 textes disent « Ajustes » au lieu de « Configuración ».
+
 ## 01/01/2027 — Muscu : import, noms étrangers et propositions jamais touchées (branche `claude/import-suite-3`, **en ligne**, version `1798801605`)
 - Une proposition que la personne n'a jamais touchée reste « à vérifier » au prochain import, au lieu de devenir « reconnue » même fausse. Un vrai choix de la personne reste sûr.
 - Les noms courants en espagnol, allemand, italien et portugais du Brésil sont reconnus avec leur matériel (« Levantamento terra » proposait le VTT). Ceux qui peuvent vouloir dire deux choses restent à vérifier.

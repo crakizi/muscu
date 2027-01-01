@@ -5,7 +5,7 @@ const drOf = i => S.editSet && S.editSet.i === i ? S.editSet.d : S.draft[i];
 function updW(fn) { const w = liveWorkout(); if (!w) return; const id = w._id; const o = clone(Store.get(id)); fn(o); if (o.live) { o.touch = Date.now(); if (typeof devId === "function") o.dev = devId(); } Store.set(id, o); } /* touch / dev : fermeture auto (bloc 2) */
 let _searchRes = [];
 function resetAdd(meal) { S.add = { tab: S.add?.tab || "search", meal: meal || "", q: "", sel: null, g: 100, items: null, busy: false, note: "", img: null, blob: null, scan: null, err: "" }; }
-function aiErr(e) { if (e?.code === "no_key" || e?.code === "offline") return e.message; return e?.code === "not_granted" ? "L'IA n'est pas autorisée ou pas disponible ici (ouvre l'app depuis claude.ai et accepte la demande)." : e?.code === "rate_limited" ? "Trop de demandes à l'IA, réessaie dans une minute." : "Erreur IA : " + (e?.message || e?.code || "inconnue"); }
+function aiErr(e) { if (e?.code === "no_key" || e?.code === "offline") return e.message; return e?.code === "not_granted" ? "L'analyse n'est pas autorisée ou pas disponible ici (ouvre l'app depuis claude.ai et accepte la demande)." : e?.code === "rate_limited" ? "Trop de demandes, réessaie dans une minute." : "Analyse impossible : " + (e?.message || e?.code || "inconnue"); }
 function itemsFromAI(res) {
   return (res?.items || []).filter(x => x && x.name).map(x => ({ name: x.name, grams: +x.grams || 100, per100: Object.fromEntries(NUTR_KEYS.map(k => [k, +x.per100?.[k] || 0])), micro100: x.micro100 || null, confidence: x.confidence || "" }));
 }

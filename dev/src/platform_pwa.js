@@ -159,8 +159,8 @@ async function blobToB64(b) { return await new Promise((res, rej) => { const r =
 async function gemini(parts, json) {
   if (!ACCORD.ok()) throw { code: "no_key", message: ACCORD.NON }; // aucun envoi sans le « oui » du compte
   const key = aiSettings().geminiKey;
-  if (!key) throw { code: "no_key", message: "Ajoute ta clé IA gratuite (Gemini) dans Réglages › Compte et données." };
-  if (!navigator.onLine) throw { code: "offline", message: "Pas de connexion : l'IA revient dès que tu as internet." };
+  if (!key) throw { code: "no_key", message: "Ajoute ta clé Gemini gratuite dans Réglages › Compte et données." };
+  if (!navigator.onLine) throw { code: "offline", message: "Pas de connexion : réessaie dès que tu as internet." };
   const models = [...new Set([window._gemOK, aiSettings().model, "gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"].filter(Boolean))];
   let last = null;
   for (const m of models) {
@@ -169,7 +169,7 @@ async function gemini(parts, json) {
     try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: json ? { responseMimeType: "application/json", temperature: 0.3 } : { temperature: 0.6 } }) }); }
     catch (e) { last = "délai dépassé"; continue; } finally { clearTimeout(to); }
-    if ([404, 500, 503].includes(r.status)) { last = r.status === 503 ? "IA surchargée, réessaie" : "modèle indisponible"; continue; }
+    if ([404, 500, 503].includes(r.status)) { last = r.status === 503 ? "service surchargé, réessaie" : "modèle indisponible"; continue; }
     if (r.status === 429) throw { code: "rate_limited", message: "quota gratuit atteint, réessaie dans une minute" };
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw { code: "error", message: j.error?.message || "erreur " + r.status };
@@ -186,7 +186,7 @@ async function aiJSON(prompt, images) {
   const parts = [{ text: prompt + iaLangue() }];
   for (const b of images || []) parts.push({ inline_data: { mime_type: b.type || "image/jpeg", data: await blobToB64(b) } });
   const txt = await gemini(parts, true);
-  try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch (e) { const m = txt.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); throw { code: "error", message: "réponse IA illisible" }; }
+  try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch (e) { const m = txt.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); throw { code: "error", message: "réponse illisible" }; }
 }
 async function aiText(prompt, onText) { const t = await gemini([{ text: prompt + iaLangue() }], false); onText && onText(t); return t; }
 
@@ -244,7 +244,7 @@ const PLATFORM_ACT = Object.assign({}, ACC_ACT, {
   logoutAllOk: () => Sync.logoutAll(),
   updNow: () => location.reload(),
   syncNow: async () => { await Sync.run(true); toast(Store.syncErr ? "Erreur : " + Store.syncErr : "Synchronisé"); render(); },
-  aiKeySave: () => { Store.set("settings", Object.assign({}, aiSettings(), { geminiKey: $("#aiKey").value.trim() })); toast("Clé IA enregistrée"); },
+  aiKeySave: () => { Store.set("settings", Object.assign({}, aiSettings(), { geminiKey: $("#aiKey").value.trim() })); toast("Clé Gemini enregistrée"); },
   pollSave: () => { const k = $("#pollKey").value.trim(); if (k && !/^sk_/.test(k)) { toast("La clé doit commencer par sk_"); return; }
     Store.set("settings", Object.assign({}, aiSettings(), { pollKey: k, pollModel: $("#pollModel").value })); Object.keys(DI.state).forEach(x => { if (DI.state[x] !== "ok") delete DI.state[x]; }); toast("Photos des plats : réglages enregistrés"); render(); }
 });

@@ -68,13 +68,13 @@ const Store = {
 let _sample = null;
 async function ai() { if (_sample === null) { try { _sample = await claude.use("sample"); } catch (e) { _sample = false; } } return _sample || null; }
 async function aiJSON(prompt, images, tier) {
-  const s = await ai(); if (!s) throw { code: "not_granted", message: "IA indisponible ici" };
+  const s = await ai(); if (!s) throw { code: "not_granted", message: "Analyse indisponible ici" };
   const opts = { modelTier: tier || "default" };
   if (images && images.length) opts.images = images;
   return await s.json(prompt, opts);
 }
 async function aiText(prompt, onText, tier) {
-  const s = await ai(); if (!s) throw { code: "not_granted", message: "IA indisponible ici" };
+  const s = await ai(); if (!s) throw { code: "not_granted", message: "Analyse indisponible ici" };
   const r = await s(prompt, { modelTier: tier || "default", onText: onText ? ({ text }) => onText(text) : undefined, cache: false });
   return r.text;
 }
