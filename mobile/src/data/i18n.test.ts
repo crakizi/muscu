@@ -24,6 +24,14 @@ test('textes, nombres, dates et pluriels', () => {
   assert.equal(tr('Programmes', 'en-GB'), 'Programmes');
   assert.equal(tr('Favoris', 'en-GB'), 'Favourites');
 });
+test('date sans année : le jour de la semaine reste juste, même ancienne', () => {
+  const fr = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], en = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  fr.forEach((j, i) => {
+    assert.equal(tr(`${j} 16 déc.`), `${en[i]}, Dec 16`);
+    assert.equal(tr(`${j} 29 févr.`), `${en[i]}, Feb 29`);
+  });
+  assert.equal(tr('29 févr.'), 'Feb 29');
+});
 test('français : rien ne change', () => {
   assert.deepEqual(core.i18nChain('fr-FR', dicts), []);
 });
