@@ -11,6 +11,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 ## 01/01/2027 — Langues : corrections du lot 3 et textes oubliés (branche `claude/noms-paires`, **pas publié**)
 - **Noms d'exercices** : 11 exercices corrigés après relecture, dont le « Clean » à deux kettlebells, faux dans les 7 versions.
 - **Textes restés en français**, maintenant traduits : « Élastique » (Remplacer), « Haltérophilie », « Sports », « Partout », « Maison », « HIIT / circuit » (Ajouter un exercice › Filtres), « son » (Réglages › Sons).
+- **Six noms français changés par Muscu** (un objet → deux) : traduits dans les 7 versions ; le test échoue maintenant si un nom de `exnoms.js` n'a pas sa traduction.
 - **Test des langues** : il ouvre maintenant ces deux fenêtres, et un mot présent au milieu d'une donnée d'exemple n'est plus ignoré.
 
 ## 01/01/2027 — Muscu : 6 exercices en double réunis (branche `claude/noms-paires`, **pas publié**, après le lot 3)
