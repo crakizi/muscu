@@ -32,6 +32,12 @@ test('date sans année : le jour de la semaine reste juste, même ancienne', () 
   });
   assert.equal(tr('29 févr.'), 'Feb 29');
 });
+test('date en chiffres : jour/mois/année en français, dans l\'ordre de la langue ailleurs', () => {
+  assert.equal(tr('Import du 06/03/2021 : 2 séances.'), 'Import from 03/06/2021: 2 workouts.');
+  assert.equal(tr('Import du 06/03/2021 : 1 séance.', 'en-GB'), 'Import from 06/03/2021: 1 workout.');
+  assert.equal(tr('Import du 06/03/2021 : 2 séances.', 'de-DE'), 'Import vom 06.03.2021: 2 Trainings.');
+  assert.equal(core.i18nKey('12/08 et 31/13/2021').key, '{0}/{1} et {2}/{3}/{4}'); // pas une date : des nombres
+});
 test('français : rien ne change', () => {
   assert.deepEqual(core.i18nChain('fr-FR', dicts), []);
 });

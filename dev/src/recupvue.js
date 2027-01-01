@@ -182,11 +182,11 @@ function recupColsHTML() {
   const I = S.imp, R = I.R0, d = I.dr || (I.dr = recupDraft()), c = d.cols;
   const sample = i => { const r = R.rows.find(x => String(x[i] ?? "").trim()); return r ? String(r[i]).trim() : ""; };
   const miss = IMP.colsMissing(c), need = k => miss.includes(k) || (miss.includes("chiffre") && (k === "charge" || k === "reps"));
-  const opt = k => `<select data-recup="col" data-k="${k}" aria-label="Colonne ${esc(IMP.FIELDS.find(f => f[0] === k)[1])}"${need(k) ? ' aria-invalid="true"' : ""}><option value="">—</option>${R.hdr.map((h, i) => { const x = sample(i); return `<option value="${i}" ${c[k] === i ? "selected" : ""}>${esc(h || `Colonne ${i + 1}`)}${x ? ` · ${esc(x.slice(0, 18))}` : ""}</option>`; }).join("")}</select>`;
+  const opt = k => `<select data-recup="col" data-k="${k}" aria-label="Colonne ${esc(IMP.FIELDS.find(f => f[0] === k)[1])}"${need(k) ? ' aria-invalid="true"' : ""}><option value="">—</option>${R.hdr.map((h, i) => { const x = sample(i); return `<option value="${i}"${h ? ' translate="no"' : ""} ${c[k] === i ? "selected" : ""}>${esc(h || `Colonne ${i + 1}`)}${x ? ` · ${esc(x.slice(0, 18))}` : ""}</option>`; }).join("")}</select>`;
   const seg = (k, lab, opts) => `<div class="segtabs impseg impcolseg" role="radiogroup" aria-label="${lab}">${opts.map(([v, l, on]) => `<button role="radio" aria-checked="${on}" class="${on ? "on" : ""}" data-act="recupFixSet" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`;
   // ordre de la date : seulement quand elle est écrite en chiffres (03/04/2024), avec ce que ça donne
   const di = c.date != null ? IMP.dateInfo(R.rows.map(r => r[c.date])) : { ex: null }, df = d.df ?? (R.reader === "csvNotreTableau" ? true : di.df), dd = di.ex && IMP.date(di.ex, df);
-  const dateSeg = di.ex ? seg("df", "Ordre de la date", [["1", "jour / mois", df], ["0", "mois / jour", !df]]) + `<p class="xs mut impcolex">${esc(di.ex.split(/[ ,T]/)[0])} = ${dd ? new Date(dd.t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "pas une date"}</p>` : "";
+  const dateSeg = di.ex ? seg("df", "Ordre de la date", [["1", "jour / mois", df], ["0", "mois / jour", !df]]) + `<p class="xs mut impcolex"><span translate="no">${esc(di.ex.split(/[ ,T]/)[0])}</span> = <span>${dd ? new Date(dd.t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "pas une date"}</span></p>` : "";
   // unité : ce que dit le fichier (kg si rien n'est écrit), ou le choix de la personne pour tout le fichier
   const ui = IMP.unitInfo(IMP.reread(Object.assign({}, R, { rows: R.rows.slice(0, 300) }), { cols: c }).sets), mix = ui.units.length > 1, u = d.unit || (mix ? "" : ui.units[0] === "lb" ? "lb" : "kg");
   const unitSeg = c.charge != null ? seg("unit", "Unité des poids", [...(mix ? [["", "comme écrit", !u]] : []), ["kg", "kg", u === "kg"], ["lb", "lb", u === "lb"]]) : "";
@@ -219,7 +219,7 @@ function recupStep2HTML() {
   const unitCard = ss ? `<div class="card impline"><span class="impic2" aria-hidden="true">⚖️</span><p class="sm" style="margin:0">Poids lus en <b>${u === "lb" ? "lb" : "kg"}</b>${ui.said && !(I.fix && I.fix.unit) ? ", comme écrit dans le fichier" : ""}. Exemple : ${exTxt}. <button class="linkbtn" data-act="recupFlip" data-v="${u === "lb" ? "kg" : "lb"}">${u === "lb" ? "C'était en kg ?" : "C'était en lb ?"}</button></p></div>` : "";
   const dupCard = P.dup.length ? `<div class="card impline"><span class="impic2" aria-hidden="true">↺</span><p class="sm" style="margin:0"><b>${recupPl(P.dup.length, "séance est", "séances sont")}</b> déjà dans ton historique : on ${P.dup.length > 1 ? "les" : "la"} laisse, pas de doublon.</p></div>` : "";
   const W = P.weird, wtxt = x => x.why === "date" ? `séance « ${esc(x.w.name)} », datée du ${recupDate(x.w.start)}` : `${esc(x.e.name)}, ${x.why === "charge" ? recupKg(x.s.w) : x.why === "reps" ? `${x.s.r} reps` : x.why === "duree" ? `${Math.round(x.s.sec / 60)} min` : `${recupNum(x.s.km)} km`} le ${recupDate(x.w.start)}`;
-  const weirdCard = W.length ? `<div class="card impline impweird"><span class="impic2" aria-hidden="true">?</span><div class="grow"><p class="sm" style="margin:0"><b>${recupPl(W.length, "valeur bizarre", "valeurs bizarres")}</b> : ${wtxt(W[0])}${W.length > 1 ? "…" : "."} On ne corrige rien tout seul.</p>
+  const weirdCard = W.length ? `<div class="card impline impweird"><span class="impic2" aria-hidden="true">?</span><div class="grow"><p class="sm" style="margin:0"><b>${recupPl(W.length, "valeur bizarre", "valeurs bizarres")} :</b> ${wtxt(W[0])}${W.length > 1 ? "…" : "."} On ne corrige rien tout seul.</p>
       ${W.length > 1 ? `<details><summary class="xs mut">Voir les ${W.length}</summary><ul class="xs">${W.slice(0, 30).map(x => `<li>${wtxt(x)}</li>`).join("")}</ul></details>` : ""}
       <div class="segtabs impseg" role="radiogroup" aria-label="Valeurs bizarres"><button role="radio" aria-checked="${!I.weirdSkip}" class="${I.weirdSkip ? "" : "on"}" data-act="recupWeird" data-v="0">${W.length > 1 ? "Les ajouter telles quelles" : "L'ajouter telle quelle"}</button><button role="radio" aria-checked="${!!I.weirdSkip}" class="${I.weirdSkip ? "on" : ""}" data-act="recupWeird" data-v="1">${W.length > 1 ? "Les" : "La"} laisser de côté</button></div></div></div>` : "";
   const nSets = add.reduce((a, w) => a + w.ex.reduce((b, e) => b + e.sets.length, 0), 0), nWu = add.reduce((a, w) => a + w.ex.reduce((b, e) => b + e.sets.filter(s => s.wu).length, 0), 0);
@@ -233,7 +233,7 @@ function recupStep2HTML() {
 }
 function recupExRow(name, i) {
   const m = S.imp.map[name], g = m.create && EX_GROUPS.find(x => x.key === m.create.grp), to = m.create ? `<span class="impnew">✓ Créer le mien</span><span class="xs mut" style="display:block">${esc(g ? g.label : `comme ${recupExName(m.create.like)}`)}</span>` : m.id ? `<b class="sm">${esc(recupExName(m.id))}</b>${m.avant ? `<span class="xs mut impavant">Choix de ton dernier import</span>${m.neuf ? `<span class="xs impavant">Plutôt : ${esc(recupExName(m.neuf))} ?</span>` : ""}` : ""}` : `<span class="impnew">＋ Créer le mien</span>`;
-  return `<button class="prow-in improw impex" data-act="recupEx" data-v="${i}"><span class="grow xs mut impfrom">${esc(name)}</span><span class="mut" aria-hidden="true">→</span><span class="grow impto">${to}</span></button>`;
+  return `<button class="prow-in improw impex" data-act="recupEx" data-v="${i}"><span class="grow xs mut impfrom" translate="no">${esc(name)}</span><span class="mut" aria-hidden="true">→</span><span class="grow impto">${to}</span></button>`;
 }
 function recupStep3HTML() {
   const I = S.imp, P = I.plan, names = P.names, miss = names.filter(n => !I.map[n].id && !I.map[n].create).length, todo = names.map((n, i) => [n, i]).filter(([n]) => !I.map[n].sure), ok = names.map((n, i) => [n, i]).filter(([n]) => I.map[n].sure);
@@ -254,7 +254,7 @@ function recupExSheet() {
       <div class="chips">${EX_GROUPS.map(g => `<button class="chip" data-act="recupCreate" data-v="${g.key}">${esc(g.label)}</button>`).join("")}</div>
       <button class="ghost" style="width:100%;margin-top:12px" data-act="recupExBack">Retour</button></div>`;
   }
-  return `<div><h2 style="margin:0 0 2px">${esc(name)}</h2><p class="xs mut" style="margin:0 0 10px">C'est lequel chez nous ?</p>${I.need ? `<p class="sm impneed" role="alert">Il manque celui-là : choisis un exercice, ou crée le tien.</p>` : ""}
+  return `<div><h2 style="margin:0 0 2px" translate="no">${esc(name)}</h2><p class="xs mut" style="margin:0 0 10px">C'est lequel chez nous ?</p>${I.need ? `<p class="sm impneed" role="alert">Il manque celui-là : choisis un exercice, ou crée le tien.</p>` : ""}
     <input id="impq" placeholder="Cherche un exercice" autocomplete="off" data-recup="q" value="${esc(I.q || "")}">
     <div class="wmenu impres" id="impres" style="margin-top:6px">${recupResHTML()}</div>
     <button class="sec" style="width:100%;margin-top:10px" data-act="recupExNew">＋ Créer « ${esc(name)} »</button>

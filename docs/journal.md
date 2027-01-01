@@ -6,6 +6,12 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 ## 01/01/2027 — Muscu : import, suite de la relecture (branche `claude/import-suite`, **pas publié**)
 - Un mot inconnu entre parenthèses mène toujours à « à vérifier » ; assisté et lesté compris en espagnol, allemand et italien ; une ligne redemandée dit pourquoi et montre le nouvel exercice ; ajout d'un gros fichier deux fois plus rapide environ. Détails : `docs/domaines/muscu.md` § 58.
 
+## 01/01/2027 — Langues : récupération de l'historique traduite en entier (branche `claude/langues-3`, **pas publié**, relecture à faire)
+- **Écrans d'import** : une soixantaine de phrases restées en français ou traduites à moitié (« 12 Trainings seront hinzugefügtes… »), corrigées dans les 7 versions. Le contenu du fichier de la personne (colonnes, noms d'exercices) n'est plus traduit dans les colonnes et la liste.
+- **Dates en chiffres** (06/03/2021) : écrites à la façon de chaque pays (03/06/2021 aux États-Unis, 06.03.2021 en Allemagne), sur le web et dans le noyau de l'app iPhone.
+- **Espagnol, Sons** : « Ambiente » devient « Modo de sonido ». **Allemand, « Volumen » du son** : reste à faire, il faut un texte français distinct (« Volume du son », traductions prêtes).
+- **Test des langues** : parcourt maintenant l'import étape par étape. Langues 49/49, import 138/138, règles iPhone 697/697.
+
 ## 01/01/2027 — Muscu : l'import respecte le matériel du fichier (branche `claude/noms-paires`, **en ligne**, version `1798787633`)
 - « Lunge (Barbell) » d'un fichier partait, sans vérification, dans les fentes aux haltères. Le matériel est maintenant comparé ; au doute, l'exercice passe dans « à vérifier ». Les séances déjà importées ne changent pas.
 - Le nombre de bras compte aussi : « Triceps Pushdown » va à l'extension poulie haute à deux mains, plus à celle à un bras. Un ancien choix fait par l'appli toute seule, et contredit par ces règles, est redemandé au prochain import ; ceux de la personne restent.
