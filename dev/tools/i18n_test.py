@@ -127,7 +127,20 @@ def part_noms():
   check(f"traductions : chaque chemin « Réglages › … » cite le vrai nom des écrans ({n})", n > 80 and not faux, f"{len(faux)} : {faux[:6]}")
   mx = [f"{k[:40]} → {v[:60]}" for k, v in chaine("es-MX").items() if re.search(r"(?<!azúcar )(?<!azúcares )(?<!sal )(?<!grasa )\b[Aa]ñ[aá]d|en [Aa]justes\b|[Aa]justes ›|tus ajustes", v)]
   check("Mexique : « Configuración » et « Agregar », jamais « Ajustes › » ni « Añadir »", not mx, f"{len(mx)} : {mx[:5]}")
-CHERCHE = {"produits de marque": "S.add.tab='search';S.add.q='Force';openSheet(addSheet)", "ajout au frigo": "S.tab='fridge';S.fgq=null;S.fq='Force';fgGo('add')", "frigo, sa fiche": "S.tab='fridge';S.fq='Force';ACT.fridgePick({dataset:{i:'-1'}})", "matériel": "S.msa=msaNouveau({nom:'Force'});openSheet(msaSheet)", "explorer": "S.tab='explore';S.xq='Kilos';render()", "frigo": "S.tab='fridge';S.fgq='Force';render()", "mes progrès": "S.tab='progress';S.progSub=null;S.ppSec='force';S.ppQ='Kilos';render()"}
+CHERCHE = {"matériel à soi": "salleMatSave({nom:'Force'},lieuHabituel());ACT.msOpen();S.ms.onglet='materiel';render();toast('« '+salleNomVu(salleToutes().find(l=>l.perso))+' » est dans ta liste')", "matériel déjà là": "S.msa=msaNouveau({nom:'Force',err:salleMatSave({nom:'Force'},lieuHabituel()).error,pas:'form'});openSheet(msaSheet)", "matériel cherché": "S.msa=msaNouveau({nom:'Force'});openSheet(msaSheet)", "produits de marque": "S.add.tab='search';S.add.q='Force';openSheet(addSheet)", "ajout au frigo": "S.tab='fridge';S.fgq=null;S.fq='Force';fgGo('add')", "frigo, sa fiche": "S.tab='fridge';S.fq='Force';ACT.fridgePick({dataset:{i:'-1'}})", "matériel": "S.msa=msaNouveau({nom:'Force'});openSheet(msaSheet)", "explorer": "S.tab='explore';S.xq='Kilos';render()", "frigo": "S.tab='fridge';S.fgq='Force';render()", "mes progrès": "S.tab='progress';S.progSub=null;S.ppSec='force';S.ppQ='Kilos';render()"}
+async def part_formes(b):
+  from i18n_page import open_app
+  for lang in ready_langs():
+    cx, pg = await open_app(b, lang, 375, 667, demo=False, page="dist/index.html"); R = await pg.evaluate(FORMES); await cx.close()
+    check(f"{lang} : toutes les formes du frigo traduites (durées, quantités, dates, mois)", not R, R[:6])
+async def part_signes(b):  # un nom de la personne avec un emoji ou une flèche reste comme tapé ; « Jeté » du frigo n'est pas le mouvement ; des milliers d'emojis ne bloquent jamais
+  from i18n_page import open_app
+  for lang in ready_langs():
+    cx, pg = await open_app(b, lang, 375, 667, demo=False, page="dist/index.html")
+    R = await pg.evaluate("""()=>{const T=x=>i18nTr(x,I18N.chain,I18N.lang,0),o=[];for(const x of ['⭐ Force','Force ⭐','Dos ➜','🔥 Repos 🔥','≈ Force','→ Volume','🧊 Force','‹ Force','pot','pots','janvier','février','mars','mai','juin','août','Viande','produit fini','Comment ça marche','🗄️ Placard','‹ Ajouter','⭐ Dos · mars','⭐ Dos, mai'])if(T(x)!==x)o.push([x,T(x)]);
+      if(tSens('Jeté','frigo')===T('Jeté')||tSens('Jeté','frigo')==='Jeté')o.push(['Jeté',tSens('Jeté','frigo')]);
+      const t=Date.now();for(const s of ['a'+'😀'.repeat(50000)+'b','a '+'⭐'.repeat(50000)+' b','😀'.repeat(50000),'a'+'😀 '.repeat(20000)+'b'])if(T(s)!==s)o.push('emojis changés');if(Date.now()-t>1500)o.push('lent : '+(Date.now()-t)+' ms');return o}"""); await cx.close()
+    check(f"{lang} : noms avec emoji gardés, « Jeté » du frigo à part, 50 000 emojis sans blocage", not R, R)
 async def part_service(b):  # réponses du service remplacées par des fausses : jamais un message technique en anglais
   from i18n_page import open_app
   cx, pg = await open_app(b, "es-MX", 375, 667, demo=False, page="dist/index.html")
@@ -161,12 +174,60 @@ async def part_echecs(b):  # « Ça n'a pas marché : … » : la fin aussi est 
     R = await pg.evaluate("L=>L.map(m=>{I18N.miss.clear();const t=aiErr({message:m});return [t,i18nTr(t,I18N.chain,I18N.lang,0),i18nTr(m,I18N.chain,I18N.lang,0),m]})", fins); await cx.close()
     faux = [r for r in R if not r[0].startswith("Ça n'a pas marché : ") or r[1] in (None, r[0]) or r[2] in (None, r[3]) or r[3] in r[1]]
     check(f"{lang} : « Ça n'a pas marché : … » traduit jusqu'au bout ({len(fins)} messages)", len(fins) >= 9 and not faux, faux[:4])
+# les pages du frigo, sur les données d'exemple
+# Un champ qui a encore le curseur empêche l'app de se redessiner : on l'enlève avant d'ouvrir la page suivante, puis on vérifie que l'écran a VRAIMENT été refait (repère « vieux »).
+LIBRE = "document.activeElement?.blur();document.querySelector('#app').insertAdjacentHTML('beforeend','<i id=vieux></i>');"
+def FRIGO(js): return LIBRE + "closeSheet();S.tab='fridge';S.kTab='frigo';S.fg=null;S.fq='';S.fgq=null;" + js
+FG_I = "(z=>(fridgeDoc().items||[]).find(i=>i.qty>0&&(i.zone||'frigo')===z).id)"
+FEN.update({"fen:fg " + k: FRIGO(v) for k, v in {"ajouter": "fgGo('add')", "fiche": "fgNew({name:'Skyr nature'})", "fiche autre": "fgNew({name:'Skyr nature'});ACT.fgNewQ({dataset:{v:'autre'}})", "fiche congélo": "fgNew({name:'Poulet',zone:'congel'})", "fiche placard": "fgNew({name:'Riz',zone:'placard'})",
+  "mois": "fgGo('mois')", "réglages": "fgGo('regl',{tab:'profile'})", "reste": "fgGo('reste',{id:fgLeft()[0].id,n:1})", "congélo": "S.fgz='congel';render()", "placard": "S.fgz='placard';render()",
+  **{f"{g} {z}": f"fgGo('{g}',{{id:{FG_I}('{z}')}})" for z in ("frigo", "congel", "placard") for g in ("item", "edit")}, "sortir": f"fgGo('sortir',{{id:{FG_I}('congel')}})",
+  "ranger": "Store.set('shoplist',{items:[{id:'a',name:'yaourt grec',qty:4,got:4,unit:'pc',done:true,tor:true},{id:'b',name:'brocoli',qty:300,got:300,unit:'g',done:true,tor:true,aisle:'surgele'}],log:[]});fgGo('ranger')", "ranger fiche": "ACT.fgStoreEdit({dataset:{v:'a'}})",
+  "visite": "S.fgTour=1;render()", "vide": "S.fgTour=null;S.fgz='frigo';Store.set('fridge',{items:[]});render()"}.items()})
+FEN.update({"fen:matos": LIBRE + "closeSheet();render();S.msa=msaNouveau({nom:'mollets'});openSheet(msaSheet)", "fen:matos pris": LIBRE + "closeSheet();render();S.msa=msaNouveau({nom:'x',pas:'form',err:salleMatSave({nom:'Haltères'},'salle').error});openSheet(msaSheet)"})
+# l'étape « Ton matériel » du questionnaire (tout coché, une case en moins, à la maison avant et après un choix), la question « Déjà noté depuis le frigo ? » et une recette ouverte depuis le frigo
+ETAPE = lambda lieu, avant="": LIBRE + "closeSheet();render();" + avant + f"openSheet(()=>salleEtapeMaterielHTML('{lieu}',{{lieu:'{lieu}',onglet:'materiel',rare:false,q:true}}))"
+FEN.update({"fen:matos frigo, cherché": FRIGO("S.fq='Zorglub';fgGo('add')"), "fen:matos étape": ETAPE("salle"), "fen:matos étape, un de moins": ETAPE("salle", "{const l=salleToutes().find(l=>salleCoche('salle',l.id));salleSet('salle',l.id,false)};"), "fen:matos étape maison": ETAPE("maison"), "fen:matos étape maison, choisi": ETAPE("maison", "{const l=salleToutes().find(l=>!salleCoche('maison',l.id));salleSet('maison',l.id,true)};"),
+  "fen:matos déjà noté": LIBRE + "closeSheet();render();Store.set('fridgelog',{items:[{id:'dup',t:Date.now(),day:todayKey(),act:'mange',name:'skyr',g:150}]});S.fgDupQ=[{log:'dup'}];openSheet(fgDupSheet)",
+  "fen:matos recette du frigo": LIBRE + "closeSheet();S.tab='fridge';S.kTab='frigo';S.fg=null;ACT.fiOpen({dataset:{src:'rec',v:recipes()[0].id}})"})
+# chaque geste du frigo et de « Ma salle », avec la barre ou le message qu'il affiche (les gestes se suivent : ils changent les données d'exemple)
+def _id(n): return "fridgeDoc().items.find(i=>i.name===%s&&i.qty>0).id" % json.dumps(n, ensure_ascii=False)
+def _g(act, n, plus=""): return f"ACT.{act}({{dataset:{{v:{_id(n)}{plus}}}}})"
+def _courses(*L): return "Store.set('shoplist',{items:" + json.dumps([dict(id="c%d" % i, name=n, qty=q, got=q, unit=u, done=True, tor=True) for i, (n, q, u) in enumerate(L)], ensure_ascii=False) + ",log:[]});ACT.fgStore()"
+GESTES = {"fen:geste " + k: LIBRE + "closeSheet();document.querySelectorAll('.toast').forEach(x=>x.remove());S.tab='fridge';S.kTab='frigo';" + v for k, v in {
+  "visite 1": "S.fg=null;S.fgTour=1;render()", "visite 2": "S.fgTour=2;render()", "visite 3": "S.fgTour=3;render()", "visite finie": "ACT.fgTourNext()",
+  "ajouté tapé": "S.fq='Force';ACT.fridgePick({dataset:{i:'-1'}});ACT.fridgeQtyGo()", "ajouté souvent": "fgGo('add');ACT.fgPickOften({dataset:{n:fgOften()[0].name}});ACT.fridgeQtyGo()", "ajouté plus": "fgGo('add');ACT.fgPlus({dataset:{n:fgOften()[1].name}})",
+  "mangé un peu": f"fgGo('item',{{id:{_id('brocoli')}}});ACT.fgHow({{dataset:{{v:'100'}}}});" + _g("fgEat", "brocoli"), "noté": "ACT.fgNote({dataset:{}})", "annulé": "render();ACT.fgUndo({dataset:{}})",
+  "ouvert": _g("fgOpened", "lait demi-écrémé"), "fiche ouverte": f"fgGo('item',{{id:{_id('lait demi-écrémé')}}})", "congelé": _g("fgFreeze", "blanc de poulet"), "jour de sortie": _g("fgThawDay", "blanc de poulet"),
+  "jour choisi": "S.fg=null;" + _g("fgThawDay", "blanc de poulet") + ";document.querySelector('#fgThawD').value=addDays(todayKey(),4);ACT.fgThawSet({dataset:{}})", "sortie prévue": f"fgGo('item',{{id:{_id('blanc de poulet')}}})", "décongelé": _g("fgThaw", "blanc de poulet"),
+  "jeté": _g("fgTrash", "tomates"), "presque fini": "S.fgz='placard';" + _g("fgLvl", "riz basmati", ",l:'presque'"), "placard vide": _g("fgLvl", "lentilles", ",l:'entame'"), "fiche placard": f"fgGo('item',{{id:{_id('thon au naturel')}}})",
+  "reste mangé": "S.fg=null;S.fgz='frigo';fgGo('reste',{id:fgLeft()[0].id,n:1});ACT.fgLeftEat({dataset:{v:fgLeft()[0].id}})", "reste jeté": "render();ACT.fgLeftBin({dataset:{v:fgLeft()[0].id}})",
+  "modifié, congélo": f"fgGo('edit',{{id:{_id('pommes')}}});document.querySelector('#fiQ').value='2';document.querySelector('#fiZ').value='congel';" + _g("fridgeSave", "pommes"), "supprimé": _g("fridgeDel", "bananes"),
+  "ranger 1": _courses(("riz basmati", 500, "g")), "rangé 1": "render();ACT.fgStoreAll()", "ranger 2": _courses(("Poulet", 500, "g"), ("Lait", 2, "pc")), "rangé 2": "render();ACT.fgStoreAll()", "rien à ranger": "fgGo('ranger')",
+  "mois, un fini": "Store.set('fridgelog',{items:[{id:'z',t:Date.now(),day:todayKey(),act:'mange',fin:true,name:'skyr',g:100}]});fgGo('mois')", "mois, jetés": "Store.set('fridgelog',{items:[1,2].map(i=>({id:'z'+i,t:Date.now(),day:todayKey(),act:'jete',name:'skyr',g:100,cost:i>1?2:null,cur:'EUR'})).concat([{id:'y',t:1,day:addDays(todayKey().slice(0,7)+'-01',-1),act:'jete',name:'skyr',g:9}])});S.fg=null;fgGo('mois')", "question": "S.fg=null;S.fgAskO=null;render();document.querySelector('#app').innerHTML=fgAskHTML()", "question, oui": "ACT.fgAskOk()",
+  "recherche vide": "S.fg=null;S.fgq='zzz';render()", "salle": "S.fgq=null;ACT.msOpen();S.ms.onglet='materiel';salleMatSave({nom:'Zorglub'},lieuHabituel());render();toast('« '+salleNomVu(salleToutes().find(l=>l.perso))+' » est dans ta liste, coché '+lieuNom(lieuHabituel(),2))"}.items()}
+# toutes les formes que le frigo fabrique (durées, quantités, dates, mois) : chacune doit être traduite
+FORMES = """()=>{const L=new Set(),a=x=>L.add(x);
+for(const d of [1,3,20,75,800])for(const p of ['','≈ ','dure ≈ ','nouvelle date : ≈ '])for(const f of [fgDur,fgDurL])a(p+f(d));
+for(const x of ["≈ aujourd'hui","≈ 2 mois · mardi 2 mars",'🍳 Une recette pour le finir · 418 kcal','🍳 Une recette avec ces 3 · 418 kcal','⏳ 2 produits à finir aujourd\\'hui','⏳ 1 produit à finir aujourd\\'hui','? kcal · ? g de protéines · ? g de glucides · ? g de lipides','120 kcal · 1 g de protéines · 5,5 g de glucides · 2 g de lipides','jeté','jetés','jeté · ≈ 2,50 €','Noté : thon, 35 kcal','Enregistré','Enregistré · à finir avant jeudi 1 avril 2027','Thon, ✓ ajouté à ta liste de courses. Ouvrir la fiche'])a(x);
+const Z=[],m=(x,s)=>{if(!I18N.chain.some(d=>x+' ['+s+']' in d))Z.push([x+' ['+s+']',null,[]])};
+for(const z of ['Frigo','Retour','Profil'])a('‹ '+z);for(const z of ['Courses','Réglages','Ajouter','Ranger mes courses','Cuisine'])m('‹ '+z,'retour');
+a('🧊 Frigo');a('❄️ Congélo');FG_START.forEach(x=>a(x[0]));m('🗄️ Placard','frigo');m('produit fini','frigo');m('produits finis','frigo');m('pot','unité');m('pots','unité');m('Viande','rayon');HST_ML.forEach(x=>{m(x,'mois');a('depuis '+x)});MOIS.forEach(x=>m(x,'mois court'));for(const x of Object.values(FRIDGE_CATS))if(x!=='Viande')a(x);
+for(const n of ['1 produit coché','3 produits cochés'])for(const x of ["Les dates sont proposées : touche une ligne pour changer.","Touche une ligne pour changer l'endroit ou la date."])a(n+' au magasin. '+x);
+for(const w of ["À consommer jusqu'au 01/03",'De préférence avant le 03/02/2026'])for(const x of ['',' · date proposée','. Date dépassée mais pas dangereuse : regarde, sens, goûte avant de jeter.',' · date proposée. Date dépassée mais pas dangereuse : regarde, sens, goûte avant de jeter.'])a(w+x);
+for(const n of ['skyr','thon','saumon','brocoli'])for(const q of [0.5,1,2])for(const f of [x=>x,x=>'avant : '+x,x=>x+' · ouvert',x=>'Il restera '+x+', avec la même date.',x=>'Il restera '+x+'.'])a(f(fgAmt(n,q,'pc')));
+for(const i of [-400,-2,3,100])for(const p of ['préparé ','depuis ','prévu la veille de ','à sortir la veille de ','À finir avant '])a(p+fgDay(addDays(todayKey(),i)));
+for(const q of ['1 portion','3 portions','1,5 portions'])a(q+' au frigo · préparé '+fgDay(addDays(todayKey(),-2)));
+for(let m=1;m<13;m++)a('Congelé : thon · à manger avant '+parseKey('2026-'+String(m).padStart(2,'0')+'-01').toLocaleDateString('fr-FR',{month:'long'}));
+for(const c of ["À consommer jusqu'au",'De préférence avant','📅 Date exacte','Une recette pour le finir','« {0} » est déjà dans ta liste.','« {0} » est déjà dans ta liste (onglet Matériel).'])a(c);
+return Z.concat([...L].map(x=>{I18N.miss.clear();return [x,i18nTr0(x,I18N.chain,I18N.lang,0),[...I18N.miss.keys()].filter(k=>!['{0}','{0}/{1}','? kcal','thon'].includes(k))]}).filter(r=>r[1]===null||r[2].length))}"""
+REFAIT = [t for t in FEN if t.startswith(("fen:fg ", "fen:matos"))] + list(GESTES); VUES = {}; FEN.update(GESTES)
 ouvre = lambda t: FEN[t] if t in FEN else "S.rgO='';S.rgMo=true;rgGo('" + t[3:] + "')" if t.startswith("rg:") else "S.tab=" + json.dumps(t) + ";render()"  # code qui ouvre l'écran t
 async def part23():
   from playwright.async_api import async_playwright
   CHROME = next((c for c in [os.environ.get("CHROME") or "", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"] if os.path.exists(c)), None)
   TABS = ["home", "nutrition", "today", "fridge", "workout", "progress", "explore", "coach", "profile", "progs", "rmuscu", "douleurs", "masalle", "amis", "profilnut", "sons", "notifs", "rappel", "unites", "histw", "modif", "budget", "diete", "recettes", "recette", "recup"] + ["rg:" + x for x in "main seance ecartes repos nutrition semaine sons notifs apparence langue compte aide faq news objectif infos entrainement".split()]  # rg: = une page des Réglages (reglages.js)
-  CUT = """(()=>{const out=[];document.querySelectorAll('#app *, nav *').forEach(e=>{if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')return;
+  CUT = """(()=>{const out=[];document.querySelectorAll('#app *, nav *, #fgbar *').forEach(e=>{if(e.closest('.fgdemo')||!e.offsetParent&&getComputedStyle(e).position!=='fixed')return;
     const t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue.trim()).join(' ').trim(); if(!t)return; const cs=getComputedStyle(e);
     const clip=(cs.overflow!=='visible'||cs.textOverflow==='ellipsis'); if(clip&&e.scrollWidth>e.clientWidth+1) out.push(e.tagName+'.'+(e.className||'').toString().split(' ')[0]+' : '+t.slice(0,60));
     const r=e.getBoundingClientRect(); if(r.width>0&&r.right>innerWidth+1&&cs.position!=='fixed') out.push('dépasse l\\'écran '+e.tagName+'.'+(e.className||'').toString().split(' ')[0]+' : '+t.slice(0,60));});return out})()"""
@@ -185,14 +246,21 @@ async def part23():
     b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"]); sem = asyncio.Semaphore(W)
     async def part(lang, tabs):
       async with sem:
-        cx, pg = await open_app(b, lang, 375, 667, page=PAGE); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:160])); cuts = {}
+        cx, pg = await open_app(b, lang, 375, 667, page=PAGE); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:160])); cuts = {}; titres = {}
         for t in tabs:
-          await pg.evaluate(f"(()=>{{closeSheet&&closeSheet();{ouvre(t)};window.scrollTo(0,0)}})()"); await pg.wait_for_timeout(200); await pg.evaluate(IMAGE)
+          try: await pg.evaluate(f"(()=>{{closeSheet&&closeSheet();{ouvre(t)};window.scrollTo(0,0)}})()")
+          except Exception as e: errs.append(f"{t} ne s'ouvre pas : {str(e)[:120]}"); continue
+          await pg.wait_for_timeout(200); await pg.evaluate(IMAGE)
+          if t in REFAIT and await pg.evaluate("!!document.querySelector('#vieux')"): errs.append(f"{t} : écran pas redessiné, c'est la page d'avant qui a été lue")
+          if t.startswith("fen:fg ") or t in GESTES: titres.setdefault(await pg.evaluate("[...document.querySelectorAll('#app .fgv h1,#app .fgv h2,#app .fgv .fgsegs .on,#fgbar,.toast,#app h1')].map(x=>x.innerText).join(' | ')"), t)
           cuts[t] = set(await pg.evaluate(CUT))
           if lang == "en-US" and t in FEN: errs += [f"{t}, date restée jour/mois : {x}" for x in await pg.evaluate(JM)]
-        m = await pg.evaluate("(()=>{const o={};I18N.miss.forEach((v,k)=>o[k]=v);return o})()"); await cx.close(); return cuts, m, errs
-    await part_echecs(b); await part_cherche(b); await part_service(b)
-    for i, lang in enumerate(["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
+        m = await pg.evaluate("(()=>{const o={};I18N.miss.forEach((v,k)=>o[k]=v);return o})()"); await cx.close()
+        if set(tabs) & set(REFAIT): n = len([t for t in tabs if t.startswith("fen:fg ") or t in GESTES]); VUES[(lang, tabs[0])] = (len(titres), n)
+        return cuts, m, errs
+    await part_signes(b); await part_formes(b) if "--frigo" in sys.argv else await asyncio.sleep(0)
+    if "--frigo" not in sys.argv: await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b)
+    for i, lang in enumerate([] if "--frigo" in sys.argv else ["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
       cx, pg = await open_app(b, lang, 375, 667); faux = []
       for c in DATES:
         got = await pg.evaluate("x=>i18nTr(x,I18N.chain,I18N.lang,0)", c[0])
@@ -203,12 +271,14 @@ async def part23():
       check(f"{lang} : frigo, « congelé le » dans le bon ordre, pays France puis États-Unis", fr == att, fr)
       noms2 = ["Leg day, 03/06/2021", "Leg day, 06/03/2021"]; await pg.evaluate("L=>{workouts().filter(w=>!w.live).slice(0,2).map(w=>w._id).forEach((id,i)=>Store.set(id,Object.assign({},Store.get(id),{name:L[i]})));S.tab='progress';S.progSub=null;S.progTab='seances';render()}", noms2); await pg.wait_for_timeout(300)
       t = await pg.inner_text("#app"); check(f"{lang} : Progrès › Séances, deux noms avec une date restent comme tapés", all(n in t for n in noms2), re.findall(r"Leg day.*", t)[:3] or t[:200]); await cx.close()
-    langs = ["fr-FR"] + ready_langs(); jobs = [(l, TABS[i::N]) for l in langs for i in range(N)] + [(l, list(FEN)) for l in langs]
+    langs = ["fr-FR"] + ready_langs(); jobs = [(l, TABS[i::N]) for l in langs for i in range(N)] + [(l, [t for t in FEN if t not in GESTES]) for l in langs] + [(l, list(GESTES)) for l in langs]
+    if "--frigo" in sys.argv: jobs = [(l, [t for t in T if t in REFAIT]) for l, T in jobs if set(T) & set(REFAIT)]  # seulement le frigo et « Ma salle »
     res = await asyncio.gather(*[part(*j) for j in jobs]); await b.close()
   R = {l: ({}, {}, []) for l in langs}
   for (l, _), (c, m, e) in zip(jobs, res): R[l][0].update(c); R[l][1].update(m); R[l][2].extend(e)
   fr_cuts, _, fr_errs = R["fr-FR"]
   check("français : aucune erreur", not fr_errs, fr_errs[:3])
+  check(f"frigo et « Ma salle » : {len(REFAIT)} pages et gestes vraiment ouverts, dans chaque langue", all(a >= n - 3 for a, n in VUES.values()), VUES)
   # les données de la personne (ses aliments, ses notes, ses recettes) restent comme elle les a écrites
   def user_data(k): return re.search("[\"'`]" + re.sub(r"\\\{\d+\\\}", r"[\\d.,]+", re.escape(k)) + "[\"'`]", demo, re.I) is not None  # le texte entier, pas un mot au milieu d'un autre
   def norm(s): return re.sub(r" : .*", "", s)
@@ -217,7 +287,7 @@ async def part23():
     check(f"{lang} : aucune erreur", not errs, errs[:3])
     # « i » = l'icône d'information ; Zorglub et x.csv : le fichier de la personne
     noms = r"(English|Español|Deutsch|Italiano|Français|Português)( \(.+\))?"  # chaque langue s'écrit dans sa langue (Réglages › Langue et unités)
-    real = [k for k in miss if k not in ("i", "Zorglub", "x.csv") and not re.fullmatch("(\u200c\\S+\u200c ?)+", k) and not user_data(k) and not re.fullmatch(noms, k)]  # entre deux signes invisibles : un nom du fichier, protégé exprès (recupTel)
+    real = [k for k in miss if k not in ("i", "Zorglub", "x.csv", "{0}/{1}", "? kcal", "½") and not re.fullmatch("(\u200c\\S+\u200c ?)+", k) and not user_data(k) and not re.fullmatch(noms, k)]  # entre deux signes invisibles : un nom du fichier, protégé exprès (recupTel)
     check(f"{lang} : aucun texte resté en français sur les écrans", not real, f"{len(real)} : {real[:12]}")
     new = sorted({f"{t} › {c}" for t in cuts for c in cuts[t] if norm(c) not in {norm(x) for x in fr_cuts.get(t, set())}})
     check(f"{lang} : aucun texte coupé sur 375 × 667 (en plus du français)", not new, f"{len(new)} : {new[:10]}")

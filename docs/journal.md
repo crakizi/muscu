@@ -8,6 +8,24 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - Séance, petit écran : la ligne ne saute plus d'une série à l'autre ; elle reste visible quand on tourne le téléphone ; un repos de 10 minutes ou plus ne touche plus les boutons ; boutons des reps en réserve plus hauts ; « Cocher » part dès que tout est coché.
 - Détails : `docs/domaines/muscu.md` § 65.
 
+## 01/01/2027 — Scanner : toujours pouvoir en sortir (Coordination, **en ligne**, version `1798831558`)
+- **Bug vu par Vuthy sur son iPhone** : « Fermer » était caché sous l'heure et la batterie. L'écran a maintenant une marge minimale en haut (62 points avec encoche ou îlot, 20 sinon) dans l'app iPhone et le raccourci.
+- **Deux sorties** : « ‹ Retour » en haut à gauche, « Fermer » en grand en bas. Même chose depuis le frigo, l'Accueil et l'ajout d'un aliment, clavier ouvert compris. Échap ferme aussi.
+- La caméra s'éteint si on ferme pendant qu'elle s'ouvre. Nouveau test : `testscanner.py`. Reste à voir sur le vrai iPhone.
+- **Priorités de la nutrition données par Vuthy** : le suivi d'abord, « Ma semaine » ensuite, frigo et courses en bonus (`questions-tranchees.md`).
+
+## 01/01/2027 — Langues : frigo et « Ma salle » (branche `claude/langues-6`, **en ligne**, version `1798831558`)
+- **Le test était aveugle** : une page laissait le curseur dans un champ, l'app ne se redessinait plus et le test relisait la même fiche. Il enlève maintenant le curseur et vérifie que chaque écran a été refait. Il ouvre 21 pages du frigo, 2 de « Ma salle », et 36 gestes avec leur barre ou leur message. Il était rouge avant les corrections.
+- **Français oublié** : « Ranger mes courses », « Comment ça marche », « date proposée », « à manger avant mars », « à finir avant… », « produit fini », glucides et lipides. Traduits dans les 7 versions.
+- **« Jeté » et « Mangé » du frigo** ont leur propre traduction (`tSens`) : « Jeté » ne devient plus le mouvement d'haltérophilie, qui garde son nom.
+- **Icône ou flèche collée au texte** : la règle générale du moteur est retirée. Elle traduisait aussi un nom de la personne avec un emoji (« ⭐ Force ») et pouvait bloquer l'app sur des milliers d'emojis. Les quelques textes de l'app concernés (« 🗄️ Placard », « ‹ Ajouter », « ≈ 3 mois ») sont écrits en entier dans les dictionnaires.
+- **Conserves** : « lata », « can », « tin ». **États-Unis** : « Pantry » partout ; Royaume-Uni : « Cupboard ».
+- **Ma salle** : « … est déjà dans ta liste » traduit ; un nom de 60 lettres passe à la ligne ; un matériel créé par la personne n'est jamais traduit, ceux de l'app le restent. Rien ne change dans ce qui est enregistré.
+- Langues 87/87, parcours complet 83/83, frigo 281, `testsalle` 187/187, règles iPhone 703/703. Pas vu sur un vrai iPhone, pas relu par des natifs.
+- **Deuxième relecture, sept corrections** : « ajouter tel quel », le sous-titre de « Ton matériel », « ‹ Cuisine », et les aliments proposés par l'app (yaourt nature, brocoli, bananes, riz basmati) sont traduits. « Déjà noté depuis le frigo ? » a sa phrase et son heure à la façon de chaque langue. Portugais : « Descartado ». Le test ouvre ces écrans.
+- **Mots seuls** : « pot », « Viande », les mois, « produit fini », « Comment ça marche », « 🗄️ Placard » et « ‹ Ajouter » ne sont plus traduits quand c'est un nom de la personne ; l'app passe par `tSens` pour les siens. Contrôlé dans les 7 versions.
+- **Reste** : un nom identique à un autre texte de l'app (« Force », « 2 boîtes », « ≈ 3 mois ») est encore traduit dans les listes du frigo, des recettes et des séances. Le mois du frigo peut montrer deux monnaies. La pastille « souvent bon après » dépasse à 320 points. La fiche d'un yaourt dit encore « 3 pots » dans une autre langue (prochain lot). Dans le test, l'étape « annulé » n'affiche pas de message, et la tolérance de 3 écrans le cache.
+
 ## 01/01/2027 — Muscu : import, même résultat dans toutes les langues (branche `claude/import-suite-6`, **en ligne**, version `1798821179`)
 - Avec l'app en allemand ou en espagnol, les noms d'exercices d'un fichier sont cherchés comme en français. « Incline Press (Smith Machine) » ne propose plus une élévation des épaules.
 - Annuler un import ne fait plus oublier les autres choix d'exercices, même si la liste gardée est abîmée.

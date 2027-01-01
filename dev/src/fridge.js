@@ -84,7 +84,7 @@ Object.assign(window, { pantryList, pantryHas, pantryUse });
 function fridgeShopSheet() {
   const F = S.shop || (S.shop = {});
   if (F.items) return `<div class="row between"><h2>Vérifie tes courses</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    ${F.items.map((x, i) => `<div class="entry"><div class="grow">${esc(x.name)}<div class="xs mut">${FRIDGE_ZONES[x.zone] || "Frigo"} · ${FRIDGE_CATS[x.cat] || ""}</div></div><input type="number" inputmode="decimal" value="${r1(x.qty)}" style="width:70px" data-input="shopQ" data-i="${i}"><span class="xs mut">${x.unit === "pc" ? "pc" : "g"}</span><button class="danger small" data-act="shopDel" data-v="${i}">✕</button></div>`).join("")}
+    ${F.items.map((x, i) => `<div class="entry"><div class="grow">${esc(x.name)}<div class="xs mut">${FRIDGE_ZONES[x.zone] || "Frigo"} · <span>${tSens(FRIDGE_CATS[x.cat] || "", "rayon")}</span></div></div><input type="number" inputmode="decimal" value="${r1(x.qty)}" style="width:70px" data-input="shopQ" data-i="${i}"><span class="xs mut">${x.unit === "pc" ? "pc" : "g"}</span><button class="danger small" data-act="shopDel" data-v="${i}">✕</button></div>`).join("")}
     <div class="row" style="margin-top:10px"><button class="sec grow" data-act="shopReset">Recommencer</button><button class="grow" data-act="shopAdd">Tout ranger</button></div>`;
   return `<div class="row between"><h2>Ranger mes courses</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <label>Décris ce que tu as acheté (ou dicte-le)</label><textarea id="shopTxt" placeholder="ex. 1 kg de blanc de poulet, 12 œufs, 4 skyr, 1 brocoli, 6 bananes, 1 kg de riz">${esc(F.txt || "")}</textarea>
