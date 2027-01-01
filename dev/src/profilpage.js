@@ -210,7 +210,7 @@ function ppForceRowHTML(x) {
 }
 function ppForceListHTML() {
   const L = ppForceList(), n = S.ppMore || PP_PAGE;
-  if (!L.length) return S.ppQ ? `<p class="mut sm ppempty">Aucun exercice trouvé pour « ${esc(S.ppQ)} ».</p>` : "";
+  if (!L.length) return S.ppQ ? `<p class="mut sm ppempty">Aucun exercice trouvé pour « ${esc(recupTel(S.ppQ))} ».</p>` : "";
   return L.slice(0, n).map(ppForceRowHTML).join("") + (L.length > n ? `<button class="ghost ppmore" data-act="ppMore">Voir plus (${L.length - n})</button>` : "");
 }
 function ppForceHTML() {

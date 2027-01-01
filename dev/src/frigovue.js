@@ -41,7 +41,7 @@ function fgTodayCard() { // le rappel reste ici : jamais sur l'Accueil ni dans l
 function fgFindHTML(q) {
   const n = normN(q), L = n ? fridgeItems().filter(i => normN(i.name).includes(n)).sort(fgByDate) : [];
   if (!n) return `<p class="fglead">Écris le nom d'un produit : on cherche au frigo, au congélo et au placard.</p>`;
-  if (!L.length) return `<div class="fgc fgmid"><h3>Pas de « ${esc(q)} » chez toi</h3><button class="fggo" data-act="fridgeAddOpen">＋ L'ajouter</button></div>`;
+  if (!L.length) return `<div class="fgc fgmid"><h3>Pas de « ${esc(recupTel(q))} » chez toi</h3><button class="fggo" data-act="fridgeAddOpen">＋ L'ajouter</button></div>`;
   return FG_ZONES.map(([z, ic, l]) => { const M = L.filter(i => (i.zone || "frigo") === z); return M.length ? fgCard("", `${ic} ${l}`, M.length, M.map(i => fgRow(i)).join("")) : ""; }).join("");
 }
 function viewFridge() {

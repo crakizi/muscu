@@ -536,7 +536,6 @@
 "{0} article(s) sans prix : prix à renseigner dans 💶 Budget.": "{0} Artikel ohne Preis: Preise unter 💶 Budget eintragen.",
 "Annuler": "Abbrechen",
 "Récents": "Zuletzt",
-"Pas trouvé ? Utilise « Décrire » ou « Code-barres » : l'aliment sera ensuite enregistré dans tes aliments.": "Nicht gefunden? Nutz „Beschreiben“ oder „Barcode“: Das Lebensmittel wird dann in deinen Lebensmitteln gespeichert.",
 "Retour": "Zurück",
 "Noter une séance passée": "Altes Training eintragen",
 "＋ Noter une séance passée": "＋ Altes Training eintragen",
@@ -2341,7 +2340,6 @@
 "Les Amis ne sont pas encore activés dans l'app : il faut d'abord activer les comptes (on le fera ensemble).": "Freunde ist in der App noch nicht aktiviert: Erst müssen die Konten aktiviert werden (machen wir zusammen).",
 "Copier": "Kopieren",
 "Rien de ce type pour l'instant.": "Noch nichts in dieser Art.",
-"Analyse impossible : {s}": "Analyse nicht möglich: {s}",
 "{0} aliment(s) copiés d'hier": "{0} {0|one:Lebensmittel|other:Lebensmittel} von gestern kopiert",
 "{s} ajouté{t}": "{s} hinzugefügt{t}",
 "{s} ajouté": "{s} hinzugefügt",
@@ -4785,7 +4783,6 @@
 "Masquer": "Ausblenden",
 "Go": "Los",
 "ex. poulet, riz, skyr…": "z. B. Hähnchen, Reis, Skyr…",
-"🔎 Produits de marque (en ligne) : «": "🔎 Markenprodukte (online): „",
 "Aucun résultat.": "Kein Ergebnis.",
 "{0} kcal / {1} g{s}": "{0} kcal / {1} g{s}",
 "{0} kcal / {1} g": "{0} kcal / {1} g",
@@ -6910,5 +6907,11 @@
 "Analyse indisponible ici": "Analyse hier nicht verfügbar",
 "Photo générée par IA pour illustrer le plat : l'aspect réel peut varier.": "KI-generiertes Foto zur Veranschaulichung des Gerichts: Das echte Aussehen kann abweichen.",
 "sucres (g)": "Zucker (g)",
-"Sel (g)": "Salz (g)"
+"Sel (g)": "Salz (g)",
+"Pas trouvé ? Utilise « Décrire » ou « Scanner » : l'aliment sera ensuite enregistré dans tes aliments.": "Nicht gefunden? Nutz „Beschreiben“ oder „Scannen“: Das Lebensmittel wird dann in deinen Lebensmitteln gespeichert.",
+"Ça n'a pas marché : {s}": "Das hat nicht geklappt: {s}",
+"🔎 Produits de marque (en ligne) : « {s} »": "🔎 Markenprodukte (online): „{s}“",
+"plan vide": "Plan leer",
+"erreur {0}": "Fehler {0}",
+"réessaie": "versuch es nochmal"
 }

@@ -8,6 +8,23 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - « Cocher » revient si on annule « Faire plus tard » ou « Terminer », sur le web et dans l'app iPhone.
 - **Change à l'écran** : une fenêtre ouverte pendant un repos, la barre est plus petite (une ligne). Détails : `docs/domaines/muscu.md` § 63.
 
+## 01/01/2027 — Muscu : import, le matériel écrit est respecté (branche `claude/import-suite-5`, **en ligne**, version `1798810968`)
+- « Incline Press (Smith Machine) » proposait la presse à cuisses : quand le même exercice existe avec le matériel écrit, c'est lui qu'on propose, toujours à vérifier. Sinon, le bon mouvement avec un autre matériel.
+- « Preacher Curl (Barbell) » et « Skullcrusher (Barbell) » étaient « reconnus » avec la barre EZ : maintenant à vérifier, barre droite proposée.
+- **Nouveau contrôle** : sur environ 10 500 noms, aucun nom « reconnu » n'a un autre matériel que celui écrit. Détails : `docs/domaines/muscu.md` § 62.
+- **Noms à double sens** : un ancien mauvais choix (« Fly » sur la natation papillon) est redemandé avec le bon exercice montré. « Dos », « Étirements » et « Leg curl » seuls ne sont plus « reconnus » d'office.
+- **Plantage corrigé** : ajouter ou annuler un import marche même si les choix gardés sont abîmés. Les séances restent ; dans un cas rare (liste abîmée puis import annulé), des choix d'exercices peuvent être redemandés : prochain lot. Un nom très long ne sort plus de l'écran.
+- **Relu par un autre agent** : environ 10 400 noms avec matériel, 0 reconnu avec un mauvais matériel ; 37 documents abîmés essayés, aucun plantage.
+- **Reste** : pas essayé sur un vrai téléphone ; avec l'app en allemand, « Incline Press (Smith Machine) » est encore mal proposé (à vérifier).
+
+## 01/01/2027 — Langues : petits restes corrigés (branche `claude/langues-4`, **en ligne**, version `1798809577`)
+- **Recherche d'un aliment** : le texte d'aide cite « Scanner », le vrai nom de l'onglet, dans chaque langue. Le bouton « Produits de marque (en ligne) » est traduit.
+- **Message d'échec** : « Ça n'a pas marché : … » remplace « Analyse impossible : … » (il sert aussi au coach et au plan de repas) ; la fin du message est traduite aussi.
+- **Mot cherché** : il reste comme tapé. En anglais, « Force » s'affichait « Strength » dans les messages de 4 recherches (aliments, explorer, frigo, progrès). Il est encore traduit sur l'écran suivant du frigo et dans « Ma salle » : prochain lot.
+- **Mexique** : « Configuración » et « Agregar » (57 textes ; il en reste deux, « Ajustes de esta sesión »). **Espagnol** : un message envoyait vers « Ajustes › Entrenamiento », l'écran s'appelle « Sesión ».
+- **« Recomposition » coupé dans le profil** : l'app est bonne (0 image coupée sur 1 080, même sur un téléphone 6 fois plus lent) ; le test mesurait avant l'affichage, il attend maintenant.
+- **Test des langues** : lit la version publiable (`python3 build.py --pwa` d'abord, sinon il le dit) ; contrôle aussi les noms d'écrans cités, les messages d'échec et le mot cherché. Langues 69/69, parcours complet 83/83, règles iPhone 699/699.
+
 ## 01/01/2027 — Muscu : import, espagnol du Mexique et noms à double sens (branche `claude/import-suite-4`, **en ligne**, version `1798807721`)
 - Les noms courants du Mexique sont reconnus, et le matériel est mieux lu dans les noms étrangers (« Press de pecho en smith », « Squat multipower »).
 - « Fly » ne propose plus la nage papillon ; « Remo máquina », « Mollets », « French Press » passent à vérifier ; « Haltères » tout seul ne propose plus rien.
