@@ -401,7 +401,7 @@ function cmPostH(s) {
 // la publication ouverte [10] : le détail (exercices ou ingrédients), puis « Copier » en bas
 function cmPostPageH(id) {
   const s = frFind(id); if (!s) { S.cmPost = null; return ""; }
-  const P = s.payload || {}, L = s.kind === "recipe" ? P.ings || [] : s.kind === "meal" ? P.items || [] : [];
+  const P = s.payload || {}, L = frListe(s.kind === "recipe" ? P.ings : s.kind === "meal" ? P.items : []);
   const det = L.length ? `<div class="card cmings">${L.map(x => `<div class="cmingr"><span class="grow">${esc(frPlat(x.name))}</span><b>${x.g ? `${r0(+x.g)} g` : ""}</b></div>`).join("")}</div>` : "";
   return frHeadH(frBack("cmPostX", ""), "") + `<div class="cmpopen">${cmMediaH(s, true)}</div>` + (L.length ? `<h1 class="cmptitle">${esc(frTitre(s))}</h1><p class="sm mut cmpsub">De ${esc(frVu(FR.people[s.owner]) || frVu(s))}${s.summary ? ` · ${esc(s.summary)}` : ""}</p>` : frCardH(s, { noActs: true })) + det
     + `<div class="cmpbtm">${cmCopyBtnH(s, true)}</div>
@@ -1064,7 +1064,7 @@ function cmSideSheet() {
   const bravo = s.my_reaction === "👏";
   return `<h2 style="margin:0 0 10px">La même séance</h2>
     <div class="card cmside"><div class="cmsidep">${cmAv({ me: true }, "cmavb")}<b>Toi</b><span class="xs">${fmt(myDur)}</span></div><div class="cmsidep">${cmAv(p, "cmavb")}<b>${esc(frVu(p))}</b><span class="xs">${P.dur ? fmt(P.dur) : ""}</span></div></div>
-    <div class="card cmings">${(P.ex || []).map(e => { const m = myBest(e.id); return `<div class="cmsider"><b>${esc(m ? cmSetTxt(m, true, mtOf(e.id)) || "—" : "—")}</b><span class="xs mut grow">${esc(frEx(cmExN(e), e.id))}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt) || "—")}</b></div>`; }).join("")}</div>
+    <div class="card cmings">${frListe(P.ex).map(e => { const m = myBest(e.id); return `<div class="cmsider"><b>${esc(m ? cmSetTxt(m, true, mtOf(e.id)) || "—" : "—")}</b><span class="xs mut grow">${esc(frEx(cmExN(e), e.id))}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt) || "—")}</b></div>`; }).join("")}</div>
     ${bravo ? `<button class="cmcp on cmcpbig" disabled>👏 Bravo envoyé</button>` : `<button class="cmbig" data-act="frReact" data-v="${esc(s.id)}" data-e="👏">Dire bravo à ${esc(frVu(p))}</button>`}`;
 }
 ACT.cmSide = el => { S.cmSide = el.dataset.v; openSheet(cmSideSheet); };

@@ -216,7 +216,14 @@ AMIS_PIEGES = """async()=>{const K=[],ko=(n,x)=>K.push(n+' : '+x),vu=h=>{const e
   }finally{window.frPost=fp;window.frBuild=fb;CanvasRenderingContext2D.prototype.fillText=ft}
   const h=vu(homeFriendHTML({kind:'diet',title:'Diète 7 jours',who:'Force',id:'1',uid:'2',created_at:new Date().toISOString()}));if(/Diète/.test(h)||!h.includes('Force'))ko('accueil',h);
   const m=vu(homeFriendHTML({kind:'meal',title:'Déjeuner : Menu 5€, Poulet',who:'Lucas',id:'1',uid:'2',created_at:new Date().toISOString()}));if(/Déjeuner/.test(m)||!m.includes('Menu 5€, Poulet'))ko('accueil, repas',m);
-  for(const it of ['abc',[null],[{name:{}}],7])try{frTitre({kind:'meal',title:'Déjeuner : Riz',payload:{items:it}})}catch(e){ko('repas abîmé',String(e))}
+  const s0={id:'00000000-0000-4000-8000-000000000999',owner:'x',name:'Lucas',pseudo:'lucas',summary:'',created_at:new Date().toISOString(),reactions:{}},ib=FR.inbox,cp=S.cmPost,fr0=frFind;window.frFind=()=>s0;
+  try{for(const it of ['abc',[null],[{name:{}}],7])for(const k of ['meal','recipe'])for(const ti of ['Déjeuner : Riz',7,null]){Object.assign(s0,{kind:k,title:ti,payload:{items:it,ings:it}});try{frTitre(s0);if(!cmPostPageH(s0.id))ko('publication abîmée','vide')}catch(e){ko('publication abîmée',JSON.stringify(it)+' '+e)}}
+    Object.assign(s0,{kind:'workout',title:'Force',payload:{ex:'abc',recs:[null]}});try{frCardH(s0)}catch(e){ko('séance abîmée',String(e))}
+    FR.inbox=[{id:'1',kind:'reaction',actor:'x',title:7,emoji:'👏',read:true},{id:'2',kind:'did',actor:'x',title:'constructor',read:true}];try{frInboxH()}catch(e){ko('notification abîmée',String(e))}
+  }finally{FR.inbox=ib;S.cmPost=cp;window.frFind=fr0}
+  for(const i of ['constructor','__proto__','v_x','v_squat_x','c_x'])if(frEx('Repos',i)===('Repos'))ko('exercice inconnu pris pour le catalogue',i);
+  const v=Object.keys(EX_DB).find(r=>(EX_DB[r][2]||[]).length),vx=EX_DB[v][2][0];if(frEx(vx[1],varKey(v,vx))!==vx[1])ko('variante du catalogue',vx[1]);
+  const t0=performance.now(),g=i18nTr(frPlat('Menu 5€ '.repeat(10000)),I18N.chain,I18N.lang),ms=performance.now()-t0;if(ms>3000||!g.includes('5€'))ko('texte très long',Math.round(ms)+' ms');
   for(const x of ['Menu 5€','Menu 5 €','Formule 12,50 € midi']){const r=i18nTr(frMot(x),I18N.chain,I18N.lang).replace(/\\u200c/g,'');if(r!==x)ko('prix',r)}
   const e=i18nTr(frMot('Menu 5€')+' · 3,20 €',I18N.chain,I18N.lang).replace(/\\u200c/g,'');if(!e.startsWith('Menu 5€ · ')||(/^en|MX/.test(I18N.lang)&&!/[€]3\\.20|3\\.20/.test(e)))ko('prix à côté',e);return K}"""
 async def part_amis(b, cut):

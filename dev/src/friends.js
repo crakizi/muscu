@@ -114,7 +114,9 @@ function frName(p) { return (p && (p.name || p.pseudo)) || "Ami"; }
 function frMot(x) { return typeof I18N !== "undefined" && I18N.chain.length ? recupTel(x == null ? "" : x) : String(x == null ? "" : x); }
 function frVu(p) { return p && (p.name || p.pseudo) ? frMot(p.name || p.pseudo) : "Ami"; }
 // Un exercice du catalogue et un aliment de l'app se traduisent ; un exercice créé ou un plat écrit par la personne reste comme tapé.
-function frExApp(x, id) { if (id) return !!EX[id] || /^v_/.test(id); if (!frExApp.n) frExApp.n = new Set(Object.values(EX).map(e => e.name)); return frExApp.n.has(x); } // v_ : variante fabriquée par l'app
+const frListe = x => (Array.isArray(x) ? x : []).filter(i => i && typeof i === "object"); // liste envoyée par un autre : jamais supposée correcte
+function frExVar(id) { return Object.keys(EX_DB).some(r => id.startsWith("v_" + r + "_") && (EX_DB[r][2] || []).some(x => varKey(r, x) === id)); } // variante du catalogue
+function frExApp(x, id) { if (id) { id = String(id); return Object.prototype.hasOwnProperty.call(EX, id) || (/^v_/.test(id) && frExVar(id)); } if (!frExApp.n) frExApp.n = new Set(Object.values(EX).map(e => e.name)); return frExApp.n.has(x); }
 function frEx(x, id) { return frExApp(x, id) ? String(x) : frMot(x); }
 function frPlat(x) { x = String(x == null ? "" : x);
   if (!frPlat.n) frPlat.n = new Set(FOODS_BASE.map(f => f.name));
@@ -122,7 +124,7 @@ function frPlat(x) { x = String(x == null ? "" : x);
 function frTitre(s) { const x = String((s && s.title) || ""), P = (s && s.payload) || {}; if (!s) return "";
   if (s.kind === "record") return frEx(x, P.exId);
   if (s.kind === "meal") { // « Déjeuner : Poulet, Riz… » : le moment est écrit par l'app, chaque aliment est jugé à part
-    const m = MEALS.find(k => x.startsWith(k + " : ")), r = m ? x.slice(m.length + 3) : x, f = /…$/.test(r) ? "…" : "", c = f ? r.slice(0, -1) : r, L = (Array.isArray(P.items) ? P.items : []).slice(0, 3).map(i => String((i && i.name) || "")); // contenu envoyé par un autre : jamais supposé correct
+    const m = MEALS.find(k => x.startsWith(k + " : ")), r = m ? x.slice(m.length + 3) : x, f = /…$/.test(r) ? "…" : "", c = f ? r.slice(0, -1) : r, L = frListe(P.items).slice(0, 3).map(i => String(i.name || ""));
     return (m ? m + " : " : "") + (L.join(", ") === c ? L : c.split(", ")).map(frPlat).join(", ") + f; }
   return /^Diète \d+ jours$/.test(x) ? x : frMot(x); } // « Diète 7 jours » est écrit par l'app
 function frInit(p) { return esc((Array.from(String(frName(p)).trim())[0] || "?").toUpperCase()); }

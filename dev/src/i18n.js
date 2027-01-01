@@ -136,10 +136,11 @@ function i18nPrix(num, cur, lang) { // num : nombre déjà écrit dans la langue
   let ps; try { const o = { style: "currency", currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }; if (cur === "EUR" || cur === "GBP") o.currencyDisplay = "narrowSymbol"; ps = new Intl.NumberFormat(lang, o).formatToParts(1); } catch (e) { return num ? num + " " + cur : cur; }
   return num ? ps.map(x => x.type === "integer" ? num : x.value).join("") : ps.find(x => x.type === "currency").value;
 }
-const i18nTape = (s, i) => (s.slice(0, i).split("\u200c").length - 1) % 2 === 1; // à cet endroit, un mot écrit par la personne (entre deux signes invisibles) : on n'y touche pas
+// À cet endroit, un mot écrit par la personne (entre deux signes invisibles) : on n'y touche pas. Les endroits sont demandés dans l'ordre : on compte au fur et à mesure (un texte très long ne fige pas l'écran).
+function i18nTape(s) { let p = s.indexOf("\u200c"), n = 0; return i => { while (p >= 0 && p < i) { n++; p = s.indexOf("\u200c", p + 1); } return n % 2 === 1; }; }
 function i18nCurOut(s, curs, lang) {
-  let i = 0; const N = "\\d+(?:[.,\u00a0\u202f ]\\d+)*";
-  return s.replace(new RegExp("€ ?(" + N + ")|(" + N + ")[ \u00a0\u202f]?€|€", "g"), (a, x, y, o, tout) => i18nTape(tout, o) ? a : i18nPrix(x || y, curs[i++] || curs[curs.length - 1], lang));
+  let i = 0; const tape = i18nTape(s), N = "\\d+(?:[.,\u00a0\u202f ]\\d+)*";
+  return s.replace(new RegExp("€ ?(" + N + ")|(" + N + ")[ \u00a0\u202f]?€|€", "g"), (a, x, y, o) => tape(o) ? a : i18nPrix(x || y, curs[i++] || curs[curs.length - 1], lang));
 }
 // Traduit un texte affiché. Renvoie le texte tel quel s'il est inconnu (et le note dans I18N.miss pour le test des trous).
 function i18nTr(s, chain, lang, depth) {
@@ -148,7 +149,7 @@ function i18nTr(s, chain, lang, depth) {
   const str = String(s); const m = str.match(/^(\s*)([\s\S]*?)(\s*)$/); const core = m[2];
   if (/^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?$/.test(core)) { const f = langInfo(lang); return m[1] + i18nNum(core, f.dec, f.th) + m[3]; } // nombre seul : « 2 176 » → « 2.176 »
   if (!depth && core && !I18N.done.has(core)) { // une monnaie dans le texte
-    const C = i18nCurs(), curs = []; const eu = core.replace(/\s+/g, " ").replace(C.re, (a, b, c, o, tout) => { if (i18nTape(tout, o)) return a; curs.push(C.by[c]); return b + "€"; });
+    const C = i18nCurs(), curs = [], net = core.replace(/\s+/g, " "), tape = i18nTape(net); const eu = net.replace(C.re, (a, b, c, o) => { if (tape(o)) return a; curs.push(C.by[c]); return b + "€"; });
     if (curs.length) { const r = i18nTr0(eu, chain, lang, 0), out = i18nCurOut(r === null ? eu : r, curs, lang); I18N.done.add(out); return m[1] + out + m[3]; }
   }
   if (!core || !/[A-Za-zÀ-ÿŒœ]/.test(core) || I18N.done.has(core)) return str;
