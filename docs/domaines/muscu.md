@@ -1050,7 +1050,7 @@ _Décidé par Vuthy le 10/12 (cahier et maquettes privés). Web et app iPhone pa
 
 **Tests** : `mobile/src/data/charge.test.ts` (exemples chiffrés du cahier, avec toute l'app web), `dev/testcharge7.py` (écrans, petits formats, huit langues).
 
-## 53. La séance et les réglages, lot 8, partie 1 : les petits défauts (01/01/2027, branche `claude/seance-reglages`, prêt, pas publié)
+## 53. La séance et les réglages, lot 8, partie 1 : les petits défauts (01/01/2027, branche `claude/seance-reglages`, en ligne, version `1798776805`)
 
 _Partie 2 (écran verrouillé, île, widgets) : branche `claude/widgets-lot8`._
 
