@@ -11,7 +11,7 @@ type Appui = { id: string; cible: string; at: number };
 type Act = { c: Carte; fin?: Date; vivante: boolean };
 type Faux = {
   mem: Map<string, string>; journal: string[]; file: Appui[]; acts: Act[]; etatApp: string; ordres: Ordre[][]; moteur: 'ok' | 'muet'; casse: boolean; rest: { id: number; end: number; total: number } | null; run: unknown;
-  appui?: () => void; suivi?: { pret(): void; vm(v: unknown): void }; app: ((s: string) => void)[]; restF: (() => void)[]; fini: number;
+  appui?: () => void; suivi?: { pret(): void; vm(v: unknown): void }; app: ((s: string) => void)[]; restF: (() => void)[]; fini: number; tr?: (s: string) => string; langue?: () => void;
 };
 const G = globalThis as unknown as { __f: Faux }; const f: Faux = { mem: new Map(), journal: [], file: [], acts: [], etatApp: 'active', ordres: [], moteur: 'ok', casse: false, rest: null, run: null, app: [], restF: [], fini: 0 }; G.__f = f;
 Object.assign(globalThis, { __DEV__: !!process.env.DEBUG_CARTE, require: createRequire(new URL('./carte-run.ios.ts', import.meta.url)) }); // ce que Metro fournit dans l'app
@@ -19,6 +19,7 @@ const FAUX: Record<string, string> = {
   '@react-native-async-storage/async-storage': 'const f=globalThis.__f; export default { getItem: async k => f.mem.get(k) ?? null, setItem: async (k, v) => { if (f.casse) throw new Error("plein"); f.mem.set(k, v); f.journal.push("garde"); } };',
   expo: 'export const requireOptionalNativeModule = () => ({});', 'expo-asset': 'export const Asset = {};', 'expo-file-system': 'export class File {}', 'expo-widgets': 'module.exports = { widgetsDirectory: "" };',
   'react-native': 'const f=globalThis.__f; export const AppState = { get currentState() { return f.etatApp; }, addEventListener: (_, g) => { f.app.push(g); } };',
+  './i18n': 'const f=globalThis.__f; export const trHors = () => f.tr ?? null, motsLangue = () => ({ dec: ".", jours: "¤ ¤ ¤ ¤ ¤ ¤ ¤" }), suivreLangue = g => { f.langue = g; };',
   'modules/gestes-seance': 'const f=globalThis.__f; export const GestesNatif = { lire: () => f.file.slice(), effacer: ids => { f.journal.push("efface"); f.file = f.file.filter(x => !ids.includes(x.id)); }, fini: () => { f.fini++; }, addListener: (_, g) => { f.appui = g; } };',
   './bridge': 'const f=globalThis.__f; export const suivreSeance = s => { f.suivi = s; }; export const call = async (n, o) => { f.ordres.push(o); if (f.moteur === "muet") throw new Error("pas de réponse"); return o.map(x => ({ g: x.g, r: "ok" })); };',
   './exthumbs': 'export const THUMBS = {};', './chrono': 'const f=globalThis.__f; export const Chrono = { snap: () => ({ run: f.run }), clear: () => { f.run = null; }, subscribe: () => {} };',
@@ -62,6 +63,10 @@ test('carte enlevée à la main : elle ne revient pas pour cette séance ; séan
 test('« Terminer », puis « Annuler » dans le bilan : la carte revient avec la séance', async () => {
   const L = { ...vm(1), live: { ...live(1), id: 'w-9' } }; f.suivi!.vm(L); await calme(); assert.equal(f.acts.filter(a => a.vivante).length, 1);
   f.suivi!.vm(null); await calme(); assert.equal(f.acts.filter(a => a.vivante).length, 0); f.suivi!.vm(L); await calme(); assert.equal(f.acts.filter(a => a.vivante).length, 1); f.suivi!.vm(null); await calme();
+});
+test('changer de langue redessine la carte, sans attendre la série suivante', async () => {
+  f.suivi!.vm({ ...vm(0), live: { ...live(0), id: 'w-8' } }); await calme(); assert.equal(derniere()!.sous, 'série 1 / 4'); f.tr = s => `¤${s}`; f.langue!(); await calme(); assert.match(derniere()!.sous, /¤/);
+  f.tr = undefined; f.langue!(); await calme(); assert.equal(derniere()!.sous, 'série 1 / 4'); f.suivi!.vm(null); await calme();
 });
 test('app en arrière-plan : aucune nouvelle carte (iOS l’interdit), elle naît au retour', async () => {
   f.etatApp = 'background'; f.suivi!.vm({ ...vm(0), live: { ...live(0), id: 'w-3' } }); await calme(); assert.equal(f.acts.filter(a => a.vivante).length, 0); f.etatApp = 'active'; f.app.forEach(g => g('active')); await calme(); assert.equal(f.acts.filter(a => a.vivante).length, 1);

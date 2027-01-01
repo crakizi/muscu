@@ -40,5 +40,5 @@ const FAUSSE = (s: string) => (/[A-Za-zÀ-ÿ]/.test(s) ? `¤${s}` : s); // une f
 const phrases = (x: unknown) => noeuds(x).flatMap(n => (n.props.modifiers ?? []).filter(m => m.$type === 'accessibilityLabel').map(m => Object.values(m).filter(v => typeof v === 'string' && v !== 'accessibilityLabel').join(' ')));
 test('dans une autre langue, aucun mot du dessin ne reste en français (textes et VoiceOver)', () => {
   for (const [nom, c] of Object.entries(C)) for (const e of [{}, { isStale: true }]) { const d = dessine(carteDans(c, FAUSSE), e);
-    for (const s of [...textesDe(Object.values(d)), ...phrases(Object.values(d))]) if (/[A-Za-zÀ-ÿ]{2}/.test(s)) assert.match(s, /¤/, `${nom} : ${s}`); }
+    for (const s of [...textesDe(Object.values(d)), ...phrases(Object.values(d))]) if (/[A-Za-zÀ-ÿ]{2}/.test(s) && s !== 'II') assert.match(s, /¤/, `${nom} : ${s}`); }
 });

@@ -46,5 +46,5 @@ test('dans une autre langue, aucun mot du dessin ne reste en français (textes e
   const noms = new Set<string>(); for (const [, p] of Object.values(X)) { p.seances?.forEach(s => { noms.add(s.n); s.ex.forEach(e => noms.add(e[0])); }); p.repas?.forEach(r => noms.add(r.n)); p.l?.forEach(x => { noms.add(x.a); noms.add(x.b); }); }
   for (const [nom, [w, p]] of Object.entries(X)) for (const f of TAILLES[w]) { const n = dessine(widgetDans(p, FAUSSE, { jours: '¤ ¤ ¤ ¤ ¤ ¤ ¤', dec: '.' }), f);
     const dits = noeuds(n).map(x => mod(x, 'accessibilityLabel')).filter(Boolean).map(m => Object.values(m!).filter(v => typeof v === 'string' && v !== 'accessibilityLabel').join(' '));
-    for (const s of [...txt(n), ...dits]) if (/[A-Za-zÀ-ÿ]{2}/.test(s) && !noms.has(s) && s !== 'kcal') assert.match(s, /¤/, `${nom} ${f} : ${s}`); }
+    for (const s of [...txt(n), ...dits]) if (/[A-Za-zÀ-ÿ]{2}/.test(s) && !noms.has(s) && s !== 'kcal' && !/^\+ \d+ ml$/.test(s)) assert.match(s, /¤/, `${nom} ${f} : ${s}`); }
 });

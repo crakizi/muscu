@@ -7,12 +7,13 @@ import { donnees } from '../../scripts/apercu-widgets/exemples.ts';
 import { cleJour, type Props, type W } from './widgets-donnees.ts';
 
 type E = { date: Date; props: Props };
-type Faux = { mem: Map<string, string>; casse: boolean; t: Record<W, E[]>; envois: string[]; d: unknown; app?: (s: string) => void; change?: () => void };
+type Faux = { mem: Map<string, string>; casse: boolean; t: Record<W, E[]>; envois: string[]; d: unknown; app?: (s: string) => void; change?: () => void; tr?: (s: string) => string; langue?: () => void };
 const f: Faux = { mem: new Map(), casse: false, t: { A: [], B: [], C: [], D: [], E: [], F: [], G: [], H: [] }, envois: [], d: donnees(Date.now()) }; (globalThis as unknown as { __w: Faux }).__w = f;
 Object.assign(globalThis, { __DEV__: false, require: createRequire(new URL('./widgets-run.ios.ts', import.meta.url)) });
 const FAUX: Record<string, string> = {
   '@react-native-async-storage/async-storage': 'const f=globalThis.__w; export default { getItem: async k => f.mem.get(k) ?? null, setItem: async (k, v) => { if (f.casse) throw new Error("plein"); f.mem.set(k, v); } };',
   expo: 'export const requireOptionalNativeModule = () => ({});', 'react-native': 'const f=globalThis.__w; export const AppState = { addEventListener: (_, g) => { f.app = g; } };',
+  './i18n': 'const f=globalThis.__w; export const trHors = () => f.tr ?? null, motsLangue = () => ({ dec: ".", jours: "¤ ¤ ¤ ¤ ¤ ¤ ¤" }), suivreLangue = g => { f.langue = g; };',
   './bridge': 'const f=globalThis.__w; export const suivreDonnees = g => { f.change = g; }; export const call = async () => { if (!f.d) throw new Error("muet"); return JSON.parse(JSON.stringify(f.d)); };',
   'widgets/tous': 'const f=globalThis.__w; const WIDGETS = {}; for (const w of "ABCDEFGH") WIDGETS[w] = { getTimeline: async () => f.t[w], updateTimeline: L => { f.t[w] = L; f.envois.push(w); } }; module.exports = { WIDGETS };',
 };
@@ -36,4 +37,7 @@ test('mémoire pleine : le widget garde ses verres, comptés à l’essai suivan
 });
 test('« Changer » n’est pas annulé par une mise à jour ; moteur muet : les dernières données restent', async () => {
   f.t.A[0].props.i = 1; f.d = { ...(f.d as object), jours: [cleJour(Date.now())] }; await quitter(); assert.equal(f.t.A[0].props.i, 1); f.envois = []; f.d = null; await quitter(); assert.ok(!f.envois.includes('B')); assert.equal(f.t.B[0].props.n, '1');
+});
+test('une autre langue : les widgets sont réécrits dans cette langue, puis reviennent', async () => {
+  f.d = donnees(Date.now()); await quitter(); f.envois = []; f.tr = s => `¤${s}`; assert.ok(f.langue); await quitter(); assert.ok(f.envois.length >= 7, f.envois.join('')); assert.match(JSON.stringify(f.t.D[0].props), /¤/); f.tr = undefined; await quitter(); assert.ok(!JSON.stringify(f.t.D[0].props).includes('¤'));
 });
