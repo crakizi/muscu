@@ -90,6 +90,15 @@ async def main():
         if h < 600: await pg.wait_for_timeout(8500); check(f"{w} px : il attend toujours après 8 secondes", await J(VU) == "attend", await J(VU))
         await tap("[data-act=svPadClose]", 900); v = await J(VU); check(f"{w} px, clavier fermé : « Cocher » se touche", v == "touchable", v)
         n = await J("liveWorkout().ex[0].sets.length"); await tap(".koubli button", 300); check(f"{w} px : « Cocher » note les séries oubliées", await J("liveWorkout().ex[0].sets.length") > n and await J(VU) == "absent")
+      # barre de repos + clavier : la ligne touchée finit toujours visible, d'où qu'elle parte (elle restait parfois derrière la barre) ; à 320×568, clavier et barre remplissent tout l'écran : rien à vérifier
+      for w, h in ((390, 844), (375, 667)):
+        await pg.set_viewport_size({"width": w, "height": h}); mal = []
+        for y in (100, 200, 270, 315, 340, 420, 520):
+          await pg.evaluate("y => { if (svSt().focus) svClose(); if (!document.getElementById('restBar')) restStart(150); const e = document.querySelector(\".svrw[data-i='1'][data-r='0']\"); window.scrollBy(0, e.getBoundingClientRect().top - y); svOpenCell(1, 0, 'r'); }", y); await pg.wait_for_timeout(900)
+          v = await pg.evaluate("() => { const r = document.querySelector(\".svrw[data-i='1'][data-r='0']\").getBoundingClientRect(), b = Math.min(...['.svpad', '#restBar'].map(q => document.querySelector(q).getBoundingClientRect().top)), hd = document.querySelector('.svhdr').getBoundingClientRect().bottom; return [Math.round(r.top), Math.round(r.bottom), Math.round(b), Math.round(hd)]; }")
+          if v[1] > v[2] or v[0] < v[3]: mal.append([y, v])
+        check(f"{w} : clavier et repos ouverts, la ligne touchée reste visible", mal == [], mal)
+      await pg.evaluate("svClose(); restStop()")
       await pg.set_viewport_size({"width": 390, "height": 844})
       # 5) barre vide : rien de plus léger, pas de bouton qui ne fait rien
       await start("{ top: 20 }"); check("barre vide : seulement « Autres choix »", await pg.locator(".cdl .cdgo").count() == 0 and await pg.locator(".cdl .cdmo").count() == 1)
