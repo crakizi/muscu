@@ -137,7 +137,7 @@ async def part_signes(b):  # un nom de la personne avec un emoji ou une flèche 
   from i18n_page import open_app
   for lang in ready_langs():
     cx, pg = await open_app(b, lang, 375, 667, demo=False, page="dist/index.html")
-    R = await pg.evaluate("""()=>{const T=x=>i18nTr(x,I18N.chain,I18N.lang,0),o=[];for(const x of ['⭐ Force','Force ⭐','Dos ➜','🔥 Repos 🔥','≈ Force','→ Volume','🧊 Force','‹ Force'])if(T(x)!==x)o.push([x,T(x)]);
+    R = await pg.evaluate("""()=>{const T=x=>i18nTr(x,I18N.chain,I18N.lang,0),o=[];for(const x of ['⭐ Force','Force ⭐','Dos ➜','🔥 Repos 🔥','≈ Force','→ Volume','🧊 Force','‹ Force','pot','pots','janvier','février','mars','mai','juin','août','Viande','produit fini','Comment ça marche','🗄️ Placard','‹ Ajouter','⭐ Dos · mars','⭐ Dos, mai'])if(T(x)!==x)o.push([x,T(x)]);
       if(tSens('Jeté','frigo')===T('Jeté')||tSens('Jeté','frigo')==='Jeté')o.push(['Jeté',tSens('Jeté','frigo')]);
       const t=Date.now();for(const s of ['a'+'😀'.repeat(50000)+'b','a '+'⭐'.repeat(50000)+' b','😀'.repeat(50000),'a'+'😀 '.repeat(20000)+'b'])if(T(s)!==s)o.push('emojis changés');if(Date.now()-t>1500)o.push('lent : '+(Date.now()-t)+' ms');return o}"""); await cx.close()
     check(f"{lang} : noms avec emoji gardés, « Jeté » du frigo à part, 50 000 emojis sans blocage", not R, R)
@@ -185,6 +185,11 @@ FEN.update({"fen:fg " + k: FRIGO(v) for k, v in {"ajouter": "fgGo('add')", "fich
   "ranger": "Store.set('shoplist',{items:[{id:'a',name:'yaourt grec',qty:4,got:4,unit:'pc',done:true,tor:true},{id:'b',name:'brocoli',qty:300,got:300,unit:'g',done:true,tor:true,aisle:'surgele'}],log:[]});fgGo('ranger')", "ranger fiche": "ACT.fgStoreEdit({dataset:{v:'a'}})",
   "visite": "S.fgTour=1;render()", "vide": "S.fgTour=null;S.fgz='frigo';Store.set('fridge',{items:[]});render()"}.items()})
 FEN.update({"fen:matos": LIBRE + "closeSheet();render();S.msa=msaNouveau({nom:'mollets'});openSheet(msaSheet)", "fen:matos pris": LIBRE + "closeSheet();render();S.msa=msaNouveau({nom:'x',pas:'form',err:salleMatSave({nom:'Haltères'},'salle').error});openSheet(msaSheet)"})
+# l'étape « Ton matériel » du questionnaire (tout coché, une case en moins, à la maison avant et après un choix), la question « Déjà noté depuis le frigo ? » et une recette ouverte depuis le frigo
+ETAPE = lambda lieu, avant="": LIBRE + "closeSheet();render();" + avant + f"openSheet(()=>salleEtapeMaterielHTML('{lieu}',{{lieu:'{lieu}',onglet:'materiel',rare:false,q:true}}))"
+FEN.update({"fen:matos frigo, cherché": FRIGO("S.fq='Zorglub';fgGo('add')"), "fen:matos étape": ETAPE("salle"), "fen:matos étape, un de moins": ETAPE("salle", "{const l=salleToutes().find(l=>salleCoche('salle',l.id));salleSet('salle',l.id,false)};"), "fen:matos étape maison": ETAPE("maison"), "fen:matos étape maison, choisi": ETAPE("maison", "{const l=salleToutes().find(l=>!salleCoche('maison',l.id));salleSet('maison',l.id,true)};"),
+  "fen:matos déjà noté": LIBRE + "closeSheet();render();Store.set('fridgelog',{items:[{id:'dup',t:Date.now(),day:todayKey(),act:'mange',name:'skyr',g:150}]});S.fgDupQ=[{log:'dup'}];openSheet(fgDupSheet)",
+  "fen:matos recette du frigo": LIBRE + "closeSheet();S.tab='fridge';S.kTab='frigo';S.fg=null;ACT.fiOpen({dataset:{src:'rec',v:recipes()[0].id}})"})
 # chaque geste du frigo et de « Ma salle », avec la barre ou le message qu'il affiche (les gestes se suivent : ils changent les données d'exemple)
 def _id(n): return "fridgeDoc().items.find(i=>i.name===%s&&i.qty>0).id" % json.dumps(n, ensure_ascii=False)
 def _g(act, n, plus=""): return f"ACT.{act}({{dataset:{{v:{_id(n)}{plus}}}}})"
@@ -204,17 +209,18 @@ GESTES = {"fen:geste " + k: LIBRE + "closeSheet();document.querySelectorAll('.to
 # toutes les formes que le frigo fabrique (durées, quantités, dates, mois) : chacune doit être traduite
 FORMES = """()=>{const L=new Set(),a=x=>L.add(x);
 for(const d of [1,3,20,75,800])for(const p of ['','≈ ','dure ≈ ','nouvelle date : ≈ '])for(const f of [fgDur,fgDurL])a(p+f(d));
-for(const x of ["≈ aujourd'hui","≈ 2 mois · mardi 2 mars",'🍳 Une recette pour le finir · 418 kcal','🍳 Une recette avec ces 3 · 418 kcal','⏳ 2 produits à finir aujourd\\'hui','⏳ 1 produit à finir aujourd\\'hui','? kcal · ? g de protéines · ? g de glucides · ? g de lipides','120 kcal · 1 g de protéines · 5,5 g de glucides · 2 g de lipides','produit fini','produits finis','jeté','jetés','jeté · ≈ 2,50 €','Noté : thon, 35 kcal','Enregistré','Enregistré · à finir avant jeudi 1 avril 2027','Thon, ✓ ajouté à ta liste de courses. Ouvrir la fiche'])a(x);
-for(const z of ['Frigo','Courses','Retour','Réglages','Profil','Ajouter','Ranger mes courses'])a('‹ '+z);
-for(const z of FG_ZONES)a(z[1]+' '+z[2]);
+for(const x of ["≈ aujourd'hui","≈ 2 mois · mardi 2 mars",'🍳 Une recette pour le finir · 418 kcal','🍳 Une recette avec ces 3 · 418 kcal','⏳ 2 produits à finir aujourd\\'hui','⏳ 1 produit à finir aujourd\\'hui','? kcal · ? g de protéines · ? g de glucides · ? g de lipides','120 kcal · 1 g de protéines · 5,5 g de glucides · 2 g de lipides','jeté','jetés','jeté · ≈ 2,50 €','Noté : thon, 35 kcal','Enregistré','Enregistré · à finir avant jeudi 1 avril 2027','Thon, ✓ ajouté à ta liste de courses. Ouvrir la fiche'])a(x);
+const Z=[],m=(x,s)=>{if(!I18N.chain.some(d=>x+' ['+s+']' in d))Z.push([x+' ['+s+']',null,[]])};
+for(const z of ['Frigo','Retour','Profil'])a('‹ '+z);for(const z of ['Courses','Réglages','Ajouter','Ranger mes courses','Cuisine'])m('‹ '+z,'retour');
+a('🧊 Frigo');a('❄️ Congélo');FG_START.forEach(x=>a(x[0]));m('🗄️ Placard','frigo');m('produit fini','frigo');m('produits finis','frigo');m('pot','unité');m('pots','unité');m('Viande','rayon');HST_ML.forEach(x=>{m(x,'mois');a('depuis '+x)});MOIS.forEach(x=>m(x,'mois court'));for(const x of Object.values(FRIDGE_CATS))if(x!=='Viande')a(x);
 for(const n of ['1 produit coché','3 produits cochés'])for(const x of ["Les dates sont proposées : touche une ligne pour changer.","Touche une ligne pour changer l'endroit ou la date."])a(n+' au magasin. '+x);
 for(const w of ["À consommer jusqu'au 01/03",'De préférence avant le 03/02/2026'])for(const x of ['',' · date proposée','. Date dépassée mais pas dangereuse : regarde, sens, goûte avant de jeter.',' · date proposée. Date dépassée mais pas dangereuse : regarde, sens, goûte avant de jeter.'])a(w+x);
 for(const n of ['skyr','thon','saumon','brocoli'])for(const q of [0.5,1,2])for(const f of [x=>x,x=>'avant : '+x,x=>x+' · ouvert',x=>'Il restera '+x+', avec la même date.',x=>'Il restera '+x+'.'])a(f(fgAmt(n,q,'pc')));
 for(const i of [-400,-2,3,100])for(const p of ['préparé ','depuis ','prévu la veille de ','à sortir la veille de ','À finir avant '])a(p+fgDay(addDays(todayKey(),i)));
 for(const q of ['1 portion','3 portions','1,5 portions'])a(q+' au frigo · préparé '+fgDay(addDays(todayKey(),-2)));
-for(let m=1;m<13;m++)for(const p of ['Mon frigo en ','Congelé : thon · à manger avant '])a(p+parseKey('2026-'+String(m).padStart(2,'0')+'-01').toLocaleDateString('fr-FR',{month:'long'}));
-for(const c of ["À consommer jusqu'au",'De préférence avant','🗄️ Placard','📅 Date exacte','‹ Ajouter','Une recette pour le finir','« {0} » est déjà dans ta liste.','« {0} » est déjà dans ta liste (onglet Matériel).'])a(c);
-return [...L].map(x=>{I18N.miss.clear();return [x,i18nTr0(x,I18N.chain,I18N.lang,0),[...I18N.miss.keys()].filter(k=>!['{0}','{0}/{1}','? kcal','thon'].includes(k))]}).filter(r=>r[1]===null||r[2].length)}"""
+for(let m=1;m<13;m++)a('Congelé : thon · à manger avant '+parseKey('2026-'+String(m).padStart(2,'0')+'-01').toLocaleDateString('fr-FR',{month:'long'}));
+for(const c of ["À consommer jusqu'au",'De préférence avant','📅 Date exacte','Une recette pour le finir','« {0} » est déjà dans ta liste.','« {0} » est déjà dans ta liste (onglet Matériel).'])a(c);
+return Z.concat([...L].map(x=>{I18N.miss.clear();return [x,i18nTr0(x,I18N.chain,I18N.lang,0),[...I18N.miss.keys()].filter(k=>!['{0}','{0}/{1}','? kcal','thon'].includes(k))]}).filter(r=>r[1]===null||r[2].length))}"""
 REFAIT = [t for t in FEN if t.startswith(("fen:fg ", "fen:matos"))] + list(GESTES); VUES = {}; FEN.update(GESTES)
 ouvre = lambda t: FEN[t] if t in FEN else "S.rgO='';S.rgMo=true;rgGo('" + t[3:] + "')" if t.startswith("rg:") else "S.tab=" + json.dumps(t) + ";render()"  # code qui ouvre l'écran t
 async def part23():

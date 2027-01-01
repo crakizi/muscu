@@ -534,7 +534,6 @@
 "Ajouté à ta liste de courses": "Agregado a tu lista del súper",
 "Il t'en reste un autre au placard": "Te queda otro en la alacena",
 "Toutes les notifications sont coupées dans tes réglages : tu ne seras pas prévenu.": "Todas las notificaciones están desactivadas en tu configuración: no recibirás aviso.",
-"Tu as marqué « Mangé » {s} {t} dans ton frigo à {u}.": "Marcaste {s} {t} como “Comido” en tu refri a las {u}.",
 "Déjà noté depuis le frigo ?": "¿Ya registrado desde el refri?",
 "🧊 Dans ton frigo, à finir": "🧊 En tu refri, por terminar",
 "Ajouté ici = retiré du frigo tout seul, compté une seule fois": "Agregado aquí = quitado del refri automáticamente, contado una sola vez",
@@ -985,10 +984,13 @@
 "{0} portion au frigo · préparé {1}": "{0} {0|one:porción|other:porciones} en el refri · preparado el {1}",
 "{0} portions au frigo": "{0} {0|one:porción|other:porciones} en el refri",
 "{0} portions au frigo · préparé {1}": "{0} {0|one:porción|other:porciones} en el refri · preparado el {1}",
-"🗄️ Placard": "🗄️ Alacena",
-"‹ Ajouter": "‹ Agregar",
-"‹ Ranger mes courses": "‹ Guardar mi súper",
-"‹ Courses": "‹ Súper",
-"‹ Réglages": "‹ Configuración",
-"{s}, ✓ ajouté à ta liste de courses. Ouvrir la fiche": "{s}, ✓ agregado a tu lista del súper. Ver detalles"
+"🗄️ Placard [frigo]": "🗄️ Alacena",
+"‹ Ajouter [retour]": "‹ Agregar",
+"‹ Ranger mes courses [retour]": "‹ Guardar mi súper",
+"‹ Courses [retour]": "‹ Súper",
+"‹ Réglages [retour]": "‹ Configuración",
+"{s}, ✓ ajouté à ta liste de courses. Ouvrir la fiche": "{s}, ✓ agregado a tu lista del súper. Ver detalles",
+"ajouter tel quel": "agregar tal cual",
+"Tu as marqué « Mangé » {0} de {1} dans ton frigo à {2}.": "A las {2} marcaste {0} de {1} como “Comido” en tu refri.",
+"on a coché le plus courant. Coche ce que tu as.": "ya marcamos lo más común. Marca lo que tienes."
 }

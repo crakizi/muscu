@@ -60,7 +60,7 @@ test('bouton « Produits de marque » : traduit, le mot tapé reste comme tapé'
   }
 });
 test('icône, flèche ou signe collé au texte : gardé, le reste est traduit', () => {
-  for (const [fr, en] of [['🗄️ Zone', null], ['‹ Ajouter', '‹ Add'], ['📅 Date exacte', null], ['≈ 3 mois', '≈ 3 months'], ['✓', '✓'], ['＋', '＋'], ['🧊', '🧊'], ['+ 2,5 kg', null]] as const) {
+  for (const [fr, en] of [['🗄️ Zone', null], ['‹ Frigo', '‹ Fridge'], ['📅 Date exacte', null], ['≈ 3 mois', '≈ 3 months'], ['✓', '✓'], ['＋', '＋'], ['🧊', '🧊'], ['+ 2,5 kg', null]] as const) {
     const r = tr(fr); if (en) assert.equal(r, en); else assert.ok(r.length > 0 && [...r][0] === [...fr][0], r);
   }
 });
@@ -69,5 +69,5 @@ test('des milliers d’emojis, même au milieu d’un texte : jamais de blocage'
   assert.ok(Date.now() - a < 1500);
 });
 test('nom de la personne avec un emoji ou une flèche : jamais traduit', () => {
-  for (const x of ['⭐ Force', 'Force ⭐', 'Dos ➜', '🔥 Repos 🔥', '≈ Force', '🧊 Force']) for (const l of ['en-US', 'es-MX', 'de-DE', 'pt-BR']) assert.equal(tr(x, l), x);
+  for (const x of ['⭐ Force', 'Force ⭐', 'Dos ➜', '🔥 Repos 🔥', '≈ Force', '🧊 Force', '‹ Ajouter', '🗄️ Placard', 'mars', 'pot', 'Viande', '⭐ Dos · mars']) for (const l of ['en-US', 'es-MX', 'de-DE', 'pt-BR']) assert.equal(tr(x, l), x);
 });
