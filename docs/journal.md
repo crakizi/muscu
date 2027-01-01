@@ -3,21 +3,22 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 01/01/2027 — Muscu : import, même résultat dans toutes les langues (branche `claude/import-suite-6`, prêt à relire)
+## 01/01/2027 — Muscu : import, même résultat dans toutes les langues (branche `claude/import-suite-6`, **en ligne**, version `1798821179`)
 - Avec l'app en allemand ou en espagnol, les noms d'exercices d'un fichier sont cherchés comme en français. « Incline Press (Smith Machine) » ne propose plus une élévation des épaules.
 - Annuler un import ne fait plus oublier les autres choix d'exercices, même si la liste gardée est abîmée.
 - « Plate Loaded » mène à la machine à disques, plus à la machine guidée.
 - Mieux trouvés : « Front Raises », « Ham Curl », « Bent Over Row », « Curl (Leg) », « Barre fixe », « Développé militaire Smith machine », « Hamstring Curl (Barbell) », « Incline Press ».
 - Une variante déjà utilisée a son nom traduit ; « Plutôt : … ? » s'affiche dans deux cas oubliés.
+- **Relu par un autre agent** : environ 12 000 noms en trois langues, aucun nom reconnu ne mène à un mauvais exercice. **Reste** : « sans disques » est encore lu « à disques » (à vérifier, très rare).
 - Détails : `docs/domaines/muscu.md` § 64. Import 193/193, parcours complet 84/84, langues 69/69, règles iPhone 699/699. Pas essayé sur un vrai téléphone.
 
-## 01/01/2027 — Muscu : trois petits défauts de la séance (branche `claude/seance-restes-53`, prêt à fusionner)
+## 01/01/2027 — Muscu : trois petits défauts de la séance (branche `claude/seance-restes-53`, **en ligne**, version `1798821179`)
 - Sur un petit écran, la barre de repos ne cache plus « OK » ni le premier exercice de « Réorganiser », ni la ligne qu'on remplit.
 - « Cocher » revient si on annule « Faire plus tard » ou « Terminer », sur le web et dans l'app iPhone.
 - **Corrigé après relecture** : « Autre exercice », « Note et réglage » et les autres pages entières ne descendent plus pendant un repos ; en allemand, « −15 s » ne passe plus sur le temps.
 - **Change à l'écran** : pendant un repos, la barre est plus petite (une ligne) quand une fenêtre est ouverte, et aussi quand le clavier de chiffres est ouvert sur un écran peu haut. Détails : `docs/domaines/muscu.md` § 63.
 
-## 01/01/2027 — Langues : six derniers petits restes (branche `claude/langues-5`, prêt à relire)
+## 01/01/2027 — Langues : six derniers petits restes (branche `claude/langues-5`, **en ligne**, version `1798821179`)
 - **Mot tapé** : il reste tel quel aussi à l'ajout au frigo (liste, fiche, message « Ajouté ») et dans « Créer », « Supprimer » et le message d'ajout d'un matériel. Rien ne change dans ce qui est enregistré. **Reste** : une fois rangé, un produit du frigo nommé comme un mot du dictionnaire (« Force ») est encore traduit dans la liste.
 - **Mot très long** : il passe à la ligne au lieu de dépasser, vérifié à 320 points sur 7 écrans.
 - **Service d'analyse** : clé refusée, erreur ou réponse illisible donnent une phrase claire et traduite, jamais un message technique en anglais.

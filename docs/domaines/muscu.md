@@ -1152,7 +1152,7 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Test** : `dev/testimport.py`, 7 contrôles de plus (environ 10 500 noms, document abîmé, nom très long).
 - **Ouvert** : sans équivalent chez nous (« Hammer Curl (Kettlebell) »), on propose encore le même mouvement avec un autre matériel, à vérifier. Proposer plutôt « Créer le mien » change l'écran : à Vuthy de choisir.
 
-## 63. Séance : trois petits restes du § 53 (01/01/2027, branche `claude/seance-restes-53`, prêt à fusionner)
+## 63. Séance : trois petits restes du § 53 (01/01/2027, branche `claude/seance-restes-53`, **en ligne**, version `1798821179`)
 - **Fenêtre ouverte pendant un repos** : sur écran court, la barre de repos cachait « OK » et la poignée du premier exercice de « Réorganiser ». Elle tient maintenant sur une ligne tant qu'une fenêtre est ouverte (temps, −15 s, +15 s, Passer), et la fenêtre s'arrête sous elle. « Ensuite : … » et « ··· » reviennent à la fermeture. Vaut pour toutes les tailles d'écran (`theme.css`).
 - **Ligne touchée, écran court** (320×568, 375×553, 360×640) : sans place au-dessus de la barre de repos, elle se met entre la barre et le clavier de chiffres (`svSee`).
 - **« Cocher » revient après « Annuler »** : « Faire plus tard » ou « Terminer » le faisait partir pour de bon. Gardé 20 secondes, puis relu par `koEncore` : s'il n'y a plus rien à cocher, il ne dit rien (`koGarde`, `koRevient`).
@@ -1169,8 +1169,7 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Prochain petit lot** (2e relecture, pas codé) : à 320×568, en enchaînant les séries au clavier, la ligne passe tantôt sous la barre, tantôt au-dessus (garder le même côté tant que le clavier est ouvert) ; téléphone tourné puis remis droit avec le clavier ouvert, la ligne finit au-dessus de l'écran (rappeler `svSee`) ; repos de 10 minutes ou plus en allemand, 2 à 10 points de chevauchement ; boutons des reps en réserve hauts de 32 points au lieu de 44 ; « Cocher » reste quelques secondes quand tout est déjà coché.
 - **Tests ajoutés** : « titre juste sous la barre » (6 fenêtres, 4 tailles), boutons et temps (français et allemand, 3 largeurs), case visible en superset (3 tailles). `testmodifier.py` ferme d'abord « Choisis ta langue », qui revenait et couvrait un bouton. `testmuscu.py` s'arrête aussi avec la version en ligne (lien disparu de l'écran) : à réparer à part.
 
-## 64. Import : 6e lot, même résultat dans toutes les langues (01/01/2027, branche `claude/import-suite-6`, prêt à relire)
-Le § 63 est sur `claude/seance-restes-53`.
+## 64. Import : 6e lot, même résultat dans toutes les langues (01/01/2027, branche `claude/import-suite-6`, **en ligne**, version `1798821179`)
 - **Demande** (Coordination, après relecture du 5e lot) : 7 points.
 - **Annuler un import quand la liste des choix est abîmée** (`recupUndoGo`) : on ne retire que les noms menant à un exercice retiré par cette annulation. Avant, tous les choix de la personne (`moi`) et les notes (`nt`) partaient.
 - **App dans une autre langue** : la recherche de secours lisait aussi nos noms traduits. En allemand, « Incline Press (Smith Machine) » donnait une élévation des épaules. Elle cherche maintenant d'abord sans les noms traduits (`recupNu`), puis avec, et garde le meilleur. Sur 14 686 noms, les propositions différentes du français passent de 676 à 297 en allemand et de 715 à 315 en espagnol, toutes « à vérifier ». Les noms « reconnus » sont les mêmes dans les trois langues. L'allemand reste environ 3 fois plus lent à chercher que le français (c'était déjà le double avant).
@@ -1178,7 +1177,7 @@ Le § 63 est sur `claude/seance-restes-53`.
 - **Variante déjà utilisée** (`v_…`, `f_…`) : elle n'est plus prise pour un exercice créé, son nom est traduit (`recupSien`). Un exercice créé garde le sien.
 - **« Plutôt : … ? »** s'affiche aussi pour « Trap bar » tout seul et pour un exercice trouvé par son matériel (`recupFrere`).
 - **Corrigé après relecture** :
-  - « Plate Loaded » (machine à disques) était lu comme une machine guidée. Pour les développés couché, incliné et épaules et le tirage assis, on prend notre version à disques (`RECUP_A_DISQUES`). Seul exercice « reconnu » qui change par rapport à la version en ligne : « Chest Press (Plate Loaded) ».
+  - « Plate Loaded » (machine à disques) était lu comme une machine guidée. Pour les développés couché, incliné et épaules et le tirage assis, on prend notre version à disques (`RECUP_A_DISQUES`). Sur notre liste, seul exercice « reconnu » qui change par rapport à la version en ligne : « Chest Press (Plate Loaded) ».
   - « Incline Press » avec son matériel est reconnu, et « Plutôt : … ? » s'affiche si un ancien import l'avait mis ailleurs.
   - « Front Raises », « Ham Curl », « Prone leg curl », « Bent Over Row » (barre : « BB ») et « Barras (dominadas) » proposent le bon exercice, dans toutes les langues.
 - **Test** : `dev/testimport.py`, 193 contrôles. Une partie passe en allemand et en espagnol (368 noms). Le contraste est mesuré une fois les animations finies.
