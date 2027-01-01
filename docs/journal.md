@@ -3,7 +3,7 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 01/01/2027 — Langues : Amis réuni avec les corrections du frigo (branche `claude/langues-amis-2`, prêt à relire)
+## 01/01/2027 — Langues : Amis réuni avec les corrections du frigo (branche `claude/langues-amis-2`, **en ligne**, version `1798836980`)
 - `claude/langues-amis` (e1771dc) réunie avec `claude/langues-6` (3974957), mot par mot dans les dictionnaires. Une fusion ordinaire aurait remis des mots seuls retirés exprès (« Viande », les mois, « pot »), qui traduisaient des noms tapés par la personne.
 - **Contrôlé par programme** : aucun mot retiré n'est revenu ; aucun texte d'Amis n'est perdu ; environ 900 textes affichés sur les écrans d'Amis, dans chaque langue, sont traduits exactement comme avant la réunion.
 - **Trois restes corrigés** : « 3 pots · au frigo » dans la fiche d'un yaourt ; la phrase lue à voix haute sur les graphiques de pas (semaine, semaines, mois) ; les aliments conseillés pour la vitamine C. Le test des langues contrôle maintenant ces formes.
@@ -14,7 +14,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - Aucun texte français ne change.
 - **Reste** : sous le graphique de pas par semaine, les dates sont en jour/mois aussi en anglais américain.
 
-## 01/01/2027 — Langues : toute la partie Amis (branche `claude/langues-amis`, posée sur `claude/langues-6`, prêt à relire)
+## 01/01/2027 — Langues : toute la partie Amis (branche `claude/langues-amis`, posée sur `claude/langues-6`, **en ligne**, version `1798836980`)
 - **Amis, Communauté, groupes, défis, profil et partage** traduits dans les 7 versions, textes partagés et image de partage compris. Aucun texte français ni aucune fonction ne change. Amis reste fermé au public.
 - **Ce que la personne écrit n'est jamais traduit** : prénom, pseudo, commentaire, nom de séance, de groupe ou de repas, même quand c'est un mot de l'app (« Force », « Repos »).
 - **Affichage** : en allemand, le bouton « ⋯ » (signaler, bloquer) d'une demande d'ami sortait de l'écran ; les boutons passent à la ligne, en espagnol aussi.
