@@ -3,6 +3,11 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Langues : Amis réuni avec les corrections du frigo (branche `claude/langues-amis-2`, prêt à relire)
+- `claude/langues-amis` (e1771dc) réunie avec `claude/langues-6` (3974957), mot par mot dans les dictionnaires. Une fusion ordinaire aurait remis des mots seuls retirés exprès (« Viande », les mois, « pot »), qui traduisaient des noms tapés par la personne.
+- **Contrôlé par programme** : aucun mot retiré n'est revenu ; aucun texte d'Amis n'est perdu ; environ 900 textes affichés sur les écrans d'Amis, dans chaque langue, sont traduits exactement comme avant la réunion.
+- Aucun texte français ni aucune fonction ne change.
+
 ## 01/01/2027 — Langues : toute la partie Amis (branche `claude/langues-amis`, posée sur `claude/langues-6`, prêt à relire)
 - **Amis, Communauté, groupes, défis, profil et partage** traduits dans les 7 versions, textes partagés et image de partage compris. Aucun texte français ni aucune fonction ne change. Amis reste fermé au public.
 - **Ce que la personne écrit n'est jamais traduit** : prénom, pseudo, commentaire, nom de séance, de groupe ou de repas, même quand c'est un mot de l'app (« Force », « Repos »).
@@ -20,7 +25,9 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Conserves** : « lata », « can », « tin ». **États-Unis** : « Pantry » partout ; Royaume-Uni : « Cupboard ».
 - **Ma salle** : « … est déjà dans ta liste » traduit ; un nom de 60 lettres passe à la ligne ; un matériel créé par la personne n'est jamais traduit, ceux de l'app le restent. Rien ne change dans ce qui est enregistré.
 - Langues 87/87, parcours complet 83/83, frigo 281, `testsalle` 187/187, règles iPhone 703/703. Pas vu sur un vrai iPhone, pas relu par des natifs.
-- **Reste** : un nom de la personne identique à un mot de l'app (« Force », sans emoji) est encore traduit dans les listes du frigo, des recettes et des séances, comme en ligne aujourd'hui.
+- **Deuxième relecture, sept corrections** : « ajouter tel quel », le sous-titre de « Ton matériel », « ‹ Cuisine », et les aliments proposés par l'app (yaourt nature, brocoli, bananes, riz basmati) sont traduits. « Déjà noté depuis le frigo ? » a sa phrase et son heure à la façon de chaque langue. Portugais : « Descartado ». Le test ouvre ces écrans.
+- **Mots seuls** : « pot », « Viande », les mois, « produit fini », « Comment ça marche », « 🗄️ Placard » et « ‹ Ajouter » ne sont plus traduits quand c'est un nom de la personne ; l'app passe par `tSens` pour les siens. Contrôlé dans les 7 versions.
+- **Reste** : un nom identique à un autre texte de l'app (« Force », « 2 boîtes », « ≈ 3 mois ») est encore traduit dans les listes du frigo, des recettes et des séances. Le mois du frigo peut montrer deux monnaies. La pastille « souvent bon après » dépasse à 320 points. Dans le test, l'étape « annulé » n'affiche pas de message, et la tolérance de 3 écrans le cache.
 
 ## 01/01/2027 — Langues : six derniers petits restes (branche `claude/langues-5`, prêt à relire)
 - **Mot tapé** : il reste tel quel aussi à l'ajout au frigo (liste, fiche, message « Ajouté ») et dans « Créer », « Supprimer » et le message d'ajout d'un matériel. Rien ne change dans ce qui est enregistré. **Reste** : une fois rangé, un produit du frigo nommé comme un mot du dictionnaire (« Force ») est encore traduit dans la liste.

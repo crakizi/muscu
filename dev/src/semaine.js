@@ -267,7 +267,7 @@ function smWeekHTML() {
 function mpFormHTML() { const T = document.createElement("template"); T.innerHTML = mealPlanHTML(); const f = [...T.content.querySelectorAll(".card")].find(c => c.querySelector("[data-act=mpGo]")); return f ? f.outerHTML : ""; }
 
 // ---------- pages entières : retour ----------
-const smTop = (t, act = "smBack") => `<div class="smtop"><button class="smback" data-act="${act}">‹ ${t}</button></div>`;
+const smTop = (t, act = "smBack") => `<div class="smtop"><button class="smback" data-act="${act}">${tSens("‹ " + t, "retour")}</button></div>`;
 // « ‹ Explorer » si on vient de là, sinon « ‹ Ma semaine »
 const smRet = () => { const n = S.smFrom && S.smFrom !== "fridge" && FI_SRC[S.smFrom]; return smTop(n || "Ma semaine"); };
 function smGoto(tab) { if (!["budget", "diete"].includes(S.tab)) S.smFrom = S.tab; S.tab = tab; S.sheet = null; window.scrollTo(0, 0); render(); }

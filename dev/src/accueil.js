@@ -576,7 +576,7 @@ function hstChart(per) {
     const d0 = parseKey(t), M = [...Array(6)].map((_, i) => new Date(d0.getFullYear(), d0.getMonth() - 5 + i, 1));
     const A = M.map(x => { const ks = []; for (const d = new Date(x); d.getMonth() === x.getMonth(); d.setDate(d.getDate() + 1)) { const k = dateKey(d); if (k <= t) ks.push(k); } return hstAvg(ks); });
     return { title: "Pas par jour · mois", sub: hstSub(A[5], "ce mois"),
-      bars: hstBars(M.map((x, i) => ({ l: MOIS[x.getMonth()], say: HST_ML[x.getMonth()], v: A[i].v, on: i === 5 })), "par jour, mois par mois") };
+      bars: hstBars(M.map((x, i) => ({ l: tSens(MOIS[x.getMonth()], "mois court"), say: HST_ML[x.getMonth()], v: A[i].v, on: i === 5 })), "par jour, mois par mois") };
   }
   const ks = [...Array(7)].map((_, i) => addDays(m0, i)), a = hstAvg(ks.filter(k => k <= t));
   return { title: "Pas · cette semaine", sub: hstSub(a, "moyenne"),
