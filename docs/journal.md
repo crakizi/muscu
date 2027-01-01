@@ -3,6 +3,11 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Langues : corrections du lot 3 et textes oubliés (branche `claude/noms-paires`, **pas publié**)
+- **Noms d'exercices** : 11 exercices corrigés après relecture, dont le « Clean » à deux kettlebells, faux dans les 7 versions.
+- **Textes restés en français**, maintenant traduits : « Élastique » (Remplacer), « Haltérophilie », « Sports », « Partout », « Maison », « HIIT / circuit » (Ajouter un exercice › Filtres), « son » (Réglages › Sons).
+- **Test des langues** : il ouvre maintenant ces deux fenêtres, et un mot présent au milieu d'une donnée d'exemple n'est plus ignoré.
+
 ## 01/01/2027 — Muscu : 6 exercices en double réunis (branche `claude/noms-paires`, **pas publié**, après le lot 3)
 - Une seule ligne par exercice ; historique, programmes et calculs ne changent pas, les anciens noms restent trouvés dans les 8 langues. Deux paires au matériel douteux restent séparées. Détails : `docs/domaines/muscu.md` § 56.
 

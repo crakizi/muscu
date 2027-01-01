@@ -6823,5 +6823,12 @@
 "D'abord les reps, puis la charge : on monte quand toutes tes séries font {0} reps.": "Reps first, then weight: we go up when all your sets reach {0} reps.",
 "Tu as changé l'objectif aujourd'hui, pour mieux progresser ensuite.": "You changed the target today, to progress better afterwards.",
 "Première fois : poids estimé d'après l'exercice remplacé. Change-le pour garder {0} à {1} reps en réserve.": "First time: weight estimated from the exercise you replaced. Adjust it to keep {0} to {1} reps in reserve.",
-"Première fois : choisis une charge qui te laisse {0} à {1} reps en réserve.": "First time: pick a weight that leaves you {0} to {1} reps in reserve."
+"Première fois : choisis une charge qui te laisse {0} à {1} reps en réserve.": "First time: pick a weight that leaves you {0} to {1} reps in reserve.",
+"Élastique": "Band",
+"HIIT / circuit": "HIIT / circuit",
+"Haltérophilie": "Weightlifting",
+"Sports": "Sports",
+"Partout": "Anywhere",
+"🏠 Maison": "🏠 Home",
+"son": "sound"
 }

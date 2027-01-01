@@ -6823,5 +6823,12 @@
 "D'abord les reps, puis la charge : on monte quand toutes tes séries font {0} reps.": "Erst die Wdh., dann das Gewicht: Wir steigern, wenn alle Sätze {0} Wdh. haben.",
 "Tu as changé l'objectif aujourd'hui, pour mieux progresser ensuite.": "Du hast das Ziel heute geändert, um danach besser voranzukommen.",
 "Première fois : poids estimé d'après l'exercice remplacé. Change-le pour garder {0} à {1} reps en réserve.": "Erstes Mal: Gewicht anhand der ersetzten Übung geschätzt. Passe es an, sodass {0} bis {1} Wdh. in Reserve bleiben.",
-"Première fois : choisis une charge qui te laisse {0} à {1} reps en réserve.": "Erstes Mal: Wähl ein Gewicht, bei dem {0} bis {1} Wdh. in Reserve bleiben."
+"Première fois : choisis une charge qui te laisse {0} à {1} reps en réserve.": "Erstes Mal: Wähl ein Gewicht, bei dem {0} bis {1} Wdh. in Reserve bleiben.",
+"Élastique": "Band",
+"HIIT / circuit": "HIIT / Zirkel",
+"Haltérophilie": "Gewichtheben",
+"Sports": "Sportarten",
+"Partout": "Überall",
+"🏠 Maison": "🏠 Zuhause",
+"son": "Ton"
 }
