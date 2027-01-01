@@ -338,6 +338,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 31/12 — Noms des exercices (Q12) : tout dans le nom, « Développé couché (haltères) », le matériel entre parenthèses, même modèle dans toutes les langues ; l'autre ordre (« Dumbbell Bench Press ») reste un autre nom pour la recherche
 - 31/12 — Le même exercice écrit deux fois : une seule ligne à l'écran, aucune fusion, rien d'effacé, chaque paire vérifiée ; un nom donné par la personne reste le sien
 - 31/12 — Recherche : le nom exact, puis le mouvement de base, puis ses versions, puis le reste ; sous le nom, le muscle et « fait 5 fois », plus jamais « variante de … » ; un nom long passe sur deux lignes, jamais coupé
+- 01/01 — Le même exercice fait sous deux lignes : option A (« choix b oui a »), l'app réunit toute seule l'historique, le record et la charge proposée, à l'affichage seulement ; ⋯ › « Séparer » pour revenir en arrière ; les séances ne changent jamais (complète la ligne du 31/12 : « aucune fusion » reste vrai pour ce qui est enregistré)
 
 ## Programmes (8)
 

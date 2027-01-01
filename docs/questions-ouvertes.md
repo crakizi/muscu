@@ -544,6 +544,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V616 | 01/01 | « Cocher » avec le clavier de chiffres ouvert : au-dessus du clavier ; sur un petit écran, il attend la fermeture du clavier, et ses 8 secondes partent à ce moment-là | `domaines/muscu.md` § 53 |
 | V617 | 01/01 | Conseil de charge, deux programmes avec une séance du même nom : chacun garde ses kilos. Un programme jamais fait part de la séance du même nom la plus récente ; une séance importée, sans programme noté, compte toujours | `domaines/muscu.md` § 53 |
 | V618 | 01/01 | Profil › Mes informations : la case « Salle » dit seulement le lieu (« en salle »). Le nombre de matériels cochés (« 46 sur 46 ») ne s'y voit plus ; il reste dans Ma salle, quand on touche la case | `domaines/muscu.md` § 55 |
+| V619 | 01/01 | Exercices réunis : la ligne montrée est celle faite le plus récemment ; « Séparer » est dans le menu ⋯ de la séance et sur la page de l'exercice, seulement si les deux lignes ont été faites ; « Réunir » au même endroit ; un exercice renommé garde sa ligne ; dans Amis, rien ne change | `domaines/muscu.md` § 66 |
 
 ### Sécurité et comptes (20)
 | N° | Date | Choix | Source |

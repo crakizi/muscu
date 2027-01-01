@@ -39,7 +39,7 @@ const pageOf = (v: PdBook): PdOpen => { const sets = v.base.map(n => ({ n, v: v.
   return { k: 'page', v, sets, note: v.note, add: false, own: '' }; };
 
 // ---------- petites icônes (mêmes tracés que le web) ----------
-const IC = { later: ['M5 6l7 6-7 6zM13 6l7 6-7 6z'], swap: ['M4 9h14M14 5l4 4-4 4M20 15H6M10 11l-4 4 4 4'], ord: ['M4 7h16M4 12h16M4 17h16'], x: ['M6 6l12 12M18 6L6 18'], chev: ['M9 5l7 7-7 7'], back: ['M15 5l-7 7 7 7'], find: ['M16 16l4.5 4.5'], up: ['M6 18L18 6M9 6h9v9'], book: ['M9 3.5v17M12.5 8.5h3.5M12.5 12h3.5'] };
+const IC = { later: ['M5 6l7 6-7 6zM13 6l7 6-7 6z'], swap: ['M4 9h14M14 5l4 4-4 4M20 15H6M10 11l-4 4 4 4'], ord: ['M4 7h16M4 12h16M4 17h16'], split: ['M12 20v-7M12 13L6 6M12 13l6-7M6 10V6h4M14 6h4v4'], join: ['M6 4l6 7 6-7M12 11v9M8.5 16.5L12 20l3.5-3.5'], x: ['M6 6l12 12M18 6L6 18'], chev: ['M9 5l7 7-7 7'], back: ['M15 5l-7 7 7 7'], find: ['M16 16l4.5 4.5'], up: ['M6 18L18 6M9 6h9v9'], book: ['M9 3.5v17M12.5 8.5h3.5M12.5 12h3.5'] };
 export function Ico({ k, color, size = 22 }: { k: keyof typeof IC; color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
@@ -101,7 +101,7 @@ const Rond = ({ L, t, label, onPress, off, nu }: { L: Look; t: string; label: st
 export type PdSaid = { r: PdDone; bar: boolean; later?: string };
 export function PendantSheet({ L, t, open, exs, ssOk, onOpen, onDone, onSuperset, onFini, onRemoved, onMontee }: {
   L: Look; t: Tokens; open: PdOpen; exs: LiveEx[]; ssOk: boolean; onOpen: (v: PdOpen) => void; onDone: (x: PdSaid) => void;
-  onSuperset: (i: number) => void; onFini: (i: number) => void; onRemoved: (text: string) => void; onMontee: (i: number) => void }) {
+  onSuperset: (i: number) => void; onFini: (i: number) => void; onRemoved: (text: string, run?: () => void) => void; onMontee: (i: number) => void }) {
   const close = () => onOpen(null), v = open;
   const after = (f: () => void) => { close(); setTimeout(f, 300); }; // la suite attend que la fenêtre soit partie (sinon l'iPhone refuse la suivante)
   const later = (i: number, bar: boolean) => { close(); Haptics.selectionAsync(); const name = exs[i]?.name ?? ''; pd<PdDone>('later', i).then(r => onDone({ r, bar, later: name })); };
@@ -130,6 +130,7 @@ export function PendantSheet({ L, t, open, exs, ssOk, onOpen, onDone, onSuperset
           <Ligne L={L} ico="find" t="Autre exercice" onPress={() => show(pd<PdIdeas>('ideas', v.i).then(x => x && { k: 'other' as const, v: x, bar: v.bar }))} />
           <Ligne L={L} ico="book" t="Note et réglage" onPress={() => show(pd<PdBook>('book', v.i).then(x => x && pageOf(x)))} />
           <Ligne L={L} ico="ord" t="Ordre, repos, superset" onPress={() => onOpen({ k: 'more', i: v.i })} />
+          {!!v.m.hj && <Ligne L={L} ico={v.m.hj.k === 'sep' ? 'split' : 'join'} t={v.m.hj.t} sub={v.m.hj.s} onPress={() => { close(); Haptics.selectionAsync(); pd<string>('hj', v.i).then(x => { if (x) onRemoved(tr(x), () => { pd('hj', v.i); }); }); }} />}
           <Ligne L={L} ico="x" t="Retirer de la séance" danger onPress={() => after(A.removeEx)} />
         </View>
       </>); }

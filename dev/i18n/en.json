@@ -7819,5 +7819,11 @@
 "Déjeuner : {s}": "Lunch: {s}",
 "Collation : {s}": "Snack: {s}",
 "Dîner : {s}": "Dinner: {s}",
-"{0} aliments": "{0} {0|one:food|other:foods}"
+"{0} aliments": "{0} {0|one:food|other:foods}",
+"Séparer les historiques": "Split the histories",
+"Réunir les historiques": "Merge the histories",
+"Deux lignes du même exercice, montrées ensemble": "Two entries for the same exercise, shown together",
+"Deux lignes du même exercice, montrées à part": "Two entries for the same exercise, shown separately",
+"Historiques séparés. Tes séances n'ont pas changé.": "Histories split. Your workouts haven't changed.",
+"Historiques réunis. Tes séances n'ont pas changé.": "Histories merged. Your workouts haven't changed."
 }

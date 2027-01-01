@@ -12,9 +12,9 @@ const svIsWork = s => !s.wu && ((+s.r || 0) > 0 || (+s.sec || 0) > 0 || (+s.km |
 const svSetOut = s => { const o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.k && SVR.kindOf(s) === s.k) o.k = s.k; if (Array.isArray(s.rp) && s.rp.length > 1) o.rp = s.rp.slice(); if (s.rir != null) o.rir = s.rir; return o; };
 // la dernière séance de cet exercice (même variante), toutes ses séries : colonne PRÉCÉDENT
 function svLastFull(all, exId, exclude, routine) {
-  let lg = null; // une séance légère ne sert de repère que s'il n'y a rien d'autre (legere.js)
+  const same = hjSame(exId); let lg = null; // une séance légère ne sert de repère que s'il n'y a rien d'autre (legere.js)
   for (const w of all) { if (w._id === exclude || w.live || (routine && wSes(w) !== routine)) continue;
-    const e = (w.ex || []).find(x => x.id === exId && (x.sets || []).some(svIsWork)); if (e) { const r = { date: w.start, sets: e.sets.map(svSetOut) }; if (!w.light) return r; lg = lg || r; } }
+    const e = hjIn(w, exId, same).find(x => (x.sets || []).some(svIsWork)); if (e) { const r = { date: w.start, sets: e.sets.map(svSetOut) }; if (!w.light) return r; lg = lg || r; } }
   return lg;
 }
 function svEqOf(id) {
@@ -23,9 +23,9 @@ function svEqOf(id) {
   if (/smith/i.test(t)) return "barre"; if (/machine|presse/i.test(t)) return "machine"; if (typeof barOf === "function" && barOf(id)) return "barre"; return e;
 }
 function svSibOf(all, exId, exclude) {
-  if (typeof varRoot !== "function") return null; const root = varRoot(exId);
+  if (typeof varRoot !== "function") return null; const root = varRoot(exId), same = hjSame(exId);
   for (const w of all) { if (w._id === exclude || w.live) continue;
-    const e = (w.ex || []).find(x => x.id !== exId && varRoot(x.id) === root && (x.sets || []).some(svIsWork));
+    const e = (w.ex || []).find(x => !same(x.id) && varRoot(x.id) === root && (x.sets || []).some(svIsWork));
     if (e) return { name: getEx(e.id).name, eq: svEqOf(e.id), date: w.start, sets: e.sets.map(svSetOut) }; }
   return null;
 }
@@ -249,7 +249,7 @@ function ssTourSheet() {
 function svRecs(w, i, mt) {
   const e = w.ex[i], cnt = x => typeof statSets === "function" ? statSets(x) : workSets(x), wuS = !!profile().wuStats;
   const h = exerciseHistory(e.id, w._id, undefined, true).filter(x => x.sets.length), prior = h.length ? recordPrior(h.flatMap(x => x.sets)) : null;
-  const today = w.ex.flatMap((o, k) => (k !== i && o.id === e.id ? cnt(o) : []));
+  const same = hjSame(e.id), today = w.ex.flatMap((o, k) => (k !== i && same(o.id) ? cnt(o) : []));
   return (e.sets || []).map(s => { const counts = !s.wu || wuS; const k = counts && prior && svIsWork(Object.assign({}, s, { wu: false })) ? recordKindLive(s, prior, today, mt) : null; if (counts) today.push(s); return k; });
 }
 function svBubbleHTML(X, row, rec) {
@@ -361,7 +361,7 @@ function svLog(i, at, pad) {
   updW(o => { o.ex[i].sets.push(full); o.ex[i].pend = pend; o.pendV = 2; });
   // record : même règle que logSet (message court) ; le numéro de la ligne devient 🏆
   const lw = liveWorkout(), cnt = x => typeof statSets === "function" ? statSets(x) : workSets(x), h = exerciseHistory(e.id, lw._id, undefined, true).filter(x => x.sets.length);
-  const today = lw.ex.flatMap((x, k) => x.id !== e.id ? [] : cnt(k === i ? Object.assign({}, x, { sets: (x.sets || []).slice(0, -1) }) : x));
+  const same = hjSame(e.id), today = lw.ex.flatMap((x, k) => !same(x.id) ? [] : cnt(k === i ? Object.assign({}, x, { sets: (x.sets || []).slice(0, -1) }) : x));
   const kind = !full.wu || !!profile().wuStats ? recordKindLive(full, h.length ? recordPrior(h.flatMap(x => x.sets)) : null, today, mt) : null;
   if (kind) { const ss = ssSkip ? ($(".toast") || {}).textContent || "" : ""; toast(`🏆 Nouveau record : ${recordLabel(kind, full)} !${ss ? ` · ${ss}` : ""}`); }
   // séries pas faites de l'exercice d'avant : demandées en passant à l'exercice suivant (une fois par exercice)
@@ -371,7 +371,7 @@ function svLog(i, at, pad) {
 }
 // maxima d'avant pour cet exercice (comme les records) + séries du jour de ce même exercice : « d'habitude »
 function svPrior(w, e) {
-  const h = exerciseHistory(e.id, w._id, undefined, true).filter(x => x.sets.length), today = w.ex.flatMap(x => (x.id === e.id ? (x.sets || []).filter(s => !s.wu) : [])); // sans l'échauffement du jour (relecture du 20/12)
+  const same = hjSame(e.id), h = exerciseHistory(e.id, w._id, undefined, true).filter(x => x.sets.length), today = w.ex.flatMap(x => (same(x.id) ? (x.sets || []).filter(s => !s.wu) : [])); // sans l'échauffement du jour (relecture du 20/12)
   const p = h.length ? recordPrior(h.flatMap(x => x.sets)) : null; return today.length ? recordPrior(today, p) : p;
 }
 const svBigSheet = () => { const b = S.svBig, w = svW(), e = b && w && w.ex[b.i]; if (!e) return "";

@@ -30,15 +30,17 @@ const PG_BETTER = {
 };
 // la plus lourde (pour le classement entre amis à la charge max) ; à égalité, le plus de reps
 const pgHeavier = (a, b) => !b || PG_BETTER.charge(a, b) > 0;
+// o.ru : le même exercice sur deux lignes ne fait qu'un (exreunis.js) ; pgLog pour tous nos écrans, recordLog seul côté Amis
+const pgLog = ws => recordLog(ws, { ru: true });
 function recordLog(ws, o = {}) {
   const bw = o.bw != null ? o.bw : bwNow(), sets = o.sets || statSets, mtf = o.mt || mtOf, mts = {}, best = {}, ev = [];
   const prior = {}; // par exercice : les maxima des séances d'avant (recordPrior, measure.js)
-  const list = ws.slice().sort((a, b) => a.start - b.start);
+  const list = ws.slice().sort((a, b) => a.start - b.start), vu = o.ru ? hjVus(list) : id => id;
   list.forEach(w => {
     const top = {};
     (w.ex || []).forEach((e, pos) => {
-      const ss = sets(e); if (!ss.length) return; const mt = mts[e.id] || (mts[e.id] = mtf(e.id));
-      const t = top[e.id] || (top[e.id] = { sc: -Infinity, set: null, pos, all: [] });
+      const ss = sets(e); if (!ss.length) return; const id = vu(e.id), mt = mts[id] || (mts[id] = mtf(id));
+      const t = top[id] || (top[id] = { sc: -Infinity, set: null, pos, all: [] });
       ss.forEach(s => { t.all.push(s); const sc = setScore(s, mt, bw); if (sc > t.sc || (sc === t.sc && pgMoreReps(s, t.set))) { t.sc = sc; t.set = s; } });
     });
     Object.entries(top).forEach(([id, t]) => {
@@ -58,12 +60,12 @@ function recordLog(ws, o = {}) {
     // les maxima ne sont mis à jour qu'après la séance : on compare toujours aux séances d'avant
     Object.entries(top).forEach(([id, t]) => { prior[id] = recordPrior(t.all, prior[id]); });
   });
-  return { ev, best, lastWid: list.length ? list[list.length - 1]._id : null };
+  return { ev, best, vu, lastWid: list.length ? list[list.length - 1]._id : null };
 }
 // tous les records, du plus récent au plus ancien ; dans une séance : ordre des exercices, puis l'ordre des types (PG_PRI)
 const pgEvSort = (a, b) => b.date - a.date || a.pos - b.pos || a.pri - b.pri;
 // les n derniers records, un seul par exercice ; « nouveau » = record de la dernière séance terminée
-function recentRecords(n = 3, L = recordLog(pgDone())) {
+function recentRecords(n = 3, L = pgLog(pgDone())) {
   const seen = new Set(), out = [];
   L.ev.slice().sort(pgEvSort).forEach(e => {
     if (out.length >= n || seen.has(e.exId)) return; seen.add(e.exId); out.push(Object.assign({}, e, { isNew: e.wid === L.lastWid }));
@@ -72,7 +74,7 @@ function recentRecords(n = 3, L = recordLog(pgDone())) {
 }
 // écran Records (livraison B) : « Cette semaine » (depuis lundi), puis un groupe par mois (« Novembre » ; « Décembre 2025 »
 // pour une autre année), le plus récent en haut
-function recordGroups(L = recordLog(pgDone()), today = todayKey()) {
+function recordGroups(L = pgLog(pgDone()), today = todayKey()) {
   const mon = weekKey(parseKey(today)), y = parseKey(today).getFullYear(), out = [];
   L.ev.slice().sort(pgEvSort).forEach(e => {
     const d = new Date(e.date), wk = dateKey(d) >= mon, key = wk ? "week" : `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
@@ -134,7 +136,7 @@ function pgWeekRows(wk) {
 // « 12 séries », « 9,5 séries », « 1 série », « 0,5 série »
 const pgSeries = v => `${mNum(r1(v))} série${v >= 2 ? "s" : ""}`;
 // les exercices les plus faits (nombre de séances terminées, puis le plus récent) : meilleur score et 12 dernières séances
-function myExercises(limit, L = recordLog(pgDone())) {
+function myExercises(limit, L = pgLog(pgDone())) {
   const out = Object.entries(L.best).map(([id, b]) => ({ id, mt: mtOf(id), n: b.n, last: b.last, best: b.set, sc: b.sc, pts: b.pts.slice(-12) }))
     .sort((a, b) => b.n - a.n || b.last - a.last);
   return limit ? out.slice(0, limit) : out;
@@ -227,7 +229,7 @@ function friendRecordHTML() {
   return `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(frMot(f.who))} · ${esc(frTitre(f.s))}</span><span class="pgkind xs">${k ? `${esc(k)} · ` : ""}ami</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`;
 }
 function progExosHTML() {
-  const done = pgDone(), L = recordLog(done), rr = recentRecords(3, L), wk = pgWeekSummary(), me = myExercises(3, L), today = todayKey();
+  const done = pgDone(), L = pgLog(done), rr = recentRecords(3, L), wk = pgWeekSummary(), me = myExercises(3, L), today = todayKey();
   // maquette corrigée du 03/12 : sous le nom, le type en clair et « nouveau » (dernière séance) ou « il y a 5 j » ; la série à droite
   const rec = rr.map(r => { const n = getEx(r.exId).name, v = pgRecVal(r.set, r.mt), when = r.isNew ? "nouveau" : agoShort(daysBetween(dateKey(new Date(r.date)), today));
     return `<div class="pgrow" data-act="pgEx" data-v="${esc(r.exId)}" role="button" tabindex="0" aria-label="${esc(`${n} : ${v}, ${r.label}, ${when}`)}"><span class="pgtwo"><span class="pgn">${esc(n)}</span><span class="pgkind xs">${esc(r.label)} · ${when}</span></span><span class="pgval">${esc(v)}</span></div>`; }).join("");
@@ -261,7 +263,7 @@ function recordsHTML() {
   return pgHead("Records") + seg + (tab === "amis" ? recordsFriendsHTML(frs) : recordsMineHTML());
 }
 function recordsMineHTML() {
-  const done = pgDone(), L = recordLog(done), groups = recordGroups(L);
+  const done = pgDone(), L = pgLog(done), groups = recordGroups(L);
   const empty = done.length ? "Pas encore de record : bats une de tes séries pour le voir ici." : "Tes records apparaîtront ici après tes premières séances.";
   const list = groups.map(g => `<div class="card pgcard pgrecs"><h2>${g.label}</h2>${g.ev.map(e => recRowHTML(e, g.key !== "week")).join("")}</div>`).join("") || `<div class="card"><p class="mut sm">${empty}</p></div>`;
   // ancienne carte « Records » : la meilleure série de chaque exercice (séance en cours exclue, relecture du 03/12)
@@ -287,7 +289,7 @@ function recordsFriendsHTML(frs) {
   return `<div class="card pgcard"><h2>Derniers records de tes amis</h2>${rows}${ex ? "" : `<p class="xs mut pgpriv">${priv[0].toUpperCase() + priv.slice(1)}</p>`}</div>${rankCard}`;
 }
 // exercices des séances terminées (la séance en cours n'y est pas) ; id de la séance en cours, à exclure des historiques
-const pgExIds = () => [...new Set(pgDone().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
+const pgExIds = () => { const D = pgDone(), vu = hjVus(D); return [...new Set(D.flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => vu(e.id))))]; };
 const pgLiveId = () => (workouts().find(w => w.live) || {})._id;
 function progSubHTML(sub) {
   if (sub === "records") return recordsHTML();

@@ -41,10 +41,10 @@ let PP_C = null, PP_U = null;
 (function () { const r0 = render; render = function () { PP_C = PP_U = null; ppOrig(); return r0.apply(this, arguments); }; })();
 function ppData() {
   if (PP_C) return PP_C;
-  const bw = bwNow(), ex = {}, ws = pgDone().slice().sort((a, b) => a.start - b.start);
+  const bw = bwNow(), ex = {}, ws = pgDone().slice().sort((a, b) => a.start - b.start), vu = hjVus(ws);
   ws.forEach(w => (w.ex || []).forEach(e => {
     const ss = statSets(e); if (!ss.length) return;
-    const x = ex[e.id] || (ex[e.id] = { id: e.id, mt: mtOf(e.id), ss: [] }), mt = x.mt;
+    const id = vu(e.id), x = ex[id] || (ex[id] = { id, mt: mtOf(id), ss: [] }), mt = x.mt;
     let top = null, best = null, sc = -Infinity, vol = 0;
     // comme les records (mRecView, measure.js) : négatives et partielles ne comptent pas, « 6+3+2 » = sa plus longue mini-série ; le volume garde tout
     ss.forEach(s => { vol += (+s.w || 0) * (+s.r || 0); const y = mRecView(s); if (!y) return;
@@ -55,7 +55,7 @@ function ppData() {
     if (last && last.wid === w._id) { last.sets.push(...ss); if (best && (sc > last.sc || (sc === last.sc && pgMoreReps(mRecView(best), mRecView(last.best))))) { last.sc = sc; last.best = best; } if (top && (!last.top || +top.w > +last.top.w)) last.top = top; last.vol += vol; last.n += ss.length; }
     else x.ss.push({ date: w.start, wid: w._id, sets: ss.slice(), top, best, sc, vol, n: ss.length });
   }));
-  return (PP_C = { ex, ws });
+  return (PP_C = { ex, ws, vu });
 }
 const PP_PER = [["1m", "1 mois", 30], ["3m", "3 mois", 91], ["1a", "1 an", 365]];
 const ppPer = k => PP_PER.find(x => x[0] === k) || PP_PER[1];
@@ -253,7 +253,8 @@ const PP_OF = { force: PP_FORCE, corps: PP_CORPS, seances: PP_SEANCES };
 function ppProgresHTML() { const sec = ppSec(); S.progTab = sec; return `${statusBanner()}<div class="pppage ppprog">${ppProgHeadHTML()}${PP_OF[sec].map(f => f()).join("")}</div>`; }
 
 // ===================== UN EXERCICE [7] =====================
-const ppSubHead = (t, act = "ppUp") => `<div class="pphd pghd"><button class="ghost amback" data-act="${act}" aria-label="Retour">‹</button><h1>${esc(t)}</h1></div>`;
+const ppSubHead = (t, act = "ppUp", more = "") => `<div class="pphd pghd"><button class="ghost amback" data-act="${act}" aria-label="Retour">‹</button><h1>${esc(t)}</h1>${more}</div>`;
+const ppDotsHTML = id => (hjState(id) ? `<button class="svdots" data-act="hjMenu" data-v="${esc(id)}" aria-label="Options de ${esc(getEx(id).name)}">⋯</button>` : ""); // « Séparer » : seulement si l'exercice a deux lignes
 const ppDayTxt = t => { const d = new Date(t); return `${JOURS[d.getDay()]} ${hcDay(t, Date.now())}`; }; // « mar. 2 déc. », l'année si ce n'est pas celle-ci
 function ppLastHTML(x) {
   const s = x.ss[x.ss.length - 1], ws = s.sets.filter(y => !y.wu), sets = ws.length ? ws : s.sets, bi = sets.indexOf(s.top || s.best);
@@ -265,13 +266,14 @@ function ppCurveHTML(x) {
   return `<div class="card ppcurve"><div class="ppbig"><b class="ppfit">${esc(ppTxt(x, st.best))}</b> ${ppGapHTML(x, st.d)}</div>${ppEstHTML(x)}${st.pts.length > 1 ? ppSpark(st.pts, 320, 120).replace('class="ppspark"', 'class="ppspark big"') : `<p class="xs mut">Une seule séance : la courbe viendra avec la suivante.</p>`}
     <div class="ppchips" role="radiogroup" aria-label="Période">${PP_PER.map(([k, l]) => `<button role="radio" aria-checked="${k === per[0]}" class="${k === per[0] ? "on" : ""}" data-act="ppExPer" data-v="${k}">${l}</button>`).join("")}</div></div>`;
 }
-const ppExRecs = id => recordLog(pgDone()).ev.filter(e => e.exId === id).sort(pgEvSort);
+const ppX = id => { const D = ppData(); return D.ex[D.vu(id)]; }; // même exercice sur deux lignes (exreunis.js) : l'une ou l'autre y mène
+const ppExRecs = id => pgLog(pgDone()).ev.filter(e => hjKey(e.exId) === hjKey(id)).sort(pgEvSort);
 function ppLinksHTML(x) {
   const n = ppExRecs(x.id).length, row = (ic, l, v, act) => `<button class="pplink" data-act="${act}" data-v="${esc(x.id)}">${rgIc(ic)}<b>${l}</b><span class="mut">${v} ›</span></button>`;
   return `<div class="card pplinks">${n ? row("cup", "Mes records", n, "ppRecs") : ""}${row("cal", "Toutes les séances", x.ss.length, "ppSheet")}${row("chart", "Plus de détails", "", "ppPlus")}</div>`;
 }
 const PP_EX = [ppLastHTML, ppCurveHTML, ppLinksHTML];
-function ppExHTML() { const x = ppData().ex[S.ppExId]; if (!x) { S.progSub = null; return ppProgresHTML(); } return `${statusBanner()}<div class="pppage">${ppSubHead(getEx(x.id).name, "ppExBack")}${PP_EX.map(f => f(x)).join("")}</div>`; }
+function ppExHTML() { const x = ppX(S.ppExId); if (!x) { S.progSub = null; return ppProgresHTML(); } return `${statusBanner()}<div class="pppage">${ppSubHead(getEx(x.id).name, "ppExBack", ppDotsHTML(x.id))}${PP_EX.map(f => f(x)).join("")}</div>`; }
 function ppRecsHTML() {
   const id = S.ppExId, L = ppExRecs(id);
   return `${statusBanner()}<div class="pppage">${ppSubHead(`Mes records`)}<p class="sm mut ppsub">${esc(getEx(id).name)}</p><div class="card pgcard pgrecs">${L.map(e => `<div class="pgrow"><span class="pgtwo"><span class="pgn">${esc(e.label)}</span><span class="pgkind xs">${pgDay(e.date)}</span></span><span class="pgval">${esc(pgRecVal(e.set, e.mt))}</span></div>`).join("") || `<p class="mut sm">Pas encore de record.</p>`}</div></div>`;
@@ -327,7 +329,7 @@ function ppRadarHTML() {
     <svg viewBox="-14 -6 228 212" role="img" aria-label="${esc(PP_RADAR.map(([l], i) => `${l} ${mNum(r1(v[i]))}`).join(", "))}"><polygon points="${ring(1)}" class="pprg"/><polygon points="${ring(0.5)}" class="pprg"/><polygon points="${shape}" class="pprs"/>${labs}</svg></div>`;
 }
 const PP_PLUS = [ppMaxHTML, ppVolHTML, ppSetsHTML, ppRepsHTML, () => ppRadarHTML()];
-function ppPlusHTML() { const x = ppData().ex[S.ppExId]; if (!x) { S.progSub = null; return ppProgresHTML(); } return `${statusBanner()}<div class="pppage">${ppSubHead("Plus de détails")}<p class="sm mut ppsub">${esc(getEx(x.id).name)}</p>${PP_PLUS.map(f => f(x)).join("")}</div>`; }
+function ppPlusHTML() { const x = ppX(S.ppExId); if (!x) { S.progSub = null; return ppProgresHTML(); } return `${statusBanner()}<div class="pppage">${ppSubHead("Plus de détails")}<p class="sm mut ppsub">${esc(getEx(x.id).name)}</p>${PP_PLUS.map(f => f(x)).join("")}</div>`; }
 // la courbe d'avant (« Progression par exercice » : 1RM estimé + charge max, Chart.js) pour cet exercice
 function ppCourbeHTML() {
   S.progEx = S.ppExId; const mt = mtOf(S.progEx);

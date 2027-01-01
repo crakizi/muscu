@@ -10,12 +10,12 @@ const crMus = id => { const x = getEx(id); return (x.focus || x.prim || []).map(
 // tout ce qu'il faut pour les cartes, lu dans la séance enregistrée et celles d'avant (jamais le poids du corps, la salle ni les calories)
 function crData(id) {
   const w = id && Store.get(id); if (!w || w.live) return null;
-  const old = pgDone().filter(x => x._id !== id && x.start < w.start), ids = new Set((w.ex || []).map(e => e.id)), P = {}, wk = weekKey(new Date(w.start));
-  old.forEach(x => (x.ex || []).forEach(e => { if (ids.has(e.id)) (P[e.id] = P[e.id] || []).push(...statSets(e).map(s => Object.assign({}, s, { d: x.start }))); }));
-  const nx = progNext();
+  const old = pgDone().filter(x => x._id !== id && x.start < w.start), ids = new Set((w.ex || []).map(e => hjKey(e.id))), P = {}, wk = weekKey(new Date(w.start));
+  old.forEach(x => (x.ex || []).forEach(e => { const k = hjKey(e.id); if (ids.has(k)) (P[k] = P[k] || []).push(...statSets(e).map(s => Object.assign({}, s, { d: x.start }))); }));
+  const nx = progNext(), un = id => (w.ex.find(e => hjKey(e.id) === hjKey(id)) || { id }).id; // les deux lignes dans la même séance : un seul exercice
   return { id, name: w.name || "Séance", day: fmtDay(dateKey(new Date(w.start))), now: Date.now(), lb: finLb(), durMs: mfKnown(w) ? sxDurMs(w, w.end) : null, n: old.length + 1, last: old.length ? Math.max(...old.map(x => x.start)) : null, start: w.start,
     first: old.length ? Math.min(...old.map(x => x.start)) : w.start, week: old.filter(x => weekKey(new Date(x.start)) === wk).length + 1, next: nx ? { name: nx.name, rest: nx.rest == null ? null : nx.rest } : null,
-    ex: (w.ex || []).map(e => ({ id: e.id, name: getEx(e.id).name, mt: mtOf(e.id), mus: crMus(e.id), sets: statSets(e), all: P[e.id] ? crBests(P[e.id]) : null, year: P[e.id] ? crBests(P[e.id], w.start - 365 * 864e5) : null })) };
+    ex: (w.ex || []).map(e => ({ id: un(e.id), name: getEx(e.id).name, mt: mtOf(e.id), mus: crMus(e.id), sets: statSets(e), all: P[hjKey(e.id)] ? crBests(P[hjKey(e.id)]) : null, year: P[hjKey(e.id)] ? crBests(P[hjKey(e.id)], w.start - 365 * 864e5) : null })) };
 }
 // choix gardés dans le profil (suivent sur le téléphone et le web) : { m (modèle), sq, tr, bw, hide, show, who, np (« Couleur » : la carte sans ma photo, qui reste gardée) }
 const crOpts = () => { const c = profile().card || {}, o = { who: String(c.who || ""), m: String(c.m || "") }; ["sq", "tr", "bw", "hide", "show", "np"].forEach(k => { o[k] = !!c[k]; }); return o; }; // vrai ou faux, jamais un texte (sauvegarde piégée, 24/12)

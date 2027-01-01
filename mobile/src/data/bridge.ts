@@ -64,7 +64,7 @@ export type CdChoices = { name: string; kg: string; L: { k: 'less' | 'reps' | 's
 // la montée en charge, déjà calculée par l'app web (MTX.ex, dev/src/monteevue.js) ; v, st, lo, hi : dans l'unité affichée
 export type RuRow = { w: number; v: number; lo?: number; hi?: number; n: string; t: string; r: number; on: boolean; out: number[] | null; side: string };
 export type RuEx = { none: string } | { none?: undefined; open: boolean; vu: boolean; top: string; txt: string; u: string; kept: boolean; st: number; lo: number; hi: number; say: string; L: RuRow[] };
-export type PdMenu = { ru?: { t: string; s: string } | null; later: string | null; db: { id: string; name: string; kg: number | null; t: string } | null };
+export type PdMenu = { ru?: { t: string; s: string } | null; hj?: { k: 'sep' | 'join'; t: string; s: string } | null; later: string | null; db: { id: string; name: string; kg: number | null; t: string } | null };
 export type PdIdeas = { i: number; id: string; name: string; lieu: string; rows: { id: string; name: string; img: string | null; t: string }[] };
 export type PdDay = { i: number; id: string; from: string; a: PdPhoto; b: PdPhoto; back: string; keep: string };
 export type PdPhoto = { id: string; t: string; img: string | null };
@@ -285,8 +285,11 @@ export const INJECT = `(function(){
     return mt === 'r' ? r : mt === 'time' ? (+s.sec || 0) : mt === 'dist' ? (+s.km || 0) : mt === 'lest' ? e1(bw + w, r) : mt === 'assist' ? e1(Math.max(0, bw - w), r) : e1(w, r); };
   // séances passées d'un exercice (séries de travail), plus récente d'abord ; all = workouts()
   // w.ses : séance du programme quand la séance a reçu un autre nom après coup (« Modifier », app web : modifseance.js, 23/12)
+  // même exercice sur deux lignes : un seul historique (exreunis.js) ; app web plus ancienne : comme avant
+  var sameOf = function(id){ return typeof hjSame === 'function' ? hjSame(id) : function(x){ return x === id; }; };
+  var inW = function(w, id){ return typeof hjIn === 'function' ? hjIn(w, id) : (w.ex || []).filter(function(e){ return e.id === id; }); };
   var histOf = function(all, exId, excludeId, routine){ var o = []; all.forEach(function(w){ if (w._id === excludeId || (routine && (w.ses || w.name) !== routine)) return;
-    (w.ex || []).forEach(function(e){ if (e.id !== exId) return; var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws, wid: w._id, light: !!w.light }); }); }); return o; };
+    inW(w, exId).forEach(function(e){ var ws = (e.sets || []).filter(isWork); if (ws.length) o.push({ date: w.start, sets: ws, wid: w._id, light: !!w.light }); }); }); return o; };
   var patOf = function(id){ var x = getEx(id), r = x.like && typeof likeRoot === 'function' ? likeRoot(x.like, id) : null;
     return EX_ANIM[id] || (x.parent && EX_ANIM[x.parent]) || (x.like && EX_ANIM[x.like]) || (r && EX_ANIM[r]) || 'still'; };
   var thumb = function(id){ var im = exImgOf(id); return im ? exImg(im, 0) : null; };
@@ -302,15 +305,15 @@ export const INJECT = `(function(){
   var setOut = function(s){ var o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (KOK.indexOf(s.k) >= 0) o.k = s.k; if (s.rp && s.rp.length > 1) o.rp = s.rp.slice(); if (s.rir != null) o.rir = s.rir; return o; };
   // la dernière séance de cet exercice (même variante), avec TOUTES ses séries (échauffements et types compris) : colonne PRÉCÉDENT
   var lastFull = function(all, exId, exclude, routine){ var lg = null; /* une séance légère ne sert de repère que s'il n'y a rien d'autre (lot 5) */ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === exclude || (routine && (w.ses || w.name) !== routine)) continue;
-    var e = (w.ex || []).find(function(x){ return x.id === exId && (x.sets || []).some(isWork); }); if (e) { var rl = { date: w.start, sets: e.sets.map(setOut) }; if (!w.light || typeof SLX !== 'object') return rl; lg = lg || rl; } } return lg; };
+    var e = inW(w, exId).find(function(x){ return (x.sets || []).some(isWork); }); if (e) { var rl = { date: w.start, sets: e.sets.map(setOut) }; if (!w.light || typeof SLX !== 'object') return rl; lg = lg || rl; } } return lg; };
   // matériel (pas du pavé, conversion entre variantes) : catalogue, sinon le nom
   var eqOf = function(id){ var x = getEx(id) || {}, e = (typeof EX_EQ !== 'undefined' && EX_EQ[id]) || x.eq || null; if (e && e !== 'autre') return e;
     var t = (x.name || '') + ' ' + id; if (/halt[eè]re|dumbbell|(^|_)db_/i.test(t)) return 'halteres'; if (/poulie|c[aâ]ble|cable/i.test(t)) return 'poulie';
     if (/smith/i.test(t)) return 'barre'; if (/machine|presse/i.test(t)) return 'machine'; if (typeof barOf === 'function' && barOf(id)) return 'barre'; return e; };
   // 1re fois avec cette variante : la dernière fois avec une AUTRE variante du même exercice (« 1re fois en haltères · avec la barre… »)
-  var sibOf = function(all, exId, exclude){ if (typeof varRoot !== 'function') return null; var root = varRoot(exId);
+  var sibOf = function(all, exId, exclude){ if (typeof varRoot !== 'function') return null; var root = varRoot(exId), same = sameOf(exId);
     for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === exclude) continue;
-      var e = (w.ex || []).find(function(x){ return x.id !== exId && varRoot(x.id) === root && (x.sets || []).some(isWork); });
+      var e = (w.ex || []).find(function(x){ return !same(x.id) && varRoot(x.id) === root && (x.sets || []).some(isWork); });
       if (e) return { name: getEx(e.id).name, eq: eqOf(e.id), date: w.start, sets: e.sets.map(setOut) }; } return null; };
   // plan série par série du programme (types w / n / d) pour les lignes de départ
   var planKOf = function(lw, e){ var t = program()[lw.name] || {}, ex = t.ex || [], src = ex.indexOf(e.id) >= 0 ? e.id : e.from && ex.indexOf(e.from) >= 0 ? e.from : null;
@@ -364,7 +367,7 @@ export const INJECT = `(function(){
       var work = function(e){ return (e.sets || []).filter(isWork); }, bw = bwNow();
       var hist = function(exId, scoped){ return histOf(all, exId, lw._id, scoped ? routine : null); };
       var lastNote = function(exId){ for (var k = 0; k < all.length; k++) { var w = all[k]; if (w._id === lw._id) continue;
-        var e = (w.ex || []).find(function(x){ return x.id === exId && x.note; }); if (e) return e.note; } return ''; };
+        var e = inW(w, exId).find(function(x){ return x.note; }); if (e) return e.note; } return ''; };
       // calories de la séance (modèle Scott 2014, energy.js) : nettes par les séries + métabolisme de repos par minute
       var kcal = typeof workoutKcal === 'function' ? { net: workoutKcal(lw), bmrMin: bmr(pr, latestWeight()) / 1440 } : null;
       var now = Date.now(), ask = typeof sxPauseAsk === 'function' ? sxPauseAsk(lw, now, 15) : null;
@@ -390,8 +393,8 @@ export const INJECT = `(function(){
         /* dans les autres cartes de cette séance (comptées dans les maxima par recordKindLive, measure.ts ; relecture du 03/12 au soir) */
         var mt = mtOf(e.id), st = typeof statSets === 'function' && typeof exerciseHistory === 'function', wuS = st && typeof profile === 'function' && !!profile().wuStats;
         var prevH = (st ? exerciseHistory(e.id, lw._id, undefined, true) : hist(e.id, false)).filter(function(z){ return z.sets && z.sets.length; });
-        var prior = null, dayOther = [];
-        lw.ex.forEach(function(o, k){ if (k !== i && o.id === e.id) dayOther = dayOther.concat((st ? statSets(o) : work(o)).map(function(z){ var d = { w: z.w, r: z.r, sec: z.sec, km: z.km, wu: !!z.wu }; if (z.k) d.k = z.k; if (z.rp) d.rp = z.rp; return d; })); });
+        var prior = null, dayOther = [], same = sameOf(e.id);
+        lw.ex.forEach(function(o, k){ if (k !== i && same(o.id)) dayOther = dayOther.concat((st ? statSets(o) : work(o)).map(function(z){ var d = { w: z.w, r: z.r, sec: z.sec, km: z.km, wu: !!z.wu }; if (z.k) d.k = z.k; if (z.rp) d.rp = z.rp; return d; })); });
         var best = null;
         if (prevH.length) {
           var pool = [], dpool = [];

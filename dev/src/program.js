@@ -265,9 +265,9 @@ function exPickItems() {
 }
 // usage de chaque exercice (séances où il a au moins une série) : { id: { n: nombre de séances, last: date de la dernière } }
 function exUseStats() {
-  const st = {};
-  workouts().forEach(w => { const done = new Set(); (w.ex || []).forEach(e => { if (!(e.sets || []).length || done.has(e.id)) return; done.add(e.id);
-    const o = st[e.id] || (st[e.id] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, w.start || 0); }); });
+  const st = {}, W = workouts(), vu = hjVus(W); // même exercice sur deux lignes : une seule, avec le total (exreunis.js)
+  W.forEach(w => { const done = new Set(); (w.ex || []).forEach(e => { const id = vu(e.id); if (!(e.sets || []).length || done.has(id)) return; done.add(id);
+    const o = st[id] || (st[id] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, w.start || 0); }); });
   return st;
 }
 // ajoute un exercice à la fin de la séance en cours ; une variante pas encore prise est créée (une seule fois) ; → sa place, ou null

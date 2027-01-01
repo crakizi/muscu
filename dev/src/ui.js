@@ -601,7 +601,7 @@ function computeRecos() {
     const legs = vol["Quadriceps"] + vol["Ischios"];
     if (legs < 4) R.push({ l: "warn", t: "Jambes peu travaillées cette semaine", x: "Les autres sports ne remplacent pas les séries lourdes pour l'hypertrophie des jambes." });
   }
-  const stal = typeof cdOn === "function" && !cdOn() ? [] : [...new Set(workouts().flatMap(w => (w.ex || []).map(e => e.id)))].filter(stalled);
+  const stal = typeof cdOn === "function" && !cdOn() ? [] : [...new Set(workouts().flatMap(w => (w.ex || []).map(e => e.id)).map(hjVus(workouts())))].filter(stalled);
   if (stal.length) R.push({ l: "warn", t: "Stagnation détectée", x: `${stal.map(id => getEx(id).name).join(", ")} : pas de progrès du 1RM estimé sur les 3 dernières séances. Pistes : vérifie le sommeil et les protéines, change de variante, ou fais une semaine allégée (deload, −40 % de volume).` });
   const sl = [...Array(7)].map((_, i) => Store.get("d-" + addDays(todayKey(), -i))?.sleep).filter(Boolean);
   if (sl.length >= 3) { const a = sl.reduce((x, y) => x + y, 0) / sl.length; if (a < 7) R.push({ l: "warn", t: "Sommeil court", x: `Moyenne ${r1(a)} h. En dessous de 7 h, la récupération et la composition corporelle en pâtissent (en déficit, moins de sommeil = plus de muscle perdu, Nedeltcheva 2010).` }); }
