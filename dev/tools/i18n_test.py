@@ -51,6 +51,7 @@ FEN = {"fen:filtres": "ACT.addEx();S.exFiltOpen=true;renderSheet()",  # les fen�
 CSV = json.dumps("Date;Exercice;Poids (kg);Reps\n05/05/2022;Zorglub;22,5;8\n06/06/2022;Développé couché;900;5\n06/06/2022;Développé couché;80;8\n;Squat;;\n")
 IMPORT = f"S.imp=null;recupText({CSV},'x.csv');"; CREE = "S.imp.plan.names.forEach(n=>{if(!S.imp.map[n].id)S.imp.map[n]={id:null,sure:true,create:{grp:'jambes'}}});ACT.recupAdd();"
 FEN.update({"fen:import2": IMPORT, "fen:importcol": IMPORT + "ACT.recupFix()", "fen:import3": IMPORT + "ACT.recupNext()", "fen:importex": IMPORT + "ACT.recupNext();ACT.recupEx({dataset:{v:'0'}})",
+  "fen:importrefait": IMPORT + "S.imp.map['Zorglub']={id:'tri_push_uni',sure:false,avant:true,neuf:'f_cat_extension_poulie_haute_barre_droite'};ACT.recupNext()",  # ligne redemandée d'un import refait
   "fen:importfin": IMPORT + "ACT.recupNext();" + CREE, "fen:importannule": IMPORT + "ACT.recupNext();if(S.imp.plan.add.length){" + CREE + "}ACT.recupUndo({dataset:{v:recupDoc().lots.slice(-1)[0].id}})",
   "fen:importdeja": IMPORT, "fen:importcompte": "S.imp=null;S.rgO='';rgGo('compte')"})
 ouvre = lambda t: FEN[t] if t in FEN else "S.rgO='';S.rgMo=true;rgGo('" + t[3:] + "')" if t.startswith("rg:") else "S.tab=" + json.dumps(t) + ";render()"  # code qui ouvre l'écran t

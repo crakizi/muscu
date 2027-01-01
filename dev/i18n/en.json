@@ -6889,5 +6889,7 @@
 "{0} séances sont": "{0} workouts are",
 "La séance de ce fichier est déjà dans ton historique : rien à ajouter.": "The workout in this file is already in your history: nothing to add.",
 "Les {0} séances de ce fichier sont déjà dans ton historique : rien à ajouter.": "The {0} workouts in this file are already in your history: nothing to add.",
-"Volume du son": "Sound volume"
+"Volume du son": "Sound volume",
+"Choix de ton dernier import": "From your last import",
+"Plutôt : {s} ?": "Better: {s}?"
 }

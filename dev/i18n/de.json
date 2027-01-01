@@ -6889,5 +6889,7 @@
 "{0} séances sont": "{0} Trainings sind",
 "La séance de ce fichier est déjà dans ton historique : rien à ajouter.": "Das Training in dieser Datei ist schon in deinem Verlauf: nichts hinzuzufügen.",
 "Les {0} séances de ce fichier sont déjà dans ton historique : rien à ajouter.": "Die {0} Trainings in dieser Datei sind schon in deinem Verlauf: nichts hinzuzufügen.",
-"Volume du son": "Lautstärke"
+"Volume du son": "Lautstärke",
+"Choix de ton dernier import": "Vom letzten Import",
+"Plutôt : {s} ?": "Besser: {s}?"
 }
