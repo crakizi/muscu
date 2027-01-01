@@ -72,9 +72,11 @@ function i18nDate(tk, lang) {
     const ref = new Date(2023, 0, 1 + wd); out = ref.toLocaleDateString(lang, { weekday: long(tk.wd) ? "long" : "short" }) + " " + day;
   } else {
     let y = tk.y ? +tk.y : now.getFullYear();
-    if (!tk.y) { const c = [y - 1, y, y + 1].map(yy => new Date(yy, mo, day));
-      const ok = wd >= 0 ? c.filter(x => x.getDay() === wd) : c; const pool = ok.length ? ok : c;
-      y = pool.sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0].getFullYear(); }
+    if (!tk.y) { // vieille date sans année : on remonte jusqu'à l'année où le jour tombe juste (40 ans couvrent aussi le 29 février)
+      const at = yy => new Date(yy, mo, day), fit = yy => at(yy).getMonth() === mo && (wd < 0 || at(yy).getDay() === wd);
+      const c = [y - 1, y, y + 1].filter(fit);
+      for (let yy = y - 2; !c.length && yy > y - 40; yy--) if (fit(yy)) c.push(yy);
+      if (c.length) y = c.sort((a, b) => Math.abs(at(a) - now) - Math.abs(at(b) - now))[0]; }
     const o = {}; if (tk.day) o.day = "numeric"; o.month = long(tk.mo) ? "long" : "short"; if (tk.y) o.year = "numeric"; if (wd >= 0) o.weekday = long(tk.wd) ? "long" : "short";
     out = new Date(y, mo, day).toLocaleDateString(lang, o);
   }
