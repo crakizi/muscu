@@ -348,5 +348,17 @@
 "Copier dans mes programmes": "Copy to my programmes",
 "Demande annulée": "Request cancelled",
 "a partagé un programme :": "shared a programme:",
-"programme": "programme"
+"programme": "programme",
+"Placard": "Cupboard",
+"Placard)": "Cupboard)",
+"🗄️ Placard": "🗄️ Cupboard",
+"‹ Ranger mes courses": "‹ Put away my shopping",
+"Jeté [frigo]": "Binned",
+"{0} produits cochés au magasin. Les dates sont proposées : touche une ligne pour changer.": "{0} {0|one:item|other:items} ticked off at the shop. Dates are suggested: tap a line to change them.",
+"{0} produit coché au magasin. Les dates sont proposées : touche une ligne pour changer.": "{0} {0|one:item|other:items} ticked off at the shop. Dates are suggested: tap a line to change them.",
+"{0} produits cochés au magasin. Touche une ligne pour changer l'endroit ou la date.": "{0} {0|one:item|other:items} ticked off at the shop. Tap a line to change the location or date.",
+"{0} produit coché au magasin. Touche une ligne pour changer l'endroit ou la date.": "{0} {0|one:item|other:items} ticked off at the shop. Tap a line to change the location or date.",
+"date proposée. Date dépassée mais pas dangereuse : regarde, sens, goûte avant de jeter.": "suggested date. Past the date but not dangerous: look, smell and taste before binning.",
+"{s}. Date dépassée mais pas dangereuse : regarde, sens, goûte avant de jeter.": "{s}. Past the date but not dangerous: look, smell and taste before binning.",
+"{s}, ✓ ajouté à ta liste de courses. Ouvrir la fiche": "{s}, ✓ added to your shopping list. Open details"
 }

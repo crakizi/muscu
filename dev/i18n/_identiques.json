@@ -12,6 +12,7 @@
   "vibration"
  ],
  "*": [
+  "{0} kg × {1} 🏆", "{0} lb × {1} 🏆", "{0} 🏆",
   "kettlebell",
   "kg",
   "g",
@@ -451,7 +452,7 @@
   "variante de",
   "Variante",
   "Box de cross-training",
-  "{0} sem.",
+  "≈ {0} sem.", "{0} sem.",
   "Principal",
   "{0} gal",
   "Jamón serrano",
@@ -556,6 +557,7 @@
   "Kettlebells"
  ],
  "de": [
+  "🏋️ Sport",
   "Rang",
   "Bronze",
   "Diamant",
@@ -701,7 +703,7 @@
   "{s}, plus {0}",
   "Code {s}"
  ],
- "it": [
+ "it": [ "🏋️ Sport",
   "record",
   "Lun",
   "Mar",
@@ -962,7 +964,7 @@
   "kg ›",
   "lb",
   "{0} h {1}",
-  "{0} sem.",
+  "≈ {0} sem.", "{0} sem.",
   "P {0}",
   "{0} g P",
   "{0} L",
