@@ -11,6 +11,13 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **« Recomposition » coupé dans le profil** : l'app est bonne (0 image coupée sur 1 080, même sur un téléphone 6 fois plus lent) ; le test mesurait avant l'affichage, il attend maintenant.
 - **Test des langues** : lit la version publiable (`python3 build.py --pwa` d'abord, sinon il le dit) ; contrôle aussi les noms d'écrans cités, les messages d'échec et le mot cherché. Langues 69/69, parcours complet 83/83, règles iPhone 699/699.
 
+## 01/01/2027 — Muscu : import, espagnol du Mexique et noms à double sens (branche `claude/import-suite-4`, **en ligne**, version `1798807721`)
+- Les noms courants du Mexique sont reconnus, et le matériel est mieux lu dans les noms étrangers (« Press de pecho en smith », « Squat multipower »).
+- « Fly » ne propose plus la nage papillon ; « Remo máquina », « Mollets », « French Press » passent à vérifier ; « Haltères » tout seul ne propose plus rien.
+- **Règle changée** : un exercice gardé d'un ancien import, sans preuve que la personne l'a choisi, est redemandé si les règles d'aujourd'hui ne disent pas la même chose. Détails : `docs/domaines/muscu.md` § 61.
+- **Relu par un autre agent** : 1 621 noms écrits par lui, 1 063 reconnus avec certitude (777 avant), aucune nouvelle erreur certaine ; aucun choix perdu, aucune séance en double.
+- **Reste** : aucun nom relu par une personne du pays ; pas essayé sur un vrai téléphone. Au lot suivant (`claude/import-suite-5`) : le matériel écrit entre parenthèses, « Dos » et « Étirements » seuls, encore reconnus à tort.
+
 ## 01/01/2027 — Textes sans le mot « IA » (branche `claude/sans-ia`, **en ligne**, version `1798805367`)
 - **18 textes changés** dans l'app web et l'app iPhone, en français et dans les 7 versions : ils disent ce que fait la fonction (« Décrire », « Ranger mes courses »). Aucune fonction ne change.
 - **Gardé exprès** : la mention des photos créées par ordinateur (elle restait en français dans les autres langues, maintenant traduite). Les textes de confidentialité ne sont pas touchés.
