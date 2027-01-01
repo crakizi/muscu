@@ -11,7 +11,7 @@ import type { Big } from './seance-rows';
 export type CardOpts = { sq: boolean; tr: boolean; bw: boolean; hide: boolean; show: boolean; who: string; m?: string; np?: boolean }; // carré, transparent, noir et blanc (couverture), charges cachées, nom montré, nom, modèle de carte
 export type Won = Tirage & { at?: number; o?: number }; // carte gagnée : style, textes, gagnée le, ouverte le
 export type FinData = CrData & { opts?: CardOpts; won?: Won | null; prev?: Tirage[] };
-crLangue(tr); // les textes de la carte sont traduits avant d'être dessinés, comme sur le web (le nom de l'appli, lui, ne l'est jamais)
+crLangue(s => tr(s).replace(/\u200c/g, '')); // les textes de la carte sont traduits avant d'être dessinés, comme sur le web (le nom de l'appli, lui, ne l'est jamais)
 export const OPTS0: CardOpts = { sq: false, tr: false, bw: false, hide: false, show: false, who: '', m: '' };
 
 // La fin de la séance (étape 2, 28/12/2026) : le moteur est dans l'app web (FSX, dev/src/finseance.js), appelé par le pont.

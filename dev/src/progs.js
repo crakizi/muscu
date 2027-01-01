@@ -39,6 +39,17 @@ function progCatSessions(c) {
   const o = {}; c.sessions.forEach(([n, L]) => { o[n] = { warmup: true, ex: L.map(x => x[0]), sets: Object.fromEntries(L.map(x => [x[0], x[1]])), reps: Object.fromEntries(L.map(x => [x[0], [x[2], x[3]]])), rest: Object.fromEntries(L.map(x => [x[0], x[4]])) }; });
   return o;
 }
+// ---------- les noms à l'écran (01/01/2027) ----------
+// Un nom écrit par l'app (catalogue, générateur, séances de départ) se traduit ; un nom tapé par la personne, importé ou reçu d'un ami reste comme
+// écrit (motVu, recipes.js). Affichage seulement : les données, les calculs, les champs à remplir et ce qui part ailleurs gardent le nom exact.
+// Limite : « Jambes » tapé à la main est aussi un nom de l'app, il est traduit. Un nouveau nom écrit par l'app : l'ajouter ici (contrôlé par i18n_test.py --seances).
+const SEA_APP = ["Séance", "Séance libre"], PROG_APP = ["Mon programme", "Nouveau programme"];
+function seaApp(n) { if (!seaApp.n) seaApp.n = new Set([...SEA_APP, ...Object.keys(PROGRAM_DEFAULT), ...PROG_CAT.flatMap(c => c.sessions.map(x => x[0])), ...Object.values(SPLITS).flatMap(L => L.map(x => x[0]))]); return seaApp.n.has(n) || /^Séance [A-Z]$/.test(n); }
+function progApp(n) { return PROG_APP.includes(n) || PROG_CAT.some(c => c.name === n) || /^Fait pour moi · \d+ j$/.test(n); }
+const seaVu = n => { const x = String(n == null ? "" : n); return seaApp(x) ? x : motVu(x); };
+const progVu = n => { const x = String(n == null ? "" : n), i = x.search(/(?: \(ma version\))+$/), b = i > 0 ? x.slice(0, i) : x; return (progApp(b) ? b : motVu(b)) + x.slice(b.length); };
+// dans une phrase traduite par t(), qui ne traduit pas ce qu'on y met : le nom de l'app est traduit avant
+const seaDans = n => (seaApp(n) ? t(n) : motVu(n));
 const progCat = id => PROG_CAT.find(c => c.id === id) || null;
 
 // ---------- lecture ----------
@@ -324,13 +335,13 @@ function progMeta(R) {
 // onglet Séance : prochaine séance du programme actif, « Changer de séance » dessous (maquette programmes, écran 1, sans graphique)
 function progSeanceHTML() {
   const I = progInfo(), nx = I.next;
-  const chip = `<button class="pchip" data-act="tab" data-v="progs" aria-label="Changer de programme : ${esc(I.name)}">${esc(I.name)}${I.week ? ` · semaine ${I.week}` : ""} ⌄</button>`;
+  const chip = `<button class="pchip" data-act="tab" data-v="progs" aria-label="Changer de programme : ${esc(progVu(I.name))}">${esc(progVu(I.name))}${I.week ? ` · semaine ${I.week}` : ""} ⌄</button>`;
   const hero = nx ? `<div class="card phero" data-u="muscu"><div class="psup">${nx.rest ? `Repos aujourd'hui · prochaine séance ${nx.rest === 1 ? "demain" : JOURS_LONG[(new Date().getDay() + nx.rest) % 7]}` : "Prochaine séance"}</div>
-      <div class="pname">${esc(nx.name)}</div><div class="psub">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""}</div>
+      <div class="pname">${esc(seaVu(nx.name))}</div><div class="psub">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""}</div>
       ${I.deload ? `<div class="psub">Semaine légère : ${slWhat()}</div>` : ""}
       <button class="pgo" data-act="startW" data-v="${esc(nx.name)}">Commencer</button></div>`
     : `<div class="card"><p class="sm">Ton programme n'a pas encore d'exercice.</p><button style="width:100%" data-act="tab" data-v="progs">Mes programmes</button></div>`;
-  const chg = S.pChg ? `<div class="pchg">${Object.keys(program()).map(n => `<button class="sec" data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : "";
+  const chg = S.pChg ? `<div class="pchg">${Object.keys(program()).map(n => `<button class="sec" data-act="startW" data-v="${esc(n)}">${esc(seaVu(n))}</button>`).join("")}</div>` : "";
   return `${chip}${hero}<button class="ghost plink" data-act="pChg" aria-expanded="${!!S.pChg}">Changer de séance ${S.pChg ? "▴" : "▾"}</button>${chg}`;
 }
 function viewProgs() {
@@ -345,15 +356,15 @@ function progListHTML() {
   const U = {}; Object.keys(R).forEach(k => { U[k] = progUsed(k) || 0; });
   const others = Object.keys(R).filter(k => k !== a && !R[k].removed).sort((x, y) => U[y] - U[x] || (R[y].added || 0) - (R[x].added || 0));
   const row = k => { const r = R[k]; return `<div class="prow" data-id="${esc(k)}"><div class="prow-in" data-act="progOpen" data-v="${esc(k)}"><span class="pic">${PROG_ICON[r.src] || "🔥"}</span>
-      <div class="grow"><div class="b sm">${esc(r.name)}</div><div class="xs mut">${r.src === "cat" ? "catalogue" : "créé par moi"} · ${agoFr(progUsed(k))}</div></div>
+      <div class="grow"><div class="b sm">${esc(progVu(r.name))}</div><div class="xs mut">${r.src === "cat" ? "catalogue" : "créé par moi"} · ${agoFr(progUsed(k))}</div></div>
       <button class="psm" data-act="progAct" data-v="${esc(k)}">Activer</button></div></div>`; };
   const mine = Object.keys(R).filter(k => R[k].src === "perso" && k !== a);
   const crea = mine.length ? `<details class="pcrea" ${S.pCrea ? "open" : ""}><summary data-act="pCrea">📁 Mes créations (${mine.length})</summary>
-      ${mine.map(k => `<div class="row between pcr"><span class="sm">${esc(R[k].name)}${R[k].removed ? ` <span class="xs mut">· retiré</span>` : ""}</span>${R[k].removed ? `<button class="psm" data-act="progUnrm" data-v="${esc(k)}">Remettre</button>` : `<button class="psm" data-act="progOpen" data-v="${esc(k)}">Voir</button>`}</div>`).join("")}</details>` : "";
+      ${mine.map(k => `<div class="row between pcr"><span class="sm">${esc(progVu(R[k].name))}${R[k].removed ? ` <span class="xs mut">· retiré</span>` : ""}</span>${R[k].removed ? `<button class="psm" data-act="progUnrm" data-v="${esc(k)}">Remettre</button>` : `<button class="psm" data-act="progOpen" data-v="${esc(k)}">Voir</button>`}</div>`).join("")}</details>` : "";
   return `<div class="row between"><div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="workout" aria-label="Retour à Séance">‹</button><h1 style="margin:0">Mes programmes</h1></div>
       <button class="ghost pplus" data-act="progNew" aria-label="Créer un programme">＋</button></div>
-    <div class="phero pact" data-u="muscu" data-act="progOpen" data-v="${esc(a)}"><div class="psup">✓ Programme actif · proposé dans Séance</div><div class="pname">${esc(A.name)}</div>
-      <div class="psub">${[I.week ? `semaine ${I.week}` : "", I.next ? `prochaine : ${esc(I.next.name)}` : ""].filter(Boolean).join(" · ")}</div></div>
+    <div class="phero pact" data-u="muscu" data-act="progOpen" data-v="${esc(a)}"><div class="psup">✓ Programme actif · proposé dans Séance</div><div class="pname">${esc(progVu(A.name))}</div>
+      <div class="psub">${[I.week ? `semaine ${I.week}` : "", I.next ? `prochaine : ${esc(seaVu(I.next.name))}` : ""].filter(Boolean).join(" · ")}</div></div>
     ${others.length ? `<h3 class="hsec">Récents en premier</h3><div class="plist">${others.map(row).join("")}</div>` : ""}
     ${crea}<button style="width:100%;margin-top:12px" data-act="tab" data-v="explore">Découvrir des programmes</button>
     ${S.pRm ? progRmHTML() : ""}`;
@@ -361,9 +372,9 @@ function progListHTML() {
 // retirer une création (maquette mes-programmes, écran E) : confirmation, « Supprimer pour de bon… » à part, avec une 2e confirmation
 function progRmHTML() {
   const R = progRecords()[S.pRm.id]; if (!R) return "";
-  if (S.pRm.hard) return `<div class="card pconf"><b>Supprimer « ${esc(R.name)} » pour de bon ?</b><p class="xs mut">Tes séances déjà faites restent dans ton historique.</p>
+  if (S.pRm.hard) return `<div class="card pconf"><b>Supprimer « ${esc(progVu(R.name))} » pour de bon ?</b><p class="xs mut">Tes séances déjà faites restent dans ton historique.</p>
     <div class="row" style="gap:8px"><button class="sec grow" data-act="progRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="progDel" data-v="${esc(S.pRm.id)}">Supprimer</button></div></div>`;
-  return `<div class="card pconf"><b>Retirer « ${esc(R.name)} » de Mes programmes ?</b><p class="xs mut">Il n'est pas supprimé : tu le retrouves dans 📁 Mes créations.</p>
+  return `<div class="card pconf"><b>Retirer « ${esc(progVu(R.name))} » de Mes programmes ?</b><p class="xs mut">Il n'est pas supprimé : tu le retrouves dans 📁 Mes créations.</p>
     <button style="width:100%" data-act="progRmOk" data-v="${esc(S.pRm.id)}">Retirer</button>
     <button class="ghost small" style="width:100%;color:var(--red)" data-act="progRmHard">Supprimer pour de bon…</button><button class="ghost small" style="width:100%" data-act="progRmNo">Annuler</button></div>`;
 }
@@ -373,11 +384,11 @@ function progFicheHTML(id) {
   const inList = !R.catalog && !recs[id]?.removed || (R.catalog && Object.keys(recs).some(k => recs[k].src === "cat" && recs[k].cat === R.cat && !recs[k].removed));
   const wk = on ? progWeekNow() : null, names = Object.keys(R.sessions);
   return `<div class="row between"><button class="ghost amback" data-act="progBack" aria-label="Retour">‹</button><button class="ghost hlink" data-u="muscu" data-act="progEdit" data-v="${esc(id)}">Modifier</button></div>
-    <h1 style="margin:2px 0 4px">${esc(R.name)}</h1><div class="sm mut">${esc(progMeta(R))}${wk ? ` · semaine ${wk}` : ""}</div>
-    <div class="plist" style="margin-top:12px">${names.map(n => `<div class="prow-in pses"><span class="pic">▲</span><div class="grow"><div class="b sm">${esc(n)}</div><div class="xs mut">${(R.sessions[n].ex || []).length} exercices${progMuscles(R.sessions[n]) ? ` · ${esc(progMuscles(R.sessions[n]))}` : ""}</div></div></div>`).join("") || `<p class="sm mut" style="padding:12px">Aucune séance.</p>`}</div>
+    <h1 style="margin:2px 0 4px">${esc(progVu(R.name))}</h1><div class="sm mut">${esc(progMeta(R))}${wk ? ` · semaine ${wk}` : ""}</div>
+    <div class="plist" style="margin-top:12px">${names.map(n => `<div class="prow-in pses"><span class="pic">▲</span><div class="grow"><div class="b sm">${esc(seaVu(n))}</div><div class="xs mut">${(R.sessions[n].ex || []).length} exercices${progMuscles(R.sessions[n]) ? ` · ${esc(progMuscles(R.sessions[n]))}` : ""}</div></div></div>`).join("") || `<p class="sm mut" style="padding:12px">Aucune séance.</p>`}</div>
     ${on ? `<div class="pon">✓ Programme actif</div>` : `${R.src === "cat" && typeof painCardHTML === "function" ? painCardHTML(painSwaps(clone(R.sessions || {}), false)) : ""}<button class="pgo2" data-act="progAct" data-v="${esc(id)}">Rendre actif</button>
       ${inList ? "" : `<button class="sec pgo3" data-act="progAdd" data-v="${esc(id)}">＋ Ajouter à mes programmes</button><p class="xs mut c">« Rendre actif » l'ajoute aussi automatiquement</p>`}
-      <p class="xs mut c">Remplace ${esc((progRec(a) || {}).name || "ton programme")} dans Séance · ta progression est gardée</p>`}`;
+      <p class="xs mut c">Remplace ${progRec(a) ? esc(progVu(progRec(a).name)) : "ton programme"} dans Séance · ta progression est gardée</p>`}`;
 }
 // « Modifier le programme » (maquettes personnaliser-programme, series-reps, reglages-experts écran 1) : un brouillon, « Enregistrer »
 function progEditStart(id) {
@@ -391,9 +402,9 @@ function progEditHTML() {
   const D = S.pe;
   if (D.sel && D.sessions[D.sel]) { const t = D.sessions[D.sel]; if (D.exi != null && t.ex[D.exi]) return D.sets ? peSetsHTML(t, t.ex[D.exi]) : peExHTML(t, t.ex[D.exi]); return peSesHTML(t); }
   const A = D.adv, tg = (k, on) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" data-act="peAdv" data-k="${k}"><i></i></button>`;
-  const rows = D.order.map((n, v) => `<div class="pdrow" data-v="${v}"><button class="editrm" data-act="peRmS" data-v="${esc(n)}" aria-label="Retirer ${esc(n)}">−</button>
-      <div class="grow" data-act="peSel" data-v="${esc(n)}"><div class="b sm">${esc(n)}</div><div class="xs mut">${(D.sessions[n].ex || []).length} exercices ›</div></div><span class="pdh" role="button" aria-label="Glisser pour changer l'ordre">≡</span></div>`).join("");
-  const conf = D.rmS ? `<div class="card pconf"><b>Retirer la séance « ${esc(D.rmS)} » ?</b><p class="xs mut">Tes séances déjà faites restent dans ton historique.</p><div class="row" style="gap:8px"><button class="sec grow" data-act="peRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="peRmSOk">Retirer</button></div></div>` : "";
+  const rows = D.order.map((n, v) => `<div class="pdrow" data-v="${v}"><button class="editrm" data-act="peRmS" data-v="${esc(n)}" aria-label="Retirer ${esc(seaVu(n))}">−</button>
+      <div class="grow" data-act="peSel" data-v="${esc(n)}"><div class="b sm">${esc(seaVu(n))}</div><div class="xs mut">${(D.sessions[n].ex || []).length} exercices ›</div></div><span class="pdh" role="button" aria-label="Glisser pour changer l'ordre">≡</span></div>`).join("");
+  const conf = D.rmS ? `<div class="card pconf"><b>Retirer la séance « ${esc(seaVu(D.rmS))} » ?</b><p class="xs mut">Tes séances déjà faites restent dans ton historique.</p><div class="row" style="gap:8px"><button class="sec grow" data-act="peRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="peRmSOk">Retirer</button></div></div>` : "";
   const wd = ["L", "M", "M", "J", "V", "S", "D"];
   return `<div class="row between"><button class="ghost hlink" data-u="muscu" data-act="peCancel">Annuler</button><button class="ghost hlink" data-u="muscu" data-act="peSave">Enregistrer</button></div>
     <h1 style="margin:2px 0 10px">Modifier le programme</h1>
@@ -411,7 +422,7 @@ function progEditHTML() {
           <div class="segtabs psegs"><button class="${A.wave !== "prog" ? "on" : ""}" data-act="peWave" data-v="fixe">Fixes</button><button class="${A.wave === "prog" ? "on" : ""}" data-act="peWave" data-v="prog">Progressif</button></div></div>
         <div class="prow-in"><div class="grow"><div class="b sm">Échauffement auto</div><div class="xs mut">la ligne « Échauffement » en haut de la séance</div></div>${tg("warm", A.warm)}</div>
         <div class="prow-in"><div class="grow"><div class="b sm">Jours fixes</div><div class="xs mut">${A.fixed ? "chaque séance a ses jours" : "sinon : la prochaine séance dans l'ordre"}</div></div>${tg("fixed", A.fixed)}</div>
-        ${A.fixed ? D.order.map(n => `<div class="prow-in"><span class="sm grow">${esc(n)}</span><div class="pdays">${wd.map((l, i) => `<button class="${(A.fdays[n] || []).includes(i) ? "on" : ""}" data-act="peDay" data-s="${esc(n)}" data-d="${i}" aria-label="${JOURS_LONG[(i + 1) % 7]}">${l}</button>`).join("")}</div></div>`).join("") : ""}
+        ${A.fixed ? D.order.map(n => `<div class="prow-in"><span class="sm grow">${esc(seaVu(n))}</span><div class="pdays">${wd.map((l, i) => `<button class="${(A.fdays[n] || []).includes(i) ? "on" : ""}" data-act="peDay" data-s="${esc(n)}" data-d="${i}" aria-label="${JOURS_LONG[(i + 1) % 7]}">${l}</button>`).join("")}</div></div>`).join("") : ""}
       </div><p class="xs mut" style="margin:6px 4px">Valable pour ce programme.</p></details>`;
 }
 function peLine(t, id) { const r = (t.reps && t.reps[id]) || repRangeBase(id), mt = mtOf(id); return `${planSets(t, id)} × ${mt === "time" || mt === "dist" ? "" : `${r[0]}-${r[1]}`}${mt === "time" || mt === "dist" ? "séries" : ""} · repos ${fmtRestFr((t.rest && t.rest[id]) || restDefault(id))}`; }
@@ -476,10 +487,10 @@ Object.assign(ACT, {
     <button class="sec" style="width:100%" data-act="progBlank">Programme vide</button><button class="ghost small" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button>`),
   progGen: () => { closeSheet(); ACT.genOpen(); },
   progBlank: () => { closeSheet(); const id = progCreate("Nouveau programme", { "Séance A": { warmup: true, ex: [] } }, false); progEditStart(id); S.pe.fresh = true; render(); },
-  progRmOk: el => { const id = el.dataset.v, n = (progRecords()[id] || {}).name; S.pRm = null; if (progRemove(id)) progUndoBar(`${n} retiré de Mes programmes`, id); render(); },
+  progRmOk: el => { const id = el.dataset.v, n = (progRecords()[id] || {}).name; S.pRm = null; if (progRemove(id)) progUndoBar(`${progVu(n)} retiré de Mes programmes`, id); render(); },
   progRmNo: () => { S.pRm = null; render(); },
   progRmHard: () => { S.pRm.hard = true; render(); },
-  progDel: el => { const n = (progRecords()[el.dataset.v] || {}).name; S.pRm = null; if (progDelete(el.dataset.v)) toast(`${n} supprimé`); render(); },
+  progDel: el => { const n = (progRecords()[el.dataset.v] || {}).name; S.pRm = null; if (progDelete(el.dataset.v)) toast(`${progVu(n)} supprimé`); render(); },
   progUnrm: el => { progUnremove(el.dataset.v); render(); },
   progUndo: el => { progUnremove(el.dataset.v); document.querySelectorAll(".pundo").forEach(x => x.remove()); render(); },
   pCrea: () => { S.pCrea = !S.pCrea; setTimeout(render, 0); },
@@ -566,7 +577,7 @@ document.addEventListener("pointerdown", ev => {
     inn.style.transform = ""; delete row.dataset.sw; if (!on) return; S.dragging = false; S._swiped = Date.now();
     const id = row.dataset.id, R = progRecords()[id];
     if (dx > W * 0.3) { progActivate(id); render(); }
-    else if (dx < -W * 0.3 && R) { if (R.src === "perso") { S.pRm = { id }; render(); setTimeout(() => { const c = document.querySelector(".pconf"); if (c && c.scrollIntoView) c.scrollIntoView({ block: "center", behavior: "smooth" }); }, 30); } /* la question apparaît sous les yeux */ else if (progRemove(id)) { progUndoBar(`${R.name} retiré de Mes programmes`, id); render(); } }
+    else if (dx < -W * 0.3 && R) { if (R.src === "perso") { S.pRm = { id }; render(); setTimeout(() => { const c = document.querySelector(".pconf"); if (c && c.scrollIntoView) c.scrollIntoView({ block: "center", behavior: "smooth" }); }, 30); } /* la question apparaît sous les yeux */ else if (progRemove(id)) { progUndoBar(`${progVu(R.name)} retiré de Mes programmes`, id); render(); } }
     else if (pendingRender) render(); };
   document.addEventListener("pointermove", move); document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
 });

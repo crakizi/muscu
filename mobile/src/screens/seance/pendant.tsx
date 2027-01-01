@@ -252,7 +252,7 @@ export function MoinsDeTemps({ L, t, v, setV }: { L: Look; t: Tokens; v: Temps |
     <Modal visible={!!v} transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={close}>
       {v && !F && <Fenetre L={L} forme="bas" onClose={close}>
         <Titre L={L} t="Combien de temps ?" />
-        <Text style={[s.p, { color: L.doux }]}>{tr(`${v.X.name} dure environ ${v.X.min} min.`)}</Text>
+        <Text style={[s.p, { color: L.doux }]}>{tr(`${v.X.vu || v.X.name} dure environ ${v.X.min} min.`)}</Text>
         <View style={s.tpsRow} accessibilityRole="radiogroup">{v.X.times.map(m => choix(m, `${m} min`, m === 30 ? "l'essentiel" : 'un peu moins'))}{choix(0, `${v.X.min} min`, 'tout')}</View>
         <Grand L={L} t="Commencer" onPress={go} />
       </Fenetre>}
@@ -300,8 +300,8 @@ export function Reportes({ L, names, onBack }: { L: Look; names: string[]; onBac
     </View>
   );
 }
-export const RestesDe = ({ L, sep }: { L: Look; sep: { name: string; min: number } }) => (
-  <View style={[s.sep, { borderTopColor: L.bulleTrait }]}><Text style={[s.sepT, { color: L.texte }]}>{tr(`Restés de ${sep.name}`)}</Text><Text style={[s.rS, { color: L.doux }]}>{sep.min} min</Text></View>
+export const RestesDe = ({ L, sep }: { L: Look; sep: { name: string; vu?: string; min: number } }) => (
+  <View style={[s.sep, { borderTopColor: L.bulleTrait }]}><Text style={[s.sepT, { color: L.texte }]}>{tr(`Restés de ${sep.vu || sep.name}`)}</Text><Text style={[s.rS, { color: L.doux }]}>{sep.min} min</Text></View>
 );
 // l'en-tête d'un exercice : le petit carnet (point jaune s'il y a quelque chose dedans)
 export const Carnet = ({ L, on, onPress }: { L: Look; on: boolean; onPress: () => void }) => (

@@ -55,7 +55,7 @@ export type LiveEx = {
   risk?: string | null; // 4c (09/12) : « ton épaule » si l'exercice peut charger une zone douloureuse déclarée
 };
 // Pendant la séance (lot 4, 30/12) : le moteur est dans l'app web (PDX, dev/src/pendant.js) ; l'appli dessine (screens/seance/pendant.tsx)
-export type PdEx = { put: boolean; tag: boolean; later: string; book: boolean; next: { txt: string; why: string } | null; sep: { name: string; min: number } | null };
+export type PdEx = { put: boolean; tag: boolean; later: string; book: boolean; next: { txt: string; why: string } | null; sep: { name: string; vu?: string; min: number } | null };
 export type PdDone = { t: string; undo: boolean } | null; // ce qui vient d'être fait, et s'il y a un « Annuler » (gardé dans la page web)
 // le conseil de charge (lot 7) : le moteur est dans l'app web (CDX, dev/src/charge.js) ; l'appli dessine (screens/seance/charge.tsx)
 export type CdLine = { k: 'up' | 'down' | 'back' | 'stag'; ic: string; b: string; t: string; no?: boolean };
@@ -71,7 +71,7 @@ export type PdPhoto = { id: string; t: string; img: string | null };
 export type PdSet = { n: string; v: string };
 export type PdBook = { i: number; id: string; name: string; lieu: string; dans: string; sets: PdSet[]; note: string; base: string[]; more: string[]; grips: string[] };
 export type PdRest = { id: string; name: string; v: number; base: number; day: boolean; list: number[] };
-export type PdTimes = { name: string; min: number; times: number[] };
+export type PdTimes = { name: string; vu?: string; min: number; times: number[] };
 export type PdFitEx = { id: string; name: string; img: string | null; n: number; was: number; rest: number; top: boolean };
 export type PdFit = { min: number; k: number; set: number; move: number; L: PdFitEx[] };
 // Échauffement et semaine légère (lot 5, 31/12) : le moteur est dans l'app web (WUX, dev/src/echauf.js ; SLX, dev/src/legere.js) ; l'appli dessine
@@ -553,7 +553,7 @@ export const INJECT = `(function(){
         var cks = Store.ids('card-').map(function(k){ return { c: Store.get(k), w: Store.get(k.slice(5)) }; }).filter(function(x){ return x.w && !x.w.live && x.w.start < w.start && (x.w.ex || []).some(function(e){ return sts(e).length; }); }).sort(function(a, b){ return a.w.start - b.w.start; }); // cartes déjà gagnées
         var mus = function(k){ var x = getEx(k); return (x.focus || x.prim || []).map(function(m){ return (MUSCLES[m] || [])[1]; }).filter(Boolean); };
         var ms = !(w.end > w.start) ? null : typeof sxDurMs === 'function' ? sxDurMs(w, w.end) : w.end - w.start, nx = typeof progNext === 'function' ? progNext() : null, C = profile().card || {};
-        return { id: id, name: w.name || 'Séance', day: fmtDay(dateKey(new Date(w.start))), now: Date.now(), lb: typeof uW === 'function' && uW() === 'lb', durMs: ms != null && ms >= 30000 ? ms : null, n: old.length + 1,
+        return { id: id, name: w.name || 'Séance', vu: typeof seaVu === 'function' ? seaVu(w.name || 'Séance') : undefined, day: fmtDay(dateKey(new Date(w.start))), now: Date.now(), lb: typeof uW === 'function' && uW() === 'lb', durMs: ms != null && ms >= 30000 ? ms : null, n: old.length + 1,
           first: old.reduce(function(a, x){ return Math.min(a, x.start); }, w.start), last: old.reduce(function(a, x){ return Math.max(a, x.start); }, 0) || null, start: w.start, won: Store.get('card-' + id) || null, prev: cks.map(function(x){ return x.c; }), week: old.filter(function(x){ return mon(x.start) === mon(w.start); }).length + 1,
           next: nx ? { name: nx.name, rest: nx.rest == null ? null : nx.rest } : null, opts: { sq: !!C.sq, tr: !!C.tr, bw: !!C.bw, hide: !!C.hide, show: !!C.show, who: String(C.who || ''), m: String(C.m || ''), np: !!C.np },
           ex: (w.ex || []).map(function(e){ var L = P[e.id]; return { id: e.id, name: getEx(e.id).name, mt: typeof mtOf === 'function' ? mtOf(e.id) : 'wr', mus: mus(e.id), all: L.length ? bestsF(L) : null, year: L.length ? bestsF(L, w.start - 365 * 864e5) : null,

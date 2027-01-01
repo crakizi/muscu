@@ -265,7 +265,7 @@ function viewWorkout() {
   const w = liveWorkout(); const mode = S.wMode || "list";
   const spb = typeof spBarHTML === "function" ? spBarHTML() : "";
   const toggle = spb + `<div class="chips" style="margin-bottom:10px"><button class="chip ${mode === "list" ? "on" : ""}" data-act="wMode" data-v="list">Liste</button><button class="chip ${mode === "3d" ? "on" : ""}" data-act="wMode" data-v="3d">Salle 3D</button></div>`;
-  if (mode === "3d") return `${statusBanner()}<div class="row between"><h1>${w ? esc(w.name) : "Salle 3D"}</h1>${w ? `<span class="mut" id="wTimer">${fmtDur(sxDurMs(w, Date.now()))}</span>` : ""}</div>${toggle}${w && typeof sxTopHTML === "function" ? sxTopHTML(w) : ""}
+  if (mode === "3d") return `${statusBanner()}<div class="row between"><h1>${w ? esc(seaVu(w.name)) : "Salle 3D"}</h1>${w ? `<span class="mut" id="wTimer">${fmtDur(sxDurMs(w, Date.now()))}</span>` : ""}</div>${toggle}${w && typeof sxTopHTML === "function" ? sxTopHTML(w) : ""}
     <div class="${S.gymFull ? "gymfs" : "gymbox"}"><div id="scene3d" style="height:100%;width:100%;overflow:hidden;background:var(--chip)"></div>
       <button class="gymfsbtn" data-act="gymFull" title="${S.gymFull ? "Quitter le plein écran" : "Plein écran"}">${S.gymFull ? "✕ Fermer" : "⛶ Plein écran"}</button>
     <div class="row gymctl" style="gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span class="xs mut">Noms :</span>${[["auto", "Sans chevauchement"], ["all", "Tous"], ["none", "Aucun"]].map(([k, l]) => `<button class="chip ${(S.gymNames || "auto") === k ? "on" : ""}" data-act="gymNames" data-v="${k}">${l}</button>`).join("")}
@@ -280,7 +280,7 @@ function viewWorkout() {
   // bloc 2 (01/12) : le programme actif propose la prochaine séance dans l'ordre, « Changer de séance » dessous (progs.js)
   if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}`; // carte « Récupération des muscles » retirée de l'affichage le 05/12 (Vuthy : « je ne veux pas voir le corps en 3D » pour l'instant) ; son code reste (recoveryCardHTML, recipes.js)
   return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}${deloadCardHTML()}
-    <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(seaVu(n))}</button>`).join("")}</div>
     <p class="xs mut">Ton programme est préchargé. Pendant la séance, « Remplacer… » (fiche de l'exercice) change un exercice.</p>
     <button class="sec" style="width:100%;margin-top:6px" data-act="genOpen">✨ Créer un programme pour ma salle</button></div>`;
 }
@@ -289,7 +289,7 @@ function liveView(w) {
   const warm = P.warmup ? `<div class="card"><label class="row" style="gap:10px;color:var(--txt);font-size:15px;margin:0"><input type="checkbox" style="width:22px;height:22px" data-act="warmAll" ${w.warmDone ? "checked" : ""}> <b>Échauffement fait</b></label>
     <details style="margin-top:6px"><summary class="xs mut">Voir le détail (poulie, unilatéral, ~8 reps léger)</summary><ul class="sm" style="margin:6px 0 0">${WARMUP_UPPER.map(([n]) => `<li>${esc(n)}</li>`).join("")}</ul></details></div>` : "";
   // « Modifier » à côté du titre (livraison 4, maquette B) : liste compacte ≡ − + OK ; les cartes n'ont aucun bouton en plus
-  return `${statusBanner()}<div class="row between"><h1>${esc(w.name)}</h1><div class="row" style="gap:12px;align-items:center"><span class="mut" id="wTimer">${fmtDur(Date.now() - w.start)}</span><button class="ghost small wedit" data-act="editW">Modifier</button></div></div>
+  return `${statusBanner()}<div class="row between"><h1>${esc(seaVu(w.name))}</h1><div class="row" style="gap:12px;align-items:center"><span class="mut" id="wTimer">${fmtDur(Date.now() - w.start)}</span><button class="ghost small wedit" data-act="editW">Modifier</button></div></div>
     ${typeof lieuJourHTML === "function" ? lieuJourHTML(w) : "" /* « Ma salle », lot D : « Aujourd'hui : en salle ▾ » (sallevue.js) */}
     <div class="xs mut" style="margin:-6px 0 8px">🔥 Séance : ≈ <b>${r0(workoutKcal(w))} kcal</b> dépensées par les séries (≈ ${r0(workoutKcalGross(w))} kcal avec ton métabolisme de repos) · <a href="#" data-act="energyInfo" style="color:var(--acc)">calcul</a></div>
     <div class="row sm" style="margin:-4px 0 10px"><span class="mut">Date :</span><input type="date" id="wDate" value="${dateKey(new Date(w.start))}" style="width:auto;padding:5px 8px" max="${todayKey()}"><span class="xs mut">(change-la pour noter une séance passée)</span></div>
@@ -524,7 +524,7 @@ const monthLabel = mk => { const [y, m] = mk.split("-").map(Number); return `${M
 function wRowHTML(h, rec) {
   const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0), n = rec[h._id] || 0;
   // séance importée d'une autre appli (recupvue.js) : petite étiquette ; durée inconnue (début = fin) : pas de « 0 min »
-  return `<div class="entry" data-act="openHist" data-v="${esc(h._id)}"><div><div class="b">${esc(h.name)}${h.imp ? ' <span class="imptag">importée</span>' : ""}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${h.imp && !(h.end > h.start) ? "" : fmtDurH(h.end ? sxDurMs(h, h.end) : 0) + " · "}${sets} série${sets > 1 ? "s" : ""}</div></div>
+  return `<div class="entry" data-act="openHist" data-v="${esc(h._id)}"><div><div class="b">${esc(seaVu(h.name))}${h.imp ? ' <span class="imptag">importée</span>' : ""}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${h.imp && !(h.end > h.start) ? "" : fmtDurH(h.end ? sxDurMs(h, h.end) : 0) + " · "}${sets} série${sets > 1 ? "s" : ""}</div></div>
     <div class="row" style="gap:8px;flex:none">${n ? `<span class="xs recn">${n} record${n > 1 ? "s" : ""}</span>` : ""}<span class="mut">›</span></div></div>`;
 }
 function sessionsListHTML() {
@@ -541,7 +541,7 @@ function sessionsCalHTML() {
   const byDay = {}; ws.forEach(w => { const k = dateKey(new Date(w.start)); (byDay[k] = byDay[k] || []).push(w); });
   const inM = ws.filter(w => monthOf(w.start) === mk), perW = inM.length / ((mk === cur ? now.getDate() : nd) / 7);
   const cells = [...Array(off)].map(() => `<span></span>`).concat([...Array(nd)].map((_, d) => { const k = `${y}-${pad(m)}-${pad(d + 1)}`, has = byDay[k];
-    return has ? `<button class="cd on ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(has.map(w => w.name).join(", "))}">${d + 1}</button>`
+    return has ? `<button class="cd on ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(has.map(w => seaVu(w.name)).join(", "))}">${d + 1}</button>`
       : `<span class="cd ${k === tk ? "today" : ""}">${d + 1}</span>`; }));
   const sel = S.calDay && S.calDay.startsWith(mk) ? byDay[S.calDay] || [] : [];
   return `<div class="card cal"><div class="row between"><button class="ghost small" data-act="calNav" data-v="-1" aria-label="Mois précédent" ${mk > oldest ? "" : "disabled"}>‹</button><b>${monthLabel(mk)}</b><button class="ghost small" data-act="calNav" data-v="1" aria-label="Mois suivant" ${mk < cur ? "" : "disabled"}>›</button></div>

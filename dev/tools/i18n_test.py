@@ -352,6 +352,8 @@ PLATS = """async()=>{const K=[],V=[],W=ms=>new Promise(r=>setTimeout(r,ms)),net=
   const lg=fgLogItems().find(l=>l.name==='Repos'),dt=lg?net(fgDupTxt({log:lg.id})):'';if(!dt.includes('Repos'))K.push('déjà noté depuis le frigo : '+dt);
   const gb=Store.get('batch',null),ligne=day(t0).entries.find(e=>e.name==='Repos');ACT.czBatchDel({dataset:{v:'b1'}});await ecran('préparation supprimée, journal',()=>{S.tab='today'},['Repos']);if(!ligne||!platSien(ligne)||!recentFoods().some(f=>f.name==='Repos'&&platSien(f)))K.push('préparation supprimée');Store.set('batch',gb);
   if(platSien({name:'Jambes',src:'batch',pm:'1:2:3'}))K.push('repas de Ma semaine mangé depuis une préparation');
+  if(!platSien({name:'Force',src:'batch',pm:'1:2:3'}))K.push('recette perso préparée pour Ma semaine, préparation supprimée');
+  {Store.set('notes',{items:[{id:'n1',text:'🍽️ Jambes\\nIngrédients : 200 g de riz, 100 g de poulet'}]});const id=czRecipes().find(r=>r.kind==='idee');if(!id)K.push('idée gardée pas lue');else if(platSien({name:id.name,src:'batch'}))K.push('idée gardée mangée, préparation supprimée : '+id.name);Store.set('notes',{items:[]})}
   ACT.recEdit({dataset:{v:'rforce'}});await W(60);if(document.querySelector('#recName').value!=='Force')K.push('champ du nom : '+JSON.stringify(document.querySelector('#recName').value));await ACT.recSave();
   for(const k of ['recipes','batch','favs','d-'+t0,'fridgelog','shoplist'])if(JSON.stringify(Store.get(k,null)||'').includes('\\u200c'))K.push('signe invisible enregistré dans '+k);
   h.remove();closeSheet();return [V.length,K]}"""
@@ -362,6 +364,92 @@ async def part_plats(b):
     n, K = await pg.evaluate(PLATS); await cx.close()
     if lang == "fr-FR": K = [k for k in K if not k.startswith("mot témoin")]
     check(f"{lang} : noms de recettes, préparations et favoris comme tapés sur {n} écrans, ceux de l'app traduits", n >= 15 and not K and not errs, (K + errs)[:6])
+# Noms de séances et de programmes (01/01/2027) : ceux de la personne restent comme elle les a écrits, ceux de l'app sont traduits (seaVu, progVu : progs.js).
+# Le premier contrôle lit le code : un nouveau nom écrit par l'app et oublié dans la liste fait échouer le test.
+def noms_app():
+  import re
+  S, P = set(), set()
+  for f in sorted(os.listdir(f"{D}/src")):
+    if not f.endswith(".js"): continue
+    x = open(f"{D}/src/{f}", encoding="utf-8").read()
+    P.update(re.findall(r'progCreate\(\s*"([^"]+)"', x)); P.update(v.replace("${Object.keys(t).length}", "4") for v in re.findall(r'progCreate\(\s*`([^`]+)`', x) if "P.name" not in v)
+    S.update(re.findall(r'live: true, name: "([^"]+)"', x)); S.update(re.findall(r'"([^"]+)": \{ warmup: ', x)); S.update(v for v in re.findall(r'(?<![\w$.])(?:w|g)\.name \|\| "([^"]+)"', x))
+    if f == "progs.js": P.update(re.findall(r'name: "([^"]+)", src: "perso"', x)); P.update(re.findall(r'name\.trim\(\) \|\| "([^"]+)"', x)); S.update(v.split("${")[0] + "A" for v in re.findall(r'n = `([^`]*\$\{String\.fromCharCode[^`]*)`', x))
+  return sorted(S), sorted(P)
+def noms_nus(): # un nom de séance ou de programme mis à l'écran sans seaVu / progVu (attributs data-, champs et exercices à part)
+  import re
+  V = r'(?:(?:w|lw|tw|nx|s|n|h|R|R0|I|I\.next|D\.rmS|B\.next|K|A|P|X|liveWorkout\(\))\.name|B\.next|D\.rmS|r\.name|n|name)'; out = []
+  PH = re.compile(r'(?:[Ss]éances? (?:« )?|[Pp]rogramme (?:actif )?: |à la fin de |Aujourd\'hui, après |On finit |Restés de |devient « |min, de |prochaine : |[Rr]etirer (?:la séance )?« |Supprimer « )\$\{(?:esc\()?' + V + r'[ )}|]')
+  FI = re.compile(r'\$\{(?:esc\()?' + V + r'\)?\} (?:passée|dure environ|mises à jour|retiré de Mes|fermée toute|aujourd\'hui \?)')
+  TI = re.compile(r'(?:esc\(|\$\{|=> )(?:w|lw|tw|nx|h|h\.w|x\.w|doc|Store\.get\(id\)|\(Store\.get\([\w.]+\) \|\| \{\}\)|I|I\.next|liveWorkout\(\))\.name(?: \|\| "Séance")?\)?[}),]')
+  for f in sorted(os.listdir(f"{D}/src")):
+    if not f.endswith(".js") or f in ("friends.js", "communaute.js", "recuperer.js", "recupvue.js", "frigovue.js"): continue
+    for k, l in enumerate(open(f"{D}/src/{f}", encoding="utf-8").read().split("\n"), 1):
+      if l.lstrip().startswith("//"): continue
+      for m in list(PH.finditer(l)) + list(FI.finditer(l)) + list(TI.finditer(l)):
+        if re.search(r'(?:data-[\w-]+|value)="$', l[:m.start()].rstrip("${") ) or re.search(r'(?:data-[\w-]+|value)="\$\{$', l[:m.start()]): continue
+        out.append(f"{f}:{k} {l[max(0, m.start() - 30):m.end() + 20]}")
+  return out
+SEANCES = """async([NS,NP])=>{const K=[],V=[],W=ms=>new Promise(r=>setTimeout(r,ms)),net=x=>x.replace(/\\u200c/g,'').replace(/\\s+/g,' '),trad=x=>i18nTr(x,I18N.chain,I18N.lang),fr=!I18N.chain.length;
+  const gen=[2,3,4,5,6].flatMap(d=>genProgram({days:d,minutes:60,prio:[]}).days.map(x=>x.name)),sea=[...new Set([...NS,...gen,...Object.keys(PROGRAM_DEFAULT),...PROG_CAT.flatMap(c=>c.sessions.map(x=>x[0]))])],prg=[...new Set([...NP,...PROG_CAT.map(c=>c.name)])];
+  if(sea.length<25||prg.length<7)K.push('liste trop courte : '+sea.length+' et '+prg.length);
+  for(const n of sea)if(!seaApp(n)||seaVu(n)!==n)K.push('séance de l’app pas dans la liste : '+n);for(const n of prg)if(!progApp(n)||progVu(n)!==n)K.push('programme de l’app pas dans la liste : '+n);
+  const F='Force',G='Favori',J='Jambes',MP='Mon programme';for(const m of [F,G,J,MP])if(trad(m)===m)K.push('mot témoin sans traduction : '+m);
+  const mauvais=fr?[]:[F,G].map(trad),mot=(x,m)=>new RegExp('(^|[^\\\\p{L}])'+m+'($|[^\\\\p{L}])','u').test(x);
+  const lis=e=>net(e.innerText+' | '+[...e.querySelectorAll('[aria-label]')].map(a=>a.getAttribute('aria-label')).join(' | '));
+  const lu=async(n,oui,sel,libre)=>{await W(60);const e=document.querySelector(sel||'#app'),x=e?lis(e):'';V.push(n);for(const m of oui)if(!x.includes(m))K.push(n+' : « '+m+' » absent de '+x.slice(0,240));if(!libre)for(const m of mauvais)if(mot(x,m))K.push(n+' : « '+m+' » en trop dans '+x.slice(Math.max(0,x.indexOf(m)-80),x.indexOf(m)+60))};
+  const ecran=async(n,f,oui,libre)=>{closeSheet();f();render();await lu(n,oui,null,libre)},feuille=async(n,f,oui)=>{closeSheet();f();await lu(n,oui,'.sheet')};
+  const h=document.createElement('div');document.body.append(h);const bout=async(n,x,oui)=>{h.id='bout';h.innerHTML=x;await lu(n,oui,'#bout')};
+  const message=async(n,f,oui)=>{f();await W(60);const x=net(document.body.innerText);V.push(n);for(const m of oui)if(!x.includes(m))K.push('message '+n+' : « '+m+' » absent')};
+  const ids=['bench_press','squat','rdl','leg_press'],T=()=>({warmup:true,ex:ids.slice()}),t0=todayKey(),H=864e5,tJ=trad(J),tMP=trad(MP),ma=x=>trad('{s} (ma version)').replace('{s}',x),mv=n=>fr?n+' (ma version)':net(trad(motVu(n)+' (ma version)'));
+  const fait=(id,name,start,x)=>Store.set(id,Object.assign({name,start,end:start+36e5,ex:ids.map(i=>({id:i,sets:[{w:60,r:8,t:start+6e5},{w:60,r:8,t:start+12e5}]})),warm:{},notes:''},x));
+  Store.set('program',{templates:{[F]:T(),[J]:T()},only:true,active:'p1',progs:{p1:{name:G,src:'perso',days:2,sessions:{[F]:T(),[J]:T()},adv:{},added:1},p2:{name:MP,src:'perso',days:1,sessions:{[J]:T()},adv:{},added:2},p3:{name:G+' (ma version)',src:'perso',days:1,sessions:{[F]:T()},adv:{},added:3}}});
+  const avant=JSON.stringify(Store.get('program'));
+  if(!fr&&!(mv(G).startsWith(G)&&mv(G)!==G+' (ma version)'))K.push('« ma version » : '+mv(G));
+  // avant la séance
+  await ecran('onglet Séance',()=>{S.tab='workout';S.pChg=true},[F,G,tJ]);await bout('onglet Séance, ancien',progSeanceHTML(),[F,G,tJ]);
+  await feuille('aperçu de la séance',()=>ACT.svPreview({dataset:{v:F}}),[F]);await feuille('combien de temps',()=>{S.pdT={name:F,m:0};openSheet(pdTimeSheet)},[F]);await feuille('séance passée',()=>ACT.pastOpen(),[F,tJ]);
+  await ecran('mes programmes',()=>{S.tab='progs';S.pv={v:'list'};S.pCrea=true},[G,F,tMP,mv(G)]);await ecran('retirer un programme',()=>{S.pRm={id:'p3'}},[mv(G)]);await ecran('supprimer un programme',()=>{S.pRm={id:'p3',hard:true}},[mv(G)]);S.pRm=null;
+  await ecran('fiche du programme',()=>{S.pv={v:'fiche',id:'p1'}},[G,F,tJ]);await ecran('fiche d’un autre programme',()=>{S.pv={v:'fiche',id:'p2'}},[tMP,tJ,G]);
+  await ecran('modifier le programme',()=>{progEditStart('p1');S.peAdvOpen=true;S.pe.adv.fixed=true;S.pe.rmS=F},[F,tJ]);if(document.querySelector('#peName').value!==G)K.push('champ du nom du programme');
+  ACT.peSel({dataset:{v:F}});await W(60);if(document.querySelector('#peSName').value!==F)K.push('champ du nom de la séance');S.pe=null;S.pv={v:'list'};
+  const B=document.createElement('div');await ecran('accueil, prochaine séance',()=>{S.tab='home';S.homeSeaOpen=null},[F]);
+  const nx=homeNextSession();await bout('accueil, autres cartes',homeSeaHTML({kind:'next',name:F,start:F,sub:''})+homeSeaHTML({kind:'repos',title:'Repos',sub:'',when:'lundi',next:nx})+homeSeaHTML({kind:'next',name:F,start:F,sub:''},{jour:'lundi'})+homeDayRows(t0,'muscu').map(r=>esc(r.t)).join(),[F]);
+  const dm=addDays(t0,1),W0=[{k:dm,l:'M',n:1}],fp=homeDayFirstPlan;S.homeDayOpen=dm;
+  homeDayFirstPlan=()=>true;S.homeMove={from:dm};await bout('déplacer une séance',homeDayBubbleHTML(W0,'muscu'),[F]);const nh=homeNextSession;homeNextSession=()=>({name:J,ex:4,min:50});await bout('déplacer une séance de l’app',homeDayBubbleHTML(W0,'muscu'),[tJ]);homeNextSession=nh;homeNextSession=()=>({name:F,ex:4,min:50});V.push('jours à venir');for(const i of [1,2,3,4,5,6])if(homeDayType(addDays(t0,i))==='muscu'){const x=homeDayRows(addDays(t0,i),'muscu').map(r=>r.t).join();if(!fr&&x.includes(F)&&!x.includes('\\u200c'))K.push('jour à venir')}homeNextSession=nh;S.homeMove=null;S.homeDayOpen=null;homeDayFirstPlan=fp;
+  {const P=clone(Store.get('program'));P.templates={[J]:T(),[F]:T()};Store.set('program',P);await ecran('onglet Séance, autres séances',()=>{S.tab='workout';S.pChg=true},[F,tJ]);Store.set('program',JSON.parse(avant))}
+  await feuille('séance prévue',()=>ACT.homeDayPlan({dataset:{v:F}}),[F]);await bout('rappel',viewRappel(),[F]);
+  // pendant
+  ACT.startW({dataset:{v:F}});if(!liveWorkout()||liveWorkout().name!==F)K.push('séance enregistrée sous un autre nom');
+  await ecran('séance en cours',()=>{S.tab='workout'},[F]);await feuille('menu de la séance',()=>ACT.svMenu(),[F]);await feuille('modifier la séance',()=>openSheet(editSheet),[F]);await ecran('accueil, séance en cours',()=>{S.tab='home'},[F]);await bout('accueil, ligne',esc(homeSession(t0).title),[F]);
+  updW(o=>{o.ex[0].kept=F});await bout('restés de',pdSepHTML(liveWorkout(),0),[F]);if(!fr&&!(pdTimes(F).vu||'').includes('\\u200c'))K.push('durée, iPhone');
+  Store.del?Store.del(liveWorkout()._id):Store.set(liveWorkout()._id,Object.assign(clone(liveWorkout()),{live:false,end:Date.now()}));
+  // après
+  const t=Date.now()-2*36e5;fait('w-1',F,t-9*H,{});fait('w-2',J,t-5*H,{});fait('w-3',F,t,{});
+  await ecran('accueil, séance faite',()=>{S.tab='home'},[F]);{const w=clone(Store.get('w-3'));w.fixSeen=true;Store.set('w-3',w)}await ecran('accueil, carte faite',()=>{S.tab='home'},[F]);
+  fait('w-4',F,t-H,{kept:{ex:[{id:ids[0],n:2}]}});await bout('exercices gardés',pdHomeHTML(),[F]);{const w=clone(Store.get('w-4'));w.kept.later=true;Store.set('w-4',w)}await bout('exercices gardés, plus tard',pdHomeHTML(),[F]);await feuille('quand les faire',()=>ACT.pdWhenAsk(),[]);
+  await ecran('historique, une séance',()=>{S.tab='histw';S.hw={id:'w-3',from:'home',y:0}},[F]);await ecran('historique, séance de l’app',()=>{S.hw={id:'w-2',from:'home',y:0}},[tJ]);await feuille('historique, menu',()=>ACT.mfMenu({dataset:{v:'w-3'}}),[F]);
+  await ecran('corriger une séance',()=>ACT.mfEdit({dataset:{v:'w-3'}}),[F]);ACT.mfNote();await W(60);if((document.querySelector('#mfNm')||{}).value!==F)K.push('champ du nom, séance corrigée');closeSheet();ACT.mfQuit();
+  await ecran('bilan de la séance',()=>{S.tab='fin';S.fin={id:'w-3'}},[F]);
+  for(const [id,nom] of [['w-3',F],['w-2',J]]){const d=Object.assign(crData(id),{n:3}),sans=Object.assign({},d,{ex:d.ex.map(e=>Object.assign({},e,{all:null,year:null}))}),c=crCouv(sans,{}),x=JSON.stringify(c);V.push('carte');if(x.includes('\\u200c'))K.push('signe invisible sur la carte');if(!c.couv.a.includes(nom===J?tJ:F))K.push('carte, « '+nom+' » : '+c.couv.a.join(' / '));if(d.name!==nom)K.push('carte, nom changé')}
+  await bout('historique, lignes',wRowHTML(Object.assign({_id:'w-3'},Store.get('w-3')),{}),[F]);await ecran('profil',()=>{S.tab='profile'},[]);
+  await bout('jour de l’accueil',homeDayRows(t0,'muscu').map(r=>esc(r.t)).join(),[F]);
+  const pg=document.createElement('div');await bout('mes cartes',(()=>{Store.set('card-w-3',{k:'couv',at:1});return albumHTML()})(),[F]);await bout('sauvegarde',esc(donLabel('w-3',Store.get('w-3'))),[F]);
+  {const w=clone(Store.get('w-3'));w.auto=Date.now();Store.set('w-3',w)}await bout('séance fermée toute seule',autoClosedHTML(),[F]);
+  await message('passée',()=>{homeUndoToast(`${seaVu(F)} passée`,()=>{})},[F]);await message('programme retiré',()=>{ACT.progRmOk({dataset:{v:'p3'}})},[mv(G)]);document.querySelectorAll('.pundo,.toast').forEach(x=>x.remove());S.tab='home';render();await message('programme supprimé',()=>{ACT.progDel({dataset:{v:'p3'}})},[mv(G)]);
+  Store.set('program',JSON.parse(avant));
+  const tout=JSON.stringify(Store.docs||{});if(tout.includes('\\u200c'))K.push('signe invisible enregistré : '+Object.keys(Store.docs).filter(k=>JSON.stringify(Store.docs[k]).includes('\\u200c')).join());
+  if(!Object.keys(program()).includes(F))K.push('nom de séance changé dans le programme');
+  h.remove();closeSheet();return [V.length,K]}"""
+async def part_seances(b):
+  sys.path.insert(0, f"{D}/tools"); from i18n_page import open_app
+  noms = [list(x) for x in noms_app()]
+  nus = noms_nus(); check("code : chaque nom de séance ou de programme à l'écran passe par seaVu ou progVu", not nus, nus[:8])
+  for lang in ready_langs() + ["fr-FR"]:
+    cx, pg = await open_app(b, lang, 375, 667, page="dist/index.html"); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+    n, K = await pg.evaluate(SEANCES, noms); await cx.close()
+    if lang == "fr-FR": K = [k for k in K if not k.startswith("mot témoin")]
+    check(f"{lang} : noms de séances et de programmes comme tapés sur {n} écrans, ceux de l'app traduits", n >= 35 and not K and not errs, (K + errs)[:8])
 async def part23():
   from playwright.async_api import async_playwright
   CHROME = next((c for c in [os.environ.get("CHROME") or "", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"] if os.path.exists(c)), None)
@@ -398,10 +486,11 @@ async def part23():
         if set(tabs) & set(REFAIT): n = len([t for t in tabs if t.startswith("fen:fg ") or t in GESTES]); VUES[(lang, tabs[0])] = (len(titres), n)
         return cuts, m, errs
     if "--plats" in sys.argv: await part_plats(b); await b.close(); return
+    if "--seances" in sys.argv: await part_seances(b); await b.close(); return
     if "--frigo" not in sys.argv: await part_amis(b, CUT)
     if "--amis" in sys.argv: await b.close(); return
     await part_signes(b); await part_formes(b) if "--frigo" in sys.argv else await asyncio.sleep(0)
-    if "--frigo" not in sys.argv: await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b); await part_plats(b)
+    if "--frigo" not in sys.argv: await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b); await part_plats(b); await part_seances(b)
     for i, lang in enumerate([] if "--frigo" in sys.argv else ["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
       cx, pg = await open_app(b, lang, 375, 667); faux = []
       for c in DATES:

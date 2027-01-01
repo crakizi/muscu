@@ -28,7 +28,7 @@ function mspAskHTML() {
 function mspSheet(k) {
   const p = profile(), P = iaProgramme(), opt = (l, d, v, on) => `<button class="mspopt ${on ? "on" : ""}" data-act="mspPick" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"><b>${esc(l)}</b>${d ? `<span class="xs mut">${esc(d)}</span>` : ""}</button>`;
   if (k === "level") return `<div data-u="muscu"><h2 style="margin:0 0 10px">Ton niveau en muscu</h2>${[1, 2, 3].map(n => opt(IA_NIV[n][0], IA_NIV[n][1], n, +p.level === n)).join("")}${opt("Je ne sais pas", "Estimé d'après ton nombre de séances", "", ![1, 2, 3].includes(+p.level))}</div>`;
-  if (k === "split") return `<div data-u="muscu"><h2 style="margin:0 0 10px">Mes séances</h2>${opt("Comme mon programme", P ? P.name : "Pas encore de programme choisi", "", !p.trSplit)}${MSP_SPLITS.map(l => opt(l, "", l, p.trSplit === l)).join("")}</div>`;
+  if (k === "split") return `<div data-u="muscu"><h2 style="margin:0 0 10px">Mes séances</h2>${opt("Comme mon programme", P ? progVu(P.name) : "Pas encore de programme choisi", "", !p.trSplit)}${MSP_SPLITS.map(l => opt(l, "", l, p.trSplit === l)).join("")}</div>`;
   return `<div data-u="muscu"><h2 style="margin:0 0 10px">Mes autres sports</h2>${mspChips()}<button class="mspgo" data-act="mspOk" ${mspOff()}>Enregistrer</button></div>`;
 }
 function mspAdd() {

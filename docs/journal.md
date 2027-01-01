@@ -3,6 +3,17 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Langues : les noms de séances et de programmes restent comme tapés (branche `claude/langues-seances`, contient `claude/langues-noms`)
+- **Une séance ou un programme nommé par la personne, importé ou reçu d'un ami n'est plus jamais traduit** : Séance, Accueil, Mes programmes, historique, correction, fin de séance, messages, et la carte à partager.
+- Les noms écrits par l'app restent traduits : « Jambes », « Mon programme », « Séance A », le catalogue, « Fait pour moi », et la fin « (ma version) » seule.
+- **Corrigé au passage** : « Déplacer Jambes » et « Jambes passe à dimanche » gardaient « Jambes » en français dans les autres langues.
+- Affichage seulement : données, calculs, champs à remplir et textes français inchangés. App iPhone : les 3 écrans qui traduisaient ces noms suivent la même règle.
+- La liste des noms de l'app est calculée depuis ses propres tables (`seaApp`, `progApp`, dans `progs.js`).
+- **Test** : `tools/i18n_test.py --seances`. Il échoue aussi si l'app gagne un nom de séance ou de programme absent de la liste.
+- **Restes des recettes, corrigés sans rien enregistrer de plus** : une recette perso préparée pour Ma semaine garde son nom quand la préparation est supprimée, tant que la recette existe ; une idée gardée reste traduite dans le même cas, tant que l’idée existe.
+- **Limite** : quand la recette ou l’idée a aussi été supprimée, et pour un plat repris depuis un favori après suppression ou changement de nom, rien ne dit plus qui a écrit le nom. Il faudrait enregistrer une marque en plus : pas fait.
+- **Limite** : « Jambes » ou « Push » tapé à la main est aussi un nom de l'app, il reste traduit.
+
 ## 01/01/2027 — Langues : les noms de recettes et de repas favoris restent comme tapés (branche `claude/langues-noms`)
 - **Une recette, une préparation ou un repas favori nommé par la personne n'est plus jamais traduit** (« Force » restait « Strength » en anglais) : journal, recettes, fiche, Ma semaine, frigo, courses, Explorer, Accueil, messages.
 - Ce que l'app écrit reste traduit : « Favori », les aliments proposés comme nom d'un favori, les repas de Ma semaine, les idées gardées.
@@ -11,7 +22,6 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Après relecture** : aussi la bulle d'un jour à venir sur l'Accueil, la question « Déjà noté depuis le frigo ? », et une portion mangée dont la préparation a été supprimée. Un nom de favori très long ne ralentit plus l'écran.
 - **Limite** : un nom tapé identique à un aliment de l'app reste traduit quand rien ne dit qui l'a écrit (repas favori, aliment récent).
 - **Limite** : un plat noté une deuxième fois depuis les aliments récents, puis dont la recette ou la préparation est supprimée, peut de nouveau être traduit : sa ligne ne dit plus d'où il vient.
-- **Reste** : les noms de séances et de programmes.
 
 ## 01/01/2027 — Muscu : petit lot séance et import (branche `claude/seance-import-7`, **en ligne**, version `1798838476`)
 - Import : « Lecture du fichier… » s'affiche avant la lecture ; « sans disques », « Hammer Strength » et « Leg Press Plate Loaded » mènent au bon exercice.

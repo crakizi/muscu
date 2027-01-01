@@ -789,7 +789,7 @@ function editSheet() {
       <div class="exvt">${img ? `<img src="${exThumb(img)}" alt="" data-imgko="">` : ""}</div>
       <div class="grow"><div class="b sm">${esc(x.name)}</div>${n ? `<div class="xs mut">${n} série${n > 1 ? "s" : ""} notée${n > 1 ? "s" : ""}</div>` : ""}</div>
       <span class="edith" role="button" aria-label="Glisser pour changer l'ordre de ${esc(x.name)}">≡</span></div>`; }).join("");
-  return `<div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(w.name)}</h2><div class="xs mut">Modifier la séance</div></div><button class="small" data-act="closeSheet">OK</button></div>
+  return `<div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(seaVu(w.name))}</h2><div class="xs mut">Modifier la séance</div></div><button class="small" data-act="closeSheet">OK</button></div>
     <div class="editl">${rows || `<p class="sm mut">Plus aucun exercice dans la séance.</p>`}</div>
     <button class="sec" style="width:100%" data-act="editAdd">+ Ajouter un exercice</button>
     <p class="xs mut" style="margin:8px 2px 0">Glisse ≡ pour changer l'ordre · − pour retirer (les séries déjà faites restent notées)</p>`;
@@ -854,6 +854,6 @@ Object.assign(PROG_ACT, {
   finishAsk: () => { if (liveChanges()) { S.finOff = {}; openSheet(finishSheet); } else ACT.finishW(); },
   finTog: el => { const o = finOff(), k = el.dataset.v; if (o[k]) delete o[k]; else o[k] = true; renderSheet(); },
   // un double toucher ne finit qu'une fois : au 2e, il n'y a plus de séance en cours (finishLive ne fait rien)
-  finishKeep: () => { const w = liveWorkout(), K = w ? finKeys() : []; closeSheet(); if (w && finishLive(K) && K.length) toast(`Séance enregistrée 💪 · prochaines séances ${w.name} mises à jour`); },
+  finishKeep: () => { const w = liveWorkout(), K = w ? finKeys() : []; closeSheet(); if (w && finishLive(K) && K.length) toast(`Séance enregistrée 💪 · prochaines séances ${seaVu(w.name)} mises à jour`); },
   finishOnly: () => { closeSheet(); finishLive(false); },
 });

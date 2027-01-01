@@ -87,7 +87,7 @@ const donButtonsHTML = () => `<div class="row" style="gap:8px"><button class="se
   <p class="xs mut" style="margin:8px 0 0">« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. Les photos et les mots de tes séances n’y sont pas : ils restent sur cet appareil. <button class="linkbtn" data-act="exportData">Copier en texte</button></p>`;
 const DON_LAB = { profile: "ton profil", program: "ton programme", settings: "tes réglages" };
 function donLabel(k, v) {
-  if (k.startsWith("w-") && v) return `séance « ${v.name || "Séance"} » du ${new Date(v.start || 0).toLocaleDateString("fr-FR")}`;
+  if (k.startsWith("w-") && v) return `séance « ${seaVu(v.name || "Séance")} » du ${new Date(v.start || 0).toLocaleDateString("fr-FR")}`;
   if (k.startsWith("d-")) return `journal du ${k.slice(10, 12)}/${k.slice(7, 9)}/${k.slice(2, 6)}`;
   if (k.startsWith("card-")) return "une carte de séance";
   return DON_LAB[k] || k;

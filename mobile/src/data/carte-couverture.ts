@@ -48,7 +48,7 @@ export function crCouv(d: CrData, o: CrOpt = {}): Card | null {
   let a: [string, string];
   if (R && d.n !== 1) { // le record : la vraie série et l'écart ; charges cachées : l'écart seulement
     const B = crRecCard(R, o, d.lb), gap = crGapTxt(R, d.lb), serie = c ? crPl(R.after.r, 'répétition') : `${B.big} ${B.unit}`; a = [R.name, B.old ? [serie, gap].filter(Boolean).join(', ') : serie];
-  } else { const M = ctMuscles(d).slice(0, 3).map(g => G[g.g]), s = M.length > 1 ? `${M.slice(0, -1).join(', ')} et ${M[M.length - 1]}` : M[0] || ''; a = [d.name || 'Séance', s ? s[0].toUpperCase() + s.slice(1) : T.ex > 1 ? crPl(T.ex, 'exercice') : d.ex.find(e => e.sets.length)!.name]; }
+  } else { const M = ctMuscles(d).slice(0, 3).map(g => G[g.g]), s = M.length > 1 ? `${M.slice(0, -1).join(', ')} et ${M[M.length - 1]}` : M[0] || ''; a = [d.vu || d.name || 'Séance', s ? s[0].toUpperCase() + s.slice(1) : T.ex > 1 ? crPl(T.ex, 'exercice') : d.ex.find(e => e.sets.length)!.name]; }
   const vu = tot && !(o.hide && tot.load) ? `${tot.v} ${tot.u}` : '', b: [string, string] = [[dur.endsWith(' min') ? `${dur.slice(0, -4)} minutes` : dur, crPl(T.sets, 'série')].filter(Boolean).join(', '), vu || (a[1] === crPl(T.ex, 'exercice') ? '' : crPl(T.ex, 'exercice'))];
   const tt = cvTr(title), A: [string, string] = [cvTr(a[0]), cvTr(a[1])], B: [string, string] = [cvTr(b[0]), cvTr(b[1])];
   return { k: 'couv', top: CARTE_NOM, star: false, gold: k === 'c' || k === 'r', big: '', unit: '', segs: null, name: tt.replace('|', ' '), l1: A.filter(Boolean).join(' : '), l2: B.filter(Boolean).join(' : '), old: '', day: d.day,
