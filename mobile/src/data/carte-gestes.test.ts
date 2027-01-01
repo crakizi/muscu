@@ -128,7 +128,7 @@ test('superset avec un échauffement pas fait : ✓ note la ligne affichée, éc
   assert.match(carte(f.etat, { now: T0 })!.v.sous, /échauffement/); f = envoyer(recevoir(f, [appui(f, 1, T0 + MIN)]), go, T0 + MIN); assert.deepEqual(m.w().ex[0].sets.map(s => [s.w, s.wu]), [[20, true]]);
   // carte d'avant, qui montrait déjà la série de travail : l'échauffement sauté n'est pas noté à sa place
   const m2 = moteur([{ id: 'bench', sets: [], pend: P, ss: 'A' }, { id: 'row', sets: [], pend: R, ss: 'A' }]); let g = ouvrir(m2);
-  g = envoyer(recevoir(g, [{ id: 'vieux', cible: JSON.stringify({ k: 'f', s: 'w-1', i: 0, e: 'bench', n: 0, v: { w: 60, r: 10 } }), at: T0 + MIN }]), m2.charger(), T0 + MIN);
+  envoyer(recevoir(g, [{ id: 'vieux', cible: JSON.stringify({ k: 'f', s: 'w-1', i: 0, e: 'bench', n: 0, v: { w: 60, r: 10 } }), at: T0 + MIN }]), m2.charger(), T0 + MIN);
   assert.deepEqual(m2.w().ex[0].sets.map(s => [s.w, s.r, !!s.wu]), [[60, 10, false]]);
 });
 test('cent réglages plus tard : une série retirée ne revient pas, une pause n’est pas levée', () => {

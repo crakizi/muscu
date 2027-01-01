@@ -3,6 +3,19 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Muscu : lot 8, partie 2, écran verrouillé, île et widgets (branche `claude/widgets-lot8`, **pas vu sur un iPhone**, pas publié)
+- **Carte de la séance** sur l'écran verrouillé et **8 widgets** (codés le 24/12), réunis avec l'app en ligne : superset tour par tour, réglages du repos, conseil de charge, semaine légère.
+- **Cinq autres langues** pour la carte et les widgets ; les noms écrits par la personne ne sont jamais traduits.
+- **Relecture par un autre agent** : les boutons de la carte n'auraient pas marché, et ✓ pouvait noter l'échauffement à la place de la série. Corrigés, avec des tests.
+- **Écran iPhone** : dans un superset, l'échauffement pas fait vient d'abord ; app rouverte ou série décochée, il repart de la dernière série notée, comme le web.
+- **Site web** : rien ne change à l'écran. Reste : compiler sur le Mac, puis essayer sur l'iPhone de Vuthy. Détails : `docs/domaines/muscu.md` § 54, choix V410 à V427 et V615.
+
+## 01/01/2027 — Muscu : lot 8, partie 1, petits défauts de la séance (branche `claude/seance-reglages`, prêt, pas publié)
+- **« Cocher »** ne fait plus revenir une ligne retirée ou changée de type ; le bilan ne demande plus une série de trop.
+- **Messages du bas** : ils ne se recouvrent plus, même à 320 points.
+- **Conseil de charge coupé** : il l'est aussi dans la page Coach. Deux programmes avec une séance du même nom gardent chacun leurs kilos.
+- Rien n'est retiré. Détails : `docs/domaines/muscu.md` § 53.
+
 ## 31/12/2026 — Muscu : le conseil de charge, lot 7 (branche `claude/seance-reglages`, **en ligne** le 01/01/2027, version `1798760033`)
 - **La charge proposée** suit de vraies règles : monter (au plus 10 %), baisser, reprendre plus léger après 14, 28 ou 90 jours d'arrêt, d'abord plus de reps quand le palier est gros. Jamais sous la barre.
 - **Suivre ma série du jour** : une autre charge à la première série, et les suivantes la reprennent. Une valeur tapée ne bouge pas.

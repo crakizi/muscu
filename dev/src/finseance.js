@@ -137,6 +137,16 @@ function fsRestHTML() {
 }
 // ---------- pendant la séance : « Tout est fait » et le personnage qui voit l'oubli ----------
 function fsDoneHTML(w) { const d = fsAllDone(w); return d ? `<div class="sdone" role="status"><span class="grow"><b>Tout est fait</b><span>${d.n} séries sur ${d.p}</span></span><button data-act="svFinish">Terminer</button></div>` : ""; }
+// messages du bas empilés, jamais l'un sur l'autre : repos ou chrono, « Annuler », le personnage et « Cocher », puis le petit message (record).
+// Replacés tant qu'il y en a un : « Annuler » peut arriver après le rappel, et la barre de repos bouge quand une fenêtre s'ouvre ou se ferme.
+let fsStT = 0;
+function fsStack() {
+  clearTimeout(fsStT); const ko = document.querySelector(".koubli"), un = document.getElementById("svUndo"), to = document.querySelector(".toast"); if (!ko && !un) { if (to && to.dataset.st) { to.style.bottom = ""; delete to.dataset.st; } return; }
+  fsStT = setTimeout(fsStack, 150); if (S.sheet || document.querySelector(".svpad")) return; const H = window.innerHeight;
+  const at = L => { const T = L.filter(Boolean).map(x => x.getBoundingClientRect()).filter(r => r.height && r.top > 0 && r.top < H).map(r => r.top); return T.length ? Math.round(H - Math.min(...T) + 8) + "px" : ""; }, put = (x, v) => { if (x.style.bottom !== v) x.style.bottom = v; };
+  if (ko) put(ko, at([document.getElementById("restBar"), document.getElementById("chronoBar"), un]));
+  if (to && S.tab === "workout") { put(to, at([ko, un])); to.dataset.st = 1; }
+}
 const KO = { cur: null, t: 0 };
 function koHide() { clearTimeout(KO.t); KO.cur = null; $$(".koubli").forEach(x => x.remove()); }
 const koNums = (a, n) => { const L = Array.from({ length: n }, (_, k) => a + k + 1); return L.length > 1 ? `Séries ${L.slice(0, -1).join(", ")} et ${L[L.length - 1]} faites\u00a0?` : `Série ${L[0]} faite\u00a0?`; };
@@ -149,8 +159,7 @@ function koShow(j) {
   koHide(); KO.cur = { i: j, id: x.id };
   const el = document.createElement("div"); el.className = "koubli"; el.dataset.i = String(j); el.setAttribute("role", "status");
   el.innerHTML = `${fsImg("content", "kok")}<div class="kob"><span class="grow"><b>${koNums(fsWork(w.ex[j]), n)}</b><span>${esc(getEx(x.id).name)}</span></span><button data-act="koOk">Cocher</button></div>`;
-  const tops = ["restBar", "svUndo"].map(k => document.getElementById(k)).filter(Boolean).map(x => x.getBoundingClientRect()).filter(r => r.height).map(r => r.top); if (tops.length) el.style.bottom = Math.round(window.innerHeight - Math.min(...tops) + 8) + "px"; // au-dessus de la barre de repos, qui vient de partir, et d'« Annuler »
-  document.body.appendChild(el); KO.t = setTimeout(koHide, FS.askMs); // il part tout seul
+  document.body.appendChild(el); fsStack(); KO.t = setTimeout(koHide, FS.askMs); // il part tout seul
 }
 // faute de frappe (décision 7 du 18/12) : un chiffre énorme n'est jamais noté sans « C'est bon ? », même par un raccourci (« Cocher », « Je les ai faites »)
 function fsBig(w, i, vals) {
@@ -171,8 +180,9 @@ function fsTogKey(key, okd) {
 function koOk(okd) {
   const c = KO.cur, w = liveWorkout(), U = c && w && uncheckedInfo(), x = U && U.items.find(z => z.i === c.i && z.id === c.id); koHide(); if (!x) return null;
   const big = okd ? null : fsBig(w, x.i, x.vals.filter(q => q.ok)); if (big) return big;
+  let n = 0; const reste = SVR.pendOf(svL(() => svRowsOf(svEx(w, x.i)))().filter(r => r.logged || r.kind === "w" || !(x.vals[n++] || {}).ok));
   updW(o => { const e = o.ex[x.i]; if (!e) return; x.vals.forEach(q => { if (q.ok) e.sets.push(uncheckedSet(q, Date.now())); });
-    if (Array.isArray(e.pend)) { let n = x.vals.length; e.pend = e.pend.filter(p => !(p && p.k !== "w" && n-- > 0)); if (!e.pend.length) delete e.pend; } }); // les lignes à faire qui viennent d'être cochées ne restent pas en double
+    e.pend = reste; }); // seulement les lignes pas cochées ; une liste vide reste écrite : sinon une ligne retirée, ou une série changée de type, ferait revenir une ligne
   render(); return null;
 }
 
@@ -269,6 +279,7 @@ const FSX = {
 // ---------- branchements ----------
 (function () {
   const lv0 = svLiveHTML; svLiveHTML = function (w) { return lv0.apply(this, arguments) + fsDoneHTML(w); };
+  const su0 = svUndoShow, to0 = toast; svUndoShow = function () { const r = su0.apply(this, arguments); fsStack(); return r; }; toast = function () { const r = to0.apply(this, arguments); fsStack(); return r; };
   svAskMissing = koShow; // séries vides de l'exercice d'avant : le personnage, plus la fenêtre
   const hs0 = homeSeaHTML; homeSeaHTML = function () { return cfHTML() + hs0.apply(this, arguments); };
   // le bilan garde l'habillage de la séance ; « Annuler » se réarme à chaque dessin ; l'image à partager est préparée d'avance
