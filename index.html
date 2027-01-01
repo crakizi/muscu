@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jDODSB6nyNlsdNOH/inysnJXKMtyMpyMoWN6F/yQjZc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Rp3DXkre1axPUFG2Ng8RX5IjmlIK3DRCUZ0b0kcu578='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -570,8 +570,10 @@ html.dark .msverif{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix
 .svkind b{font-size:16px;font-weight:800;color:var(--txt)}.svkind span{font-size:11px;font-weight:600}.svkind.on{background:var(--card);color:var(--txt)}
 .svkind.k-w b{color:var(--fn-warn-fill)}.svkind.k-d b{color:var(--fn-info)}.svkind.k-f b{color:var(--fn-err)}
 .svkind.on.k-n{border-color:var(--mut)}.svkind.on.k-w{border-color:var(--fn-warn-fill)}.svkind.on.k-d{border-color:var(--fn-info)}.svkind.on.k-f{border-color:var(--fn-err)}
+/* import : « Lecture du fichier… » */
+.implit{min-height:55vh;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .svrir{display:flex;align-items:center;gap:4px}.svrir span{width:34px;text-align:center;font-size:12px;font-weight:700;color:var(--mut)}
-.svrir button{flex:1;background:var(--card);color:var(--txt);border-radius:8px;padding:6px 0;font-size:14px;font-weight:700}.svrir button.on{background:var(--action,var(--mus-deep));color:var(--on-action,#fff)}
+.svrir button{flex:1;min-height:44px;background:var(--card);color:var(--txt);border-radius:8px;padding:6px 0;font-size:14px;font-weight:700}.svrir button.on{background:var(--action,var(--mus-deep));color:var(--on-action,#fff)}
 .svgrid{display:flex;gap:4px}.svcol3{flex:3;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.svcol1{flex:1;display:flex;flex-direction:column;gap:4px}
 .svkey{height:46px;background:var(--card);color:var(--txt);border-radius:8px;font-size:22px;font-weight:500;padding:0}.svkey.sm{font-size:16px;font-weight:700}.svkey.dim{opacity:.35}
 .svkey.go{background:var(--action,var(--mus-deep));color:var(--on-action,#fff)}.svkey:active{background:var(--line)}
@@ -1569,7 +1571,11 @@ body.svlook:has(.svpad) .restbar .restin .svrl span{font-size:13px;line-height:1
 }
 /* petit écran : les boutons ne passent plus sur le temps ; en allemand « Passer » s'écrit « Überspringen » */
 @media (max-width:340px){body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:40px}html:lang(de) body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:30px}}
-@media (max-width:399px){html:lang(de) body.svlook .restbar .restin{gap:4px}html:lang(de) body.svlook .restbar .restin button{padding-left:6px;padding-right:6px}}
+/* repos de 10 minutes et plus (extras.js) : un chiffre de plus, donc un temps un peu moins gros */
+body.svlook .restbar.long:not(.svchbar) .restin .svrl b{font-size:38px}
+@media (max-width:379px){body.svlook .restbar.long:not(.svchbar) .restin .svrl b{font-size:34px}}
+@media (max-width:340px){body.svlook .restbar.long:not(.svchbar) .restin .svrl b{font-size:26px}html:lang(de) body.svlook .restbar.long:not(.svchbar) .restin .svrl b{font-size:24px}}
+@media (max-width:430px){html:lang(de) body.svlook .restbar .restin{gap:4px}html:lang(de) body.svlook .restbar .restin button{padding-left:6px;padding-right:6px}}
 @media (max-width:379px){html:lang(de) body.svlook .restbar .restin button,html:lang(de) body.svlook:has(.svpad) .restbar .restin button,html:lang(de) body:has(#sheet .sheet-bg) .restbar .restin button{padding-left:5px;padding-right:5px}}
 
 /* Progrès › Cette semaine (bloc 3, livraison D) : séries par grand groupe, barre avec la zone 10-20 en pointillés (maquette corrigée, écran 5) */
@@ -2241,8 +2247,8 @@ html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(-
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798836980";
-const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {"Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Configuración."}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "dcfb302080", "de": "a49300393a", "en-GB.contenu": "784d4a71a5", "en-GB": "7757b62d0c", "en.contenu": "576f8a3118", "en": "b248cc8e17", "es-MX.contenu": "9283bcff80", "es-MX": "27ce9c8f33", "es.contenu": "6af8ee9ebf", "es": "d8032be18f", "it.contenu": "64a95fc188", "it": "e3ae08ce2a", "pt.contenu": "3991108171", "pt": "a8e5b2bc9a"};
+const BUILD_VERSION = "1798838476";
+const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {"Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Configuración."}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "dcfb302080", "de": "7680b029df", "en-GB.contenu": "784d4a71a5", "en-GB": "7757b62d0c", "en.contenu": "576f8a3118", "en": "290a64194c", "es-MX.contenu": "9283bcff80", "es-MX": "27ce9c8f33", "es.contenu": "6af8ee9ebf", "es": "5535430cda", "it.contenu": "64a95fc188", "it": "d1d2207747", "pt.contenu": "3991108171", "pt": "1744d6d83e"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -9965,7 +9971,7 @@ function restTick() {
   if (left === 0 && !REST.done) { REST.done = true; restBeep(); const e0 = REST.end; setTimeout(() => { if (REST.end === e0) restStop(); }, 4000); } // un nouveau repos lancé entre-temps reste (19/12)
   const cd = left > 0 && left <= 5 && typeof sndCountOn === "function" && sndCountOn(); if (cd) sndCountTick(left); // décompte 5-4-3-2-1 (sons.js, 19/12)
   const pct = REST.total ? Math.min(100, 100 * (1 - left / REST.total)) : 100;
-  el.classList.toggle("over", left === 0);
+  el.classList.toggle("over", left === 0); el.classList.toggle("long", left >= 600); // « 10:00 » et plus : un chiffre de plus (theme.css)
   // barre du bas comme l'app iPhone (rest-pill.tsx, 17/12) : « Repos » + gros temps, −15 s / +15 s, « Passer » ; à la fin « C'est reparti ! » + « OK »
   // (avant : « ✕ » pour fermer ; même action, rien d'autre ne change)
   const html = `<div class="restfill"></div><div class="restin"><div class="svrl"><span>${left === 0 ? "C'est reparti !" : "Repos"}</span><b aria-label="Repos, ${left} secondes"${cd ? ` class="restcd" data-n="${left}"` : ""}>${cd ? left : fmtDur(left * 1000)}</b></div>
@@ -16067,9 +16073,16 @@ function svSee(i, row, ms) {
     const haut = (box(".svhdr") || { bottom: 82 }).bottom + 4, pad = (box(".svpad") || { top: window.innerHeight }).top, barre = box("#restBar") || box("#chronoBar"); // la place vraiment libre, mesurée
     let h0 = haut, bas = Math.min(pad, barre ? barre.top : pad) - 4; const f = svSt().focus, c = f && f.i === i && f.row === row && box(`.svrw[data-i="${i}"][data-r="${row}"] [data-act=svCell][data-f="${f.field}"]`);
     if (c && r.height > bas - h0 && (!barre || r.height + 8 > pad - barre.bottom)) r = c; // ligne trop haute pour la place (superset, reps en réserve) : au moins la case touchée
-    if (barre && bas - h0 < r.height && pad - barre.bottom >= r.height + 8) { h0 = barre.bottom + 4; bas = pad - 4; } // écran court : pas de place au-dessus de la barre, la ligne se met entre elle et le clavier
+    // écran court : pas de place au-dessus de la barre pour la plus haute des lignes, elles se mettent toutes entre elle et le clavier. Même côté d'une série à l'autre :
+    // une ligne cochée est moins haute, seule elle tenait au-dessus, et l'écran sautait à chaque série
+    const haute = Math.max(r.height, ...[...document.querySelectorAll(".svrw")].map(x => x.offsetHeight));
+    if (barre && bas - h0 < haute && pad - barre.bottom >= r.height + 8) { h0 = barre.bottom + 4; bas = pad - 4; }
     if (r.bottom > bas || r.top < h0) window.scrollBy({ top: r.top - Math.max(h0, Math.min(140, bas - r.height)), behavior: "smooth" }); } }, ms || 30);
 }
+// écran tourné avec le clavier ouvert : la ligne qu'on remplit revient dans la place libre (la largeur seulement : la barre d'adresse change la hauteur en défilant)
+let svLarg = window.innerWidth;
+addEventListener("resize", () => { if (window.innerWidth === svLarg) return; svLarg = window.innerWidth;
+  setTimeout(() => { const f = S.tab === "workout" && svSt().focus; if (f) svSee(f.i, f.row); }, 220); }); // relu après l'attente : une autre case a pu être ouverte
 function svClose() { const res = svCommit(); const st = svSt(); st.focus = null; st.pad = null; render(); return res; }
 
 let svGoAt = -1e9; const SV_GO_MS = 400;
@@ -18641,7 +18654,7 @@ var IMP = (() => {
     ["rosca simultanea|curl simultaneo", { "": "f_cat_curl_halteres_simultane" }],
     ["rosca 21|curl 21", { "": "?f_cat_curl_21_barre" }],
     ["spidercurl|spidercurls|spider curls|curl arana|rosca aranha|rosca spider", { "": "f_Spider_Curl" }],
-    ["martillo|martillos|martelo|martello", { "": "?v_hammer_rope_curl_marteau_halteres", halteres: "v_hammer_rope_curl_marteau_halteres", poulie: "hammer_rope" }],
+    ["martillo|martillos|martelo|martello|hammer|hammers", { "": "?v_hammer_rope_curl_marteau_halteres", halteres: "v_hammer_rope_curl_marteau_halteres", poulie: "hammer_rope" }],
     ["curl martillo cruzado|martillo cruzado|rosca martelo cruzada", { "": "v_hammer_rope_marteau_croise" }],
     ["rosca scott unilateral|curl predicador una mano", { "": "?v_preacher_curl_unilateral_haltere", halteres: "v_preacher_curl_unilateral_haltere" }],
     ["handgelenkcurl|handgelenkcurls|handgelenkscurls|unterarmcurl|unterarmcurls|flexion muneca|flexiones muneca|curl muneca|curl munecas|rosca punho|flexao punho|curl polsi|curl antebrazo", { "": "?f_cat_curl_poignets_barre", barre: "f_cat_curl_poignets_barre", halteres: "f_cat_curl_poignets_halteres", poulie: "f_Cable_Wrist_Curl" }],
@@ -19121,7 +19134,31 @@ function recupMatch(name) {
 // sans les choix gardés
 // une machine qu'on charge avec des disques : si nous avons cette version, c'est elle (« Chest Press (Plate Loaded) » allait, certain, sur la machine guidée)
 const RECUP_DISQUES = /\b(plate loaded|(a|de|con|com|mit) (disques|discos|scheiben)|scheiben|dischi)\b/, RECUP_A_DISQUES = { chest_press: "f_cat_developpe_couche_machine_a_disques", f_Machine_Bench_Press: "f_cat_developpe_couche_machine_a_disques", incline_press_machine: "f_cat_developpe_incline_machine_a_disques", shoulder_press: "f_cat_developpe_epaules_convergent_machine_a_disques", v_row_neutral_close_machine_appui_poitrine: "f_cat_rowing_assis_convergent_machine_a_disques", f_cat_rowing_assis_machine_guidee_poitrine_appuyee: "f_cat_rowing_assis_convergent_machine_a_disques" };
-function recupMatchNeuf(name) { const m = recupMatchBase(name), d = m.id && RECUP_A_DISQUES[m.id]; return d && RECUP_DISQUES.test(IMP.norm(name)) && recupMatDit(name) === "machine" && recupExists(d) ? Object.assign({}, m, { id: d }) : m; }
+// « Chest Press machine sans disques » : ces mots retirés, c'est la machine guidée. Jamais celle à disques, et toujours à vérifier
+const RECUP_SANS_DISQUES = /\b(?:non|not|no|pas|sans|sin|ohne|senza|sem|nicht|kein[e]?|without)[ -]+(?:de )?(?:plate[ -]?loaded|plates?|disques?|discos?|scheiben?|dischi|disco|anilhas?|hantelscheiben)\b/gi;
+// la marque d'une machine à disques, pas un mouvement : « Hammer Strength Row » se lit « Row (Plate Loaded) ». Seule, on ne sait pas laquelle
+const RECUP_MARQUE = /\bhammer(?:[ -]?strength\b|(?= rows?\b))/gi;
+// « Rowing Machine Plate Loaded » : le tirage, jamais le rameur. Un nom avec des disques (ou des séries en kilos et en reps, recupPlan) n'est jamais certain sur un cardio
+const RECUP_TIRAGE = "v_row_neutral_close_machine_appui_poitrine";
+function recupPasCardio(m, disques) {
+  if (!m.id || recupSien(m.id) || mtOf(m.id) !== "dist") return m; const t = disques ? RECUP_A_DISQUES[RECUP_TIRAGE] : RECUP_TIRAGE;
+  return m.id === "f_Rowing_Stationary" && recupExists(t) ? { id: t, sure: false, doute: true } : { id: m.id, sure: false, doute: m.doute };
+}
+// les machines à disques qu'on reconnaît d'office quand « plate loaded » est écrit sans parenthèses ; les autres sont proposées, à vérifier
+const RECUP_DISQUES_SURS = ["leg_press", "hack_squat", "calf_seated", ...Object.values(RECUP_A_DISQUES)];
+const recupAMoi = name => Object.values(customEx()).find(x => x && !x.deleted && recupSien(x.id) && IMP.norm(name) && IMP.norm(x.name) === IMP.norm(name));
+function recupMatchNeuf(name) {
+  const t = String(name), a = recupAMoi(t); if (a) return { id: a.id, sure: true }; // un exercice créé par la personne, avant toute lecture du nom
+  const sans = t.replace(RECUP_SANS_DISQUES, " "); if (sans !== t) { const m = recupPasCardio(recupMatchNeuf(sans), false), s = recupMatDit(t) === "machine" && Object.keys(RECUP_A_DISQUES).find(k => RECUP_A_DISQUES[k] === m.id); return { id: s || m.id, sure: false, doute: m.doute }; }
+  const reste = t.replace(RECUP_MARQUE, " "); if (reste !== t) {
+    const mot = IMP.norm(recupMots(IMP.norm(reste))), e = mot && recupMatchVersion(t); if (e && e.sure) return e; // un de nos noms en entier (« Hammer Strength Bench »)
+    const m = mot ? recupMatchNeuf(RECUP_DISQUES.test(IMP.norm(reste)) ? reste : `${reste} (plate loaded)`) : { id: "chest_press" }; return { id: m.id, sure: false, doute: m.doute }; }
+  const disques = RECUP_DISQUES.test(IMP.norm(t)), fin = m => (disques ? recupPasCardio(m, true) : m);
+  const m = recupMatchVersion(t); if (m.sure || /[()]/.test(t) || !/\bplate[ -]?loaded\b/i.test(t)) return fin(m);
+  const p = recupMatchVersion(`${t.replace(/\bplate[ -]?loaded\b/i, " ").trim()} (plate loaded)`); // « Leg Press Plate Loaded » : lu comme « Leg Press (Plate Loaded) »
+  return fin(p.id ? Object.assign({}, p, { sure: p.sure && RECUP_DISQUES_SURS.includes(p.id) }) : m);
+}
+function recupMatchVersion(name) { const m = recupMatchBase(name), d = m.id && RECUP_A_DISQUES[m.id]; return d && RECUP_DISQUES.test(IMP.norm(name)) && recupMatDit(name) === "machine" && recupExists(d) ? Object.assign({}, m, { id: d }) : m; }
 function recupMatchBase(name) {
   const m = recupMatchNom(name), n = IMP.norm(name), e = recupMatDit(name);
   if (m.sure) return recupMemeCote(n, m.id) && (!e || e === "corps" || recupMemeMat(m.id, e) || recupItems().idx[n] === m.id || (IMP.mouvId(n, "") || {}).sure) ? m : { id: m.id, sure: false }; // un autre matériel que celui écrit : certain seulement si c'est un de nos noms en entier (« Lat machine », « Muscle-up barre »)
@@ -19201,12 +19238,19 @@ function recupMatchNom(name) {
 // un mot écrit par la personne (nom de son fichier, mot cherché) : entouré d'un signe invisible, il n'est jamais traduit
 const recupTel = s => String(s).replace(/\S+/g, w => `\u200c${w}\u200c`);
 const recupExName = id => { const n = (recupItems().byId[id] || getEx(id)).name; return recupSien(id) ? recupTel(n) : n; };
+// des séries en kilos et en reps (au moins la moitié) ne vont jamais d'office sur un cardio : « Rowing Machine », 63 kg × 8, est un tirage. Sauf si la personne l'a déjà choisi
+function recupSelonSeries(n, m, seances) {
+  if (!m.sure || recupSien(m.id) || mtOf(m.id) !== "dist" || typeof recupOwn(recupDoc().moi, recupCle(n)) === "string") return m;
+  const L = seances.flatMap(w => w.ex.filter(e => e.name === n).flatMap(e => e.sets)), k = L.filter(s => s.w > 0 && s.r > 0 && !(s.km > 0) && !(s.sec > 0)).length; // une distance ou un temps : un vrai rameur, où les kilos sont le niveau
+  return k && k * 2 >= L.length ? recupPasCardio(m, false) : m;
+}
 // les séances du fichier, avec l'unité choisie ; doublons et valeurs bizarres
 function recupPlan() {
   const I = S.imp, ws = IMP.group(I.R.sets, { unit: I.fix && I.fix.unit }), starts = workouts().filter(w => !w.live && w.start).flatMap(w => (w.start0 ? [w.start, w.start0] : [w.start])); // start0 : date d'origine d'une séance importée dont on a changé la date (modifseance.js)
   const dup = new Set(IMP.dups(ws, starts)), add = ws.filter(w => !dup.has(w)), weird = IMP.weird(add);
   const names = []; add.forEach(w => w.ex.forEach(e => { if (!names.includes(e.name)) names.push(e.name); }));
-  I.map = I.map || Object.create(null); I.auto = I.auto || Object.create(null); names.forEach(n => { if (!I.map[n]) I.map[n] = I.auto[n] = recupMatch(n); }); // auto : ce que l'appli a proposé, pour savoir à l'ajout ce que la personne a changé
+  I.map = I.map || Object.create(null); I.auto = I.auto || Object.create(null); I.base = I.base || Object.create(null);
+  names.forEach(n => { if (!I.map[n] || I.map[n] === I.auto[n]) I.map[n] = I.auto[n] = recupSelonSeries(n, I.base[n] || (I.base[n] = recupMatch(n)), add); }); // relu à chaque fois (colonne des kilos corrigée), sauf une ligne touchée par la personne. // auto : ce que l'appli a proposé, pour savoir à l'ajout ce que la personne a changé
   return (I.plan = { ws, add, dup: [...dup], weird, names });
 }
 
@@ -19219,9 +19263,11 @@ function recupHead(step, back) {
 // un vrai bouton partout (clavier compris) : sélecteur de l'iPhone dans l'app, sinon il ouvre le champ de fichier caché juste à côté ;
 // tous les fichiers se laissent choisir (sinon un tableau Excel serait grisé sans explication) : recupErrTxt dit quoi faire
 const recupFileBtn = (label, cls) => `<button class="${cls || ""}" style="width:100%" data-act="recupPick">${label}</button>${recupInApp() ? "" : `<input type="file" data-recup="file" aria-label="${label}" hidden>`}`;
+// pendant la lecture : un gros fichier peut bloquer l'écran de longues secondes, on le dit avant
+const recupLitHTML = () => `<div class="implit" role="status"><h2 class="imph">Lecture du fichier…</h2><p class="xs mut impsub">Si tu as beaucoup de séances, ça peut prendre un moment.</p></div>`;
 function viewRecup() {
   const I = S.imp || (S.imp = { step: 1 });
-  const body = I.step === "bientot" ? recupBientotHTML() : I.step === "cols" ? recupColsHTML() : I.step === 2 ? recupStep2HTML() : I.step === 3 ? recupStep3HTML() : I.step === 4 ? recupDoneHTML() : recupStep1HTML();
+  const body = I.step === "lit" ? recupLitHTML() : I.step === "bientot" ? recupBientotHTML() : I.step === "cols" ? recupColsHTML() : I.step === 2 ? recupStep2HTML() : I.step === 3 ? recupStep3HTML() : I.step === 4 ? recupDoneHTML() : recupStep1HTML();
   return `<div class="imp" data-u="muscu">${body}</div>`;
 }
 // étape 1 simplifiée (Vuthy, 23/12) : UN gros bouton pour tous les fichiers (appli connue → aperçu, autre tableau → « Quelle colonne contient
@@ -19382,7 +19428,7 @@ function recupErrTxt(t, name, lu) { // lu : la lecture a été essayée et n'a r
   return ["On n'a pas trouvé de séances dans ce fichier", "Il faut un fichier CSV avec une ligne par série : une date, un exercice et des chiffres. Tu ne l'as pas ? Touche « Je n'ai pas encore mon fichier »."];
 }
 function recupText(text, name) {
-  const I = S.imp || (S.imp = { step: 1 }); I.file = name || ""; I.err = I.errSub = null; I.map = I.auto = null; I.plan = null; I.fix = null; I.dr = null; I.more = false; I.weirdSkip = false; S.impItems = null;
+  const I = S.imp || (S.imp = { step: 1 }); I.file = name || ""; I.err = I.errSub = null; I.map = I.auto = I.base = null; I.plan = null; I.fix = null; I.dr = null; I.more = false; I.weirdSkip = false; S.impItems = null;
   const t = String(text || "");
   if (/^\s*[{[]/.test(t) && typeof DON !== "undefined" && DON.unpack(t)) { I.err = "C'est une sauvegarde de l'app"; I.errSub = "Pour la remettre : Réglages › Compte et données › « Restaurer »."; I.step = 1; S.tab = "recup"; render(); return false; }
   const bad = recupErrTxt(t, I.file); if (bad) { [I.err, I.errSub] = bad; I.step = 1; S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); return false; } // PDF, image, Excel, zip : jamais lus comme un tableau
@@ -19392,9 +19438,16 @@ function recupText(text, name) {
   else { I.step = 1; [I.err, I.errSub] = recupErrTxt(t, I.file, true); }
   S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); return true;
 }
+// le message d'abord, la lecture une fois qu'il est vraiment à l'écran (l'app iPhone passe aussi par ici, pont importText)
+function recupAttend() { const I = S.imp || (S.imp = { step: 1 }); I.err = I.errSub = null; I.step = "lit"; S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); }
+function recupRate() { if (S.imp) S.imp.step = 1; render(); toast("Fichier illisible"); }
+function recupLire(lis, name) {
+  try { recupAttend(); } catch (e) { console.error(e); } let fait = false; const va = () => { if (fait) return; fait = true; try { recupText(lis(), name); } catch (e) { console.error(e); recupRate(); } };
+  requestAnimationFrame(() => setTimeout(va, 30)); setTimeout(va, 600); return true; // écran caché : pas de dessin, on lit quand même
+}
 function recupReadFile(f) {
   if (!f) return; if (f.size > 30 * 1024 * 1024) { toast("Fichier trop gros (plus de 30 Mo)"); return; }
-  const r = new FileReader(); r.onload = () => recupText(IMP.decode(new Uint8Array(r.result)), f.name); r.onerror = () => toast("Fichier illisible"); r.readAsArrayBuffer(f);
+  const r = new FileReader(); r.onload = () => recupLire(() => IMP.decode(new Uint8Array(r.result)), f.name); r.onerror = () => toast("Fichier illisible"); r.readAsArrayBuffer(f);
 }
 
 // ---------- ajouter à l'historique (en une fois), annuler ----------
@@ -20907,6 +20960,8 @@ const koNums = (a, n) => { const L = Array.from({ length: n }, (_, k) => a + k +
 // « Cocher ». Il remplace l'ancienne fenêtre « N séries pas faites » (01/12) : plus de fenêtre, il part tout seul.
 // ce qu'il a vu dans l'exercice j : des séries prévues, avec leurs valeurs, pas cochées
 function koSee(j) { const w = liveWorkout(), U = w && w.ex[j] ? uncheckedInfo() : null, x = U && U.items.find(z => z.i === j), n = x ? x.vals.filter(q => q.ok).length : 0; return n ? { w, x, n } : null; }
+// tout a été coché à la main : « Cocher » n'a plus rien à cocher, il part tout de suite
+const koVide = () => { const j = koFind(KO.cur); return j >= 0 && !koSee(j); };
 function koShow(j) {
   if (inExpo() || S.tab !== "workout") return; const see = koSee(j); if (!see) return; const { w, x, n } = see;
   koHide(); KO.cur = { i: j, id: x.id, T: koT(w.ex[j]) };
@@ -21039,7 +21094,7 @@ const FSX = {
   // le bilan garde l'habillage de la séance ; « Annuler » se réarme à chaque dessin ; l'image à partager est préparée d'avance
   const r0 = render; render = function () {
     const r = r0.apply(this, arguments); if (S.tab === "fin") { document.body.classList.add("svlook"); fsUndoArm(); if (S.pt && S.pt.from === "fin") setTimeout(() => { if (S.tab === "fin" && S.pt) ptImage().catch(() => {}); }, 350); }
-    if (S.tab !== "workout" && KO.cur) koHide(); return r; };
+    if (KO.cur && (S.tab !== "workout" || koVide())) koHide(); return r; };
 })();
 
 // ===================== LE FRIGO (25/12) : l'écran et ses pages (règles et données : frigo.js ; gestes : frigogestes.js) =====================

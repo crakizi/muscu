@@ -1184,7 +1184,7 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Piège** : deux conversations sur le même port de test = des échecs sans rapport (« todayKey is not defined »). Vérifier qui tient le port, puis en changer.
 - **Ouvert** : pas essayé sur un vrai téléphone. Aucun message pendant la lecture du fichier (`recupReadFile`) : avec 300 noms difficiles sur un téléphone lent simulé, l'écran reste figé 95 s en allemand, contre 57 s en ligne. Afficher « Lecture du fichier… » avant le calcul (prochain lot).
 
-## 65. Petit lot : lecture du fichier, séance au clavier, « sans disques » (01/01/2027, branche `claude/seance-import-7`, **prêt à relire**)
+## 65. Petit lot : lecture du fichier, séance au clavier, « sans disques » (01/01/2027, branche `claude/seance-import-7`, **en ligne**, version `1798838476`)
 - **Demande** (Coordination) : trois sujets, restes des § 63 et 64.
 - **« Lecture du fichier… »** s'affiche avant la lecture d'un import (`recupLire`, `recupLitHTML`) ; le calcul part une fois le message dessiné. L'app iPhone passe par le même chemin (`importText`). Si la lecture plante : retour au choix du fichier, avec « Fichier illisible ». Le calcul lui-même n'est pas plus rapide.
 - **Séance** :
