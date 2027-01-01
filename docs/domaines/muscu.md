@@ -1151,3 +1151,15 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Nom très long d'un seul mot** : il passe à la ligne (liste, choix de l'exercice, « Créer »).
 - **Test** : `dev/testimport.py`, 7 contrôles de plus (environ 10 500 noms, document abîmé, nom très long).
 - **Ouvert** : sans équivalent chez nous (« Hammer Curl (Kettlebell) »), on propose encore le même mouvement avec un autre matériel, à vérifier. Proposer plutôt « Créer le mien » change l'écran : à Vuthy de choisir.
+
+## 64. Import : 6e lot, même résultat dans toutes les langues (01/01/2027, branche `claude/import-suite-6`, prêt à relire)
+Le § 63 est sur `claude/seance-restes-53`.
+- **Demande** (Coordination, après relecture du 5e lot) : 7 points.
+- **Annuler un import quand la liste des choix est abîmée** (`recupUndoGo`) : on ne retire que les noms menant à un exercice retiré par cette annulation. Avant, tous les choix de la personne (`moi`) et les notes (`nt`) partaient.
+- **App dans une autre langue** : la recherche de secours lisait aussi nos noms traduits. En allemand, « Incline Press (Smith Machine) » donnait une élévation des épaules. Elle cherche maintenant d'abord sans les noms traduits (`recupNu`), puis avec, et garde le meilleur. Sur 14 686 noms, les propositions différentes du français passent de 676 à 297 en allemand et de 715 à 315 en espagnol, toutes « à vérifier ». Les noms « reconnus » sont les mêmes dans les trois langues. L'allemand reste environ 3 fois plus lent à chercher que le français (c'était déjà le double avant).
+- **Noms ajoutés à `IMP.MOUV`** : « Incline Press », « Incline Bench Press », « Barre fixe », « Développé militaire », « Curl (Leg) », « Hamstring Curl », avec leurs matériels. « Tríceps coice barra guiada » propose un kickback (plus un muscle-up). 53 noms de plus sont reconnus, aucun ne l'est plus à tort dans cette liste.
+- **Variante déjà utilisée** (`v_…`, `f_…`) : elle n'est plus prise pour un exercice créé, son nom est traduit (`recupSien`). Un exercice créé garde le sien.
+- **« Plutôt : … ? »** s'affiche aussi pour « Trap bar » tout seul et pour un exercice trouvé par son matériel (`recupFrere`).
+- **Test** : `dev/testimport.py`, 192 contrôles. Une partie passe en allemand et en espagnol (368 noms). Le contraste est mesuré une fois les animations finies.
+- **Piège** : deux conversations sur le même port de test = des échecs sans rapport (« todayKey is not defined »). Vérifier qui tient le port, puis en changer.
+- **Ouvert** : pas essayé sur un vrai téléphone.

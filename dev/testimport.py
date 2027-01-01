@@ -42,6 +42,15 @@ GROS = [("Bench Press (Barbell)", 80), ("Squat (Barbell)", 110), ("Deadlift (Bar
 # temps de chaque écran (le plus lent de 3), en ms
 RENDUS = """(() => { const m = (v, sub) => { let x = 0; for (let i = 0; i < 3; i++) { const t = performance.now(); ACT.tab({ dataset: Object.assign({ v }, sub ? { sub } : {}) }); x = Math.max(x, performance.now() - t); } return Math.round(x); };
   return { accueil: m('home'), seance: m('workout'), historique: m('progress', 'seances'), exercices: m('progress', 'exos'), corps: m('progress', 'corps'), profil: m('profile') }; })()"""
+# noms du 6e lot : la même réponse dans toutes les langues de l'app
+VOULU6 = {"Incline Press": "db_incline_press,false", "Incline Press (Smith Machine)": "v_incline_press_machine_smith_incline,false", "Incline Press (Cable)": "v_incline_press_machine_developpe_incline_poulie,false", "Incline Press (Dumbbell)": "db_incline_press,true",
+  "Incline Press (Barbell)": "v_incline_press_machine_barre_inclinee,false", "Incline Bench Press - Smith Machine": "v_incline_press_machine_smith_incline,true", "Curl (Leg)": "seated_leg_curl,false", "Barre fixe": "pull_up,false", "Développé militaire Smith machine": "f_cat_developpe_epaules_smith_machine,true",
+  "Hamstring Curl (Barbell)": "seated_leg_curl,false", "Tríceps coice barra guiada": "v_tri_push_uni_kickback_haltere,false"}
+NOMS6 = "Object.fromEntries(" + json.dumps(list(VOULU6)) + ".map(x => { const r = recupMatchNeuf(x); return [x, [r.id, r.sure].join()]; }))"
+# un nom sur 7 de tous ceux que l'import connaît, et les mouvements courants avec chaque matériel
+ECHANT = r"""(() => { const S0 = new Set([...Object.values(IMP.TABLE).flat(), ...IMP.MOUV.flatMap(([l]) => l.split('|'))].filter((x, i) => i % 7 === 0));
+  ['Bench Press', 'Incline Press', 'Chest Press', 'Fly', 'Squat', 'Lunge', 'Leg Press', 'Leg Curl', 'Row', 'Shrug', 'Shoulder Press', 'Curl', 'Triceps Extension'].forEach(b => ['Barbell', 'Dumbbell', 'Smith Machine', 'Cable', 'Machine'].forEach(w => S0.add(`${b} (${w})`)));
+  return Object.fromEntries([...S0].map(n => { const m = recupMatchNeuf(n); return [n, [m.id, m.sure]]; })); })()"""
 LOW, SEEN, PROCS = [], [], []
 def ex(f): return open(os.path.join(EXD, f), encoding="utf-8").read()
 
@@ -65,6 +74,9 @@ async def main():
       async def look(n, dark):
         # rien d'illisible : contraste de chaque texte visible avec son vrai fond (WCAG AA : 4,5 ; 3 pour les grands titres), rien qui dépasse,
         # au plus une carte foncée par écran
+        # mesuré une fois les animations finies (une feuille qui s'ouvre est à moitié transparente) ; celles qui tournent sans fin ne comptent pas
+        try: await pg.wait_for_function("!document.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime < 1e6)", timeout=3000)
+        except Exception: LOW.append((n, "animation jamais finie"))
         r = await pg.evaluate(LOOK)
         tag = f"{n} ({'sombre' if dark else 'clair'})"
         if r["low"]: LOW.append((tag, list(dict.fromkeys(r["low"]))))
@@ -347,6 +359,19 @@ async def main():
             if (recupUndoGo(L.id) !== 1) e = 'annuler'; recupUndoGo('imp-vieux'); recupStep1HTML(); } catch (x) { e = 'plante : ' + x.message; } if (e) r.push([avant, e]); });
         Object.keys(Store.docs).forEach(k => { if (!cles.has(k)) delete Store.docs[k]; }); if (d0) Store.docs.imports = d0; else delete Store.docs.imports; S.imp = imp0; S.sheet = sh0; S.impItems = null; render(); return r; })()""")
       check("choix gardés abîmés (texte, nombre, liste vide de sens, case vide) : ajouter et annuler marchent, rien n'est effacé", o == [], o)
+      # « map » abîmé puis un import annulé : les choix de la personne (moi) et les notes (nt) restent ; un exercice créé par l'import annulé part, lui seul
+      o = await J(r"""(() => { const d0 = clone(Store.docs), imp0 = S.imp, sh0 = S.sheet, r = {}, csv = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps\n"2019-01-03 18:00:00","S",1h,"Squat (Barbell)",1,50,8\n"2019-01-03 18:00:00","S",1h,"Zorglub",1,50,8';
+        const fais = abime => { Store.docs.imports = { lots: [], map: { afundo: 'lunges', dos: 'squat' }, moi: { afundo: 'lunges' }, nt: { dos: 1 } }; S.impItems = null; S.imp = null; recupText(csv, 'a.csv'); S.imp.map.Zorglub = { id: null, sure: true, create: { grp: 'dos' } }; const L = recupCommit(), N = clone(Store.docs.imports), cree = N.map.zorglub;
+          if (abime) { N.map = abime; Store.docs.imports = N; } const moi0 = Object.keys(N.moi).sort(), n = recupUndoGo(L.id), F = Store.docs.imports; return { n, moi0, moi: F.moi, nt: F.nt, map: F.map, cree, retire: !!(customEx()[cree] || {}).deleted || !customEx()[cree] }; };
+        r.sain = fais(null); r.texte = fais('abc'); r.liste = fais([1]);
+        Object.keys(Store.docs).forEach(k => delete Store.docs[k]); Object.assign(Store.docs, d0); S.imp = imp0; S.sheet = sh0; S.impItems = null; render(); return r; })()""")
+      check("import annulé alors que la liste des choix est abîmée : les choix de la personne restent, seul l'exercice créé part", isinstance(o, dict) and all(x["n"] == 1 and x["retire"] and x["cree"] and "zorglub" in x["moi0"] and x["moi"] == {"afundo": "lunges"} and x["nt"].get("dos") == 1 for x in o.values()) and o["sain"]["map"].get("afundo") == "lunges" and "zorglub" not in o["sain"]["map"], o)
+      # 6e lot (01/01/2027) : noms à double sens, matériel sans parenthèses, « Plutôt » aussi pour une proposition trouvée par le matériel
+      o = await J(NOMS6)
+      check("incliné, « Curl (Leg) », « Barre fixe », « Développé militaire Smith machine », « Hamstring Curl (Barbell) », « Tríceps coice barra guiada » : le bon exercice", o == VOULU6, {k: v for k, v in o.items() if v != VOULU6.get(k)} if isinstance(o, dict) else o)
+      o = await J(r"""(() => { const d0 = Store.docs.imports, e = (n, id) => { Store.docs.imports = { map: { [IMP.norm(n)]: id } }; const r = recupMatch(n); return [r.id, r.sure, r.neuf]; };
+        const r = { trap: e('Trap bar', 'squat'), frere: e('Shrug (Plate Loaded)', 'leg_press'), kick: e('Glute Kickback (Smith)', 'leg_press') }; if (d0) Store.docs.imports = d0; else delete Store.docs.imports; return r; })()""")
+      check("« Plutôt : … ? » aussi pour « Trap bar » tout seul et quand l'exercice est trouvé par son matériel", isinstance(o, dict) and o["trap"] == ["squat", False, "f_Trap_Bar_Deadlift"] and o["frere"] == ["leg_press", False, "shrug"] and o["kick"] == ["leg_press", False, "f_Glute_Kickback"], o)
       # un nom très long, d'un seul mot : reste dans l'écran (étape 3, choix, « Créer »)
       o = await J(r"""(() => { const I = S.imp, sh = S.sheet, st = I.step, n0 = I.plan.names[0], long = 'Donaudampfschifffahrt'.repeat(4), ex0 = I.exCreate, at0 = I.exAt, r = {}, large = () => { const W = document.documentElement.clientWidth; return [...document.querySelectorAll('#app .imp *, .implong *')].filter(e => e.getBoundingClientRect().right > W + 1 && !e.closest('.impavant')).map(e => e.className || e.tagName).slice(0, 5); };
         I.plan.names[0] = long; I.map[long] = { id: 'squat', sure: false }; const cu = saveCustomEx({ name: long, like: 'squat' }).id; S.impItems = null; I.step = 3; S.sheet = null; render(); r.etape3 = large(); I.map[long] = { id: cu, sure: false }; render(); r.sien = large(); I.map[long] = { id: 'squat', sure: false };
@@ -636,6 +661,19 @@ async def main():
           dbl.append([w, cible, ms, round(y), round(pos[1]), await p2.evaluate("[S.tab, S.imp && S.imp.step, !!S.sheet]")])
         check("« Ajouter » touché deux fois : on reste à l'écran de fin, aucune feuille ne s'ouvre", all(x[3] > 0 and abs(x[3] - x[4]) < 3 and x[5] == ["recup", 4, False] for x in dbl), dbl)
         await c2.close()
+        # l'app en allemand et en espagnol : mêmes exercices « certains » qu'en français, mêmes propositions pour les noms du 6e lot ; une variante déjà utilisée garde son nom traduit, un exercice créé garde le sien
+        fr = await J(ECHANT); nfr = await J("recupItems().byId.v_bench_press_smith.name")
+        for l in ("de-DE", "es-ES"):
+          c3 = await b.new_context(viewport={"width": 390, "height": 844}, locale=l, bypass_csp=True); p3 = await c3.new_page(); p3.on("pageerror", lambda e: errs.append(str(e)))
+          await p3.add_init_script(f"localStorage.setItem('muscu_lang', '{l}'); localStorage.setItem('muscu_onb_hide', '1')"); await p3.goto(f"http://127.0.0.1:{PORT}/{PAGE}"); await p3.wait_for_function("typeof Store !== 'undefined' && Store.loaded && I18N.chain.length"); await p3.evaluate("I18N.contentReady"); await p3.wait_for_timeout(800)
+          o = await p3.evaluate(NOMS6); check(f"app en {l} : les noms du 6e lot donnent les mêmes exercices qu'en français", o == VOULU6, {k: v for k, v in o.items() if v != VOULU6.get(k)})
+          o = await p3.evaluate(ECHANT); mal = [(n, fr[n], v) for n, v in o.items() if (v[1] or fr[n][1]) and v != fr[n]]; autres = sum(v != fr[n] for n, v in o.items())
+          check(f"app en {l} : sur {len(o)} noms, les mêmes exercices certains qu'en français, et 5 % au plus de propositions différentes", len(o) > 300 and not mal and autres * 20 <= len(o), mal[:8] or (len(o), autres))
+          o = await p3.evaluate("""async () => { recupItems(); const v = 'v_bench_press_smith', d = JSON.parse(JSON.stringify(Store.get('program', {}) || {})); d.customEx = Object.assign({}, d.customEx, { [v]: Object.assign({}, recupItems().byId[v], { id: v }) }); Store.set('program', d); const moi = saveCustomEx({ name: 'Dos', like: 'squat' }).id; S.impItems = null;
+            S.imp = null; S.tab = 'recup'; recupText('Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps\\n"2019-01-03 18:00:00","S",1h,"Chest Press (Smith)",1,50,8\\n"2019-01-03 18:00:00","S",1h,"Zorglub",1,50,8', 'a.csv');
+            S.imp.map = { 'Chest Press (Smith)': { id: v, sure: false }, Zorglub: { id: moi, sure: false } }; S.imp.step = 3; render(); await new Promise(r => setTimeout(r, 500)); return [!!customEx()[v], [...document.querySelectorAll('.impex')].map(e => e.innerText).join(' | ')]; }""")
+          check(f"app en {l} : une variante déjà utilisée a son nom traduit, l'exercice créé « Dos » garde le sien", o[0] and nfr not in o[1].replace("\u200c", "") and "Dos" in o[1].replace("\u200c", ""), (nfr, o))
+          await c3.close()
 
       # ===== 11. dans l'app iPhone : sélecteur de l'iPhone =====
       await A("window.MUSCU_EXPO = true; window.MUSCU_FILES = true; window.MUSCU_IMPORT = true; window.__msgs = []; window.ReactNativeWebView = { postMessage: m => window.__msgs.push(JSON.parse(m)) }")
