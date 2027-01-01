@@ -292,7 +292,7 @@ function planIngs(P) { return (P?.days || []).flatMap(d => d.meals.flatMap(m => 
 // ---- navigation Cuisine : Frigo · Ma semaine · Courses (25/12 ; avant : 4 onglets) ----
 // Les recettes sont dans Explorer (page « Recettes », fiche.js) et s'ouvrent aussi depuis le frigo ; Ma semaine : semaine.js.
 // Remplace la vue de nutrition.js sans modifier ce fichier (cuisine2.js est chargé après).
-const CZ_TABS = [["frigo", "🧊", "Frigo"], ["plan", "📅", "Ma semaine"], ["courses", "🛒", "Courses"]];
+const CZ_TABS = [["plan", "📅", "Ma semaine"], ["frigo", "🧊", "Frigo"], ["courses", "🛒", "Courses"]]; // ordre demandé par Vuthy le 31/12 ; la page ouverte par défaut reste le Frigo (czTab)
 const CZ_OLD = { batch: "plan", budget: "courses" }; // anciens onglets → nouveaux (« recettes » et « idees » : page Recettes, czGoTab dans fiche.js)
 const czTab = () => { const k = CZ_OLD[S.kTab] || S.kTab; return k === "recettes" || CZ_TABS.some(t => t[0] === k) ? k : "frigo"; }; // « recettes » : page à part, ouverte par czRedirige (fiche.js)
 const czFold = (key, label, html) => { const on = (S.czFold || {})[key];
