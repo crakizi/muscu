@@ -125,7 +125,31 @@ function recupMatch(name) {
 // sans les choix gardés
 // une machine qu'on charge avec des disques : si nous avons cette version, c'est elle (« Chest Press (Plate Loaded) » allait, certain, sur la machine guidée)
 const RECUP_DISQUES = /\b(plate loaded|(a|de|con|com|mit) (disques|discos|scheiben)|scheiben|dischi)\b/, RECUP_A_DISQUES = { chest_press: "f_cat_developpe_couche_machine_a_disques", f_Machine_Bench_Press: "f_cat_developpe_couche_machine_a_disques", incline_press_machine: "f_cat_developpe_incline_machine_a_disques", shoulder_press: "f_cat_developpe_epaules_convergent_machine_a_disques", v_row_neutral_close_machine_appui_poitrine: "f_cat_rowing_assis_convergent_machine_a_disques", f_cat_rowing_assis_machine_guidee_poitrine_appuyee: "f_cat_rowing_assis_convergent_machine_a_disques" };
-function recupMatchNeuf(name) { const m = recupMatchBase(name), d = m.id && RECUP_A_DISQUES[m.id]; return d && RECUP_DISQUES.test(IMP.norm(name)) && recupMatDit(name) === "machine" && recupExists(d) ? Object.assign({}, m, { id: d }) : m; }
+// « Chest Press machine sans disques » : ces mots retirés, c'est la machine guidée. Jamais celle à disques, et toujours à vérifier
+const RECUP_SANS_DISQUES = /\b(?:non|not|no|pas|sans|sin|ohne|senza|sem|nicht|kein[e]?|without)[ -]+(?:de )?(?:plate[ -]?loaded|plates?|disques?|discos?|scheiben?|dischi|disco|anilhas?|hantelscheiben)\b/gi;
+// la marque d'une machine à disques, pas un mouvement : « Hammer Strength Row » se lit « Row (Plate Loaded) ». Seule, on ne sait pas laquelle
+const RECUP_MARQUE = /\bhammer(?:[ -]?strength\b|(?= rows?\b))/gi;
+// « Rowing Machine Plate Loaded » : le tirage, jamais le rameur. Un nom avec des disques (ou des séries en kilos et en reps, recupPlan) n'est jamais certain sur un cardio
+const RECUP_TIRAGE = "v_row_neutral_close_machine_appui_poitrine";
+function recupPasCardio(m, disques) {
+  if (!m.id || recupSien(m.id) || mtOf(m.id) !== "dist") return m; const t = disques ? RECUP_A_DISQUES[RECUP_TIRAGE] : RECUP_TIRAGE;
+  return m.id === "f_Rowing_Stationary" && recupExists(t) ? { id: t, sure: false, doute: true } : { id: m.id, sure: false, doute: m.doute };
+}
+// les machines à disques qu'on reconnaît d'office quand « plate loaded » est écrit sans parenthèses ; les autres sont proposées, à vérifier
+const RECUP_DISQUES_SURS = ["leg_press", "hack_squat", "calf_seated", ...Object.values(RECUP_A_DISQUES)];
+const recupAMoi = name => Object.values(customEx()).find(x => x && !x.deleted && recupSien(x.id) && IMP.norm(name) && IMP.norm(x.name) === IMP.norm(name));
+function recupMatchNeuf(name) {
+  const t = String(name), a = recupAMoi(t); if (a) return { id: a.id, sure: true }; // un exercice créé par la personne, avant toute lecture du nom
+  const sans = t.replace(RECUP_SANS_DISQUES, " "); if (sans !== t) { const m = recupPasCardio(recupMatchNeuf(sans), false), s = recupMatDit(t) === "machine" && Object.keys(RECUP_A_DISQUES).find(k => RECUP_A_DISQUES[k] === m.id); return { id: s || m.id, sure: false, doute: m.doute }; }
+  const reste = t.replace(RECUP_MARQUE, " "); if (reste !== t) {
+    const mot = IMP.norm(recupMots(IMP.norm(reste))), e = mot && recupMatchVersion(t); if (e && e.sure) return e; // un de nos noms en entier (« Hammer Strength Bench »)
+    const m = mot ? recupMatchNeuf(RECUP_DISQUES.test(IMP.norm(reste)) ? reste : `${reste} (plate loaded)`) : { id: "chest_press" }; return { id: m.id, sure: false, doute: m.doute }; }
+  const disques = RECUP_DISQUES.test(IMP.norm(t)), fin = m => (disques ? recupPasCardio(m, true) : m);
+  const m = recupMatchVersion(t); if (m.sure || /[()]/.test(t) || !/\bplate[ -]?loaded\b/i.test(t)) return fin(m);
+  const p = recupMatchVersion(`${t.replace(/\bplate[ -]?loaded\b/i, " ").trim()} (plate loaded)`); // « Leg Press Plate Loaded » : lu comme « Leg Press (Plate Loaded) »
+  return fin(p.id ? Object.assign({}, p, { sure: p.sure && RECUP_DISQUES_SURS.includes(p.id) }) : m);
+}
+function recupMatchVersion(name) { const m = recupMatchBase(name), d = m.id && RECUP_A_DISQUES[m.id]; return d && RECUP_DISQUES.test(IMP.norm(name)) && recupMatDit(name) === "machine" && recupExists(d) ? Object.assign({}, m, { id: d }) : m; }
 function recupMatchBase(name) {
   const m = recupMatchNom(name), n = IMP.norm(name), e = recupMatDit(name);
   if (m.sure) return recupMemeCote(n, m.id) && (!e || e === "corps" || recupMemeMat(m.id, e) || recupItems().idx[n] === m.id || (IMP.mouvId(n, "") || {}).sure) ? m : { id: m.id, sure: false }; // un autre matériel que celui écrit : certain seulement si c'est un de nos noms en entier (« Lat machine », « Muscle-up barre »)
@@ -205,12 +229,19 @@ function recupMatchNom(name) {
 // un mot écrit par la personne (nom de son fichier, mot cherché) : entouré d'un signe invisible, il n'est jamais traduit
 const recupTel = s => String(s).replace(/\S+/g, w => `\u200c${w}\u200c`);
 const recupExName = id => { const n = (recupItems().byId[id] || getEx(id)).name; return recupSien(id) ? recupTel(n) : n; };
+// des séries en kilos et en reps (au moins la moitié) ne vont jamais d'office sur un cardio : « Rowing Machine », 63 kg × 8, est un tirage. Sauf si la personne l'a déjà choisi
+function recupSelonSeries(n, m, seances) {
+  if (!m.sure || recupSien(m.id) || mtOf(m.id) !== "dist" || typeof recupOwn(recupDoc().moi, recupCle(n)) === "string") return m;
+  const L = seances.flatMap(w => w.ex.filter(e => e.name === n).flatMap(e => e.sets)), k = L.filter(s => s.w > 0 && s.r > 0 && !(s.km > 0) && !(s.sec > 0)).length; // une distance ou un temps : un vrai rameur, où les kilos sont le niveau
+  return k && k * 2 >= L.length ? recupPasCardio(m, false) : m;
+}
 // les séances du fichier, avec l'unité choisie ; doublons et valeurs bizarres
 function recupPlan() {
   const I = S.imp, ws = IMP.group(I.R.sets, { unit: I.fix && I.fix.unit }), starts = workouts().filter(w => !w.live && w.start).flatMap(w => (w.start0 ? [w.start, w.start0] : [w.start])); // start0 : date d'origine d'une séance importée dont on a changé la date (modifseance.js)
   const dup = new Set(IMP.dups(ws, starts)), add = ws.filter(w => !dup.has(w)), weird = IMP.weird(add);
   const names = []; add.forEach(w => w.ex.forEach(e => { if (!names.includes(e.name)) names.push(e.name); }));
-  I.map = I.map || Object.create(null); I.auto = I.auto || Object.create(null); names.forEach(n => { if (!I.map[n]) I.map[n] = I.auto[n] = recupMatch(n); }); // auto : ce que l'appli a proposé, pour savoir à l'ajout ce que la personne a changé
+  I.map = I.map || Object.create(null); I.auto = I.auto || Object.create(null); I.base = I.base || Object.create(null);
+  names.forEach(n => { if (!I.map[n] || I.map[n] === I.auto[n]) I.map[n] = I.auto[n] = recupSelonSeries(n, I.base[n] || (I.base[n] = recupMatch(n)), add); }); // relu à chaque fois (colonne des kilos corrigée), sauf une ligne touchée par la personne. // auto : ce que l'appli a proposé, pour savoir à l'ajout ce que la personne a changé
   return (I.plan = { ws, add, dup: [...dup], weird, names });
 }
 
@@ -223,9 +254,11 @@ function recupHead(step, back) {
 // un vrai bouton partout (clavier compris) : sélecteur de l'iPhone dans l'app, sinon il ouvre le champ de fichier caché juste à côté ;
 // tous les fichiers se laissent choisir (sinon un tableau Excel serait grisé sans explication) : recupErrTxt dit quoi faire
 const recupFileBtn = (label, cls) => `<button class="${cls || ""}" style="width:100%" data-act="recupPick">${label}</button>${recupInApp() ? "" : `<input type="file" data-recup="file" aria-label="${label}" hidden>`}`;
+// pendant la lecture : un gros fichier peut bloquer l'écran de longues secondes, on le dit avant
+const recupLitHTML = () => `<div class="implit" role="status"><h2 class="imph">Lecture du fichier…</h2><p class="xs mut impsub">Si tu as beaucoup de séances, ça peut prendre un moment.</p></div>`;
 function viewRecup() {
   const I = S.imp || (S.imp = { step: 1 });
-  const body = I.step === "bientot" ? recupBientotHTML() : I.step === "cols" ? recupColsHTML() : I.step === 2 ? recupStep2HTML() : I.step === 3 ? recupStep3HTML() : I.step === 4 ? recupDoneHTML() : recupStep1HTML();
+  const body = I.step === "lit" ? recupLitHTML() : I.step === "bientot" ? recupBientotHTML() : I.step === "cols" ? recupColsHTML() : I.step === 2 ? recupStep2HTML() : I.step === 3 ? recupStep3HTML() : I.step === 4 ? recupDoneHTML() : recupStep1HTML();
   return `<div class="imp" data-u="muscu">${body}</div>`;
 }
 // étape 1 simplifiée (Vuthy, 23/12) : UN gros bouton pour tous les fichiers (appli connue → aperçu, autre tableau → « Quelle colonne contient
@@ -386,7 +419,7 @@ function recupErrTxt(t, name, lu) { // lu : la lecture a été essayée et n'a r
   return ["On n'a pas trouvé de séances dans ce fichier", "Il faut un fichier CSV avec une ligne par série : une date, un exercice et des chiffres. Tu ne l'as pas ? Touche « Je n'ai pas encore mon fichier »."];
 }
 function recupText(text, name) {
-  const I = S.imp || (S.imp = { step: 1 }); I.file = name || ""; I.err = I.errSub = null; I.map = I.auto = null; I.plan = null; I.fix = null; I.dr = null; I.more = false; I.weirdSkip = false; S.impItems = null;
+  const I = S.imp || (S.imp = { step: 1 }); I.file = name || ""; I.err = I.errSub = null; I.map = I.auto = I.base = null; I.plan = null; I.fix = null; I.dr = null; I.more = false; I.weirdSkip = false; S.impItems = null;
   const t = String(text || "");
   if (/^\s*[{[]/.test(t) && typeof DON !== "undefined" && DON.unpack(t)) { I.err = "C'est une sauvegarde de l'app"; I.errSub = "Pour la remettre : Réglages › Compte et données › « Restaurer »."; I.step = 1; S.tab = "recup"; render(); return false; }
   const bad = recupErrTxt(t, I.file); if (bad) { [I.err, I.errSub] = bad; I.step = 1; S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); return false; } // PDF, image, Excel, zip : jamais lus comme un tableau
@@ -396,9 +429,16 @@ function recupText(text, name) {
   else { I.step = 1; [I.err, I.errSub] = recupErrTxt(t, I.file, true); }
   S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); return true;
 }
+// le message d'abord, la lecture une fois qu'il est vraiment à l'écran (l'app iPhone passe aussi par ici, pont importText)
+function recupAttend() { const I = S.imp || (S.imp = { step: 1 }); I.err = I.errSub = null; I.step = "lit"; S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); }
+function recupRate() { if (S.imp) S.imp.step = 1; render(); toast("Fichier illisible"); }
+function recupLire(lis, name) {
+  try { recupAttend(); } catch (e) { console.error(e); } let fait = false; const va = () => { if (fait) return; fait = true; try { recupText(lis(), name); } catch (e) { console.error(e); recupRate(); } };
+  requestAnimationFrame(() => setTimeout(va, 30)); setTimeout(va, 600); return true; // écran caché : pas de dessin, on lit quand même
+}
 function recupReadFile(f) {
   if (!f) return; if (f.size > 30 * 1024 * 1024) { toast("Fichier trop gros (plus de 30 Mo)"); return; }
-  const r = new FileReader(); r.onload = () => recupText(IMP.decode(new Uint8Array(r.result)), f.name); r.onerror = () => toast("Fichier illisible"); r.readAsArrayBuffer(f);
+  const r = new FileReader(); r.onload = () => recupLire(() => IMP.decode(new Uint8Array(r.result)), f.name); r.onerror = () => toast("Fichier illisible"); r.readAsArrayBuffer(f);
 }
 
 // ---------- ajouter à l'historique (en une fois), annuler ----------

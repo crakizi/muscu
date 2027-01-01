@@ -43,6 +43,41 @@ GROS = [("Bench Press (Barbell)", 80), ("Squat (Barbell)", 110), ("Deadlift (Bar
 RENDUS = """(() => { const m = (v, sub) => { let x = 0; for (let i = 0; i < 3; i++) { const t = performance.now(); ACT.tab({ dataset: Object.assign({ v }, sub ? { sub } : {}) }); x = Math.max(x, performance.now() - t); } return Math.round(x); };
   return { accueil: m('home'), seance: m('workout'), historique: m('progress', 'seances'), exercices: m('progress', 'exos'), corps: m('progress', 'corps'), profil: m('profile') }; })()"""
 # noms du 6e lot : la même réponse dans toutes les langues de l'app
+# 7e lot (01/01/2027) : « sans disques », la marque « Hammer Strength », « Plate Loaded » sans parenthèses
+VOULU7 = {"Chest Press machine sans disques": "chest_press,false",
+  "Chest Press (machine, sans disques)": "chest_press,false",
+  "Développé couché machine sans disques": "f_Machine_Bench_Press,false",
+  "Brustpresse Maschine ohne Scheiben": "chest_press,false",
+  "Chest press (macchina senza dischi)": "chest_press,false",
+  "Press de pecho máquina sin discos": "chest_press,false",
+  "Supino máquina sem discos": "chest_press,false",
+  "Chest Press Machine without plates": "chest_press,false",
+  "Développé épaules machine sans disques": "shoulder_press,false",
+  "Chest Press Plate Loaded": "f_cat_developpe_couche_machine_a_disques,true",
+  "Chest Press (Plate Loaded)": "f_cat_developpe_couche_machine_a_disques,true",
+  "Chest Press machine à disques": "f_cat_developpe_couche_machine_a_disques,false",
+  "Rowing Machine Plate Loaded": "f_cat_rowing_assis_convergent_machine_a_disques,false",
+  "Rowing Plate Loaded Machine": "f_cat_rowing_assis_convergent_machine_a_disques,false",
+  "Plate Loaded Rowing Machine": "f_cat_rowing_assis_convergent_machine_a_disques,false",
+  "Plate-Loaded Rowing Machine": "f_cat_rowing_assis_convergent_machine_a_disques,false",
+  "Rowing machine plate-loaded": "f_cat_rowing_assis_convergent_machine_a_disques,false",
+  "Rowing Machine (plate loaded)": "f_cat_rowing_assis_convergent_machine_a_disques,false",
+  "Rower Plate Loaded": "f_cat_rowing_assis_convergent_machine_a_disques,false",
+  "Hammer Strength Rowing Machine": "f_cat_rowing_assis_convergent_machine_a_disques,false",
+  "Rowing machine sans disques": "v_row_neutral_close_machine_appui_poitrine,false",
+  "Rowing Machine": "f_Rowing_Stationary,true",
+  "Hammer Strength": "chest_press,false",
+  "Hammer Strength Bench": "f_cat_developpe_couche_machine_a_disques,true",
+  "Hammer Strength Row": "f_cat_rowing_assis_convergent_machine_a_disques,false",
+  "Hammer Row": "f_cat_rowing_assis_convergent_machine_a_disques,false",
+  "Hammer Strength Chest Press": "f_cat_developpe_couche_machine_a_disques,false",
+  "Hammer Strength Leg Press": "leg_press,false",
+  "Leg Press Plate Loaded": "leg_press,true",
+  "Plate Loaded Leg Press": "leg_press,true",
+  "Hack Squat Plate Loaded": "hack_squat,true",
+  "Hammer": "v_hammer_rope_curl_marteau_halteres,false",
+  "Hammer Curl": "v_hammer_rope_curl_marteau_halteres,true"}
+NOMS7 = "Object.fromEntries(" + json.dumps(list(VOULU7)) + ".map(x => { const r = recupMatchNeuf(x); return [x, [r.id, r.sure].join()]; }))"
 VOULU6 = {"Incline Press": "db_incline_press,false", "Incline Press (Smith Machine)": "v_incline_press_machine_smith_incline,true", "Incline Press (Cable)": "v_incline_press_machine_developpe_incline_poulie,true", "Incline Press (Dumbbell)": "db_incline_press,true",
   "Incline Press (Barbell)": "v_incline_press_machine_barre_inclinee,true", "Incline Bench Press - Smith Machine": "v_incline_press_machine_smith_incline,true", "Curl (Leg)": "seated_leg_curl,false", "Barre fixe": "pull_up,false", "Développé militaire Smith machine": "f_cat_developpe_epaules_smith_machine,true",
   "Hamstring Curl (Barbell)": "seated_leg_curl,false", "Tríceps coice barra guiada": "v_tri_push_uni_kickback_haltere,false",
@@ -370,6 +405,31 @@ async def main():
         Object.keys(Store.docs).forEach(k => delete Store.docs[k]); Object.assign(Store.docs, d0); S.imp = imp0; S.sheet = sh0; S.impItems = null; render(); return r; })()""")
       check("import annulé alors que la liste des choix est abîmée : les choix de la personne restent, seul l'exercice créé part", isinstance(o, dict) and all(x["n"] == 1 and x["retire"] and x["cree"] and "zorglub" in x["moi0"] and x["moi"] == {"afundo": "lunges"} and x["nt"].get("dos") == 1 for x in o.values()) and o["sain"]["map"].get("afundo") == "lunges" and "zorglub" not in o["sain"]["map"], o)
       # 6e lot (01/01/2027) : noms à double sens, matériel sans parenthèses, « Plutôt » aussi pour une proposition trouvée par le matériel
+      o = await J(NOMS7); check("« sans disques », « Hammer Strength », « Leg Press Plate Loaded » : le bon exercice, certain ou non", o == VOULU7, {k: v for k, v in o.items() if v != VOULU7.get(k)} if isinstance(o, dict) else o)
+      o = await J("Object.fromEntries(['Back Extension Plate Loaded', 'Squat Machine Plate Loaded', 'Bike Plate Loaded'].map(n => [n, recupMatchNeuf(n).sure]))"); check("« Plate Loaded » sur une machine qui n'est pas la nôtre à l'identique : à vérifier", o == {"Back Extension Plate Loaded": False, "Squat Machine Plate Loaded": False, "Bike Plate Loaded": False}, o)
+      # un exercice créé par la personne passe avant toute lecture du nom ; des séries en kilos et en reps ne vont jamais d'office sur un cardio
+      o = await J(r"""(() => { const d0 = clone(Store.docs), imp0 = S.imp, sh0 = S.sheet, tab0 = S.tab, r = {};
+        r.sien = ['Chest Press sans disques', 'Rameur sans disques', 'Brustpresse ohne Scheiben', 'Farmer walk no plates', 'Hammer Strength Row', 'Rowing Machine Plate Loaded'].filter(n => { const x = saveCustomEx({ name: n, prim: [EX_GROUPS[0].muscles[0]] }); S.impItems = null; const m = recupMatchNeuf(n); return !(m.sure && m.id === x.id); });
+        Object.keys(Store.docs).forEach(k => delete Store.docs[k]); Object.assign(Store.docs, clone(d0)); S.impItems = null;
+        const lis = (nom, w, reps, moi) => { Store.docs.imports = moi ? { map: { [recupCle(nom)]: moi }, moi: { [recupCle(nom)]: moi } } : {}; S.impItems = null; S.imp = null; recupText('Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps\n' + [1, 2, 3].map(k => `"2019-01-03 18:00:00","S",1h,"${nom}",${k},${w},${reps}`).join('\n'), 'a.csv'); const m = S.imp.map[nom]; return [m.id, m.sure]; };
+        const cardio = (nom, km, sec) => { Store.docs.imports = {}; S.impItems = null; S.imp = null; recupText('Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds\n' + [3, 5, 8].map(d => `"2019-01-0${d} 18:00:00","Cardio",1h,"${nom}",1,8,1,${km},${sec}`).join('\n'), 'a.csv'); return S.imp.map[nom]; };
+        r.rameurs = ['Rowing Machine', 'Rower', 'Rameur', 'Rudergerät', 'Remo ergómetro'].flatMap(n => [[5, 1500], [0, 1500], [5, 0]].map(([k, s]) => { const m = cardio(n, k, s); return m.sure && mtOf(m.id) === 'dist' ? null : [n, k, s, m.id, m.sure]; })).filter(Boolean);
+        r.sansRien = [cardio('Rowing Machine', 0, 0)].map(m => [m.id, m.sure])[0];
+        // colonne corrigée après coup : la ligne jamais touchée est relue, celle choisie par la personne reste
+        lis('Rowing Machine', 0, 8); const c1 = S.imp.map['Rowing Machine'].sure; S.imp.R.sets.forEach(s => { s.w = 63; }); recupPlan(); const c2 = S.imp.map['Rowing Machine']; S.imp.map['Rowing Machine'] = { id: 'f_Rowing_Stationary', sure: true }; recupPlan(); r.corrige = [c1, c2.sure, S.imp.map['Rowing Machine'].id, S.imp.map['Rowing Machine'].sure];
+        r.kilos = lis('Rowing Machine', 63, 8); r.disques = lis('Rowing Machine Plate Loaded', 63, 8); r.choisi = lis('Rowing Machine', 63, 8, 'f_Rowing_Stationary'); r.tapis = lis('Treadmill', 20, 10); r.squat = lis('Squat (Barbell)', 63, 8);
+        Object.keys(Store.docs).forEach(k => delete Store.docs[k]); Object.assign(Store.docs, d0); S.imp = imp0; S.sheet = sh0; S.tab = tab0; S.impItems = null; render(); return r; })()""")
+      check("exercice créé (« Chest Press sans disques »…) : toujours le sien", isinstance(o, dict) and o["sien"] == [], o)
+      check("séries en kilos et en reps : jamais certaines sur un cardio, sauf choix de la personne", isinstance(o, dict) and o["kilos"] == ["v_row_neutral_close_machine_appui_poitrine", False] and o["disques"] == ["f_cat_rowing_assis_convergent_machine_a_disques", False] and o["choisi"] == ["f_Rowing_Stationary", True] and o["tapis"][1] is False and o["squat"] == ["squat", True], o)
+      check("vrai rameur (distance ou temps, le niveau dans la colonne des kilos) : reconnu comme cardio", isinstance(o, dict) and o["rameurs"] == [] and o["sansRien"][1] is False, o)
+      check("colonne des kilos corrigée : la ligne est relue, le choix de la personne reste", isinstance(o, dict) and o["corrige"] == [True, False, "f_Rowing_Stationary", True], o)
+      # « Lecture du fichier… » : dessiné avant que la lecture commence, sur le web comme par le pont de l'app iPhone ; un plantage ne laisse pas l'écran dessus
+      o = await pg.evaluate(r"""(async () => { const d0 = clone(Store.docs), imp0 = S.imp, tab0 = S.tab, r = {}, t0 = recupText, csv = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps\n"2019-01-03 18:00:00","S",1h,"Squat (Barbell)",1,50,8', dors = ms => new Promise(f => setTimeout(f, ms));
+        let vu = null, n = 0; recupText = function () { n++; vu = (document.querySelector('.implit') || {}).innerText || null; return t0.apply(this, arguments); };
+        try { S.imp = null; recupReadFile(new File([csv], 'a.csv')); await dors(900); r.web = [vu, n, S.imp.step, !document.querySelector('.implit')]; vu = null; n = 0;
+          recupLire(() => csv, 'a.csv'); r.avant = [!!document.querySelector('.implit'), n]; await dors(900); r.app = [!!vu, n, S.imp.step]; recupText = () => { throw new Error('essai'); }; const e0 = console.error; console.error = () => {}; recupLire(() => csv, 'a.csv'); await dors(900); console.error = e0; r.rate = [S.imp.step, !document.querySelector('.implit')]; }
+        finally { recupText = t0; Object.keys(Store.docs).forEach(k => delete Store.docs[k]); Object.assign(Store.docs, d0); S.imp = imp0; S.tab = tab0; render(); } return r; })()""")
+      check("« Lecture du fichier… » à l'écran avant la lecture, une seule lecture, puis le résultat", isinstance(o, dict) and "Lecture du fichier…" in (o["web"][0] or "") and o["web"][1:] == [1, 2, True] and o["avant"] == [True, 0] and o["app"] == [True, 1, 2] and o["rate"] == [1, True], o)
       o = await J(NOMS6)
       check("incliné, « Curl (Leg) », « Barre fixe », « Développé militaire Smith machine », « Hamstring Curl (Barbell) », « Tríceps coice barra guiada » : le bon exercice", o == VOULU6, {k: v for k, v in o.items() if v != VOULU6.get(k)} if isinstance(o, dict) else o)
       o = await J(r"""(() => { const d0 = Store.docs.imports, e = (n, id) => { Store.docs.imports = { map: { [IMP.norm(n)]: id } }; const r = recupMatch(n); return [r.id, r.sure, r.neuf]; };
@@ -671,6 +731,7 @@ async def main():
         for l in ("de-DE", "es-ES"):
           c3 = await b.new_context(viewport={"width": 390, "height": 844}, locale=l, bypass_csp=True); p3 = await c3.new_page(); p3.on("pageerror", lambda e: errs.append(str(e)))
           await p3.add_init_script(f"localStorage.setItem('muscu_lang', '{l}'); localStorage.setItem('muscu_onb_hide', '1')"); await p3.goto(f"http://127.0.0.1:{PORT}/{PAGE}"); await p3.wait_for_function("typeof Store !== 'undefined' && Store.loaded && I18N.chain.length"); await p3.evaluate("I18N.contentReady"); await p3.wait_for_timeout(800)
+          o = await p3.evaluate(NOMS7); check(f"app en {l} : les noms du 7e lot donnent les mêmes exercices qu'en français", o == VOULU7, {k: v for k, v in o.items() if v != VOULU7.get(k)})
           o = await p3.evaluate(NOMS6); check(f"app en {l} : les noms du 6e lot donnent les mêmes exercices qu'en français", o == VOULU6, {k: v for k, v in o.items() if v != VOULU6.get(k)})
           o = await p3.evaluate(ECHANT); mal = [(n, fr[n], v) for n, v in o.items() if (v[1] or fr[n][1]) and v != fr[n]]; autres = sum(v != fr[n] for n, v in o.items())
           check(f"app en {l} : sur {len(o)} noms, les mêmes exercices certains qu'en français, et 5 % au plus de propositions différentes", len(o) > 300 and not mal and autres * 20 <= len(o), mal[:8] or (len(o), autres))

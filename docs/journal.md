@@ -8,8 +8,15 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - Ce que l'app écrit reste traduit : « Favori », les aliments proposés comme nom d'un favori, les repas de Ma semaine, les idées gardées.
 - Affichage seulement : rien ne change dans les données, et aucun texte français ne change.
 - **Test** : `tools/i18n_test.py --plats` ouvre ces écrans dans chaque langue.
+- **Après relecture** : aussi la bulle d'un jour à venir sur l'Accueil, la question « Déjà noté depuis le frigo ? », et une portion mangée dont la préparation a été supprimée. Un nom de favori très long ne ralentit plus l'écran.
 - **Limite** : un nom tapé identique à un aliment de l'app reste traduit quand rien ne dit qui l'a écrit (repas favori, aliment récent).
+- **Limite** : un plat noté une deuxième fois depuis les aliments récents, puis dont la recette ou la préparation est supprimée, peut de nouveau être traduit : sa ligne ne dit plus d'où il vient.
 - **Reste** : les noms de séances et de programmes.
+
+## 01/01/2027 — Muscu : petit lot séance et import (branche `claude/seance-import-7`, **en ligne**, version `1798838476`)
+- Import : « Lecture du fichier… » s'affiche avant la lecture ; « sans disques », « Hammer Strength » et « Leg Press Plate Loaded » mènent au bon exercice.
+- Séance, petit écran : la ligne ne saute plus d'une série à l'autre ; elle reste visible quand on tourne le téléphone ; un repos de 10 minutes ou plus ne touche plus les boutons ; boutons des reps en réserve plus hauts ; « Cocher » part dès que tout est coché.
+- Détails : `docs/domaines/muscu.md` § 65.
 
 ## 01/01/2027 — Langues : Amis réuni avec les corrections du frigo (branche `claude/langues-amis-2`, **en ligne**, version `1798836980`)
 - `claude/langues-amis` (e1771dc) réunie avec `claude/langues-6` (3974957), mot par mot dans les dictionnaires. Une fusion ordinaire aurait remis des mots seuls retirés exprès (« Viande », les mois, « pot »), qui traduisaient des noms tapés par la personne.

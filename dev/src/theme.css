@@ -701,7 +701,11 @@ body.svlook:has(.svpad) .restbar .restin .svrl span{font-size:13px;line-height:1
 }
 /* petit écran : les boutons ne passent plus sur le temps ; en allemand « Passer » s'écrit « Überspringen » */
 @media (max-width:340px){body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:40px}html:lang(de) body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:30px}}
-@media (max-width:399px){html:lang(de) body.svlook .restbar .restin{gap:4px}html:lang(de) body.svlook .restbar .restin button{padding-left:6px;padding-right:6px}}
+/* repos de 10 minutes et plus (extras.js) : un chiffre de plus, donc un temps un peu moins gros */
+body.svlook .restbar.long:not(.svchbar) .restin .svrl b{font-size:38px}
+@media (max-width:379px){body.svlook .restbar.long:not(.svchbar) .restin .svrl b{font-size:34px}}
+@media (max-width:340px){body.svlook .restbar.long:not(.svchbar) .restin .svrl b{font-size:26px}html:lang(de) body.svlook .restbar.long:not(.svchbar) .restin .svrl b{font-size:24px}}
+@media (max-width:430px){html:lang(de) body.svlook .restbar .restin{gap:4px}html:lang(de) body.svlook .restbar .restin button{padding-left:6px;padding-right:6px}}
 @media (max-width:379px){html:lang(de) body.svlook .restbar .restin button,html:lang(de) body.svlook:has(.svpad) .restbar .restin button,html:lang(de) body:has(#sheet .sheet-bg) .restbar .restin button{padding-left:5px;padding-right:5px}}
 
 /* Progrès › Cette semaine (bloc 3, livraison D) : séries par grand groupe, barre avec la zone 10-20 en pointillés (maquette corrigée, écran 5) */

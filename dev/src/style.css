@@ -563,8 +563,10 @@ html.dark .msverif{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix
 .svkind b{font-size:16px;font-weight:800;color:var(--txt)}.svkind span{font-size:11px;font-weight:600}.svkind.on{background:var(--card);color:var(--txt)}
 .svkind.k-w b{color:var(--fn-warn-fill)}.svkind.k-d b{color:var(--fn-info)}.svkind.k-f b{color:var(--fn-err)}
 .svkind.on.k-n{border-color:var(--mut)}.svkind.on.k-w{border-color:var(--fn-warn-fill)}.svkind.on.k-d{border-color:var(--fn-info)}.svkind.on.k-f{border-color:var(--fn-err)}
+/* import : « Lecture du fichier… » */
+.implit{min-height:55vh;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .svrir{display:flex;align-items:center;gap:4px}.svrir span{width:34px;text-align:center;font-size:12px;font-weight:700;color:var(--mut)}
-.svrir button{flex:1;background:var(--card);color:var(--txt);border-radius:8px;padding:6px 0;font-size:14px;font-weight:700}.svrir button.on{background:var(--action,var(--mus-deep));color:var(--on-action,#fff)}
+.svrir button{flex:1;min-height:44px;background:var(--card);color:var(--txt);border-radius:8px;padding:6px 0;font-size:14px;font-weight:700}.svrir button.on{background:var(--action,var(--mus-deep));color:var(--on-action,#fff)}
 .svgrid{display:flex;gap:4px}.svcol3{flex:3;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.svcol1{flex:1;display:flex;flex-direction:column;gap:4px}
 .svkey{height:46px;background:var(--card);color:var(--txt);border-radius:8px;font-size:22px;font-weight:500;padding:0}.svkey.sm{font-size:16px;font-weight:700}.svkey.dim{opacity:.35}
 .svkey.go{background:var(--action,var(--mus-deep));color:var(--on-action,#fff)}.svkey:active{background:var(--line)}

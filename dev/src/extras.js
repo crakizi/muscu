@@ -64,7 +64,7 @@ function restTick() {
   if (left === 0 && !REST.done) { REST.done = true; restBeep(); const e0 = REST.end; setTimeout(() => { if (REST.end === e0) restStop(); }, 4000); } // un nouveau repos lancé entre-temps reste (19/12)
   const cd = left > 0 && left <= 5 && typeof sndCountOn === "function" && sndCountOn(); if (cd) sndCountTick(left); // décompte 5-4-3-2-1 (sons.js, 19/12)
   const pct = REST.total ? Math.min(100, 100 * (1 - left / REST.total)) : 100;
-  el.classList.toggle("over", left === 0);
+  el.classList.toggle("over", left === 0); el.classList.toggle("long", left >= 600); // « 10:00 » et plus : un chiffre de plus (theme.css)
   // barre du bas comme l'app iPhone (rest-pill.tsx, 17/12) : « Repos » + gros temps, −15 s / +15 s, « Passer » ; à la fin « C'est reparti ! » + « OK »
   // (avant : « ✕ » pour fermer ; même action, rien d'autre ne change)
   const html = `<div class="restfill"></div><div class="restin"><div class="svrl"><span>${left === 0 ? "C'est reparti !" : "Repos"}</span><b aria-label="Repos, ${left} secondes"${cd ? ` class="restcd" data-n="${left}"` : ""}>${cd ? left : fmtDur(left * 1000)}</b></div>
