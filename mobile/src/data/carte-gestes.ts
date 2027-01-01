@@ -56,7 +56,7 @@ function serieFaite(f: Fichier, g: string, c: Cible, at: number): Fichier {
     return { ...f, der: { cle, at }, ordres: [...f.ordres, { g, k: 'log', s: c.s, at, i: c.i ?? 0, e: c.e, n, set, pend: null }] };
   }
   const e = L.ex[i]; if (e.sets.length > n) return f; // carte pas encore redessinée : cette série est déjà notée
-  let rows = lignes(e, L.u, L.light), k = E.chrono && c.t0 ? rows.findIndex(r => !r.logged && r.idx === E.chrono!.idx) : -1; if (k < 0) k = rows.findIndex(r => !r.logged);
+  let rows = lignes(e, L.u, L.light), k = E.chrono && c.t0 ? rows.findIndex(r => !r.logged && r.idx === E.chrono!.idx) : -1; if (k < 0) k = rows.findIndex(r => !r.logged && (r.kind === 'w') === !!c.v?.wu); if (k < 0) k = rows.findIndex(r => !r.logged); // la ligne affichée : une série de travail ne note jamais l'échauffement d'avant
   if (k >= 0 && c.t0) { rows = lignes({ ...e, pend: typePending(rows, k, 'sec', tenu(c.t0, at)) }, L.u, L.light); }
   let set: CarteSet, pend: Pend[], live: CarteLive;
   if (k >= 0 && canLog(rows[k].vals, e.mt)) ({ set, pend, live } = apresSerie(L, { i, at: k, rows }, at));

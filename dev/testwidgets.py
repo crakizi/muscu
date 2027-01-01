@@ -63,7 +63,12 @@ async def main():
       await pg.evaluate("() => __mb.fn.lien('recettes')"); check("lien « recettes » : la page Recettes d'aujourd'hui s'ouvre", await J("S.tab") == "recettes", await J("[S.tab, S.kTab]"))
       check("lien « photo » : la feuille Ajouter s'ouvre sur la photo", await J("__mb.fn.lien('photo') && S.add.tab") == "photo", await J("S.add && S.add.tab"))
       await pg.evaluate("() => { S.sheet = null; }")
-      check("G : sans comptes amis dans l'app, « Invite un ami »", v["G"]["vide"]["b"] == "Inviter", (d["amis"], v["G"]))
+      # Amis : pas dans l'app (ou pas d'ami) → « Invite un ami » ; un ami sans séance du jour → personne ; une séance du jour → son nom
+      if d["amis"]: check("G : un ami, pas de séance aujourd'hui", d["amis"] == {"n": 1, "l": []} and v["G"]["vide"]["t"] == "Personne pour l’instant", (d["amis"], v["G"]))
+      d2 = dict(d, amis=None); check("G : sans ami, « Invite un ami »", vues(d2)["G"]["vide"]["b"] == "Inviter", vues(d2)["G"])
+      if d["amis"]:
+        await pg.evaluate("() => { FR.shares = { u1: [{ kind: 'workout', title: 'Dos', created_at: new Date().toISOString() }, { kind: 'workout', title: 'Vieux', created_at: new Date(Date.now() - 3 * 864e5).toISOString() }] }; }")
+        d2 = await J(LIRE); g = vues(d2)["G"]; check("G : la séance du jour d'un ami, pas celle d'il y a trois jours", [x["s"] for x in d2["amis"]["l"]] == ["Dos"] and g.get("n") == "Mina a fait sa séance", (d2["amis"], g))
       print("     recettes proposées :", [r["n"] for r in d["recettes"]][:3], "| amis :", d["amis"])
       await pg.evaluate("n => __mb.act('start', { name: n })", nx["name"]); d = await J(LIRE); check("A : séance en cours", vues(d)["A"]["vide"]["b"] == "Reprendre", d["live"])
       await pg.evaluate("() => { delete window.czRecipes; window.progInfo = () => { throw new Error('x'); }; }"); d = await J(LIRE); check("une partie qui casse n'emporte pas les autres", d["prog"] is None and d["nutri"] is not None, d)

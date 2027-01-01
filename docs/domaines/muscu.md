@@ -1069,7 +1069,13 @@ _Partie 1 : § 53. Anciennes branches, gardées : `claude/ecran-verrouille-widge
   - **Widgets** : `widgets-donnees.ts` (règles), `widgets-inject.ts` (lecture seule de l'app, aucun calcul de nutrition nouveau), `src/widgets/tous.tsx` (dessin), `widgets-run.ios.ts` (mise à jour à l'ouverture, 4 s après un changement, en quittant). Déclarés dans `app.json` ; **ne plus changer leurs noms** une fois installés.
   - Web, Android, Expo Go : fichiers vides ou sortie immédiate, l'app marche comme avant.
 - **Pièges** : une fonction `'widget'` part en texte vers l'iPhone, elle ne voit rien hors d'elle ; jamais de `null` dans les données d'un widget (tout le widget serait perdu) ; petit widget = un seul lien ; en mode teinté iOS peint tout d'une couleur ; exercices du catalogue = `f_` + leur nom (vu par le test avec le vrai moteur).
-@@TESTS@@
+- **Relecture par un autre agent (01/01/2027)**, corrigé avec un test à chaque fois :
+  - **Les boutons de la carte n'auraient pas marché sur l'iPhone** : expo-widgets donne l'identifiant de l'activité, pas le nom de la carte. Le geste est maintenant reconnu à son contenu (`GestesFile.deLaCarte`).
+  - **Superset avec échauffement** : ✓ note toujours la ligne affichée. L'échauffement pas fait vient d'abord, sur la carte et sur l'écran iPhone, comme sur le web.
+  - **Numéros des gestes** : ceux des séries (`w.gst`, 400) et des réglages (`w.gsr`, 40) à part ; une série retirée ne revient pas, une pause n'est pas levée.
+  - **Noms** de séance, d'aliment ou d'ami dans une phrase : jamais traduits (`nomPropre`, `hors-app.ts`).
+  - App rouverte : l'écran iPhone repart de la dernière série notée, comme le web et la carte. Séance d'un jour passé : pas de carte. Mémoire pleine : le repos part quand même.
+- **Tests** : 774 tests node (2 échecs connus : import sous Windows, test de dates périmé au 1er janvier), `dev/testcarte.py` 29/29, `dev/testwidgets.py` 22/22, `dev/testmodifseance.py` 134/134 (vrai moteur, vrai pont, dans Chrome). Les essais Swift (`modules/gestes-seance/test/lancer.sh`) et les aperçus (`node mobile/scripts/apercu-widgets/images.mjs <dossier>`) se lancent sur le Mac : **pas relancés depuis les corrections**.
 - **Limites connues** : en français seulement, le nom et la description des widgets dans la galerie de l'iPhone (`app.json`) et le message « Ouvre l'app une fois » ; la « montée » du mode expert n'est pas montrée sur la carte ; la question « C'est bon ? » ne se pose pas depuis la carte.
 - **Pas vérifié** : aucune compilation Xcode, rien vu sur iPhone ni simulateur ; appui avec l'app fermée ; App Group avec un compte Apple gratuit ; widget Amis avec de vrais amis.
 - **Choix à valider** : V410 à V427.

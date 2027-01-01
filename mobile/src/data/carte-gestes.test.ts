@@ -11,7 +11,7 @@ import { carteInject } from './carte-inject.ts';
 
 const T0 = 1_800_000_000_000, MIN = 60000;
 type Set_ = { w: number; r: number; t: number; wu?: boolean; sec?: number; k?: string; rir?: number | null };
-type W = { live: boolean; name: string; start: number; ex: { id: string; sets: Set_[]; pend?: unknown; ss?: string; hidden?: boolean }[]; gst?: string[]; paused?: number; pauses?: { a: number; b?: number }[]; end?: number; auto?: number; autoEx?: W['ex']; past?: boolean };
+type W = { live: boolean; name: string; start: number; ex: { id: string; sets: Set_[]; pend?: unknown; ss?: string; hidden?: boolean }[]; gst?: string[]; gsr?: string[]; paused?: number; pauses?: { a: number; b?: number }[]; end?: number; auto?: number; autoEx?: W['ex']; past?: boolean };
 
 // faux moteur : la mémoire de la page web, avec le code réellement injecté ; « perdre » = l'app est coupée avant que la page ait écrit
 function moteur(exs: W['ex'], o: Partial<W> = {}) {
@@ -121,4 +121,19 @@ test('chrono : « Fini » note le temps tenu', () => {
 test('séries reçues : gardées 24 h puis oubliées ; appuis illisibles ignorés', () => {
   const m = moteur([{ id: 'bench', sets: [] }]); let f = ouvrir(m); f = envoyer(recevoir(f, [appui(f, 1, T0), { id: 'x', cible: 'bidon', at: T0 }, { id: 'y', cible: '{"k":"zz","s":"w-1"}', at: T0 }]), m.charger(), T0 + 1);
   assert.equal(aEnvoyer(f, true).length, 1); f = accuser(f, [], T0 + 25 * 3600000); assert.equal(aEnvoyer(f, true).length, 0);
+});
+test('superset avec un échauffement pas fait : ✓ note la ligne affichée, échauffement ou série', () => {
+  const P = [{ k: 'w', w: 20, r: 10 }, { k: 'n', w: 60, r: 10 }, { k: 'n', w: 60, r: 10 }], R = [{ k: 'n', w: 40, r: 12 }, { k: 'n', w: 40, r: 12 }];
+  const m = moteur([{ id: 'bench', sets: [], pend: P, ss: 'A' }, { id: 'row', sets: [], pend: R, ss: 'A' }]), go = m.charger(); let f = ouvrir(m);
+  assert.match(carte(f.etat, { now: T0 })!.v.sous, /échauffement/); f = envoyer(recevoir(f, [appui(f, 1, T0 + MIN)]), go, T0 + MIN); assert.deepEqual(m.w().ex[0].sets.map(s => [s.w, s.wu]), [[20, true]]);
+  // carte d'avant, qui montrait déjà la série de travail : l'échauffement sauté n'est pas noté à sa place
+  const m2 = moteur([{ id: 'bench', sets: [], pend: P, ss: 'A' }, { id: 'row', sets: [], pend: R, ss: 'A' }]); let g = ouvrir(m2);
+  g = envoyer(recevoir(g, [{ id: 'vieux', cible: JSON.stringify({ k: 'f', s: 'w-1', i: 0, e: 'bench', n: 0, v: { w: 60, r: 10 } }), at: T0 + MIN }]), m2.charger(), T0 + MIN);
+  assert.deepEqual(m2.w().ex[0].sets.map(s => [s.w, s.r, !!s.wu]), [[60, 10, false]]);
+});
+test('cent réglages plus tard : une série retirée ne revient pas, une pause n’est pas levée', () => {
+  const m = moteur([{ id: 'bench', sets: [] }]), go = m.charger(); let f = ouvrir(m); f = envoyer(recevoir(f, [appui(f, 1, T0 + MIN)]), go, T0 + MIN); const log = f.recus[0]; assert.ok(log);
+  const regl = (k: number) => ({ g: `p${k}`, s: 'w-1', at: T0 + 2 * MIN, k: 'pend', i: 0, e: 'bench', n: 1, pend: [{ k: 'n', w: 60, r: 5 + (k % 5) }] }); for (let k = 0; k < 100; k++) assert.equal(go([regl(k)])[0].r, 'ok');
+  m.w().paused = T0 + 3 * MIN; m.w().pauses = [{ a: T0 + 3 * MIN }]; assert.equal(m.charger()([log])[0].r, 'deja'); assert.equal(m.w().paused, T0 + 3 * MIN); assert.equal(m.w().ex[0].sets.length, 1);
+  m.w().ex[0].sets = []; assert.equal(m.charger()([log])[0].r, 'deja'); assert.equal(m.w().ex[0].sets.length, 0); assert.ok(m.w().gsr!.length <= 40);
 });

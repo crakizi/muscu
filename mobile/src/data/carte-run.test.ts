@@ -53,8 +53,11 @@ test('moteur muet (app en arrière-plan) : la carte avance, la file reste et rep
   f.moteur = 'ok'; f.app.forEach(g => g('active')); await calme(); assert.equal(JSON.parse(f.mem.get('muscu_carte')!).ordres.length, 0); assert.equal(new Set(f.ordres.flat().map(o => o.g)).size, 1);
 });
 test('mémoire pleine : rien n’est effacé du téléphone, la série part à l’essai suivant et ne compte qu’une fois', async () => {
-  f.suivi!.vm(vm(2)); f.rest = null; f.restF.forEach(g => g()); await calme(); f.ordres = []; f.casse = true; toucher(1, 'a3'); await calme(); assert.equal(f.file.length, 1);
+  f.suivi!.vm(vm(2)); f.rest = null; f.restF.forEach(g => g()); await calme(); f.ordres = []; f.casse = true; toucher(1, 'a3'); await calme(); assert.equal(f.file.length, 1); assert.equal(f.rest!.total, 120); assert.equal(derniere()!.m, 'repos'); // le repos part quand même
   f.casse = false; f.app.forEach(g => g('active')); await calme(); assert.equal(f.file.length, 0); assert.deepEqual([...new Set(f.ordres.flat().filter(o => o.k === 'log').map(o => o.g))], ['a3']);
+});
+test('séance d’un jour passé, notée après coup : pas de carte', async () => {
+  f.rest = null; f.suivi!.vm({ ...vm(0), live: { ...live(0), id: 'w-7', past: true } }); await calme(); assert.equal(f.acts.filter(a => a.vivante).length, 0); f.suivi!.vm(vm(3)); await calme();
 });
 test('carte enlevée à la main : elle ne revient pas pour cette séance ; séance finie : plus de carte', async () => {
   f.acts.forEach(a => { a.vivante = false; }); f.suivi!.vm(vm(3)); await calme(); assert.equal(f.acts.filter(a => a.vivante).length, 0);

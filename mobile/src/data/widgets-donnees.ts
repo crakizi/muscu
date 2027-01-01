@@ -53,15 +53,16 @@ const TYPES: Record<string, string> = { muscu: 'jour de séance', sport: 'jour d
 const ETEINTE: Vide = { ico: 'fork.knife', t: 'Active la nutrition', s: 'pour voir tes calories ici', b: 'Activer' };
 const AUTO = 5 * 36e5; // une séance oubliée se ferme toute seule après 5 h (règle de l'app)
 
+type Nom = (s: string) => string; // marque un nom (séance, aliment, ami) mis dans une phrase : jamais traduit (hors-app.ts)
 const detail = (s: { nb: number; min: number }) => `${pl(s.nb, 'exo')}${s.min ? ` · ${s.min} min` : ''}`;
-function aujourdhui(B: Brut, at: number): Props {
+function aujourdhui(B: Brut, at: number, nom: Nom): Props {
   const k = cleJour(at), d = ecart(B.jour, k), P = B.prog, x = (vide: Vide, u: string): Props => ({ w: 'A', u, vide });
-  if (B.live && at < B.live.t0 + AUTO) return x({ ico: 'play', t: 'Séance en cours', s: `${court(B.live.n, 30)} · depuis ${heure(B.live.t0)}`, b: 'Reprendre' }, LIEN.seance);
+  if (B.live && at < B.live.t0 + AUTO) return x({ ico: 'play', t: 'Séance en cours', s: `${nom(court(B.live.n, 30))} · depuis ${heure(B.live.t0)}`, b: 'Reprendre' }, LIEN.seance);
   if (!P) return x({ ico: 'dumbbell', t: 'Pas encore de programme', s: '2 minutes suffisent', b: 'Choisir' }, LIEN.programme);
   const nx = P.seances[0], r = P.rest - d; // r : jours de repos avant la prochaine séance (jours fixes) ; dans l'ordre : toujours 0
-  const suite = r === 1 ? `demain : ${nx.n}` : r > 1 ? `${nx.n}, dans ${r} j` : `ensuite : ${nx.n}`;
-  if (d === 0 && B.fait) return x({ ico: 'checkmark', t: `${court(B.fait.n, 26)}, c’est fait`, s: `${B.fait.min ? `${B.fait.min} min · ` : ''}${r > 1 ? 'demain : repos' : suite}` }, LIEN.progres);
-  if (r > 0) return x({ ico: 'moon', t: 'Repos aujourd’hui', s: r === 1 ? `Demain : ${nx.n}, ${pl(nx.nb, 'exo')}` : `Prochaine : ${nx.n}, dans ${r} j` }, LIEN.onglet);
+  const suite = r === 1 ? `demain : ${nom(nx.n)}` : r > 1 ? `${nom(nx.n)}, dans ${r} j` : `ensuite : ${nom(nx.n)}`;
+  if (d === 0 && B.fait) return x({ ico: 'checkmark', t: `${nom(court(B.fait.n, 26))}, c’est fait`, s: `${B.fait.min ? `${B.fait.min} min · ` : ''}${r > 1 ? 'demain : repos' : suite}` }, LIEN.progres);
+  if (r > 0) return x({ ico: 'moon', t: 'Repos aujourd’hui', s: r === 1 ? `Demain : ${nom(nx.n)}, ${pl(nx.nb, 'exo')}` : `Prochaine : ${nom(nx.n)}, dans ${r} j` }, LIEN.onglet);
   return { w: 'A', u: LIEN.commencer(nx.n), i: 0, seances: P.seances.map(s => ({ n: court(s.n, 40), s: detail(s), u: LIEN.commencer(s.n),
     ex: s.ex.map(e => [court(e.n, 40), e.w > 0 && (e.mt === 'wr' || e.mt === 'lest' || e.mt === 'assist') ? chargeTxt(e.w, e.mt, B.u) : ''] as [string, string]), plus: s.nb > s.ex.length ? `+ ${pl(s.nb - s.ex.length, 'exercice')}` : '' })) };
 }
@@ -91,28 +92,28 @@ function repas(B: Brut, at: number): Props {
   if (!B.recettes.length) return { w: 'F', u: LIEN.recettes, vide: { ico: 'book', t: 'Pas encore de recette', s: 'Garde-en une, elle viendra ici', b: 'Ajouter' } };
   return { w: 'F', u: LIEN.recettes, i: 0, quand: new Date(at).getHours() < 15 ? 'Déjeuner conseillé' : 'Dîner conseillé', repas: B.recettes.map(r => ({ n: court(r.n, 50), s: `${mille(r.kcal)} kcal · ${r.p} g prot.`, ok: reste != null && r.kcal <= reste })) };
 }
-function frigo(B: Brut, at: number): Props {
+function frigo(B: Brut, at: number, nom: Nom): Props {
   const F = B.frigo, k = cleJour(at); if (!F) return { w: 'H', u: LIEN.nutrition, vide: { ...ETEINTE, s: 'pour suivre ton frigo ici' } };
   if (!F.n) return { w: 'H', u: LIEN.cuisine, vide: { ico: 'refrigerator', t: 'Ton frigo est vide', s: 'Ajoute ce que tu as', b: 'Ajouter' } };
   const L = F.l.map(x => ({ n: x.n, d: ecart(k, x.e) })), V = L.filter(x => x.d <= 3), p = L[0];
-  if (!V.length) return { w: 'H', u: LIEN.cuisine, vide: { ico: 'checkmark', t: 'Rien à finir vite', s: p ? `Prochain : ${court(p.n, 20)}, dans ${p.d} j` : 'Ajoute une date à tes aliments' } };
+  if (!V.length) return { w: 'H', u: LIEN.cuisine, vide: { ico: 'checkmark', t: 'Rien à finir vite', s: p ? `Prochain : ${nom(court(p.n, 20))}, dans ${p.d} j` : 'Ajoute une date à tes aliments' } };
   return { w: 'H', u: LIEN.recettes, l: V.slice(0, 3).map(x => ({ a: court(x.n, 30), b: x.d < 0 ? 'périmé' : x.d === 0 ? 'auj.' : x.d === 1 ? 'demain' : `${x.d} j` })), nb: V.length };
 }
-function amis(B: Brut, at: number): Props {
+function amis(B: Brut, at: number, nom: Nom): Props {
   const A = B.amis; if (!A || !A.n) return { w: 'G', u: LIEN.amis, vide: { ico: 'person.2', t: 'Invite un ami', s: 'pour voir ses séances', b: 'Inviter' } };
   const L = cleJour(at) === B.jour ? A.l : [], qui = [...new Set(L.map(x => x.n))]; if (!L.length) return { w: 'G', u: LIEN.amis, vide: { ico: 'person.2', t: 'Personne pour l’instant', s: 'À toi d’ouvrir la journée' } };
-  return { w: 'G', u: LIEN.amis, nb: qui.length, n: qui.length > 1 ? `${qui.length} amis se sont entraînés` : `${court(qui[0], 14)} a fait sa séance`, l: qui.slice(0, 3).map(n => ({ a: court(n, 16), b: court(L.find(x => x.n === n)!.s, 24) })) };
+  return { w: 'G', u: LIEN.amis, nb: qui.length, n: qui.length > 1 ? `${qui.length} amis se sont entraînés` : `${nom(court(qui[0], 14))} a fait sa séance`, l: qui.slice(0, 3).map(n => ({ a: court(n, 16), b: court(L.find(x => x.n === n)!.s, 24) })) };
 }
-export function vue(w: W, B: Brut, at: number, eau: Record<string, number> = {}): Props {
-  return w === 'A' ? aujourdhui(B, at) : w === 'B' ? maSerie(B, at) : w === 'C' ? course(B, at) : w === 'D' ? calories(B, at) : w === 'E' ? ajout(B, at, eau) : w === 'F' ? repas(B, at) : w === 'G' ? amis(B, at) : frigo(B, at);
+export function vue(w: W, B: Brut, at: number, eau: Record<string, number> = {}, nom: Nom = s => s): Props {
+  return w === 'A' ? aujourdhui(B, at, nom) : w === 'B' ? maSerie(B, at) : w === 'C' ? course(B, at) : w === 'D' ? calories(B, at) : w === 'E' ? ajout(B, at, eau) : w === 'F' ? repas(B, at) : w === 'G' ? amis(B, at, nom) : frigo(B, at, nom);
 }
 // les moments préparés : maintenant, puis chaque minuit utile (et 15 h pour le repas conseillé, la fin d'une séance oubliée)
 const JOURS: Record<W, number> = { A: 3, B: 7, C: 7, D: 2, E: 3, F: 2, G: 1, H: 5 };
-export function moments(w: W, B: Brut, now: number, eau: Record<string, number> = {}): Moment[] {
+export function moments(w: W, B: Brut, now: number, eau: Record<string, number> = {}, nom?: Nom): Moment[] {
   const k = cleJour(now), T = [now]; for (let i = 1; i <= JOURS[w]; i++) T.push(minuit(jourPlus(k, i)));
   if (w === 'A' && B.live) T.push(B.live.t0 + AUTO); if (w === 'F') for (let i = 0; i < 2; i++) T.push(minuit(jourPlus(k, i), 15));
   const out: Moment[] = []; let av = '';
-  for (const at of [...new Set(T)].filter(t => t >= now).sort((a, b) => a - b)) { const props = sansVide(vue(w, B, at, eau)), x = JSON.stringify(props); if (x !== av || w === 'E') out.push({ at, props }); av = x; } // rien de changé : pas de moment en plus
+  for (const at of [...new Set(T)].filter(t => t >= now).sort((a, b) => a - b)) { const props = sansVide(vue(w, B, at, eau, nom)), x = JSON.stringify(props); if (x !== av || w === 'E') out.push({ at, props }); av = x; } // rien de changé : pas de moment en plus
   return out;
 }
 export const sansVide = <T,>(x: T): T => JSON.parse(JSON.stringify(x, (_, v) => (v === null ? undefined : v))) as T;

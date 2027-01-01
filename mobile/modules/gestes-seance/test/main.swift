@@ -11,11 +11,13 @@ func appui(_ source: String?, _ cible: String?) { // exactement ce que fait Widg
 }
 func verifier(_ ok: Bool, _ quoi: String) { print(ok ? "ok   \(quoi)" : "RATÉ \(quoi)"); if !ok { exit(1) } }
 
-appui("CarteSeance", "{\"k\":\"f\"}"); appui("CarteSeance", "{\"k\":\"f\"}"); appui("AutreWidget", "x"); appui("CarteSeance", nil)
+// « source » = l'identifiant de l'activité (WidgetLiveActivity.swift), jamais le nom de la carte
+let geste = "{\"k\":\"f\",\"s\":\"w-1\"}", activite = UUID().uuidString
+appui(activite, geste); appui(activite, geste); appui("AutreWidget", "x"); appui("AutreWidget", "{\"k\":\"f\"}"); appui(activite, nil)
 var l = f.lire()
 verifier(l.count == 2, "deux appuis gardés, les autres widgets et un appui vide ignorés")
 verifier(Set(l.map { $0["id"] as! String }).count == 2, "un numéro différent par appui")
-verifier(l[0]["at"] as? Int == 1_800_000_000_123 && l[0]["cible"] as? String == "{\"k\":\"f\"}", "heure et geste gardés")
+verifier(l[0]["at"] as? Int == 1_800_000_000_123 && l[0]["cible"] as? String == geste, "heure et geste gardés")
 verifier(appels == 2, "le JavaScript est prévenu à chaque appui")
 verifier(GestesFile(memoire: UserDefaults(suiteName: nom)!).lire().count == 2, "relus par une app relancée")
 f.effacer([l[0]["id"] as! String]); l = f.lire()

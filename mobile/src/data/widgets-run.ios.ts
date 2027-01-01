@@ -7,7 +7,7 @@ import { requireOptionalNativeModule } from 'expo';
 import { AppState } from 'react-native';
 
 import { call, suivreDonnees } from './bridge';
-import { widgetDans } from './hors-app';
+import { nomPropre, widgetDans } from './hors-app';
 import { motsLangue, suivreLangue, trHors } from './i18n';
 import { boire, type Brut, type Eau, EAU0, garderChoix, lireEau, moments, type Props, type W } from './widgets-donnees';
 
@@ -22,7 +22,7 @@ const enFile = (f: () => Promise<void>) => { chaine = chaine.then(f).catch(e => 
 async function poser(w: W) {
   const W_ = ws![w], avant = (await W_.getTimeline().catch(() => [])) as { date: Date; props: Props }[], now = Date.now();
   if (w === 'E') { const n = boire(eau, avant, now); if (n !== eau) { await AsyncStorage.setItem(CLE_EAU, JSON.stringify(n)); eau = n; delete dernier.E; } } // pas enregistré : le widget garde ses verres
-  if (!B) return; const tr = trHors(), M = garderChoix(moments(w, B, now, eau.jours).map(m => ({ ...m, props: widgetDans(m.props, tr, tr ? motsLangue() : {}) })), avant, now), txt = JSON.stringify([M[0].props, M.slice(1)]);
+  if (!B) return; const tr = trHors(), M = garderChoix(moments(w, B, now, eau.jours, nomPropre).map(m => ({ ...m, props: widgetDans(m.props, tr, tr ? motsLangue() : {}) })), avant, now), txt = JSON.stringify([M[0].props, M.slice(1)]);
   if (txt === dernier[w] && avant.length) return; W_.updateTimeline(M.map(m => ({ date: new Date(m.at), props: m.props }))); dernier[w] = txt;
 }
 const poserTous = async () => { for (const w of TOUS) await poser(w).catch(e => dire(w, e)); };

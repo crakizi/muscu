@@ -10,6 +10,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { TabHead } from '@/components/tab-head';
 import { act, call, goWeb, type LiveEx, openLive, openSeanceWeb, type PdDone, reduceLive, type SetRow, showWebTab, startSeance, useSeance, useShell } from '@/data/bridge';
+import { dernier } from '@/data/carte';
 import { Chrono, ChronoBar, chronoAt } from '@/data/chrono';
 import '@/data/chrono-run';
 import { Ended } from '@/data/ended';
@@ -652,9 +653,11 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const inCard = new Set<number>(), cards = shown.flatMap(({ i }) => { if (inCard.has(i)) return []; const g = groupOf(i); if (g) g.forEach(k => inCard.add(k)); return [{ i, g }]; });
   // la SÉRIE EN COURS (elle s'allume) : la première ligne pas cochée, en partant du dernier exercice coché ; dans un superset, la
   // première ligne à faire du premier tour pas fini. « Ensuite : » de la barre de repos = l'exercice de cette ligne.
-  const curAt = (() => { const ids = shown.map(x => x.i), from = lastI != null ? ids.indexOf(lastI) : -1, order = from >= 0 ? [...ids.slice(from), ...ids.slice(0, from)] : ids;
+  // app rouverte : l'exercice de la dernière série notée, comme le web et la carte de l'écran verrouillé
+  const curAt = (() => { const ids = shown.map(x => x.i), from = ids.indexOf(lastI ?? dernier(exsAll.map(e => ({ off: !!(e.hidden || e.dropped || e.swapped || e.pd?.put), sets: e.sets ?? [] })))), order = from >= 0 ? [...ids.slice(from), ...ids.slice(0, from)] : ids;
     for (const k of order) { const e = exsAll[k]; if (e.done) continue; const g = groupOf(k);
-      if (g) { const T = sxTours(exsAll, k, j => workRows(R(j)).length).find(x => !x.done), ln = T?.lines.find(x => !x.logged && !exsAll[x.i].done), row = T && ln ? workRows(R(ln.i))[T.t] : null;
+      if (g) { const wu = R(k).findIndex(r => !r.logged && r.kind === 'w'); if (wu >= 0) return { i: k, row: wu }; // l'échauffement pas fait d'abord, comme sur le web
+        const T = sxTours(exsAll, k, j => workRows(R(j)).length).find(x => !x.done), ln = T?.lines.find(x => !x.logged && !exsAll[x.i].done), row = T && ln ? workRows(R(ln.i))[T.t] : null;
         if (ln && row != null) return { i: ln.i, row }; continue; }
       const row = R(k).findIndex(r => !r.logged); if (row >= 0) return { i: k, row }; }
     return null; })();

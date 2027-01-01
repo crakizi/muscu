@@ -15,7 +15,7 @@ import { carte, type CarteChrono, carteOf, courant, type Etat, LIEN_SEANCE } fro
 import { accuser, aEnvoyer, depuisApp, type Fichier, FICHIER0, lireFichier, recevoir, type Reponse } from './carte-gestes';
 import { Chrono } from './chrono';
 import { THUMBS } from './exthumbs';
-import { carteDans } from './hors-app';
+import { carteDans, nomPropre } from './hors-app';
 import { suivreLangue, trHors } from './i18n';
 import { Rest, restPret } from './rest';
 import { nextLabel } from './rest-logic';
@@ -37,7 +37,7 @@ const garder = () => AsyncStorage.setItem(CLE, JSON.stringify(F));
 
 // ---------- la carte ----------
 async function dessiner() {
-  if (!act) return; const now = Date.now(), c0 = carte(F.etat, { now, imgs }), c = c0 && carteDans(c0, trHors()), id = F.etat.live?.id, L = act.getInstances();
+  if (!act) return; const now = Date.now(), c0 = carte(F.etat, { now, imgs, nom: nomPropre }), c = c0 && carteDans(c0, trHors()), id = F.etat.live?.id, L = act.getInstances();
   if (!c || !id) { montre = ''; for (const x of L) await x.end('immediate');
     if (L.length && F.lance) { F = { ...F, lance: null }; await garder(); } return; } // enlevée par nous (« Terminer ») : « Annuler » dans le bilan la fait revenir
   const txt = JSON.stringify(c), fin = c.fin ? new Date(c.fin) : undefined; if (txt === montre && L.length) return;
@@ -60,7 +60,7 @@ function effets(avant: Etat, apres: Etat) {
 async function lireAppuis() {
   const L = GestesNatif!.lire(); if (!L.length) return;
   const avant = F.etat; F = recevoir(F, L);
-  await garder(); GestesNatif!.effacer(L.map(x => x.id)); // jamais effacé avant d'être enregistré
+  try { await garder(); GestesNatif!.effacer(L.map(x => x.id)); } catch (e) { dire('mémoire pleine', e); } // jamais effacé avant d'être enregistré ; la carte et le repos avancent quand même
   effets(avant, F.etat); await dessiner(); envoyer(false);
 }
 
@@ -68,15 +68,16 @@ async function lireAppuis() {
 let envoi = false, encore = false, relancer = false;
 async function envoyer(relance: boolean) {
   relancer = relancer || relance; if (envoi) { encore = true; return; } if (!pret) return;
-  envoi = true;
+  envoi = true; const rl = relancer; relancer = false; let perdus = false;
   try {
-    const O = aEnvoyer(F, relancer); relancer = false;
+    const O = aEnvoyer(F, rl);
     if (O.length) {
       const rep = await call<Reponse[]>('carteGestes', O);
+      if (Array.isArray(rep)) perdus = rep.every(r => r.r !== 'attente'); // « absent » : séance supprimée, inutile de garder l'app éveillée
       if (Array.isArray(rep)) await enFile(async () => { if (rep.some(r => r.r === 'ok')) perime = nVm; F = accuser(F, rep, Date.now()); await garder(); }); // ce que le moteur a dit avant cette réponse ne contient pas encore la série
     }
-    if (!F.ordres.length) setTimeout(() => { if (!F.ordres.length) GestesNatif!.fini(); }, 1500); // le temps de programmer la notification du repos
-  } catch (e) { dire('moteur', e); relancer = relancer || relance; } // pas de réponse : la file reste, elle repart au prochain passage
+    const reste = F.ordres, calme = () => !F.ordres.length || (perdus && F.ordres === reste); if (calme()) setTimeout(() => { if (calme()) GestesNatif!.fini(); }, 1500); // le temps de programmer la notification du repos
+  } catch (e) { dire('moteur', e); relancer = relancer || rl; } // pas de réponse : la file reste, elle repart au prochain passage
   finally { envoi = false; if (encore) { encore = false; envoyer(false); } }
 }
 
@@ -84,7 +85,7 @@ async function envoyer(relance: boolean) {
 function chronoOf(): CarteChrono | null { const r = Chrono.snap().run; return r?.at ? { t0: r.t0, goal: r.goal, i: r.at.i, exId: r.at.exId, idx: r.at.idx } : null; }
 async function suivre() {
   if (vm === undefined) return; // app rouverte par un appui : la copie enregistrée fait foi jusqu'à ce que le moteur parle
-  const vu = nVm > perime, L = vm?.live ? (vu ? carteOf(vm.live, { inc: vm.inc, plateMin: vm.plateMin, u: vm.uW, auto: vm.restAuto, wu: vm.restWu }) : F.etat.live) : null;
+  const vu = nVm > perime, L = vm?.live && !vm.live.past ? (vu ? carteOf(vm.live, { inc: vm.inc, plateMin: vm.plateMin, u: vm.uW, auto: vm.restAuto, wu: vm.restWu }) : F.etat.live) : null;
   const av = JSON.stringify(F); F = depuisApp(F, { live: L, rest: Rest.now(), chrono: chronoOf() });
   if (JSON.stringify(F) !== av) await garder();
   if (vm?.live) await vignettes(vm.live.ex);

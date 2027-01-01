@@ -11,7 +11,6 @@ public final class GestesFile {
   // nom envoyé par expo-widgets (WidgetsModule.swift, onUserInteraction) ; un test vérifie qu'il n'a pas changé (carte-natif.test.ts)
   public static let signal = Notification.Name("onExpoWidgetsUserInteraction")
   static let cle = "muscu_gestes_seance"
-  static let carte = "CarteSeance"
   static let maximum = 200
 
   private let memoire: UserDefaults
@@ -29,9 +28,16 @@ public final class GestesFile {
     if ecoute { return }
     ecoute = true
     NotificationCenter.default.addObserver(forName: Self.signal, object: nil, queue: nil) { [weak self] n in
-      guard let d = n.userInfo?["eventData"] as? [String: Any], (d["source"] as? String) == Self.carte, let c = d["target"] as? String else { return }
+      guard let d = n.userInfo?["eventData"] as? [String: Any], let c = d["target"] as? String, Self.deLaCarte(c) else { return }
       self?.ajouter(cible: c, at: (d["timestamp"] as? Int) ?? Int(Date().timeIntervalSince1970 * 1000))
     }
+  }
+
+  // Un geste de notre carte, reconnu à ce qu'il contient : une lettre « k » et la séance « s » (Cible, carte.ts). Jamais à « source » :
+  // pour une activité en direct, expo-widgets y met l'identifiant donné par iOS, différent à chaque séance, pas le nom de la carte.
+  static func deLaCarte(_ cible: String) -> Bool {
+    guard let x = cible.data(using: .utf8), let o = (try? JSONSerialization.jsonObject(with: x)) as? [String: Any], let k = o["k"] as? String, k.count == 1 else { return false }
+    return o["s"] is String
   }
 
   func ajouter(cible: String, at: Int) {

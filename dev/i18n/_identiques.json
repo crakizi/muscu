@@ -339,6 +339,9 @@
   "~{0} min"
  ],
  "en": [
+  "drop set",
+  "rep",
+  "superset {0} / {1}",
    "machine",
    "reps",
   "Bronze",
@@ -424,6 +427,10 @@
   "{s}, plus {0}"
  ],
  "es": [
+  "drop set",
+  "rep",
+  "sem.",
+  "{0} g prot.",
   "Kilos",
   "reps",
   "Miel",
@@ -539,7 +546,7 @@
   "§Thruster (kettlebells)",
   "Kettlebells"
  ],
- "de": ["Rang", 
+ "de": ["Code", "Rang", 
   "Bronze",
   "Diamant",
   "Profil",
@@ -684,6 +691,9 @@
   "{s}, plus {0}"
  ],
  "it": [
+  "drop set",
+  "superset {0} / {1}",
+  "{0} g prot.",
   "record",
   "Lun",
   "Mar",
@@ -909,6 +919,11 @@
   "Tempeh"
  ],
  "pt": [
+  "drop set",
+  "sem.",
+  "superset {0} / {1}",
+  "série {0} / {1}",
+  "{0} g prot.",
   "reps",
   "{0} min, de {s}",
   "SÉRIE",

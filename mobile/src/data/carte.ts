@@ -35,7 +35,7 @@ type ExVm = {
   start?: number | null; bar?: { kg: number | null } | null; wb?: number | null; barSup?: boolean; cd?: { fol?: boolean; off?: boolean } | null; pd?: { put?: boolean } | null; ss?: string | null; hidden?: boolean; dropped?: boolean; swapped?: boolean; done: boolean;
   prior?: Prior | null; dayOther?: MSet[]; wuStats?: boolean;
 };
-export type LiveVm = { id: string; name: string; start: number; durBase?: number; paused?: number | null; light?: boolean; ex: ExVm[] };
+export type LiveVm = { id: string; name: string; start: number; durBase?: number; paused?: number | null; light?: boolean; past?: boolean; ex: ExVm[] }; // past : séance d'un jour passé, notée après coup
 
 const recAt = (e: { prior: Prior | null; dayOther: MSet[]; wuStats: boolean; mt: Mt }, sets: CarteSet[], k: number) =>
   !!liveRecordKind(sets[k], !!sets[k].wu, { prior: e.prior, dayOther: e.dayOther, sets: sets.slice(0, k), wuStats: e.wuStats }, e.mt);
@@ -63,17 +63,19 @@ const tours = (ex: CarteEx[]) => ex.map(e => ({ ss: e.ss, hidden: e.off, done: e
 const groupe = (ex: CarteEx[], i: number) => { const g = sxGroup(tours(ex), i); return g.length > 1 && g.includes(i) ? g : []; };
 const totaux = (L: CarteLive) => { const M = new Map<number, number>(); return (k: number) => { let n = M.get(k); if (n == null) { n = travail(lignes(L.ex[k], L.u, L.light)).length; M.set(k, n); } return n; }; };
 // l'exercice de la dernière série notée (à la même heure : le dernier de la séance)
-export function dernier(ex: CarteEx[]): number {
+export function dernier(ex: Pick<CarteEx, 'off' | 'sets'>[]): number {
   let at = -1, t = -1; ex.forEach((e, i) => { if (e.off) return; e.sets.forEach(s => { const x = s.t ?? 0; if (x >= t) { t = x; at = i; } }); }); return at;
 }
 // La série à montrer, comme la « série en cours » de l'écran (curAt, screens/seance) : la première pas notée en partant du dernier exercice
 // fait, puis les suivants, puis ceux qu'on avait sautés ; en superset, la première du premier tour pas fini. null : tout est fait.
 export function courant(L: CarteLive): { i: number; at: number; row: Row; rows: Row[] } | null {
   const ex = L.ex, ids = ex.flatMap((e, k) => (e.off ? [] : [k])), from = ids.indexOf(dernier(ex)), T = tours(ex), total = totaux(L);
+  const w0 = (rows: Row[]) => rows.findIndex(r => !r.logged && r.kind === 'w'); // superset : l'échauffement pas fait d'abord, comme sur le web (svCur)
   const de = (i: number, at: number, rows = lignes(ex[i], L.u, L.light)) => ({ i, at, row: rows[at], rows });
   for (const k of from >= 0 ? [...ids.slice(from), ...ids.slice(0, from)] : ids) {
     if (ex[k].done) continue;
-    if (groupe(ex, k).length) { const t = sxTours(T, k, total).find(x => !x.done), l = t?.lines.find(x => !x.logged && !ex[x.i].done); if (!t || !l) continue;
+    if (groupe(ex, k).length) { const R = lignes(ex[k], L.u, L.light), w = w0(R); if (w >= 0) return de(k, w, R);
+      const t = sxTours(T, k, total).find(x => !x.done), l = t?.lines.find(x => !x.logged && !ex[x.i].done); if (!t || !l) continue;
       const rows = lignes(ex[l.i], L.u, L.light), at = travail(rows)[t.t]; if (at != null) return de(l.i, at, rows); continue; }
     const rows = lignes(ex[k], L.u, L.light), at = rows.findIndex(r => !r.logged); if (at >= 0) return de(k, at, rows);
   }
@@ -142,7 +144,8 @@ export type Vue = {
 // v : maintenant ; s : la suite, que l'iPhone montre seul quand l'heure « fin » est passée (repos fini, objectif du chrono atteint)
 export type Carte = { v: Vue; s?: Vue; fin?: number; mots?: Record<string, string> }; // mots : ceux du dessin, dans la langue de l'app (hors-app.ts)
 export const LIEN_FIN = 'muscu://seance/terminer', LIEN_SEANCE = 'muscu://seance';
-type Ctx = { imgs?: Record<string, string>; now: number };
+// nom : marque le nom d'une séance mis dans une phrase, pour qu'il ne soit jamais traduit (hors-app.ts)
+type Ctx = { imgs?: Record<string, string>; now: number; nom?: (s: string) => string };
 
 const valsSet = (r: Row): LSet => { const v = r.vals, o: LSet = {}; if (v.w != null) o.w = v.w; if (v.r != null) o.r = v.r; if (v.sec) o.sec = v.sec; if (v.km) o.km = v.km;
   if (r.kind === 'w') o.wu = true; else if (r.kind !== 'n') o.k = r.kind; if (v.rp) o.rp = v.rp; return o; };
@@ -182,7 +185,7 @@ export function carte(E: Etat, x: Ctx): Carte | null {
       ...(c ? { ens: `${court(L.ex[c.i].name, 40)} · ${serieNom(c.rows, c.at)} t’attend` } : {}), b: [{ l: 'Je continue', ok: 1, play: 1, c: cible({ k: 'c', s: L.id, r: L.paused }), a: 'Je continue la séance' }], ile: 'II' } };
   }
   if (!c) { const n = L.ex.reduce((t, e) => t + faites(e), 0);
-    return { v: { m: 'fini', nom: n ? 'Toutes tes séries sont faites' : 'Aucune série à faire', sous: `${court(L.name, 40)} · ${n} série${n > 1 ? 's' : ''}`, ico: 'fini', t0: L.durBase,
+    return { v: { m: 'fini', nom: n ? 'Toutes tes séries sont faites' : 'Aucune série à faire', sous: `${(x.nom ?? String)(court(L.name, 40))} · ${n} série${n > 1 ? 's' : ''}`, ico: 'fini', t0: L.durBase,
       b: [n ? { l: 'Terminer la séance', ok: 1, u: LIEN_FIN, a: 'Terminer la séance dans l’appli' } : { l: 'Ouvrir la séance', ok: 1, u: LIEN_SEANCE, a: 'Ouvrir la séance' }], ile: '✓' } }; }
   // chrono lancé dans l'app (gainage…) : « Fini » note le temps tenu
   const ch = E.chrono, ci = ch ? (L.ex[ch.i]?.id === ch.exId ? ch.i : L.ex.findIndex(e => e.id === ch.exId && !e.off)) : -1;

@@ -118,7 +118,7 @@ export type SeanceVM = { follow?: { zone: string; title: string; ago: string } |
   lieuHab?: string | null; today?: string; plateMin?: number | null; uW?: 'kg' | 'lb'; uB?: 'kg' | 'lb'; /* livres : Profil › Unités (20/12) */ recSnd?: boolean; recVib?: boolean; autoClosed?: { id: string; name: string; min: number; h: number } | null;
   creat?: { id: string; title: string; ok: string; later: string } | null; // compléments (19/12) : carte créatine après la séance
   live: null | { id: string; name: string; start: number; ten?: { end: number } | null; puts?: string[]; ex: LiveEx[]; kcal?: { net: number; bmrMin: number } | null;
-    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; allDone?: { n: number; p: number } | null; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean; wuLine?: { min: number; done: boolean; run: boolean } | null; wuMenu?: boolean; sl?: { band: string | null; menu: { t: string; s: string } | null } | null } };
+    lieu?: { id: string; txt: string; hab: string } | null; durBase?: number; past?: boolean; allDone?: { n: number; p: number } | null; paused?: number | null; ask?: { since: number; min: number } | null; lastAct?: number | null; askOff?: number | null; notes?: string; day?: string; warm?: { done: boolean; items: string[] } | null; rirToday?: boolean; light?: boolean; wuLine?: { min: number; done: boolean; run: boolean } | null; wuMenu?: boolean; sl?: { band: string | null; menu: { t: string; s: string } | null } | null } };
 export type Refuse = { name: string; sets: number; alts: { id: string; name: string; focus: string[]; img: string | null }[] };
 export type Energy = { height: number; weight: number; ex1: number; ex2: number };
 
@@ -377,7 +377,7 @@ export const INJECT = `(function(){
       // « Ma salle », lot D : le lieu du jour de la séance (pastille « Aujourd'hui : en salle ▾ ») et les exercices pas faisables dans ce lieu
       var sctx = typeof salleCtx === 'function' && typeof lieuJourSet === 'function' ? salleCtx(lieuDuJour()) : null;
       out.live = { id: lw._id, name: lw.name, start: lw.start, kcal: kcal, lieu: sctx ? { id: sctx.lieu, txt: lieuNom(sctx.lieu, 2), hab: lieuHabituel() } : null,
-        durBase: durBaseOf(lw, now),
+        durBase: durBaseOf(lw, now), past: !!lw.past,
         allDone: typeof FSX === 'object' ? FSX.allDone() : null, // « Tout est fait » (étape 2) : séries faites sur séries prévues, quand tout est coché
         day: dateKey(new Date(lw.start)), // jour de la séance (modifiable, comme le champ « Date » du web)
         /* échauffement en une case (17/12) : seulement si la séance du programme en prévoit un ; même case que la séance web (warmDone) */
