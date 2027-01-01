@@ -1,8 +1,11 @@
 # Scanner de codes-barres : on peut TOUJOURS en sortir (01/01/2027). Deux boutons visibles et touchables, quel que soit le chemin.
-# Lancer : build.py --local, un serveur sur dev/, puis  PORT=8765 python3 testscanner.py [dossier des captures]
-import asyncio, os, sys
+# Lancer depuis dev/ : build.py --local, puis  PORT=8765 python3 testscanner.py [dossier des captures]
+import asyncio, http.server, os, sys, threading
 from playwright.async_api import async_playwright
 PORT = os.environ.get("PORT", "8765"); OUT = sys.argv[1] if len(sys.argv) > 1 else None
+class Muet(http.server.SimpleHTTPRequestHandler):
+  def log_message(self, *a): pass
+threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", int(PORT)), Muet).serve_forever, daemon=True).start()
 ok = ko = 0
 def t(c, n):
   global ok, ko
