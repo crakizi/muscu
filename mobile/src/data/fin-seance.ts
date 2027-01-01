@@ -24,7 +24,7 @@ export type FsAsk = { k: 'early' | 'left' | 'go'; n: number; min: number; name: 
 export const fsAsk = () => call<FsAsk | null>('fsAsk');
 export const fsGo = (at?: number) => call<FsState | null>('fsGo', at ?? 0);
 export const fsTog = (key: string, ok = false) => call<FsState | null>('fsTog', key, ok);
-export const fsTick = (i: number, id: string, ok = false) => call<boolean | { big: FsBig }>('fsTick', i, id, ok);
+export const fsTick = (i: number, id: string, ok = false, T?: number[]) => call<boolean | { big: FsBig }>('fsTick', i, id, ok, T);
 // « Séance effacée » avec « Annuler » 5 secondes : dit par l'écran Séance, où l'on revient
 type Dropped = { until: number; x: { text: string; run: () => void } | null } | null;
 let dropped: Dropped = null; const dsubs = new Set<() => void>();

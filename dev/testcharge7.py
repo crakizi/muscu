@@ -77,7 +77,7 @@ async def main():
       # 4 ter) messages du bas : jamais l'un sur l'autre, jamais hors de l'écran
       RC = "['.toast', '.koubli .kob', '#svUndo', '#restBar'].map(k => document.querySelector(k)).filter(Boolean).map(x => { const r = x.getBoundingClientRect(); return [x.id || x.className, Math.round(r.top), Math.round(r.bottom)]; }).filter(r => r[2] > r[1])"
       def pile(L, H): return len(L) >= 3 and all(a[1] >= 0 and a[2] <= H for a in L) and all(a[2] <= b[1] + 1 or b[2] <= a[1] + 1 for k, a in enumerate(L) for b in L[k + 1:])
-      for w, h in ((390, 844), (320, 568)):
+      for w, h in ((390, 844), (375, 667), (360, 640), (320, 568)):
         await pg.set_viewport_size({"width": w, "height": h}); await J("(koHide(), S.svUndo = null, 1)"); await start(); await J("(updW(o => { o.start -= 40 * 6e4; }), render(), 1)")
         await tap("[data-act=svOk][data-i='0'][data-r='0']"); await tap("[data-act=svOk][data-i='1'][data-r='0']", 900); await J("(svUndoShow('72,5 kg aujourd\\'hui', () => {}), toast('🏆 Nouveau record : charge max !'), 1)"); await pg.wait_for_timeout(300); L = await J(RC)
         check(f"{w} px : « Annuler » après le rappel, record en plus : rien ne se recouvre", any("kob" in str(x[0]) for x in L) and pile(L, h), L); await shot(f"7-pile-{w}")
@@ -85,11 +85,27 @@ async def main():
         # clavier de chiffres ouvert (relecture du 01/01) : « Cocher » au-dessus de lui, ou gardé jusqu'à sa fermeture s'il n'y a pas la place
         await J("(koHide(), S.svUndo = null, document.querySelectorAll('.toast').forEach(x => x.remove()), 1)"); await start(); await J("(updW(o => { o.start -= 40 * 6e4; }), render(), 1)")
         await tap("[data-act=svOk][data-i='0'][data-r='0']"); await tap("[data-act=svCell][data-i='1'][data-r='0'][data-f='w']", 700); await tap(".svpad [data-act=svKey][data-v='5']", 80); await tap(".svpad [data-act=svKey][data-v='0']", 80); await tap(".svpad [data-act=svNext]", 600); await tap(".svpad [data-act=svNext]", 900)
-        VU = "(() => { const b = document.querySelector('.koubli button'); if (!b) return 'absent'; const r = b.getBoundingClientRect(), e = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return r.top >= 0 && e === b ? 'touchable' : getComputedStyle(b).visibility === 'hidden' ? 'attend' : 'caché'; })()"
-        v = await J(VU); check(f"{w} px, clavier ouvert : « Cocher » se touche, ou attend", v == ("touchable" if h > 600 else "attend"), v); await shot(f"7-clavier-{w}")
-        if h < 600: await pg.wait_for_timeout(8500); check(f"{w} px : il attend toujours après 8 secondes", await J(VU) == "attend", await J(VU))
+        VU = "(() => { const b = document.querySelector('.koubli button'); if (!b) return 'absent'; const r = b.getBoundingClientRect(), e = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return r.top >= document.querySelector('.svhdr').getBoundingClientRect().bottom && e === b ? 'touchable' : getComputedStyle(b).visibility === 'hidden' ? 'attend' : 'caché'; })()"
+        v = await J(VU); check(f"{w} px, clavier ouvert : « Cocher » se touche, ou attend", v == ("touchable" if h > 700 else "attend"), v); await shot(f"7-clavier-{w}")
+        if h < 700: await pg.wait_for_timeout(8500); check(f"{w} px : il attend toujours après 8 secondes", await J(VU) == "attend", await J(VU))
         await tap("[data-act=svPadClose]", 900); v = await J(VU); check(f"{w} px, clavier fermé : « Cocher » se touche", v == "touchable", v)
         n = await J("liveWorkout().ex[0].sets.length"); await tap(".koubli button", 300); check(f"{w} px : « Cocher » note les séries oubliées", await J("liveWorkout().ex[0].sets.length") > n and await J(VU) == "absent")
+      # séance changée pendant que « Cocher » attend (relecture du 01/01) : il reste sur SON exercice, ou ne dit plus rien
+      await pg.set_viewport_size({"width": 320, "height": 568})
+      QUI = "(() => { const k = document.querySelector('.koubli'); return k ? [k.querySelector('b').textContent, KO.cur.i, KO.cur.id] : null; })()"
+      for nom, geste, attendu in (
+        ("mis à plus tard", "updW(o => { const e = o.ex.shift(); e.put = 1; o.ex.push(e); })", None),
+        ("repoussé à la fin", "updW(o => { o.ex.push(o.ex.shift()); })", None), ("précédé d'un autre", "updW(o => { o.ex.unshift(o.ex.pop()); })", "1"),
+        ("retiré", "updW(o => { o.ex.shift(); })", None),
+        ("série 1 décochée", "updW(o => { o.ex[0].sets = []; })", None),
+        ("même exercice ajouté avant", "updW(o => { const c = clone(o.ex[0]); c.sets = []; delete c.pend; o.ex.unshift(c); })", "1")):
+        await J("(koHide(), S.svUndo = null, 1)"); await start(); await J("(updW(o => { o.start -= 40 * 6e4; }), render(), 1)")
+        await tap("[data-act=svOk][data-i='0'][data-r='0']"); await tap("[data-act=svCell][data-i='1'][data-r='0'][data-f='w']", 700); await tap(".svpad [data-act=svNext]", 700); await tap(".svpad [data-act=svNext]", 900)
+        a = await J(QUI); cache = await J(VU); idk = a and a[2]; await J(f"({geste}, render(), 1)"); await tap("[data-act=svPadClose]", 900); v = await J(QUI); n = await J("liveWorkout().ex.length")
+        bon = v is None if attendu is None else v == [a[0], 1, idk]
+        check(f"320 px, en attente puis exercice {nom} : {'plus de rappel' if attendu is None else 'le rappel le suit'}", cache == "attend" and bon, [cache, a, v])
+        if v: # « Cocher » note bien dans cet exercice-là, et seulement lui
+          av = await J("liveWorkout().ex.map(e => e.sets.length)"); await tap(".koubli button", 300); ap = await J("liveWorkout().ex.map(e => e.sets.length)"); check(f"320 px, exercice {nom} : « Cocher » note dans le bon", [k for k in range(n) if ap[k] != av[k]] == [v[1]], [av, ap])
       # barre de repos + clavier : la ligne touchée finit toujours visible, d'où qu'elle parte (elle restait parfois derrière la barre) ; à 320×568, clavier et barre remplissent tout l'écran : rien à vérifier
       for w, h in ((390, 844), (375, 667)):
         await pg.set_viewport_size({"width": w, "height": h}); mal = []

@@ -142,15 +142,24 @@ function fsDoneHTML(w) { const d = fsAllDone(w); return d ? `<div class="sdone" 
 let fsStT = 0;
 function fsStack() {
   clearTimeout(fsStT); const ko = document.querySelector(".koubli"), un = document.getElementById("svUndo"), to = document.querySelector(".toast"); if (!ko && !un) { if (to && to.dataset.st) { to.style.bottom = ""; delete to.dataset.st; } return; }
-  fsStT = setTimeout(fsStack, 150); if (S.sheet) return; const H = window.innerHeight, pad = document.querySelector(".svpad"); let att = false;
+  fsStT = setTimeout(fsStack, 150); if (S.sheet) return; const H = window.innerHeight, pad = document.querySelector(".svpad"), hd = document.querySelector(".svhdr"); let att = false;
   const at = L => { const T = L.filter(Boolean).map(x => x.getBoundingClientRect()).filter(r => r.height && r.bottom > 0 && r.top < H).map(r => r.top); return T.length ? Math.round(H - Math.min(...T) + 8) + "px" : ""; }, put = (x, v) => { if (x.style.bottom !== v) x.style.bottom = v; };
   if (ko) { put(ko, at([document.getElementById("restBar"), document.getElementById("chronoBar"), un, pad]));
-    // clavier ouvert sur un petit écran : pas la place au-dessus. « Cocher » attend que le clavier se ferme ; ses 8 secondes partent là
-    att = !!pad && H - (parseFloat(ko.style.bottom) || 0) - ko.offsetHeight < 0;
-    if (att) { ko.dataset.wait = 1; ko.style.visibility = "hidden"; clearTimeout(KO.t); } else if (ko.dataset.wait) { const i = +ko.dataset.i; koHide(); koShow(i); return; } } // relu : des séries ont pu être cochées entre-temps
+    // clavier ouvert sur un petit écran : pas la place au-dessus, sous l'en-tête (« Terminer » y est). « Cocher » attend que le clavier se ferme ; ses 8 secondes partent là
+    att = !!pad && H - (parseFloat(ko.style.bottom) || 0) - ko.offsetHeight < (hd ? hd.getBoundingClientRect().bottom : 0);
+    if (att) { ko.dataset.wait = 1; ko.style.visibility = "hidden"; clearTimeout(KO.t); } else if (ko.dataset.wait) { const i = koEncore(KO.cur); koHide(); koShow(i); return; } } // relu : des séries ont pu être cochées entre-temps
   if (to && S.tab === "workout") { const v = at([att ? null : ko, un]); put(to, pad && H - (parseFloat(v) || 0) - to.offsetHeight < 0 ? "" : v); to.dataset.st = 1; }
 }
 const KO = { cur: null, t: 0 };
+// L'exercice du rappel, retrouvé par lui-même et jamais par sa place : il a pu être déplacé, remis à plus tard ou retiré entre-temps.
+// T : l'heure de ses séries cochées, ce qui reconnaît le bon quand le même exercice est deux fois dans la séance. Plus aucune de ces séries : -1, rien à demander
+const koT = e => { const L = (e && e.sets) || [], W = L.filter(s => !s.wu); return (W.length ? W : L).map(s => s.t).filter(Boolean); };
+function koFind(c) {
+  const w = liveWorkout(), ok = (e, k) => e.id === c.id && !e.hidden && !e.put && !e.dropped && !e.swapped && (c.T && c.T.length ? (e.sets || []).some(s => c.T.includes(s.t)) : k === c.i);
+  return w && c ? w.ex.findIndex(ok) : -1;
+}
+// relu après l'attente : seulement s'il est toujours avant un exercice commencé (repoussé après, il n'est plus oublié)
+const koEncore = c => { const j = koFind(c), w = liveWorkout(); return j >= 0 && w.ex.slice(j + 1).some(e => (e.sets || []).length) ? j : -1; };
 function koHide() { clearTimeout(KO.t); KO.cur = null; $$(".koubli").forEach(x => x.remove()); }
 const koNums = (a, n) => { const L = Array.from({ length: n }, (_, k) => a + k + 1); return L.length > 1 ? `Séries ${L.slice(0, -1).join(", ")} et ${L[L.length - 1]} faites\u00a0?` : `Série ${L[0]} faite\u00a0?`; };
 // On passe à l'exercice suivant en laissant des séries vides (repéré par seancetab.js, une fois par exercice) : le personnage le dit, avec
@@ -159,7 +168,7 @@ const koNums = (a, n) => { const L = Array.from({ length: n }, (_, k) => a + k +
 function koSee(j) { const w = liveWorkout(), U = w && w.ex[j] ? uncheckedInfo() : null, x = U && U.items.find(z => z.i === j), n = x ? x.vals.filter(q => q.ok).length : 0; return n ? { w, x, n } : null; }
 function koShow(j) {
   if (inExpo() || S.tab !== "workout") return; const see = koSee(j); if (!see) return; const { w, x, n } = see;
-  koHide(); KO.cur = { i: j, id: x.id };
+  koHide(); KO.cur = { i: j, id: x.id, T: koT(w.ex[j]) };
   const el = document.createElement("div"); el.className = "koubli"; el.dataset.i = String(j); el.setAttribute("role", "status");
   el.innerHTML = `${fsImg("content", "kok")}<div class="kob"><span class="grow"><b>${koNums(fsWork(w.ex[j]), n)}</b><span>${esc(getEx(x.id).name)}</span></span><button data-act="koOk">Cocher</button></div>`;
   document.body.appendChild(el); KO.t = setTimeout(koHide, FS.askMs); fsStack(); // il part tout seul
@@ -181,7 +190,7 @@ function fsTogKey(key, okd) {
   fsReplay(); return null;
 }
 function koOk(okd) {
-  const c = KO.cur, w = liveWorkout(), U = c && w && uncheckedInfo(), x = U && U.items.find(z => z.i === c.i && z.id === c.id); koHide(); if (!x) return null;
+  const c = KO.cur, w = liveWorkout(), j = c ? koFind(c) : -1, U = j >= 0 && uncheckedInfo(), x = U && U.items.find(z => z.i === j); koHide(); if (!x) return null;
   const big = okd ? null : fsBig(w, x.i, x.vals.filter(q => q.ok)); if (big) return big;
   let n = 0; const reste = SVR.pendOf(svL(() => svRowsOf(svEx(w, x.i)))().filter(r => r.logged || r.kind === "w" || !(x.vals[n++] || {}).ok));
   updW(o => { const e = o.ex[x.i]; if (!e) return; x.vals.forEach(q => { if (q.ok) e.sets.push(uncheckedSet(q, Date.now())); });
@@ -274,8 +283,9 @@ const FSX = {
     if (!(w.ex || []).some(e => (e.sets || []).length) || sxAutoClose(w, Date.now(), FS.forgotH) == null) return null; return { t: foLast(w), name: w.name || "" }; },
   still() { if (!liveWorkout()) return false; updW(o => { o.touch = Date.now(); }); return true; },
   // le personnage : les séries oubliées de l'exercice j (numéros à dire), puis « Cocher »
-  miss(j) { const see = koSee(j); if (!see) return null; const a = fsWork(see.w.ex[j]); return { i: j, id: see.x.id, name: getEx(see.x.id).name, nums: Array.from({ length: see.n }, (_, k) => a + k + 1) }; },
-  tick(j, id, ok) { KO.cur = { i: j, id }; const big = koOk(ok); return big ? { big } : true; },
+  again(c) { return this.miss(koEncore(c)); }, // relu après une attente : le même exercice, où qu'il soit maintenant
+  miss(j) { const see = koSee(j); if (!see) return null; const a = fsWork(see.w.ex[j]); return { i: j, id: see.x.id, T: koT(see.w.ex[j]), name: getEx(see.x.id).name, nums: Array.from({ length: see.n }, (_, k) => a + k + 1) }; },
+  tick(j, id, ok, T) { KO.cur = { i: j, id, T }; const big = koOk(ok); return big ? { big } : true; },
   allDone() { return fsAllDone(liveWorkout()); }
 };
 
