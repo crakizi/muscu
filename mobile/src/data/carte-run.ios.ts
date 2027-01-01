@@ -68,15 +68,15 @@ async function lireAppuis() {
 let envoi = false, encore = false, relancer = false;
 async function envoyer(relance: boolean) {
   relancer = relancer || relance; if (envoi) { encore = true; return; } if (!pret) return;
-  envoi = true; const rl = relancer; relancer = false; let perdus = false;
+  envoi = true; const rl = relancer; relancer = false; const perdus = new Set<string>();
   try {
     const O = aEnvoyer(F, rl);
     if (O.length) {
       const rep = await call<Reponse[]>('carteGestes', O);
-      if (Array.isArray(rep)) perdus = rep.every(r => r.r !== 'attente'); // « absent » : séance supprimée, inutile de garder l'app éveillée
+      if (Array.isArray(rep)) rep.forEach(r => { if (r.r === 'absent') perdus.add(r.g); }); // « absent » : séance supprimée, inutile de garder l'app éveillée
       if (Array.isArray(rep)) await enFile(async () => { if (rep.some(r => r.r === 'ok')) perime = nVm; F = accuser(F, rep, Date.now()); await garder(); }); // ce que le moteur a dit avant cette réponse ne contient pas encore la série
     }
-    const reste = F.ordres, calme = () => !F.ordres.length || (perdus && F.ordres === reste); if (calme()) setTimeout(() => { if (calme()) GestesNatif!.fini(); }, 1500); // le temps de programmer la notification du repos
+    const calme = () => !envoi && F.ordres.every(o => perdus.has(o.g)); if (F.ordres.every(o => perdus.has(o.g))) setTimeout(() => { if (calme()) GestesNatif!.fini(); }, 1500); // le temps de programmer la notification du repos
   } catch (e) { dire('moteur', e); relancer = relancer || rl; } // pas de réponse : la file reste, elle repart au prochain passage
   finally { envoi = false; if (encore) { encore = false; envoyer(false); } }
 }
@@ -87,7 +87,7 @@ async function suivre() {
   if (vm === undefined) return; // app rouverte par un appui : la copie enregistrée fait foi jusqu'à ce que le moteur parle
   const vu = nVm > perime, L = vm?.live && !vm.live.past ? (vu ? carteOf(vm.live, { inc: vm.inc, plateMin: vm.plateMin, u: vm.uW, auto: vm.restAuto, wu: vm.restWu }) : F.etat.live) : null;
   const av = JSON.stringify(F); F = depuisApp(F, { live: L, rest: Rest.now(), chrono: chronoOf() });
-  if (JSON.stringify(F) !== av) await garder();
+  if (JSON.stringify(F) !== av) await garder().catch(e => dire('mémoire pleine', e)); // la carte suit l'app quand même
   if (vm?.live) await vignettes(vm.live.ex);
   await dessiner();
 }

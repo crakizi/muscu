@@ -1075,10 +1075,11 @@ _Partie 1 : § 53. Anciennes branches, gardées : `claude/ecran-verrouille-widge
   - **Numéros des gestes** : ceux des séries (`w.gst`, 400) et des réglages (`w.gsr`, 40) à part ; une série retirée ne revient pas, une pause n'est pas levée.
   - **Noms** de séance, d'aliment ou d'ami dans une phrase : jamais traduits (`nomPropre`, `hors-app.ts`).
   - App rouverte : l'écran iPhone repart de la dernière série notée, comme le web et la carte. Séance d'un jour passé : pas de carte. Mémoire pleine : le repos part quand même.
-- **Tests** : 774 tests node (2 échecs connus : import sous Windows, test de dates périmé au 1er janvier), `dev/testcarte.py` 29/29, `dev/testwidgets.py` 22/22, `dev/testmodifseance.py` 134/134 (vrai moteur, vrai pont, dans Chrome). Les essais Swift (`modules/gestes-seance/test/lancer.sh`) et les aperçus (`node mobile/scripts/apercu-widgets/images.mjs <dossier>`) se lancent sur le Mac : **pas relancés depuis les corrections**.
+  - **Même série partout** : 60 000 séances tirées au hasard, aucun écart entre le web, la carte et l'écran iPhone rouvert, même si l'exercice vient d'être remplacé, reporté ou décoché ; 46 322 appuis sur ✓, aucune mauvaise ligne notée.
+- **Tests** : 777 tests node (2 échecs connus : import sous Windows, test de dates périmé au 1er janvier), `dev/testcarte.py` 29/29, `dev/testwidgets.py` 22/22, `dev/testmodifseance.py` 134/134 (vrai moteur, vrai pont, dans Chrome). Les essais Swift (`modules/gestes-seance/test/lancer.sh`) et les aperçus (`node mobile/scripts/apercu-widgets/images.mjs <dossier>`) se lancent sur le Mac : **pas relancés depuis les corrections**.
 - **Limites connues** : en français seulement, le nom et la description des widgets dans la galerie de l'iPhone (`app.json`) et le message « Ouvre l'app une fois » ; la « montée » du mode expert n'est pas montrée sur la carte ; la question « C'est bon ? » ne se pose pas depuis la carte.
 - **Pas vérifié** : aucune compilation Xcode, rien vu sur iPhone ni simulateur ; appui avec l'app fermée ; App Group avec un compte Apple gratuit ; widget Amis avec de vrais amis.
-- **Choix à valider** : V410 à V427.
+- **Choix à valider** : V410 à V427, et V615.
   - V410 : la carte est la planche 01 ; en pause elle dit « pas de série depuis 18:42 » (une heure, pas des minutes qui vieilliraient sur une carte qui ne se met pas à jour).
   - V411 : charge inconnue : la carte écrit « — kg » et « Choisir la charge » ouvre l'app ; jamais de ✓ à 0 kg. La question « C'est bon ? » (chiffre inhabituel) ne se pose pas depuis la carte.
   - V412 : échauffement montré « échauffement », repos selon le réglage ; superset tour par tour, « Ensuite » sur la carte, pas dans l'île (place) ; en rest-pause, − et + changent la dernière mini-série.
@@ -1097,6 +1098,7 @@ _Partie 1 : § 53. Anciennes branches, gardées : `claude/ecran-verrouille-widge
   - V425 : « Dire » ouvre la fenêtre de description, à dicter avec le micro du clavier.
   - V426 : à minuit les widgets passent seuls au jour suivant (jusqu'à une semaine sans ouvrir l'app).
   - V427 : « Commencer » lance la séance montrée ; si une séance est déjà en cours, il ouvre celle-là.
+  - V615 : superset où les deux exercices ont un échauffement : l'appli montre celui du premier, puis passe aux séries ; celui du second n'est pas proposé tout seul (on peut le cocher avant). Même règle sur le web depuis le lot 1.
 - **Compiler pour le simulateur** (Coordination ; **sur le Mac seulement** ; CocoaPods n'y est pas installé, l'installer demande l'accord de Vuthy ; s'arrêter sous 5 Go libres) :
   ```
   cd mobile && npx expo prebuild -p ios --no-install && git checkout -- package.json

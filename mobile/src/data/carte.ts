@@ -63,13 +63,13 @@ const tours = (ex: CarteEx[]) => ex.map(e => ({ ss: e.ss, hidden: e.off, done: e
 const groupe = (ex: CarteEx[], i: number) => { const g = sxGroup(tours(ex), i); return g.length > 1 && g.includes(i) ? g : []; };
 const totaux = (L: CarteLive) => { const M = new Map<number, number>(); return (k: number) => { let n = M.get(k); if (n == null) { n = travail(lignes(L.ex[k], L.u, L.light)).length; M.set(k, n); } return n; }; };
 // l'exercice de la dernière série notée (à la même heure : le dernier de la séance)
-export function dernier(ex: Pick<CarteEx, 'off' | 'sets'>[]): number {
-  let at = -1, t = -1; ex.forEach((e, i) => { if (e.off) return; e.sets.forEach(s => { const x = s.t ?? 0; if (x >= t) { t = x; at = i; } }); }); return at;
+export function dernier(ex: Pick<CarteEx, 'off' | 'sets'>[], tous = false): number { // tous : même s'il vient d'être remplacé ou reporté (on continue à partir de sa place)
+  let at = -1, t = -1; ex.forEach((e, i) => { if (e.off && !tous) return; e.sets.forEach(s => { const x = s.t ?? 0; if (x >= t) { t = x; at = i; } }); }); return at;
 }
 // La série à montrer, comme la « série en cours » de l'écran (curAt, screens/seance) : la première pas notée en partant du dernier exercice
 // fait, puis les suivants, puis ceux qu'on avait sautés ; en superset, la première du premier tour pas fini. null : tout est fait.
 export function courant(L: CarteLive): { i: number; at: number; row: Row; rows: Row[] } | null {
-  const ex = L.ex, ids = ex.flatMap((e, k) => (e.off ? [] : [k])), from = ids.indexOf(dernier(ex)), T = tours(ex), total = totaux(L);
+  const ex = L.ex, ids = ex.flatMap((e, k) => (e.off ? [] : [k])), der = dernier(ex, true), from = ids.findIndex(k => k >= der), T = tours(ex), total = totaux(L);
   const w0 = (rows: Row[]) => rows.findIndex(r => !r.logged && r.kind === 'w'); // superset : l'échauffement pas fait d'abord, comme sur le web (svCur)
   const de = (i: number, at: number, rows = lignes(ex[i], L.u, L.light)) => ({ i, at, row: rows[at], rows });
   for (const k of from >= 0 ? [...ids.slice(from), ...ids.slice(0, from)] : ids) {

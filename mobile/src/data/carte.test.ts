@@ -117,3 +117,7 @@ test('mêmes charges que l’écran : charge du jour suivie, conseil coupé, rep
 test('exercice reporté (« Finir en 10 minutes ») : la carte ne le propose plus', () => {
   assert.equal(voir(etat([couche([], { pd: { put: true } }), dips()])).v.nom, 'Dips lestés');
 });
+test('dernier exercice remplacé ou reporté après une série : on continue à sa place, pas au début', () => {
+  const p = (n: number) => Array.from({ length: n }, () => ({ k: 'n' as const, w: 40, r: 8 })), E = [ex('a', 'A', { pend: p(2) }), ex('b', 'B', { swapped: true, sets: [S(40, 8, T0 + 1)], pend: p(1) }), ex('c', 'C', { pend: p(2) })];
+  assert.equal(voir(etat(E)).v.nom, 'C'); assert.equal(voir(etat([E[0], E[2], { ...E[1], id: 'z' }])).v.nom, 'A'); // après le dernier, on revient au premier sauté
+});

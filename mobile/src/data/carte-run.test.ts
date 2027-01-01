@@ -11,7 +11,7 @@ type Appui = { id: string; cible: string; at: number };
 type Act = { c: Carte; fin?: Date; vivante: boolean };
 type Faux = {
   mem: Map<string, string>; journal: string[]; file: Appui[]; acts: Act[]; etatApp: string; ordres: Ordre[][]; moteur: 'ok' | 'muet'; casse: boolean; rest: { id: number; end: number; total: number } | null; run: unknown;
-  appui?: () => void; suivi?: { pret(): void; vm(v: unknown): void }; app: ((s: string) => void)[]; restF: (() => void)[]; fini: number; tr?: (s: string) => string; langue?: () => void;
+  attend?: number; appui?: () => void; suivi?: { pret(): void; vm(v: unknown): void }; app: ((s: string) => void)[]; restF: (() => void)[]; fini: number; tr?: (s: string) => string; langue?: () => void;
 };
 const G = globalThis as unknown as { __f: Faux }; const f: Faux = { mem: new Map(), journal: [], file: [], acts: [], etatApp: 'active', ordres: [], moteur: 'ok', casse: false, rest: null, run: null, app: [], restF: [], fini: 0 }; G.__f = f;
 Object.assign(globalThis, { __DEV__: !!process.env.DEBUG_CARTE, require: createRequire(new URL('./carte-run.ios.ts', import.meta.url)) }); // ce que Metro fournit dans l'app
@@ -21,7 +21,7 @@ const FAUX: Record<string, string> = {
   'react-native': 'const f=globalThis.__f; export const AppState = { get currentState() { return f.etatApp; }, addEventListener: (_, g) => { f.app.push(g); } };',
   './i18n': 'const f=globalThis.__f; export const trHors = () => f.tr ?? null, motsLangue = () => ({ dec: ".", jours: "¤ ¤ ¤ ¤ ¤ ¤ ¤" }), suivreLangue = g => { f.langue = g; };',
   'modules/gestes-seance': 'const f=globalThis.__f; export const GestesNatif = { lire: () => f.file.slice(), effacer: ids => { f.journal.push("efface"); f.file = f.file.filter(x => !ids.includes(x.id)); }, fini: () => { f.fini++; }, addListener: (_, g) => { f.appui = g; } };',
-  './bridge': 'const f=globalThis.__f; export const suivreSeance = s => { f.suivi = s; }; export const call = async (n, o) => { f.ordres.push(o); if (f.moteur === "muet") throw new Error("pas de réponse"); return o.map(x => ({ g: x.g, r: "ok" })); };',
+  './bridge': 'const f=globalThis.__f; export const suivreSeance = s => { f.suivi = s; }; export const call = async (n, o) => { f.ordres.push(o); if (f.attend) await new Promise(r => setTimeout(r, f.attend)); if (f.moteur === "muet") throw new Error("pas de réponse"); return o.map(x => ({ g: x.g, r: "ok" })); };',
   './exthumbs': 'export const THUMBS = {};', './chrono': 'const f=globalThis.__f; export const Chrono = { snap: () => ({ run: f.run }), clear: () => { f.run = null; }, subscribe: () => {} };',
   './rest': 'const f=globalThis.__f; export const restPret = Promise.resolve(); export const Rest = { poser: r => { f.rest = r; f.journal.push("repos"); f.restF.forEach(g => g()); }, stop: () => { f.rest = null; f.restF.forEach(g => g()); }, now: () => f.rest, subscribe: g => { f.restF.push(g); } };',
   'widgets/carte-activite': 'const f=globalThis.__f; const mk = a => ({ update: async (c, fin) => { a.c = c; a.fin = fin; f.journal.push("dessine"); }, end: async () => { a.vivante = false; } }); module.exports = { CarteActivite: { start: (c, u, fin) => { const a = { c, fin, vivante: true }; f.acts.push(a); return mk(a); }, getInstances: () => f.acts.filter(a => a.vivante).map(mk) } };',
@@ -58,6 +58,15 @@ test('mémoire pleine : rien n’est effacé du téléphone, la série part à l
 });
 test('séance d’un jour passé, notée après coup : pas de carte', async () => {
   f.rest = null; f.suivi!.vm({ ...vm(0), live: { ...live(0), id: 'w-7', past: true } }); await calme(); assert.equal(f.acts.filter(a => a.vivante).length, 0); f.suivi!.vm(vm(3)); await calme();
+});
+test('deux séries de suite, moteur lent : l’app ne se rendort pas avant la fin du 2e envoi', async () => {
+  const normal = f.attend; f.rest = null; f.suivi!.vm({ ...vm(0), live: { ...live(0), id: 'w-6' } }); await calme(); f.fini = 0; f.attend = 300; toucher(1, 'l1'); await calme();
+  f.rest = null; f.restF.forEach(g => g()); await calme(); f.attend = 2500; toucher(1, 'l2'); await new Promise(r => setTimeout(r, 2200)); assert.equal(f.fini, 0);
+  await new Promise(r => setTimeout(r, 2600)); assert.ok(f.fini > 0); f.attend = normal; f.rest = null; f.suivi!.vm(vm(3)); await calme();
+});
+test('mémoire pleine, séance terminée dans l’app : la carte part quand même', async () => {
+  f.suivi!.vm({ ...vm(0), live: { ...live(0), id: 'w-5' } }); await calme(); assert.equal(f.acts.filter(a => a.vivante).length, 1);
+  f.casse = true; f.suivi!.vm(null); await calme(); assert.equal(f.acts.filter(a => a.vivante).length, 0); f.casse = false; f.suivi!.vm(vm(3)); await calme();
 });
 test('carte enlevée à la main : elle ne revient pas pour cette séance ; séance finie : plus de carte', async () => {
   f.acts.forEach(a => { a.vivante = false; }); f.suivi!.vm(vm(3)); await calme(); assert.equal(f.acts.filter(a => a.vivante).length, 0);

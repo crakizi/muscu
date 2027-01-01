@@ -558,6 +558,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V425 | 24/12 | « Dire » ouvre la fenêtre de description, à dicter avec le micro du clavier. | `domaines/muscu.md` § 54 |
 | V426 | 24/12 | À minuit les widgets passent seuls au jour suivant (jusqu'à une semaine sans ouvrir l'app). | `domaines/muscu.md` § 54 |
 | V427 | 24/12 | « Commencer » lance la séance montrée ; si une séance est déjà en cours, il ouvre celle-là. | `domaines/muscu.md` § 54 |
+| V615 | 01/01 | Superset où les deux exercices ont un échauffement : l'appli montre celui du premier, puis passe aux séries ; celui du second n'est pas proposé tout seul (on peut le cocher avant). Même règle sur le web depuis le lot 1. | `domaines/muscu.md` § 54 |
 
 ### Sécurité et comptes (20)
 | N° | Date | Choix | Source |

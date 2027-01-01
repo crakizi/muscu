@@ -481,7 +481,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     setFocus(null); setPad(null); setBubble(null);
     if (row.logged) { // remettre à faire (la ligne garde ses valeurs, en noir)
       const s0 = e.sets[row.idx], back: Pend = { k: row.kind, w: s0.w, r: s0.r, rir: s0.rir ?? null }; if (s0.sec) back.sec = s0.sec; if (s0.km) back.km = s0.km; if (s0.rp && s0.rp.length > 1) back.rp = s0.rp.slice();
-      const pend = [back, ...pendOf(rows)]; if (chi === i && chx) Chrono.move(chx.key, [], 1); keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend }); Haptics.selectionAsync(); return;
+      const pend = [back, ...pendOf(rows)]; if (chi === i && chx) Chrono.move(chx.key, [], 1); keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend }); setLast(null); Haptics.selectionAsync(); return;
     }
     if (!canLog(row.vals, mt)) { openCell(i, at, colsOf(mt)[0].f); return; } // pas de charge connue : la taper d'abord
     if (!ok && !byChrono) { const big = bigAsk(row.vals, mt, recordPrior([...(e.dayOther ?? []), ...e.sets].filter(s => !s.wu), e.prior)); if (big) { askBig(i, at, big, fromPad); return; } } // sans l’échauffement du jour (relecture du 20/12)
@@ -529,7 +529,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     const typed = focus ? commit() : null, res = typed?.i === i ? typed : null, rows = res?.rows ?? rowsOf(i), row = rows[at], e = { ...exOf(i), sets: res?.sets ?? exOf(i).sets }; if (!row) return; setFocus(null); setPad(null); setBubble(null);
     const name = kindSay(row);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    if (row.logged) { const s0 = e.sets[row.idx], pend = pendOf(rows); keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend });
+    if (row.logged) { const s0 = e.sets[row.idx], pend = pendOf(rows); keep(i, e.sets.filter((_, k) => k !== row.idx), pend); act('del', { i, j: row.idx, pend }); setLast(null);
       setUndo({ text: `${name} retirée`, run: () => { keep(i, e.sets, pend); act('ins', { i, j: row.idx, set: s0, pend }); } }); return; }
     const old = pendOf(rows), pend = removePending(rows, at), after = chi === i && chx?.at && chx.at.idx > row.idx ? chx.key : null; if (chi === i && chx) Chrono.move(chx.key, [row.idx]); keep(i, e.sets, pend); act('pend', { i, pend });
     setUndo({ text: `${name} retirée`, run: () => { if (after) Chrono.move(after, [], 1); keep(i, e.sets, old); act('pend', { i, pend: old }); } });
@@ -654,7 +654,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   // la SÉRIE EN COURS (elle s'allume) : la première ligne pas cochée, en partant du dernier exercice coché ; dans un superset, la
   // première ligne à faire du premier tour pas fini. « Ensuite : » de la barre de repos = l'exercice de cette ligne.
   // app rouverte : l'exercice de la dernière série notée, comme le web et la carte de l'écran verrouillé
-  const curAt = (() => { const ids = shown.map(x => x.i), from = ids.indexOf(lastI ?? dernier(exsAll.map(e => ({ off: !!(e.hidden || e.dropped || e.swapped || e.pd?.put), sets: e.sets ?? [] })))), order = from >= 0 ? [...ids.slice(from), ...ids.slice(0, from)] : ids;
+  const curAt = (() => { const ids = shown.map(x => x.i), der = lastI ?? dernier(exsAll.map(e => ({ off: !!(e.hidden || e.dropped || e.swapped || e.pd?.put), sets: e.sets ?? [] })), true), from = ids.findIndex(k => k >= der), order = from >= 0 ? [...ids.slice(from), ...ids.slice(0, from)] : ids;
     for (const k of order) { const e = exsAll[k]; if (e.done) continue; const g = groupOf(k);
       if (g) { const wu = R(k).findIndex(r => !r.logged && r.kind === 'w'); if (wu >= 0) return { i: k, row: wu }; // l'échauffement pas fait d'abord, comme sur le web
         const T = sxTours(exsAll, k, j => workRows(R(j)).length).find(x => !x.done), ln = T?.lines.find(x => !x.logged && !exsAll[x.i].done), row = T && ln ? workRows(R(ln.i))[T.t] : null;
