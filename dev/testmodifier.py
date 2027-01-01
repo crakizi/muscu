@@ -106,6 +106,7 @@ async def engine_part(J, fresh):
 CARDS = "[...document.querySelectorAll('#app .svblk')].map(c => (c.querySelector('.svname') || c.querySelector('b')).textContent.replace(/^✓\\s*/, '').trim())"
 async def open_edit(pg):
   await pg.locator("#app .svdots").first.click(); await pg.wait_for_timeout(200)
+  await pg.click("#sheet [data-act=pdMore]"); await pg.wait_for_timeout(200)  # lot 4 : dans « Ordre, repos, superset »
   await pg.click("#sheet [data-act=editW]")
 NAMES = "liveWorkout().ex.filter(e => !e.hidden).map(e => getEx(e.id).name)"
 
@@ -120,7 +121,7 @@ async def drag(pg, frm, to):
 async def screen_part(J, pg, fresh, errs):
   await fresh(); await J("(S.tab = 'workout', render(), 0)"); await pg.wait_for_timeout(200)
   nvis = await J("liveWorkout().ex.filter(e => !e.hidden).length")
-  check("« Modifier » (devenu « Réorganiser ») dans le menu ⋯ de chaque exercice en séance", await pg.locator("#app .svdots").count() == nvis and nvis >= 4 and await J("(ACT.svExMenu({ dataset: { i: '0' } }), [...document.querySelectorAll('#sheet [data-act=editW]')].map(b => b.textContent.trim()))") == ["Réorganiser"], nvis)
+  check("« Modifier » (devenu « Réorganiser ») dans le menu ⋯ de chaque exercice en séance", await pg.locator("#app .svdots").count() == nvis and nvis >= 4 and await J("(ACT.svExMenu({ dataset: { i: '0' } }), ACT.pdMore({ dataset: { i: '0' } }), [...document.querySelectorAll('#sheet [data-act=editW]')].map(b => b.textContent.trim()))") == ["Réorganiser"], nvis)
   await J("(closeSheet(), 0)")
   check("les cartes n'ont aucun bouton en plus", await J("document.querySelectorAll('#app .svblk [data-act^=edit], #app .svblk .edith').length") == 0 and await J("document.querySelectorAll('#app .svblk').length") == nvis)
   await J("updW(w => { w.ex[0].sets.push({ w: 10, r: 8, rir: 1, wu: false, t: Date.now() }); w.ex[0].done = true; })")
