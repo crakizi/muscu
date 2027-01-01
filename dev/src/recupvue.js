@@ -123,7 +123,10 @@ function recupMatch(name) {
   return f.sure && exJumeaux(f.id).includes(mem) ? { id: mem, sure: true } : { id: mem, sure: false, avant: true, neuf: f.id && (f.sure || f.doute) && !exJumeaux(f.id).includes(mem) ? f.id : null };
 }
 // sans les choix gardés
-function recupMatchNeuf(name) {
+// une machine qu'on charge avec des disques : si nous avons cette version, c'est elle (« Chest Press (Plate Loaded) » allait, certain, sur la machine guidée)
+const RECUP_DISQUES = /\b(plate loaded|(a|de|con|com|mit) (disques|discos|scheiben)|scheiben|dischi)\b/, RECUP_A_DISQUES = { chest_press: "f_cat_developpe_couche_machine_a_disques", f_Machine_Bench_Press: "f_cat_developpe_couche_machine_a_disques", incline_press_machine: "f_cat_developpe_incline_machine_a_disques", shoulder_press: "f_cat_developpe_epaules_convergent_machine_a_disques", v_row_neutral_close_machine_appui_poitrine: "f_cat_rowing_assis_convergent_machine_a_disques", f_cat_rowing_assis_machine_guidee_poitrine_appuyee: "f_cat_rowing_assis_convergent_machine_a_disques" };
+function recupMatchNeuf(name) { const m = recupMatchBase(name), d = m.id && RECUP_A_DISQUES[m.id]; return d && RECUP_DISQUES.test(IMP.norm(name)) && recupMatDit(name) === "machine" && recupExists(d) ? Object.assign({}, m, { id: d }) : m; }
+function recupMatchBase(name) {
   const m = recupMatchNom(name), n = IMP.norm(name), e = recupMatDit(name);
   if (m.sure) return recupMemeCote(n, m.id) && (!e || e === "corps" || recupMemeMat(m.id, e) || recupItems().idx[n] === m.id || (IMP.mouvId(n, "") || {}).sure) ? m : { id: m.id, sure: false }; // un autre matériel que celui écrit : certain seulement si c'est un de nos noms en entier (« Lat machine », « Muscle-up barre »)
   return !e || e === "corps" || (m.id && recupMemeMat(m.id, e)) || recupAides(n).length ? m : (f => ({ id: f || m.id, sure: false, doute: !!f || m.doute }))(recupFrere(n, m.id, e));

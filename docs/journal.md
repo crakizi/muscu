@@ -6,9 +6,10 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 ## 01/01/2027 — Muscu : import, même résultat dans toutes les langues (branche `claude/import-suite-6`, prêt à relire)
 - Avec l'app en allemand ou en espagnol, les noms d'exercices d'un fichier sont cherchés comme en français. « Incline Press (Smith Machine) » ne propose plus une élévation des épaules.
 - Annuler un import ne fait plus oublier les autres choix d'exercices, même si la liste gardée est abîmée.
-- Mieux trouvés : « Curl (Leg) », « Barre fixe », « Développé militaire Smith machine », « Hamstring Curl (Barbell) », « Incline Press ».
+- « Plate Loaded » mène à la machine à disques, plus à la machine guidée.
+- Mieux trouvés : « Front Raises », « Ham Curl », « Bent Over Row », « Curl (Leg) », « Barre fixe », « Développé militaire Smith machine », « Hamstring Curl (Barbell) », « Incline Press ».
 - Une variante déjà utilisée a son nom traduit ; « Plutôt : … ? » s'affiche dans deux cas oubliés.
-- Détails : `docs/domaines/muscu.md` § 64. Import 192/192, parcours complet 84/84, langues 69/69, règles iPhone 699/699. Pas essayé sur un vrai téléphone.
+- Détails : `docs/domaines/muscu.md` § 64. Import 193/193, parcours complet 84/84, langues 69/69, règles iPhone 699/699. Pas essayé sur un vrai téléphone.
 
 ## 01/01/2027 — Muscu : import, le matériel écrit est respecté (branche `claude/import-suite-5`, **en ligne**, version `1798810968`)
 - « Incline Press (Smith Machine) » proposait la presse à cuisses : quand le même exercice existe avec le matériel écrit, c'est lui qu'on propose, toujours à vérifier. Sinon, le bon mouvement avec un autre matériel.
