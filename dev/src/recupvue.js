@@ -49,17 +49,19 @@ const recupExists = id => !!(id && (EX[id] || customEx()[id] || recupItems().byI
 // le matériel écrit dans un nom du fichier : [comment le reconnaître, mots à essayer devant ou derrière le nom]. Le plus précis d'abord.
 const RECUP_MAT = {
   smith: [/\b(smith|multipower|multipresse)\b/, ["smith machine", "smith"]],
-  ez: [/\b(ez|sz)\b/, ["ez bar", "barre ez"]],
+  ez: [/\b(ez|sz|(?:barra|bar|barre|stange) [wz])\b/, ["ez bar", "barre ez"]],
   trap: [/\b(trap bar|hex(agonal)? bar|barra hexagonal|barre hexagonale)\b/, ["trap bar", "hex bar"]],
   landmine: [/\blandmine\b/, ["landmine"]],
   kettlebell: [/\b(kettlebells?|kb|pesas? rusas?)\b/, ["kettlebell"]],
   elastique: [/\b(bands?|banded|elastiques?|elastic[oa]?s?|bandas?|ligas?)\b/, ["band", "elastique"]],
-  halteres: [/\b(dumb+el+s?|db|halter(?:es?)?|mancuernas?|kurzhanteln?|manubri[o]?)\b/, ["dumbbell", "halteres", "haltere"]],
-  poulie: [/\b(cables?|poulies?|poleas?|kabel|kabelzug|cav[oi]|polias?)\b/, ["cable", "poulie"]],
-  barre: [/\b(barbell|bb|barre|barra|langhantel|bilanciere)\b(?! (fixe|fija|au front))/, ["barbell", "barre"]],
+  halteres: [/\b(dumb+el+s?|db|kh|halter(?:es?)?|mancuernas?|kurzhanteln?|manubri[o]?)\b/, ["dumbbell", "halteres", "haltere"]],
+  poulie: [/\b(cables?|poulies?|poleas?|kabel|kabelzug|seilzug|cav[oi]|polias?|cabos?)\b/, ["cable", "poulie"]],
+  barre: [/\b(barbell|bb|lh|barre|barra|langhantel|bilanciere)\b(?! (fixe|fija|fixa|au front))/, ["barbell", "barre"]],
   machine: [/\b(machine plates?|machine|maquina|maschine|macchina|lever|leverage|plate loaded)\b/, ["machine"]],
   corps: [/\b(bodyweight|body weight|poids d[ue] corps|peso (?:corporal|corporeo|del? cuerpo|do corpo|del corpo|propio|proprio)|prop(?:io|rio) peso|korpergewicht|eigengewicht|corpo libero)\b/, ["bodyweight", "au poids du corps"]],
 };
+// ce qui reste d'un nom sans aucun mot de matériel
+const recupMots = s => Object.values(RECUP_MAT).reduce((q, m) => q.replace(new RegExp(m[0].source, "g"), " "), s).trim();
 const recupMat = s => Object.keys(RECUP_MAT).find(k => RECUP_MAT[k][0].test(s)) || null;
 // un de nos exercices se fait-il avec ce matériel ? Celui que dit son nom (Smith, barre EZ, kettlebell…) passe avant celui de sa fiche
 function recupMemeMat(id, e) {
@@ -100,24 +102,15 @@ function recupMemeCote(n, id) {
   const k = IMP.norm(`${x.name} ${exNomCalc(x)}`), a = RECUP_COTE.test(n), b = RECUP_COTE.test(k);
   return a === b || (b ? RECUP_COTE_DIT.test(n) : RECUP_COTE_SEUL.test(k));
 }
-// avant le 01/01/2027, ces noms étaient « reconnus » dans un autre exercice (table corrigée depuis)
-const RECUP_AVANT = { "walking lunge dumbbell": "v_lunges_fentes_marchees", "hip thrust machine": "hip_thrust", "goblet squat kettlebell": "v_squat_goblet_squat", "t bar row machine": "f_T-Bar_Row_with_Handle",
-  "triceps pushdown cable straight bar": "tri_push_uni", "triceps pushdown": "tri_push_uni", "tricep pushdown": "tri_push_uni", "triceps pushdown cable": "tri_push_uni",
-  "reverse fly machine": "rear_delt_fly", "rear delt reverse fly machine": "rear_delt_fly", "reverse machine fly": "rear_delt_fly", "rear delt fly machine": "rear_delt_fly" };
-// un choix gardé d'un import d'avant vient-il de l'appli toute seule (le « reconnu » d'alors), et pas de la personne ?
-function recupChoixAppli(name, mem) {
-  const n = IMP.norm(name), b = IMP.norm(String(name).replace(/\([^)]*\)/g, " "));
-  return [RECUP_AVANT[n], RECUP_AVANT[b], IMP.tableId(n, true), IMP.tableId(b, true), recupItems().idx[n]].some(id => id && exJumeaux(id).includes(mem));
-}
-// nom d'origine → { id, sure } : choix déjà fait lors d'un import d'avant, table des noms courants, nom exact ; sinon une proposition à vérifier
+// nom d'origine → { id, sure } : choix déjà fait par la personne, table des noms courants, nom exact ; sinon une proposition à vérifier
 function recupMatch(name) {
-  const n = recupCle(name), D = recupDoc(), moi = recupOwn(D.moi, n), mem = typeof moi === "string" ? moi : recupOwn(D.map, n); // moi : l'exercice choisi par la personne, avant celui noté par l'appli (deux appareils réunis)
+  const n = recupCle(name), D = recupDoc(), moi = recupOwn(D.moi, n), mem = typeof moi === "string" ? moi : recupOwn(D.map, n) || (IMP.norm(name) ? null : recupOwn(D.map, "")); // un nom fait d'émojis : avant le 01/01/2027, tous partageaient la case vide
   if (!mem || !recupExists(mem) || customEx()[mem]?.deleted) return recupMatchNeuf(name);
-  if (typeof moi === "string") return { id: mem, sure: true }; // choisi ou confirmé par la personne. « 1 » (imports du 01/01/2027, premières versions) était écrit même sur une ligne jamais touchée : il ne prouve rien
-  const f = recupMatchNeuf(name), meme = !!f.id && exJumeaux(f.id).includes(mem);
-  // proposé par l'appli et jamais touché (noté dans nt, ou la même proposition qu'aujourd'hui ou qu'avant la liste des noms étrangers) : encore à vérifier. Le reste, sans trace, est tenu pour un choix de la personne (imports d'avant le 01/01/2027)
-  if (recupOwn(D.nt, n) !== mem && !recupChoixAppli(name, mem) && !meme && ![true, "vide"].some(a => exJumeaux(recupMatchNom(name, a).id || "").includes(mem))) return { id: mem, sure: true };
-  return f.sure && meme ? { id: mem, sure: true } : { id: mem, sure: false, avant: true, neuf: f.sure ? f.id : null }; // décidé par l'appli et contredit par les règles d'aujourd'hui : à vérifier, l'ancien exercice gardé ; le nouveau n'est montré que s'il est sûr
+  // moi : choisi ou confirmé par la personne, avant ce que l'appli a noté (deux appareils réunis). « 1 » (premières versions) était écrit même sur une ligne jamais touchée : il ne prouve rien
+  if (typeof moi === "string") return { id: mem, sure: true };
+  const f = recupMatchNeuf(name);
+  // le reste, l'appli l'a peut-être proposé seule : certain si la règle d'aujourd'hui dit pareil ; sinon à vérifier, l'ancien exercice gardé, le nouveau montré s'il est sûr
+  return f.sure && exJumeaux(f.id).includes(mem) ? { id: mem, sure: true } : { id: mem, sure: false, avant: true, neuf: f.sure ? f.id : null };
 }
 // sans les choix gardés
 function recupMatchNeuf(name) { const m = recupMatchNom(name); return m.sure && !recupMemeCote(IMP.norm(name), m.id) ? { id: m.id, sure: false } : m; }
@@ -131,21 +124,21 @@ function recupDoute(b, q0) {
 // un nom courant en espagnol, allemand, italien ou portugais, avec son matériel n'importe où dans le nom : « Remo con barra », « Barra fixa » (entier d'abord)
 function recupMouv(n) {
   const x = IMP.mouvId(n, ""); if (x) return recupExists(x.id) ? x : null;
-  const e = recupMat(n), y = e && IMP.mouvId(n.replace(new RegExp(RECUP_MAT[e][0].source, "g"), " ").replace(/ +/g, " ").trim(), e);
+  const e = recupMat(n), q = e ? n.replace(new RegExp(RECUP_MAT[e][0].source, "g"), " ") : "", y = e && IMP.mouvId((e === "smith" || e === "ez" ? q.replace(/\b(machine|maquina|maschine|macchina|barre|barra|stange|bar)\b/g, " ") : q).replace(/ +/g, " ").trim(), e); // « máquina Smith », « SZ-Stange »
   return y && recupExists(y.id) ? y : null;
 }
-// avant : comme le faisait l'appli en ligne avant la liste des noms étrangers (pour reconnaître ses anciennes propositions) ; "vide" : et sans les exercices déjà faits, comme au premier import
-function recupMatchNom(name, avant) {
+function recupMatchNom(name) {
   const n = IMP.norm(name), I = recupItems();
-  const exact = k => { const t = IMP.tableId(k, true); return t && recupExists(t) ? t : I.idx[k] && !customEx()[I.idx[k]]?.deleted ? I.idx[k] : ((avant ? null : recupMouv(k)) || {}).sure ? recupMouv(k).id : null; };
+  const exact = k => { const m = recupMouv(k); if (m && m.doute) return null; const t = IMP.tableId(k, true); return t && recupExists(t) ? t : I.idx[k] && !customEx()[I.idx[k]]?.deleted ? I.idx[k] : m && m.sure ? m.id : null; };
   const q0 = IMP.norm((String(name).match(/\([^)]*\)/g) || []).join(" ")), bb = IMP.norm(String(name).replace(/\([^)]*\)/g, " ")), t0 = IMP.tableId(n, true), doute = !(t0 && /nuque/.test(n)) && recupDoute(bb, q0);
-  if (doute) return { id: doute, sure: false };
+  const mv = recupMouv(n), seul = n && !recupMots(n); // « Barra », « Haltères » : un matériel, pas un exercice
+  if (doute || seul || (mv && mv.doute)) { const a = Object.values(customEx()).find(x => x && !x.deleted && !/^[vf]_/.test(x.id) && IMP.norm(x.name) === n); // sauf si la personne a créé un exercice de ce nom
+    return a ? { id: a.id, sure: true } : { id: doute || (seul ? null : mv.id), sure: false }; }
   const x = exact(n); if (x) return { id: x, sure: true };
   const dit = recupAides(n), sans = !dit.length && (n.replace(RECUP_SANS, " ") !== n || RECUP_MAT.corps[0].test(n)), net = k => k.replace(RECUP_SANS, " ").replace(/ +/g, " ").trim();
-  const b = net(bb), q = net(q0), e = recupMat(q || (q0 ? "" : n)) || (!avant && RECUP_SANS_POIDS.test(q0 || n) ? "corps" : null);
-  const st = avant !== "vide" && typeof exUseStats === "function" ? exUseStats() : {}, sug = l => (typeof exSuggest === "function" ? exSuggest(l, sans ? `${b} ${q}` : name, st) : null);
+  const b = net(bb), q = net(q0), e = recupMat(q || (q0 ? "" : n)) || (RECUP_SANS_POIDS.test(q0 || n) ? "corps" : null);
+  const st = typeof exUseStats === "function" ? exUseStats() : {}, sug = l => (typeof exSuggest === "function" ? exSuggest(l, sans ? `${b} ${q}` : name, st) : null);
   const cle = dit.join("+") || (sans ? "sans" : ""), contre = id => !!cle && recupAideDe(id).some(d => !dit.includes(d)); // assisté pour du lesté, lesté pour « sans lest » : jamais proposé
-  const mv = avant ? null : recupMouv(n); // proposé par la liste des noms courants, à vérifier
   let autre = null; // la bonne version, mais avec un autre matériel
   const ok = (id, sure) => ({ id, sure: sure && recupMemeAide(dit, sans, id, e) });
   if (q0) {
@@ -157,9 +150,9 @@ function recupMatchNom(name, avant) {
     for (const w of (q ? [q] : []).concat(e ? RECUP_MAT[e][1] : [])) for (const k of [`${w} ${b}`, `${b} ${w}`]) { const c = exact(k); if (c && (!e || recupMemeMat(c, e)) && !contre(c)) return ok(c, w === q || recupSansReste(reste, e)); }
     if (mv && !contre(mv.id)) return { id: mv.id, sure: false };
     // sinon le nom sans ses parenthèses : certain seulement si rien entre parenthèses ne dit un autre exercice
-    const t = IMP.tableId(b, true), c = exact(b); if (c && (!e || recupMemeMat(c, e)) && (!dit.length || recupMemeAide(dit, sans, c, e))) return ok(c, c === (t || (avant ? null : (recupMouv(b) || {}).id)) && recupSansReste(reste, e));
+    const t = IMP.tableId(b, true), c = exact(b); if (c && (!e || recupMemeMat(c, e)) && (!dit.length || recupMemeAide(dit, sans, c, e))) return ok(c, c === (t || (recupMouv(b) || {}).id) && recupSansReste(reste, e));
   }
-  if (mv && !contre(mv.id)) return { id: mv.id, sure: false };
+  if (mv && !contre(mv.id)) return { id: mv.id, sure: false }; // proposé par la liste des noms courants
   // à vérifier : d'abord parmi ceux du même matériel (et de la même aide, du même lest), si la proposition reprend presque tous les mots du mouvement ; sinon le même mouvement avec un autre matériel
   const ws = (q0 ? b : e ? n.replace(RECUP_MAT[e][0], " ") : n).split(" ").filter(w => w && !EX_STOP.has(w) && !(dit.length && RECUP_AIDE.some(a => a[0].test(w)))), proche = y => !!y && ws.filter(w => exWordScore(w, exTokens(y)) > 0).length >= Math.ceil(ws.length * 0.75);
   const liste = (k, f) => I.parMat[k] || (I.parMat[k] = I.items.filter(f)), aideOk = y => dit.length ? dit.some(d => recupAideDe(y.id).includes(d)) : !recupAideDe(y.id).length, essais = [];
@@ -167,10 +160,10 @@ function recupMatchNom(name, avant) {
   if (e) essais.push(() => liste(cle ? `${e} ~${cle}` : e, y => recupMemeMat(y.id, e) && !contre(y.id)));
   if (cle) essais.push(() => liste(` ${cle}`, aideOk));
   for (const l of essais) { const s = sug(l()); if (proche(s)) return { id: s.id, sure: false }; }
-  const mb = avant || !q0 ? null : recupMouv(b), der = autre || (q0 && exact(b)) || (mb && mb.id); if (der) return { id: der, sure: false };
+  const mb = q0 ? recupMouv(b) : null, der = autre || (q0 && exact(b)) || (mb && mb.id); if (der) return { id: der, sure: false };
   // en dernier : la recherche. Il faut plus de la moitié des mots du mouvement, ou la moitié tout juste en mots entiers (« Levantamento terra » donnait VTT, pour « terrain ») ; sinon rien, la personne choisit
   const s = sug(I.items), note = w => Math.max(exWordScore(w, exTokens(s)), (EX_SYN[w] || []).some(ph => ph.split(" ").every(p => exTokens(s).some(t => t.startsWith(p)))) ? 2 : 0);
-  const bon = s && (avant || ws.filter(w => note(w) > 0).length * 2 > ws.length || (ws.length > 0 && ws.filter(w => note(w) >= 2).length * 2 >= ws.length));
+  const bon = s && (ws.filter(w => note(w) > 0).length * 2 > ws.length || (ws.length > 0 && ws.filter(w => note(w) >= 2).length * 2 >= ws.length));
   return { id: bon ? s.id : null, sure: false };
 }
 // un nom écrit par la personne (fichier, exercice à elle) dans une phrase traduite : chaque mot est entouré d'un signe invisible, aucun dictionnaire ne le reconnaît (« Dos » reste « Dos »)

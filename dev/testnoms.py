@@ -67,7 +67,7 @@ async def main():
 
       # ===== 3. anciens noms : recherche et import =====
       o = await pg.evaluate(r"""() => { S.impItems = null; S.exItems = null; const it = exPickItems(), bad = [], imp = [];
-        it.filter(x => x.anc).forEach(x => { const n = x.anc[0], g = exJumeaux(x.id), m = recupMatch(n); if (!m.id) imp.push(n); if (x.va) return;
+        it.filter(x => x.anc).forEach(x => { const n = x.anc[0], g = exJumeaux(x.id), m = recupMatch(n); if (!m.id && recupMots(IMP.norm(n))) imp.push(n); /* « Haltères » seul : ancien nom de plusieurs variantes, rien à proposer */ if (x.va) return;
           if (!exSearch(it, { q: n, tab: 'all' }, {}).slice(0, 12).some(y => y.id === x.id || g.includes(y.id) || (x.meme && y.meme === x.meme))) bad.push(n); });
         return { n: it.filter(x => x.anc).length, bad, imp, dc: recupMatch('Développé couché barre'), sq: recupMatch('Squat barre') }; }""")
       check("les anciens noms trouvent toujours leur exercice (recherche)", o["n"] > 100 and not o["bad"], o["bad"])
