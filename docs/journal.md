@@ -3,13 +3,14 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 01/01/2027 — Muscu : import, le matériel écrit est respecté (branche `claude/import-suite-5`, prêt à fusionner)
+## 01/01/2027 — Muscu : import, le matériel écrit est respecté (branche `claude/import-suite-5`, **en ligne**, version `1798810968`)
 - « Incline Press (Smith Machine) » proposait la presse à cuisses : quand le même exercice existe avec le matériel écrit, c'est lui qu'on propose, toujours à vérifier. Sinon, le bon mouvement avec un autre matériel.
 - « Preacher Curl (Barbell) » et « Skullcrusher (Barbell) » étaient « reconnus » avec la barre EZ : maintenant à vérifier, barre droite proposée.
 - **Nouveau contrôle** : sur environ 10 500 noms, aucun nom « reconnu » n'a un autre matériel que celui écrit. Détails : `docs/domaines/muscu.md` § 62.
 - **Noms à double sens** : un ancien mauvais choix (« Fly » sur la natation papillon) est redemandé avec le bon exercice montré. « Dos », « Étirements » et « Leg curl » seuls ne sont plus « reconnus » d'office.
-- **Plantage corrigé** : ajouter ou annuler un import marche même si les choix gardés sont abîmés ; rien n'est effacé. Un nom très long ne sort plus de l'écran.
-- **Reste** : pas essayé sur un vrai téléphone.
+- **Plantage corrigé** : ajouter ou annuler un import marche même si les choix gardés sont abîmés. Les séances restent ; dans un cas rare (liste abîmée puis import annulé), des choix d'exercices peuvent être redemandés : prochain lot. Un nom très long ne sort plus de l'écran.
+- **Relu par un autre agent** : environ 10 400 noms avec matériel, 0 reconnu avec un mauvais matériel ; 37 documents abîmés essayés, aucun plantage.
+- **Reste** : pas essayé sur un vrai téléphone ; avec l'app en allemand, « Incline Press (Smith Machine) » est encore mal proposé (à vérifier).
 
 ## 01/01/2027 — Langues : petits restes corrigés (branche `claude/langues-4`, **en ligne**, version `1798809577`)
 - **Recherche d'un aliment** : le texte d'aide cite « Scanner », le vrai nom de l'onglet, dans chaque langue. Le bouton « Produits de marque (en ligne) » est traduit.

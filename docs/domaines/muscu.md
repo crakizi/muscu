@@ -1137,7 +1137,7 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Mesure** sur les 1 574 noms : 1 116 certains, contre 1 090 en ligne. Quatre noms certains repassent exprès à vérifier (« Lat Pulldown (Machine) », « French press », « Remo máquina », « Kickback triceps ») ; « Squat (Band) » et « Squat (Elastico) » vont au squat à l'élastique seul, plus au squat à la barre avec élastiques.
 - **Reste** : une ligne laissée telle quelle revient à chaque import (idée envoyée à la Coordination, pas codée).
 
-## 62. Import : le matériel écrit est respecté (01/01/2027, branche `claude/import-suite-5`, partie de `edbd1f5`, prêt à fusionner)
+## 62. Import : le matériel écrit est respecté (01/01/2027, branche `claude/import-suite-5`, **en ligne**, version `1798810968`)
 - **Demande** (Coordination) : une proposition, même à vérifier, doit respecter le matériel écrit dans le nom.
 - **Proposition à vérifier** (`recupFrere`, `dev/src/recupvue.js`) : si elle n'a pas le matériel écrit, on prend notre exercice de même nom (sans les parenthèses) qui l'a, avec un muscle principal en commun. Jamais une machine faite pour un autre muscle (« Shrug (machine à mollets) »). On part du nom sans son matériel ; s'il est reconnu mais n'existe pas avec ce matériel, on garde ce mouvement avec un autre matériel (« Push Press (Smith) » proposait des pompes). Assisté et lesté : inchangés.
 - **Certain** : jamais avec un autre matériel que celui écrit, sauf si le nom entier est un des nôtres (« Muscle-up barre ») ou un nom courant où ce mot n'est pas le matériel (« Lat machine »).
