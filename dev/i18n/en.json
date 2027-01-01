@@ -6913,5 +6913,6 @@
 "🔎 Produits de marque (en ligne) : « {s} »": "🔎 Branded products (online): “{s}”",
 "plan vide": "empty plan",
 "erreur {0}": "error {0}",
-"réessaie": "try again"
+"réessaie": "try again",
+"Ta clé Gemini est refusée : vérifie-la dans Réglages › Compte et données.": "Your Gemini key was rejected: check it in Settings › Account and data."
 }

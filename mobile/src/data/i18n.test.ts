@@ -53,3 +53,9 @@ test('date en chiffres écrite par l\'appli : liste, « … », sauvegarde ; dat
 test('français : rien ne change', () => {
   assert.deepEqual(core.i18nChain('fr-FR', dicts), []);
 });
+test('bouton « Produits de marque » : traduit, le mot tapé reste comme tapé', () => {
+  for (const l of ['en-US', 'en-GB', 'es-ES', 'es-MX', 'de-DE', 'it-IT', 'pt-BR']) {
+    const r = tr('Produits de marque (en ligne) : « \u200cForce\u200c »', l);
+    assert.ok(!r.includes('Produits') && r.includes('\u200cForce\u200c'), `${l} : ${r}`);
+  }
+});

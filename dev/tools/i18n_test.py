@@ -127,13 +127,29 @@ def part_noms():
   check(f"traductions : chaque chemin « Réglages › … » cite le vrai nom des écrans ({n})", n > 80 and not faux, f"{len(faux)} : {faux[:6]}")
   mx = [f"{k[:40]} → {v[:60]}" for k, v in chaine("es-MX").items() if re.search(r"(?<!azúcar )(?<!azúcares )(?<!sal )(?<!grasa )\b[Aa]ñ[aá]d|en [Aa]justes\b|[Aa]justes ›|tus ajustes", v)]
   check("Mexique : « Configuración » et « Agregar », jamais « Ajustes › » ni « Añadir »", not mx, f"{len(mx)} : {mx[:5]}")
+CHERCHE = {"produits de marque": "S.add.tab='search';S.add.q='Force';openSheet(addSheet)", "ajout au frigo": "S.tab='fridge';S.fgq=null;S.fq='Force';fgGo('add')", "frigo, sa fiche": "S.tab='fridge';S.fq='Force';ACT.fridgePick({dataset:{i:'-1'}})", "matériel": "S.msa=msaNouveau({nom:'Force'});openSheet(msaSheet)", "explorer": "S.tab='explore';S.xq='Kilos';render()", "frigo": "S.tab='fridge';S.fgq='Force';render()", "mes progrès": "S.tab='progress';S.progSub=null;S.ppSec='force';S.ppQ='Kilos';render()"}
+async def part_service(b):  # réponses du service remplacées par des fausses : jamais un message technique en anglais
+  from i18n_page import open_app
+  cx, pg = await open_app(b, "es-MX", 375, 667, demo=False, page="dist/index.html")
+  R = await pg.evaluate("""async()=>{ACCORD.ok=()=>true;Store.set('settings',{...Store.get('settings',{}),geminiKey:'test'});const o=[];
+    for(const [st,corps] of [[400,{error:{message:'API key not valid. Please pass a valid API key.'}}],[401,{error:{message:'Unauthorized'}}],[400,{error:{message:'Bad thing'}}],[200,{candidates:[{content:{parts:[{text:'voila {pas du json}'}]}}]}],[200,{candidates:[{content:{parts:[{text:'rien'}]}}]}]]){
+      window.fetch=async()=>new Response(JSON.stringify(corps),{status:st});try{await aiJSON('x');o.push('aucune erreur')}catch(e){const t=aiErr(e);o.push([t,i18nTr(t,I18N.chain,I18N.lang,0)])}}return o}"""); await cx.close()
+  cle = "Ta clé Gemini est refusée : vérifie-la dans Réglages › Compte et données."; att = [cle, cle, "Ça n'a pas marché : erreur 400", "Ça n'a pas marché : réponse illisible", "Ça n'a pas marché : réponse illisible"]
+  check("service : clé refusée, erreur et réponse illisible en phrases claires et traduites", [r[0] for r in R] == att and all(r[1] and r[1] != r[0] for r in R), R)
 async def part_cherche(b):  # le mot cherché reste comme tapé, même s'il existe en français (« Force » : pas « Strength »)
   from i18n_page import open_app
   cx, pg = await open_app(b, "en-GB", 375, 667, page="dist/index.html"); vus = {}
-  for nom, js in {"produits de marque": "S.add.tab='search';S.add.q='Force';openSheet(addSheet)", "explorer": "S.tab='explore';S.xq='Kilos';render()", "frigo": "S.tab='fridge';S.fgq='Force';render()", "mes progrès": "S.tab='progress';S.progSub=null;S.ppSec='force';S.ppQ='Kilos';render()"}.items():
+  for nom, js in CHERCHE.items():
     await pg.evaluate("()=>{closeSheet();resetAdd('');" + js + "}"); await pg.wait_for_timeout(300)
-    vus[nom] = [x.replace("\u200c", "") for x in re.findall(r"[^\n]*“[^\n]*”[^\n]*", await pg.evaluate("document.body.innerText")) if re.search("Force|Strength|Kilos|Volume", x)]
-  await cx.close(); check("recherche : le mot tapé reste comme tapé (4 écrans)", all(v and not re.search("Strength|Volume", str(v)) for v in vus.values()), vus)
+    vus[nom] = [x.replace("\u200c", "") for x in (await pg.evaluate("document.body.innerText")).split("\n") if re.search("Force|Strength|Kilos|Volume", x) and not (nom == "mes progrès" and x == "Strength")]  # là, « Strength » est le nom de l'onglet
+  await cx.close(); check(f"recherche : le mot tapé reste comme tapé ({len(CHERCHE)} écrans)", all(v and not re.search("Strength|Volume", str(v)) for v in vus.values()), vus)
+  cx, pg = await open_app(b, "de-DE", 320, 568, page="dist/index.html"); larges = {}  # un mot de 60 lettres ne dépasse jamais du plus petit écran
+  for nom, js in CHERCHE.items():
+    await pg.evaluate("()=>{closeSheet();resetAdd('');" + js.replace("Force", "W" * 60).replace("Kilos", "W" * 60) + "}"); await pg.wait_for_timeout(300)
+    x = await pg.evaluate("[document.documentElement.scrollWidth,...[...document.querySelectorAll('body *')].filter(e=>e.offsetParent&&/W{60}/.test([...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join(''))).map(e=>Math.max(e.getBoundingClientRect().right,e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).textOverflow!=='ellipsis'&&e.clientWidth?999:0))]")
+    if len(x) < 2 or max(x) > 321: larges[nom] = x
+  await pg.evaluate("()=>{closeSheet();resetAdd('');S.add.tab='search';S.add.q='   ';openSheet(addSheet)}"); vide = await pg.evaluate("!document.querySelector('[data-act=offSearch]')")
+  await cx.close(); check(f"recherche : un mot très long ne dépasse pas à 320 points ({len(CHERCHE)} écrans)", not larges, larges); check("recherche faite d'espaces : pas de bouton vide", vide)
 async def part_echecs(b):  # « Ça n'a pas marché : … » : la fin aussi est traduite, pour chaque message écrit dans le code
   from i18n_page import open_app
   fins = {"réessaie"}
@@ -175,7 +191,7 @@ async def part23():
           cuts[t] = set(await pg.evaluate(CUT))
           if lang == "en-US" and t in FEN: errs += [f"{t}, date restée jour/mois : {x}" for x in await pg.evaluate(JM)]
         m = await pg.evaluate("(()=>{const o={};I18N.miss.forEach((v,k)=>o[k]=v);return o})()"); await cx.close(); return cuts, m, errs
-    await part_echecs(b); await part_cherche(b)
+    await part_echecs(b); await part_cherche(b); await part_service(b)
     for i, lang in enumerate(["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
       cx, pg = await open_app(b, lang, 375, 667); faux = []
       for c in DATES:

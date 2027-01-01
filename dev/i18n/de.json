@@ -6913,5 +6913,6 @@
 "🔎 Produits de marque (en ligne) : « {s} »": "🔎 Markenprodukte (online): „{s}“",
 "plan vide": "Plan leer",
 "erreur {0}": "Fehler {0}",
-"réessaie": "versuch es nochmal"
+"réessaie": "versuch es nochmal",
+"Ta clé Gemini est refusée : vérifie-la dans Réglages › Compte et données.": "Dein Gemini-Schlüssel wurde abgelehnt: Prüf ihn unter Einstellungen › Konto und Daten."
 }

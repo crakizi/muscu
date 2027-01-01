@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, Vi
 
 import { call } from '@/data/bridge';
 import { srcWord } from '@/data/aliments';
+import { useT } from '@/data/i18n';
 import { type Food, r0 } from '@/data/nutrition';
 import { Favorites } from '@/screens/nutrition/favorites';
 import { EtatPill, Quantity } from '@/screens/nutrition/quantity';
@@ -16,6 +17,7 @@ import { font, radius, space, useTokens } from '@/theme';
 // Lot L5 : « ★ Favoris » et « ⚡ Ajout rapide » sous la recherche, seulement quand le champ est vide (ils disparaissent dès qu'on tape).
 export function AddFood({ k, initial, meal = '', mode: mode0 = '' }: { k: string; initial?: Food | null; meal?: string; mode?: '' | 'fav' | 'quick' }) {
   const t = useTokens('nutrition');
+  const tr = useT();
   const [q, setQ] = useState('');
   const [res, setRes] = useState<Food[]>([]);
   const [off, setOff] = useState<'idle' | 'busy' | 'done'>('idle');
@@ -82,7 +84,7 @@ export function AddFood({ k, initial, meal = '', mode: mode0 = '' }: { k: string
             ListEmptyComponent={<Text style={[s.empty, { color: t.muted }]}>{q ? 'Rien dans ta base.' : 'Tes aliments récents apparaîtront ici.'}</Text>}
             ListFooterComponent={q.trim().length >= 3 && off !== 'done' ? (
               <Pressable onPress={searchOff} disabled={off === 'busy'} style={[s.offBtn, { backgroundColor: t.soft }]}>
-                {off === 'busy' ? <ActivityIndicator /> : <Text style={[s.offTxt, { color: t.roles.hero }]}>Produits de marque (en ligne) : « {q.trim().replace(/\S+/g, (w) => `\u200c${w}\u200c`)} »</Text>}
+                {off === 'busy' ? <ActivityIndicator /> : <Text style={[s.offTxt, { color: t.roles.hero }]}>{tr(`Produits de marque (en ligne) : « ${q.trim().replace(/\S+/g, w => `\u200c${w}\u200c`)} »`)}</Text>}
               </Pressable>
             ) : undefined}
           />

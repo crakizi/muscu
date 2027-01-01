@@ -777,7 +777,7 @@ function exploreBodyHTML() {
   if (q) {
     const hits = rows.map(([h, l]) => [h, l.filter(c => normN(c.t + " " + (c.q || "")).includes(q)).sort((a, b) => !!a.non - !!b.non)]).filter(([, l]) => l.length);
     return hits.length ? hits.map(([h, l]) => `<div class="xrow"><h3 class="hsec">${h}</h3><div class="xgrid">${l.map(xCard).join("")}</div></div>`).join("")
-      : `<p class="mut sm" style="margin:12px 4px">Rien trouvé pour « ${esc(recupTel(S.xq))} ».</p>`;
+      : `<p class="mut sm" style="margin:12px 4px;overflow-wrap:anywhere">Rien trouvé pour « ${esc(recupTel(S.xq))} ».</p>`;
   }
   const all = { Recettes: ["rcAll", ""], Programmes: ["tab", "progs"] }, n = (rows.find(r => r[0] === "Recettes") || [, []])[1].filter(c => c.act === "fiOpen").length;
   return rows.map(([h, l]) => `<div class="xrow"><div class="xhd"><h3 class="hsec">${h}</h3>${all[h] ? `<button class="xall" data-act="${all[h][0]}"${all[h][1] ? ` data-v="${all[h][1]}"` : ""} aria-label="Tout voir : ${h.toLowerCase()}">Tout voir ›</button>` : ""}</div><div class="xscroll">${l.filter(c => !c.non).slice(0, h === "Recettes" ? 10 : 30).map(xCard).join("")}</div></div>`).join("")

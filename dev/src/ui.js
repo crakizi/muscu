@@ -169,7 +169,7 @@ function addSheet() {
     body = `<input id="q" placeholder="ex. poulet, riz, skyr…" value="${esc(A.q)}" autocomplete="off" data-input="q">
       <div class="mut xs" style="margin:6px 0" id="qcount">${A.q ? res.length + " résultat(s)" : "Récents"}</div>
       <div id="qres">${foodList(res)}</div>
-      ${HAS_OFF && A.q ? `<button class="sec small" style="margin-top:8px;width:100%" data-act="offSearch" ${A.offBusy ? "disabled" : ""}>${A.offBusy ? '<span class="spin"></span>' : "🔎 Produits de marque (en ligne) : « " + esc(recupTel(A.q)) + " »"}</button>` : ""}
+      ${HAS_OFF && A.q.trim() ? `<button class="sec small" style="margin-top:8px;width:100%;overflow-wrap:anywhere" data-act="offSearch" ${A.offBusy ? "disabled" : ""}>${A.offBusy ? '<span class="spin"></span>' : "🔎 Produits de marque (en ligne) : « " + esc(recupTel(A.q.trim())) + " »"}</button>` : ""}
       <div class="mut xs" style="margin-top:8px">Pas trouvé ? Utilise « Décrire » ou « Scanner » : l'aliment sera ensuite enregistré dans tes aliments.</div>`;
   } else if (A.tab === "ia") {
     body = `<label>Décris ce que tu as mangé (utilise le micro du clavier pour dicter)</label><textarea id="iaTxt" placeholder="ex. 200 g de riz, un blanc de poulet, une cuillère d'huile d'olive et un skyr">${esc(A.note)}</textarea>

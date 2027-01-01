@@ -72,7 +72,7 @@ div.ppdet{cursor:default}
 .ppbars rect{fill:var(--chart-3,var(--chip))}.ppbars rect.on{fill:var(--pp-curve)}
 .ppchev{flex:none;font-size:20px}
 .ppmore{width:100%;min-height:44px}
-.ppempty{margin:8px 4px}
+.ppempty{margin:8px 4px;overflow-wrap:anywhere}
 .ppnoted{margin:-4px 4px 0}
 .ppmonth{text-align:center;margin-bottom:6px}
 .ppsem h2{margin:0}
