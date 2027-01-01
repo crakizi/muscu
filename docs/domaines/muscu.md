@@ -1090,3 +1090,13 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Noms** : « Épaulé (deux kettlebells) », « Développé alterné » et « Rowing alterné (deux kettlebells) », « Curl poignets paumes vers le bas » et « vers le haut sur banc (haltères) », « Élévation frontale bras tendus jusqu'au-dessus de la tête (haltères) » : la consigne en prend deux.
 - **Laissés séparés** : extension au-dessus de la tête à la corde (poulie haute ou poulie basse), rowing arrière d'épaule à la corde (assis poulie basse, ou debout poulie à hauteur de poitrine).
 - **Tests** : `dev/testimport.py`, « matériel » (environ 1 500 noms), « un bras ou deux » (table et noms anglais du catalogue) et « choix gardés ».
+
+## 58. Import : suite de la relecture (01/01/2027, branche `claude/import-suite`, **pas publié**)
+- **Mots entre parenthèses** (`RECUP_NEUTRE`) : la règle est retournée. Seuls les mots connus pour ne rien changer (le matériel, « heavy », « flat »…) laissent un exercice « certain ». Tout autre mot, dans n'importe quelle langue, mène à « à vérifier ». Sur les 966 noms de la relecture : 631 certains avant, 604 maintenant, et tous les cas faux qu'elle citait sont corrigés.
+- **Assisté et lesté** (`RECUP_AIDE`) compris en espagnol, allemand et italien : « Dominadas (Asistidas) » va aux tractions assistées. Une charge d'aide ne devient plus un record.
+- **« Rowing (Machine) »** ne va plus au rameur ; « Rowing Machine », sans parenthèses, y va toujours. « Leg curl allongé » va au leg curl couché. « Dumbell » (faute courante) est compris.
+- **Ligne redemandée** : elle montre l'ancien choix, puis « Choix de ton dernier import » et « Plutôt : … ? ». Quand on la touche, les deux sont en haut de la liste.
+- **Deux appareils** : `imports.moi` garde l'exercice choisi par la personne, plus un simple oui. Il passe avant celui noté par l'appli sur l'autre appareil.
+- **Noms piégés** : « constructor » ne fait plus échouer l'import, ni la recherche sur iPhone (`synOf`).
+- **Vitesse** : 300 noms et 18 000 séries, « Ajouter » passe de 4,5 à 6,3 s à 2,6 à 2,9 s sur le PC. L'appli cherchait chaque nom une deuxième fois.
+- **Pas fait** : les noms portugais (« Barra fixa », « Supino ») ne sont pas dans la table des noms courants, donc à vérifier ou sans proposition. D'autre part, deux exercices d'une même paire, faits tous les deux, donnent encore deux lignes au même nom (liste et Records) : il faut choisir entre réunir les deux historiques à l'affichage ou les distinguer. Restes de la séance sur très petit écran : pas commencés.

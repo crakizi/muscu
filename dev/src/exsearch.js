@@ -26,7 +26,7 @@ const exPopOf = x => (typeof x.pop === "number" ? x.pop : Infinity); // 1 = le p
 const exFiltOk = (x, f) => (!f.cat || exRubOf(x) === f.cat) && (!f.lieu || (f.lieu === "sans" ? x.eq === "corps" : exLieuxOf(x).includes(f.lieu))) && (!f.eq || exEqOf(x) === f.eq);
 const exNorm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const EX_STOP = new Set(["de", "du", "des", "la", "le", "les", "l", "a", "au", "aux", "et", "en", "sur", "avec", "d", "the", "with", "on"]);
-const EX_SYN = {
+const EX_SYN = { __proto__: null, // sans « constructor » ni les autres noms cachés de JavaScript
   rdl: ["souleve terre roumain", "romanian deadlift"], sdt: ["souleve terre", "deadlift"], dc: ["developpe couche", "bench press"],
   ohp: ["developpe militaire", "overhead press"], traction: ["pull up", "pullups", "chin up"], tractions: ["pull up", "pullups", "chin up"],
   pompe: ["push up", "pushups"], pompes: ["push up", "pushups"], gainage: ["planche", "plank"], planche: ["gainage", "plank"],

@@ -74,6 +74,7 @@ const SYN: Record<string, string[]> = {
   jambes: ['leg'], fessiers: ['glute'], fessier: ['glute'], glute: ['fessier'], glutes: ['fessier'], ischios: ['hamstring'], hamstring: ['ischios'],
   quadriceps: ['quad'], quads: ['quadriceps'], triceps: ['extension triceps', 'pushdown'],
 };
+const synOf = (w: string): string[] => (Object.prototype.hasOwnProperty.call(SYN, w) ? SYN[w] : []); // « constructor » n'est pas un synonyme
 
 // distance de Damerau-Levenshtein (lettres inversées = 1 faute)
 function dl(a: string, b: string): number {
@@ -98,7 +99,7 @@ function queryScore(words: string[], toks: string[]): number {
   let total = 0;
   for (const w of words) {
     let best = wordScore(w, toks);
-    if (best < 2) for (const ph of SYN[w] || []) if (ph.split(' ').every(p => toks.some(t => t.startsWith(p)))) { best = 2; break; }
+    if (best < 2) for (const ph of synOf(w)) if (ph.split(' ').every(p => toks.some(t => t.startsWith(p)))) { best = 2; break; }
     if (!best) return 0;
     total += best;
   }
@@ -217,14 +218,14 @@ export function exSuggest(items: PickItem[], name: string, stats: Stats): PickIt
   const norm = exNorm(name), words = norm.split(' ').filter(w => w && !STOP.has(w));
   if (norm.replace(/ /g, '').length < 3 || !words.length) return null;
   // mot d'appui = un mot du vocabulaire de nos exercices et du catalogue (pas un mot inventé ou une marque, ex. « Panatta »)
-  const voc = vocabOf(items), anchors = new Set(words.filter(w => w.length >= 4 && (wordScore(w, voc) > 0 || !!SYN[w])));
+  const voc = vocabOf(items), anchors = new Set(words.filter(w => w.length >= 4 && (wordScore(w, voc) > 0 || synOf(w).length > 0)));
   let best: PickItem | null = null, bs = 0, bn = 0;
   for (const x of items) {
     if (x.va || x.sub) continue;
     const toks = tokensOf(x); let sc = 0, hit = 0, long = false;
     for (const w of words) {
       let v = wordScore(w, toks);
-      if (v < 2) for (const ph of SYN[w] || []) if (ph.split(' ').every(p => toks.some(t => t.startsWith(p)))) { v = 2; break; }
+      if (v < 2) for (const ph of synOf(w)) if (ph.split(' ').every(p => toks.some(t => t.startsWith(p)))) { v = 2; break; }
       if (v) { sc += v; hit++; if (anchors.has(w)) long = true; }
     }
     if (!long || hit * 2 < words.length) continue;

@@ -3,6 +3,9 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Muscu : import, suite de la relecture (branche `claude/import-suite`, **pas publié**)
+- Un mot inconnu entre parenthèses mène toujours à « à vérifier » ; assisté et lesté compris en espagnol, allemand et italien ; une ligne redemandée dit pourquoi et montre le nouvel exercice ; ajout d'un gros fichier deux fois plus rapide environ. Détails : `docs/domaines/muscu.md` § 58.
+
 ## 01/01/2027 — Muscu : l'import respecte le matériel du fichier (branche `claude/noms-paires`, **en ligne**, version `1798787633`)
 - « Lunge (Barbell) » d'un fichier partait, sans vérification, dans les fentes aux haltères. Le matériel est maintenant comparé ; au doute, l'exercice passe dans « à vérifier ». Les séances déjà importées ne changent pas.
 - Le nombre de bras compte aussi : « Triceps Pushdown » va à l'extension poulie haute à deux mains, plus à celle à un bras. Un ancien choix fait par l'appli toute seule, et contredit par ces règles, est redemandé au prochain import ; ceux de la personne restent.

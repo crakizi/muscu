@@ -204,6 +204,11 @@ async def main():
         all(m[k]["sure"] and m[k]["id"] == v for k, v in {"Bench Press (Barbell)": "bench_press", "Squat (Barbell)": "squat", "Lat Pulldown (Cable)": "lat_pulldown_pron", "Pull Up": "pull_up", "Plank": "f_Plank", "Leg Press": "leg_press"}.items()), m)
       check("« Mon exo spécial » : pas de proposition → « Créer le mien »", m["Mon exo spécial"]["id"] is None and "Créer le mien" in t, m["Mon exo spécial"])
       await shot("i3-exercices")
+      # la ligne redemandée, sur le plus petit écran : rien ne dépasse
+      await pg.evaluate("""() => { const k = S.imp.map; window.__m = k['Running']; k['Running'] = { id: 'tri_push_uni', sure: false, avant: true, neuf: 'f_cat_extension_poulie_haute_barre_droite' }; render(); }""")
+      vp = pg.viewport_size; await pg.set_viewport_size({"width": 320, "height": 568}); await pg.wait_for_timeout(200); await pg.evaluate("document.querySelector('.impavant').scrollIntoView({ block: 'center' })"); await shot("i3-redemandee")
+      check("ligne redemandée : rien ne dépasse à 320 points", await J("[...document.querySelectorAll('.impex, .impavant')].every(e => e.getBoundingClientRect().right <= innerWidth && e.scrollWidth <= e.clientWidth + 1)"))
+      await pg.set_viewport_size(vp); await pg.evaluate("() => { S.imp.map['Running'] = window.__m; render(); }"); await pg.wait_for_timeout(150)
       i = await J("S.imp.plan.names.indexOf('Mon exo spécial')")
       await click("[data-act=recupAdd]", 400)
       check("« Ajouter » sans choix pour un exercice inconnu : on demande d'abord (rien d'inventé)", "Mon exo spécial" in await sheet_txt() and "Il manque celui-là" in await sheet_txt() and await J(WS) == w0, await sheet_txt())
@@ -242,12 +247,29 @@ async def main():
         return { n, bad, tp: ['Triceps Pushdown', 'Tricep Pushdown', 'Triceps Pushdown (Cable)', 'Triceps Pushdown (Cable - Straight Bar)'].map(m), un: m('Single Arm Triceps Pushdown (Cable)'), fly: m('Rear Delt Reverse Fly (Machine)'), lat: m('Lateral Raise (Cable)'), v: m('Triceps Pushdown (Cable - V Bar)'), row: m('Dumbbell Row') }; })()""")
       check("un bras ou deux : aucun exercice « certain » qui contredit le fichier", o["n"] > 1000 and not o["bad"], o["bad"] or o["n"])
       check("… « Triceps Pushdown » = poulie haute à deux mains ; « Single Arm » = un bras ; oiseau à la machine = deux bras ; élévation à la poulie = à vérifier", all(x == ["f_cat_extension_poulie_haute_barre_droite", True] for x in o["tp"]) and o["un"] == ["tri_push_uni", True] and o["fly"] == ["f_cat_oiseau_pec_deck_inverse", True] and o["lat"] == ["lat_raise_cable", False] and o["row"] == ["db_row", True] and o["v"] == ["v_tri_push_rope_barre_en_v", True], o)
+      # mots entre parenthèses (01/01/2027, relecture) : inconnu = à vérifier ; assisté et lesté compris dans les langues de l'appli ; un nom piégé ne casse rien
+      o = await J(r"""(() => { const m = x => { const r = recupMatchNeuf(x); return [r.id, r.sure]; }, sur = l => l.filter(x => m(x)[1]);
+        return { inconnus: sur(['Bench Press (Floor)', 'Bench Press (Landmine)', 'Bench Press (Rings)', 'Bench Press (Right Arm)', 'Squat (SSB)', 'Squat (Medicine Ball)', 'Squat (Bulgarian)', 'Squat (Split)', 'Push Up (Knees)', 'Pompes (Genoux)', 'Flexiones (Rodillas)', 'Triceps Dip (Bench)', 'Leg Press (Horizontal)', 'Lat Pulldown (Underhand)', 'Lat Pulldown (Neutral Grip)', 'Lat Pulldown (Behind Neck)', 'Rowing (Machine)', 'Bench Press (Motinconnu)']),
+          aide: ['Dips (Assisted)', 'Fondos (Asistidos)', 'Dips (Unterstützt)', 'Dips (Assistiti)'].map(x => m(x).join()), lest: ['Dips (Weighted)', 'Fondos (Lastrados)', 'Dips (Gewichtet)', 'Dips (Zavorrati)'].map(x => m(x).join()), dominadas: m('Dominadas (Asistidas)').join() === m('Pull Up (Assisted)').join(),
+          faute: m('Bench Press (Dumbell)'), rameur: m('Rowing Machine')[1], couche: m('Leg curl allongé'), piege: ['constructor', 'constructor (Barbell)', '__proto__', 'toString (Cable)'].map(x => m(x)[1]) }; })()""")
+      check("parenthèses : un mot inconnu n'est jamais « certain »", o["inconnus"] == [], o["inconnus"])
+      check("… assisté et lesté reconnus en espagnol, allemand et italien", len(set(o["aide"])) == 1 and len(set(o["lest"])) == 1 and o["aide"][0].endswith("true") and o["lest"][0].endswith("true") and o["aide"] != o["lest"] and o["dominadas"], o)
+      check("… « Dumbell », le rameur, « Leg curl allongé » ; « constructor » ne casse rien", o["faute"] == ["v_bench_press_halteres", True] and o["rameur"] and o["couche"] == ["lying_leg_curl", True] and o["piege"] == [False] * 4, o)
       # choix gardés d'un import d'avant : ceux de la personne restent ; un « reconnu » de l'appli que les règles contredisent repasse à vérifier, l'ancien choix proposé
       o = await J(r"""(() => { const d0 = Store.docs.imports, essai = (n, id, moi) => { Store.docs.imports = Object.assign({}, d0, { map: { [IMP.norm(n)]: id } }, moi ? { moi: { [IMP.norm(n)]: 1 } } : {}); const r = recupMatch(n); return [r.id, r.sure]; };
         const r = { appli: essai('Lunge (Barbell)', IMP.tableId('lunge')), id: IMP.tableId('lunge'), tp: essai('Triceps Pushdown (Cable)', 'tri_push_uni'), fly: essai('Reverse Fly (Machine)', 'rear_delt_fly'), perso: essai('Lunge (Barbell)', 'leg_press'), moi: essai('Lunge (Barbell)', IMP.tableId('lunge'), true), juste: essai('Bench Press (Barbell)', 'bench_press') };
         if (d0) Store.docs.imports = d0; else delete Store.docs.imports; return r; })()""")
       check("choix gardés : le « reconnu » contredit repasse à vérifier, avec l'ancien choix proposé", o["appli"] == [o["id"], False] and o["tp"] == ["tri_push_uni", False] and o["fly"] == ["rear_delt_fly", False], o)
       check("… le choix de la personne, et un « reconnu » toujours juste, restent sûrs", o["perso"] == ["leg_press", True] and o["moi"] == [o["id"], True] and o["juste"] == ["bench_press", True], o)
+      # deux appareils réunis : le choix de la personne passe avant celui noté par l'appli ; la ligne redemandée dit pourquoi
+      o = await J(r"""(() => { const d0 = Store.docs.imports, n = IMP.norm('Lunge (Barbell)');
+        Store.docs.imports = Object.assign({}, d0, { map: { [n]: IMP.tableId('lunge') }, moi: { [n]: 'leg_press' } }); const deux = recupMatch('Lunge (Barbell)');
+        Store.docs.imports = Object.assign({}, d0, { map: { [n]: IMP.tableId('lunge') }, moi: {} }); const k = S.imp.map, m0 = k.Running, at0 = S.imp.exAt; k.Running = recupMatch('Lunge (Barbell)'); S.imp.exAt = S.imp.plan.names.indexOf('Running'); const q0 = S.imp.q; S.imp.q = '';
+        const ligne = recupExRow('Running', 0), d = document.createElement('div'); d.innerHTML = recupResHTML(); const haut = [...d.querySelectorAll('button')].slice(0, 2).map(b => b.dataset.v), ids = [...d.querySelectorAll('button')].map(b => b.dataset.v);
+        k.Running = m0; S.imp.exAt = at0; S.imp.q = q0; if (d0) Store.docs.imports = d0; else delete Store.docs.imports;
+        return { deux: [deux.id, deux.sure], ligne, haut, uniq: new Set(ids).size === ids.length, lunge: IMP.tableId('lunge') }; })()""")
+      check("deux appareils : le choix de la personne gagne", o["deux"] == ["leg_press", True], o["deux"])
+      check("ligne redemandée : « Choix de ton dernier import. Plutôt : … ? », les deux en haut de la liste", ">Choix de ton dernier import<" in o["ligne"] and "Plutôt : Fente (barre) ?" in o["ligne"] and o["haut"] == ["f_Barbell_Lunge", o["lunge"]] and o["uniq"], o)
       check("toucher = changer : « Running » → l'exercice choisi", await J("S.imp.map['Running']") == {"id": rid, "sure": True}, rid)
       before_lp = await J("Math.max(0, ...exerciseHistory('leg_press', null, null, true).flatMap(h => h.sets.map(e1rm)))")
       await click("[data-act=recupAdd]", 600)
@@ -271,7 +293,7 @@ async def main():
       legs = [w for w in new if w["name"] == "Legs"][0]
       sq = [e for e in legs["ex"] if e["id"] == "squat"][0]
       check("valeur bizarre laissée de côté : pas de squat à 800 kg", [s["w"] for s in sq["sets"]] == [100], sq)
-      check("l'import retient les choix de la personne, à part des « reconnus »", await J("[Store.docs.imports.moi[IMP.norm('Running')], Object.keys(Store.docs.imports.moi).every(k => Store.docs.imports.map[k]), Object.keys(Store.docs.imports.moi).length < Object.keys(Store.docs.imports.map).length]") == [1, True, True])
+      check("l'import retient les choix de la personne, à part des « reconnus »", await J("[Store.docs.imports.moi[IMP.norm('Running')] === Store.docs.imports.map[IMP.norm('Running')], Object.keys(Store.docs.imports.moi).every(k => Store.docs.imports.map[k]), Object.keys(Store.docs.imports.moi).length < Object.keys(Store.docs.imports.map).length]") == [True, True, True])
       cx = await J("Object.values(customEx()).filter(x => x.name === 'Mon exo spécial')")
       check("« Créer le mien » : l'exercice perso existe (jambes) et porte ses séries", len(cx) == 1 and cx[0]["cat"] == "Jambes" and any(e["id"] == cx[0]["id"] for e in legs["ex"]), cx)
       push = [w for w in new if w["name"] == "Push A"][0]

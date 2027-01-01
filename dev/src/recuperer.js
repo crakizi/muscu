@@ -343,7 +343,7 @@ var IMP = (() => {
     hack_squat: ["hack squat", "hack squat machine"],
     leg_press: ["leg press", "leg press machine", "presse a cuisses", "presse", "prensa", "prensa de piernas"],
     leg_ext: ["leg extension machine", "leg extension", "leg extensions", "extension de jambes", "extension de piernas"],
-    lying_leg_curl: ["lying leg curl machine", "lying leg curl", "leg curl couche", "curl femoral tumbado"],
+    lying_leg_curl: ["lying leg curl machine", "lying leg curl", "leg curl couche", "leg curl allonge", "leg curl allonge machine", "curl femoral tumbado"],
     seated_leg_curl: ["seated leg curl machine", "seated leg curl", "leg curl assis", "curl femoral sentado"],
     f_Barbell_Deadlift: ["deadlift barbell", "deadlift", "conventional deadlift", "souleve de terre", "peso muerto"],
     f_Sumo_Deadlift: ["sumo deadlift barbell", "sumo deadlift", "souleve de terre sumo"],
@@ -434,7 +434,7 @@ var IMP = (() => {
     f_cat_burpees: ["burpee", "burpees"],
     f_cat_swing_a_deux_mains_kettlebell: ["kettlebell swing", "swing kettlebell"],
   };
-  const T_IDX = {}; Object.keys(TABLE).forEach(id => TABLE[id].forEach(n => { if (!(n in T_IDX)) T_IDX[n] = id; }));
+  const T_IDX = Object.create(null); Object.keys(TABLE).forEach(id => TABLE[id].forEach(n => { if (!(n in T_IDX)) T_IDX[n] = id; }));
   // nom d'origine → id de la table (nom complet, puis sans « (matériel) ») ; null sinon. full : le nom complet seulement
   function tableId(name, full) { const n = norm(name); if (T_IDX[n]) return T_IDX[n]; if (full) return null; const b = norm(String(name || "").replace(/\([^)]*\)/g, " ")); return T_IDX[b] || null; }
   return { LB, decode, parseCSV, sepOf, norm, num, dur, date, dayFirstOf, dateInfo, read, reread, guessCols, colsOk, colsMissing, FIELDS, READERS, unitInfo, useful, group, dups, weird, tableId, TABLE, rirOf };

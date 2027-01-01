@@ -126,7 +126,7 @@ async def main():
       check("Réglages › Séance : « Exercices écartés », avec leur nombre", (await pg.inner_text(".rglrow[data-id=ecartes] .rgv")).strip() not in ("", "Aucun"))
       await ev("rgGo('ecartes')"); await wait(200)
       check("l'exercice écarté est dans la liste", hn in await pg.inner_text("#app")); await ev("S.tab = 'profile'; render()"); await wait(200)
-      check("Profil : « 🩹 Mes douleurs › »", "Mes douleurs" in await pg.inner_text("#app"))
+      check("Profil : la case « Douleurs » ouvre Mes douleurs", await pg.locator(".ppinfo[data-act=tab][data-v=douleurs]").count() == 1 and "Douleurs" in await pg.inner_text(".ppinfo[data-v=douleurs]"))
       await ev("Store.del(liveWorkout()._id)"); await wait(150)
 
       # ---------- « Prendre » une variante jamais faite : son poids de départ pré-rempli, modifiable (Vuthy, 10/12) ----------
@@ -247,7 +247,7 @@ async def main():
 
       # ---------- F. Profil › Mes douleurs (2A) ----------
       await ev("S.tab = 'profile'; render()"); await wait(250)
-      pt = await pg.inner_text("#app"); check("Profil : « Mes douleurs · 1 en cours »", "Mes douleurs" in pt and "1 en cours" in pt)
+      pt = await pg.inner_text("#app"); check("Profil : « Douleurs », une en cours", "Douleurs" in pt and (await pg.inner_text(".ppinfo[data-v=douleurs] b")).strip() not in ("", "Aucune"), await pg.inner_text(".ppinfo[data-v=douleurs]"))
       await pg.click("[data-act=tab][data-v=douleurs]"); await wait(300)
       dt = await pg.inner_text("#app")
       check("Mes douleurs : la ligne « Épaule » et « moyenne · depuis le … »", "Épaule" in dt and "moyenne · depuis " in dt, dt[:200])

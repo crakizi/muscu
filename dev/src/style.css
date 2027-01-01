@@ -626,7 +626,7 @@ html.dark .sucreat{background:color-mix(in srgb,var(--nut-accent-dk,#6EB2B7) 14%
 .imptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.imptiles div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px}.imptiles b{display:block;font-size:18px}.imptiles span{font-size:11px;opacity:.85}
 .impline{display:flex;gap:10px;align-items:flex-start}.impic2{flex:none;width:22px;text-align:center;font-weight:800;color:var(--mus-deep,#6B2737)}.impweird .impic2{color:var(--red)}
 .impseg{margin:8px 0 0}.impseg button{font-size:12px}
-.improw.impex{gap:8px}.impfrom{flex:1 1 40%;min-width:0;overflow-wrap:anywhere}.impto{flex:1 1 50%;min-width:0}.impnew{color:var(--mus-deep,#6B2737);font-weight:700;font-size:13px}
+.impavant{display:block;margin-top:2px}.improw.impex{gap:8px}.impfrom{flex:1 1 40%;min-width:0;overflow-wrap:anywhere}.impto{flex:1 1 50%;min-width:0}.impnew{color:var(--mus-deep,#6B2737);font-weight:700;font-size:13px}
 .impok2{margin-top:12px}.impok2 summary{margin-bottom:6px}.impres{max-height:46vh;overflow:auto}.impres button.on{color:var(--mus-deep,#6B2737)}
 .impcols .impcol{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}.impcols select{width:68%;flex:none}.impcols details{margin-top:8px}
 .impcol.need select{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.impcolseg{width:68%;margin:0 0 4px auto}.impcolex{text-align:right;margin:0 0 8px}.impfix{display:block;margin:6px auto 0;padding:10px 8px;font-size:13px;font-weight:500;color:var(--txt)}
