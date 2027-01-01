@@ -7,6 +7,13 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **218 noms** de plus avec le matériel entre parenthèses ; les anciens noms restent trouvés, rien d'enregistré ne change.
 - **Calculs** comparés sur les 1 674 exercices : identiques. Un exercice en double possible, laissé tel quel et noté. Détails : `docs/domaines/muscu.md` § 55.
 
+## 01/01/2027 — Langues : mots de la salle pour chercher un exercice (branche `claude/langues-3`, **en ligne**, version `1798779682`)
+- **Recherche** en espagnol, espagnol du Mexique, allemand et italien : environ 7 400 mots de plus (« polea al pecho », « chamorro », « Nackenheben »…), jamais affichés. Aucun nom affiché ne change ; français et anglais pareils.
+- **Relecture par un autre agent**, pas natif : 144 mots faux et 125 approximatifs trouvés sur la première version, tous retirés. Ses propres recherches, bon exercice dans les 5 premiers : es 57 sur 60, es-MX 54 sur 54, de 63 sur 64, it 62 sur 63.
+- **Tests** : langues 48/48, recherche 58/58, `testscenarios.py` 83/83, `testcharge7.py` 82/82.
+- **Reste** : « obere Brust » (de) et « glúteo medio » (es) ne trouvent toujours pas le bon exercice. L'app iPhone ne lit pas encore ces fichiers.
+- Documents remis à jour après la revue de la mémoire du 01/01.
+
 ## 01/01/2027 — Muscu : lot 8, partie 1, petits défauts de la séance (branche `claude/seance-reglages`, **en ligne**, version `1798776805`)
 - **« Cocher »** ne fait plus revenir une ligne retirée ou changée de type ; le bilan ne demande plus une série de trop.
 - **Messages du bas** : ils ne se recouvrent plus, même à 320 points.
