@@ -616,7 +616,7 @@ function viewCoach() {
       <p class="sm">P ${T.p} g · G ${T.c} g · L ${T.f} g</p>
       <p class="xs mut">Source : ${esc(T.source)}. ${ad.ok ? `Apports moyens ${r0(ad.avgIntake)} kcal, poids ${ad.slopeWeek > 0 ? "+" : ""}${Math.round(ad.slopeWeek * 100) / 100} kg/sem → dépense réelle ≈ ${r0(ad.tdee)} kcal. Formule seule : ${T.formula} kcal.` : `Le mode adaptatif s'active après ~10 jours notés et 4 pesées sur 10 jours (actuellement ${ad.days} j, ${ad.weighs} pesées). Il recalcule ta vraie dépense à partir de tes apports et de l'évolution de ton poids, et ajuste tes cibles chaque semaine.`}</p></div>
     <div class="card"><h2>Recommandations</h2>${R.map(r => `<div class="reco ${r.l}"><div class="b sm">${esc(r.t)}</div><div class="sm">${esc(r.x)}</div></div>`).join("") || `<p class="mut sm">Pas encore assez de données.</p>`}</div>
-    <div class="card"><h2>Analyse de la semaine</h2><p class="xs mut">Analyse de tes 7 derniers jours (nutrition, poids, séances, sommeil), fondée sur les études.</p>
+    <div class="card"><h2>Bilan IA de la semaine</h2><p class="xs mut">Analyse de tes 7 derniers jours (nutrition, poids, séances, sommeil), fondée sur les études.</p>
       <button data-act="aiWeek" ${S.busy.week ? "disabled" : ""}>${S.busy.week ? '<span class="spin"></span> Analyse…' : "Lancer le bilan"}</button>${S.aiOut.week ? `<div class="ai-out">${esc(S.aiOut.week)}</div>` : ""}</div>
     <div class="card"><h2>Pose une question au coach</h2>
       ${S.chat.map(m => `<div class="ai-out" style="${m.role === "user" ? "background:var(--acc2)" : ""}">${m.role === "user" ? esc(m.content) : aiRich(m.content)}</div>`).join("")}

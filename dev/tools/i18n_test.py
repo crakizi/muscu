@@ -78,8 +78,9 @@ DATES = [(x, x, x) for x in ["Leg day, 03/06/2021", "Leg day, 06/03/2021", "✎ 
 # Chaque endroit du code qui écrit une date en chiffres doit la mettre juste après « du » ou « le » : c'est à cela que le moteur reconnaît une date de l'appli (i18nTokVal).
 CHIFFRES = r"""\$\{(?:recupDate\(|[^{}]*toLocaleDateString\("fr-FR"\)|k\.slice\(10, 12\)\}/)"""
 SANS = ["const date = `${k.slice(10, 12)}"]  # le tableau pour Excel, jamais affiché
-# Le mot « IA » ne s'écrit pas dans l'app (Vuthy, 23/12/2026) : on dit ce que fait la fonction. Seules exceptions, gardées exprès : la mention des photos créées par ordinateur, et le repère officiel « AI » des vitamines.
-IA_GARDE = ["Photo générée par IA pour illustrer le plat", "Une photo réaliste générée pour chaque plat, collation ou recette créé par l'IA", "AI (peu de soleil)", "; AI = apport jugé suffisant)"]
+# Le mot « IA » ne s'écrit pas dans l'app (Vuthy, 23/12/2026) : on dit ce que fait la fonction. Seules exceptions, gardées exprès : la mention des photos créées par ordinateur, le repère officiel « AI » des vitamines, et un titre en attente d'un choix.
+IA_GARDE = ["Photo générée par IA pour illustrer le plat", "Une photo réaliste générée pour chaque plat, collation ou recette créé par l'IA", "AI (peu de soleil)", "; AI = apport jugé suffisant)",
+  "Bilan IA de la semaine"]  # ce titre attend le choix de Vuthy (01/01/2027)
 IA_MOT = re.compile(r"\b(?:IA|AI|KI)\b|\bI\.A\.|intelligence artificielle|inteligencia artificial|inteligência artificial|intelligenza artificiale|artificial intelligence|künstliche.? intelligenz", re.I)
 def part_ia():
   def mots(t):  # « ia » en minuscules : un nom dans le code (data-v="ia", iaCtx), pas un texte
