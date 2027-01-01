@@ -6897,5 +6897,19 @@
 "ton profil…": "your profile…",
 "ton programme…": "your program…",
 "tes réglages…": "your settings…",
-"une carte de séance…": "a workout card…"
+"une carte de séance…": "a workout card…",
+"{s} et {0} jour du journal": "{s} and {0} {0|one:food log day|other:food log days}",
+"{s} et {0} jours du journal": "{s} and {0} {0|one:food log day|other:food log days}",
+"{s} et {0} autre élément": "{s} and {0} {0|one:other item|other:other items}",
+"{s} et {0} autres éléments": "{s} and {0} {0|one:other item|other:other items}",
+"Remplacer ces {0} éléments ?": "Replace these {0} items?",
+"Remplacer cet élément ?": "Replace this item?",
+"{0} jour du journal": "{0} {0|one:food log day|other:food log days}",
+"{0} jours du journal": "{0} {0|one:food log day|other:food log days}",
+"{0} autre élément": "{0} {0|one:other item|other:other items}",
+"{0} autres éléments": "{0} {0|one:other item|other:other items}",
+"à consommer jusqu'au {s}": "use by {s}",
+"À consommer jusqu'au {s}": "Use by {s}",
+"de préférence avant le {s}": "best by {s}",
+"De préférence avant le {s}": "Best by {s}"
 }

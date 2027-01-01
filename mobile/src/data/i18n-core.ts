@@ -87,8 +87,8 @@ function i18nNum(m, dec, th) {
   if (/[  ]/.test(m)) return m.replace(/[  ]/g, ",").replace(/,(\d{1,2}|\d{4,})$/, ".$1");
   return m.replace(",", ".");
 }
-// Date en chiffres : réécrite seulement quand la phrase de l'appli dit « du {n} » (cle : cette phrase, n : le repère). Partout ailleurs (« Leg day, 03/06/2021 »), c'est la personne qui l'a tapée : elle ne change jamais (01/01/2027).
-function i18nTokVal(tk, lang, cle, n) { if (tk.raw || (tk.dn && !String(cle || "").includes("du {" + n + "}"))) return tk.date; return tk.num !== undefined ? i18nNum(tk.num, langInfo(lang).dec, langInfo(lang).th) : i18nDate(tk, lang); }
+// Date en chiffres : réécrite seulement quand la phrase de l'appli dit « du {n} » ou « le {n} » (cle : cette phrase, n : le repère). Partout ailleurs (« Leg day, 03/06/2021 »), c'est la personne qui l'a tapée : elle ne change jamais (01/01/2027).
+function i18nTokVal(tk, lang, cle, n) { if (tk.raw || (tk.dn && !new RegExp("(^| )(du|le) \\{" + n + "\\}").test(cle || ""))) return tk.date; return tk.num !== undefined ? i18nNum(tk.num, langInfo(lang).dec, langInfo(lang).th) : i18nDate(tk, lang); }
 // Pluriels propres à chaque langue : « {0} {0|one:set|other:sets} » ; catégories CLDR (zero, one, two, few, many, other).
 function i18nPlural(n, forms, lang) {
   const o = {}; forms.split("|").forEach(f => { const i = f.indexOf(":"); if (i > 0) o[f.slice(0, i).trim()] = f.slice(i + 1); });

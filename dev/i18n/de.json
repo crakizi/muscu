@@ -6897,5 +6897,19 @@
 "ton profil…": "dein Profil…",
 "ton programme…": "dein Plan…",
 "tes réglages…": "deine Einstellungen…",
-"une carte de séance…": "eine Trainingskarte…"
+"une carte de séance…": "eine Trainingskarte…",
+"{s} et {0} jour du journal": "{s} und {0} {0|one:Tagebuchtag|other:Tagebuchtage}",
+"{s} et {0} jours du journal": "{s} und {0} {0|one:Tagebuchtag|other:Tagebuchtage}",
+"{s} et {0} autre élément": "{s} und {0} {0|one:weiteres Element|other:weitere Elemente}",
+"{s} et {0} autres éléments": "{s} und {0} {0|one:weiteres Element|other:weitere Elemente}",
+"Remplacer ces {0} éléments ?": "Diese {0} Elemente ersetzen?",
+"Remplacer cet élément ?": "Dieses Element ersetzen?",
+"{0} jour du journal": "{0} {0|one:Tagebuchtag|other:Tagebuchtage}",
+"{0} jours du journal": "{0} {0|one:Tagebuchtag|other:Tagebuchtage}",
+"{0} autre élément": "{0} {0|one:weiteres Element|other:weitere Elemente}",
+"{0} autres éléments": "{0} {0|one:weiteres Element|other:weitere Elemente}",
+"à consommer jusqu'au {s}": "zu verbrauchen bis {s}",
+"À consommer jusqu'au {s}": "Zu verbrauchen bis {s}",
+"de préférence avant le {s}": "mindestens haltbar bis {s}",
+"De préférence avant le {s}": "Mindestens haltbar bis {s}"
 }
