@@ -1078,3 +1078,12 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Recherche** : dans les autres langues aussi, l'ancien nom du double mène à la ligne gardée (`exPickPlus`, `alt`).
 - **Laissées séparées** : rotation externe couché (une fiche demande un banc, l'autre non) ; développé décliné à la machine (disques d'un côté, plaques de l'autre : les kilos ne se comparent pas) ; croix de fer / iron cross ; les deux élévations en Y.
 - **Tests** : `dev/testnoms.py`, « paires réunies », dans les 8 langues.
+
+## 57. Import : le matériel du fichier, et six noms corrigés (01/01/2027, branche `claude/noms-paires`, **pas publié**)
+- **Défaut, déjà en ligne avant** : à l'import, le texte entre parenthèses était retiré avant de chercher dans la table des noms courants, et le résultat était dit « certain ». « Lunge (Barbell) » partait donc dans les fentes aux haltères, et « Squat (Cable) » dans le squat à la barre.
+- **Règle** (`recupMatch`, `src/recupvue.js`) : le nom complet d'abord ; puis le même nom avec son matériel devant ou derrière (« barbell lunge ») ; puis le nom sans ses parenthèses, **certain seulement si le matériel concorde** et si rien d'autre ne change l'exercice (assisté, lesté, incliné…). Sinon il passe dans « à vérifier », avec une proposition du même matériel si possible.
+- **Table** (`src/recuperer.js`) : fentes marchées aux haltères, hip thrust à la machine et goblet squat à la kettlebell mènent à leur propre exercice ; 11 exercices courants ajoutés.
+- **Ce qui ne change pas** : les imports déjà faits, et les choix gardés d'un import d'avant. Un historique déjà mal rangé reste où il est.
+- **Noms** : « Épaulé (deux kettlebells) », « Développé alterné » et « Rowing alterné (deux kettlebells) », « Curl poignets paumes vers le bas » et « vers le haut sur banc (haltères) », « Élévation frontale bras tendus jusqu'au-dessus de la tête (haltères) » : la consigne en prend deux.
+- **Laissés séparés** : extension au-dessus de la tête à la corde (poulie haute ou poulie basse), rowing arrière d'épaule à la corde (assis poulie basse, ou debout poulie à hauteur de poitrine).
+- **Tests** : `dev/testimport.py`, « matériel » (environ 1 500 noms).

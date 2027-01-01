@@ -221,6 +221,18 @@ async def main():
       await pg.fill("#impq", "course tapis"); await pg.wait_for_timeout(250)
       rid = await J("document.querySelector('#impres [data-act=recupExPick]').dataset.v")
       await click("#impres [data-act=recupExPick]")
+      # le matériel écrit dans le fichier et celui de l'exercice choisi (01/01/2027) : « Lunge (Barbell) » partait, sûr, dans les fentes aux haltères
+      o = await J(r"""(() => { const Q = { Barbell: 'barre', Dumbbell: 'halteres', Machine: 'machine', Cable: 'poulie', 'Smith Machine': 'smith', Kettlebell: 'kettlebell', Band: 'elastique', 'EZ Bar': 'ez', Bodyweight: 'corps' };
+        const noms = [...new Set(Object.values(IMP.TABLE).flat())], bad = []; let n = 0, sur = 0;
+        noms.filter(x => !recupMat(x)).forEach(x => Object.entries(Q).forEach(([q, e]) => { const k = `${x} (${q})`, m = recupMatch(k); n++; if (!m.sure) return; sur++; if (!recupMemeMat(m.id, e)) bad.push(k + ' → ' + m.id); }));
+        noms.forEach(x => { const e = recupMat(x), m = recupMatch(x); if (e && m.sure && !recupMemeMat(m.id, e)) bad.push(x + ' → ' + m.id); });
+        const m = x => { const r = recupMatch(x); return [r.id, r.sure]; };
+        return { n, sur, bad, l: m('Lunge (Barbell)'), ez: m('Close-Grip EZ-Bar Bench Press'), dc: m('Bench Press (Barbell)'), lourd: m('Bench Press (Heavy)'), lat: m('Lateral Raise (Machine)'), aide: m('Squat (Assisted)'), marche: m('Walking Lunge (Dumbbell)') }; })()""")
+      voulu = {"lat pulldown (Machine) → lat_pulldown_pron", "lat pulldown machine → lat_pulldown_pron", "pull up assisted machine → v_pull_up_tractions_assistees", "pull up assisted (Machine) → v_pull_up_tractions_assistees",  # la même machine chez nous
+        "preacher curl barbell → preacher_curl", "preacher curl (Barbell) → preacher_curl", "skull crusher barbell → v_tri_oh_cable_barre_ez_couche_skull_crusher", "skullcrusher barbell → v_tri_oh_cable_barre_ez_couche_skull_crusher",
+        "skull crusher (Barbell) → v_tri_oh_cable_barre_ez_couche_skull_crusher", "skullcrusher (Barbell) → v_tri_oh_cable_barre_ez_couche_skull_crusher"}  # barre droite ou EZ : déjà réunies dans la table
+      check("matériel : aucun exercice « certain » qui contredit le fichier", o["n"] > 1500 and o["sur"] > 200 and set(o["bad"]) <= voulu, sorted(set(o["bad"]) - voulu) or (o["n"], o["sur"]))
+      check("… « Lunge (Barbell) » = fentes à la barre ; barre EZ, machine et haltères au bon endroit", o["l"] == ["f_Barbell_Lunge", True] and o["ez"][0] == "f_Close-Grip_EZ-Bar_Press" and o["dc"] == ["bench_press", True] and o["lourd"] == ["bench_press", True] and o["lat"] == ["v_lat_raise_cable_machine_elevations_laterales", True] and not o["aide"][1] and o["marche"] == ["f_cat_fentes_marchees_halteres", True], o)
       check("toucher = changer : « Running » → l'exercice choisi", await J("S.imp.map['Running']") == {"id": rid, "sure": True}, rid)
       before_lp = await J("Math.max(0, ...exerciseHistory('leg_press', null, null, true).flatMap(h => h.sets.map(e1rm)))")
       await click("[data-act=recupAdd]", 600)

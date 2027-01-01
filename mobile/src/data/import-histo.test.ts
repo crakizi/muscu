@@ -10,7 +10,7 @@ import { test } from 'node:test';
 
 import { decodeBytes } from './import-file.ts';
 
-const IMP = createRequire(import.meta.url)(new URL('../../../dev/src/recuperer.js', import.meta.url).pathname);
+const IMP = createRequire(import.meta.url)('../../../dev/src/recuperer.js');
 const load = (f: string) => IMP.read(decodeBytes(new Uint8Array(readFileSync(new URL(`../../../dev/exemples-import/${f}`, import.meta.url)))));
 const LB = 0.45359237;
 const sets = (w: any, i: number) => w.ex[i].sets.map((s: any) => [s.w, s.r]);

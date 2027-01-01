@@ -43,18 +43,49 @@ function recupItems() {
   items.forEach(x => [x.name, ...(x.en || []), ...(x.syn || [])].forEach(n => { const k = IMP.norm(n); if (k && !(k in idx)) idx[k] = x.id; }));
   items.forEach(x => (x.anc || []).forEach(n => { const k = IMP.norm(n); if (k && !(k in idx)) idx[k] = x.id; })); // anciens noms (avant le 31/12), après tous les autres
   const st = exUseStats(); Object.keys(idx).forEach(k => { idx[k] = exJumeauFait(idx[k], st); }); // même exercice sous deux identifiants : celui déjà fait
-  return (S.impItems = { items, idx, byId: Object.fromEntries(items.map(x => [x.id, x])) });
+  return (S.impItems = { items, idx, parMat: {}, byId: Object.fromEntries(items.map(x => [x.id, x])) });
 }
 const recupExists = id => !!(id && (EX[id] || customEx()[id] || recupItems().byId[id]));
+// le matériel écrit dans un nom du fichier : [comment le reconnaître, mots à essayer devant ou derrière le nom]. Le plus précis d'abord.
+const RECUP_MAT = {
+  smith: [/\b(smith|multipower|multipresse)\b/, ["smith machine", "smith"]],
+  ez: [/\b(ez|sz)\b/, ["ez bar", "barre ez"]],
+  trap: [/\b(trap|hex) bar\b/, ["trap bar", "hex bar"]],
+  kettlebell: [/\b(kettlebells?|kb|pesas? rusas?)\b/, ["kettlebell"]],
+  elastique: [/\b(bands?|banded|elastiques?|elastic[oa]?s?|bandas?|ligas?)\b/, ["band", "elastique"]],
+  halteres: [/\b(dumbbells?|db|halteres?|mancuernas?|kurzhanteln?|manubri[o]?)\b/, ["dumbbell", "halteres", "haltere"]],
+  poulie: [/\b(cables?|poulies?|poleas?|kabel|kabelzug|cav[oi]|polias?)\b/, ["cable", "poulie"]],
+  barre: [/\b(barbell|bb|barre|barra|langhantel|bilanciere)\b(?! (fixe|fija))/, ["barbell", "barre"]],
+  machine: [/\b(machine|maquina|maschine|macchina|lever|leverage|plate loaded)\b/, ["machine"]],
+  corps: [/\b(bodyweight|body weight|poids du corps|peso corporal|korpergewicht|corpo libero)\b/, ["bodyweight", "au poids du corps"]],
+};
+const recupMat = s => Object.keys(RECUP_MAT).find(k => RECUP_MAT[k][0].test(s)) || null;
+// un de nos exercices se fait-il avec ce matériel ? Celui que dit son nom (Smith, barre EZ, kettlebell…) passe avant celui de sa fiche
+function recupMemeMat(id, e) {
+  const x = recupItems().byId[id] || getEx(id); if (!x) return false;
+  const n = IMP.norm(`${x.name} ${exNomCalc(x)}`), p = ["smith", "ez", "trap", "kettlebell", "elastique"].filter(k => RECUP_MAT[k][0].test(n));
+  return p.length ? p.includes(e) : exEqOf(x) === e;
+}
+// entre parenthèses, ce qui change l'exercice sans dire un matériel : jamais « certain »
+const RECUP_AUTRE = /\b(assist\w*|weighted|lest\w*|one|single|unilat\w*|incline\w*|decline\w*|close|wide|narrow|reverse|seated|standing|lying|assis\w*|debout|couche\w*|serree?|large|plate|disques?|v bar|rope|corde)\b/;
 // nom d'origine → { id, sure } : choix déjà fait lors d'un import d'avant, table des noms courants, nom exact ; sinon une proposition à vérifier
 function recupMatch(name) {
   const n = IMP.norm(name), I = recupItems(), mem = (recupDoc().map || {})[n];
   if (mem && recupExists(mem) && !customEx()[mem]?.deleted) return { id: mem, sure: true };
-  const t = IMP.tableId(name); if (t && recupExists(t)) return { id: t, sure: true };
-  if (I.idx[n] && !customEx()[I.idx[n]]?.deleted) return { id: I.idx[n], sure: true };
-  const b = IMP.norm(String(name).replace(/\([^)]*\)/g, " ")); if (b !== n && I.idx[b]) return { id: I.idx[b], sure: false };
-  const sug = typeof exSuggest === "function" ? exSuggest(I.items, name, typeof exUseStats === "function" ? exUseStats() : {}) : null;
-  return { id: sug ? sug.id : null, sure: false };
+  const exact = k => { const t = IMP.tableId(k, true); return t && recupExists(t) ? t : I.idx[k] && !customEx()[I.idx[k]]?.deleted ? I.idx[k] : null; };
+  const x = exact(n); if (x) return { id: x, sure: true };
+  const st = typeof exUseStats === "function" ? exUseStats() : {}, sug = l => (typeof exSuggest === "function" ? exSuggest(l, name, st) : null);
+  const b = IMP.norm(String(name).replace(/\([^)]*\)/g, " ")), q = b !== n ? IMP.norm((String(name).match(/\([^)]*\)/g) || []).join(" ")) : "", e = recupMat(q || n);
+  if (q) {
+    // « Lunge (Barbell) » : le même nom avec son matériel devant ou derrière (« barbell lunge »)
+    for (const w of [q].concat(e ? RECUP_MAT[e][1] : [])) for (const k of [`${w} ${b}`, `${b} ${w}`]) { const c = exact(k); if (c && (!e || recupMemeMat(c, e))) return { id: c, sure: true }; }
+    // sinon le nom sans ses parenthèses : certain seulement si rien entre parenthèses ne dit un autre exercice
+    const t = IMP.tableId(b, true), c = exact(b); if (c && (!e || recupMemeMat(c, e))) return { id: c, sure: c === t && !RECUP_AUTRE.test(q) };
+  }
+  // à vérifier : d'abord parmi ceux du même matériel, si la proposition reprend presque tous les mots du mouvement ; sinon le même mouvement avec un autre matériel
+  const ws = (q ? b : e ? n.replace(RECUP_MAT[e][0], " ") : n).split(" ").filter(w => w && !EX_STOP.has(w)), dit = y => ws.filter(w => exWordScore(w, exTokens(y)) > 0).length >= Math.ceil(ws.length * 0.75);
+  let s = e ? sug(I.parMat[e] = I.parMat[e] || I.items.filter(y => recupMemeMat(y.id, e))) : null; if (s && !dit(s)) s = null;
+  const r = s ? s.id : (q && exact(b)) || (sug(I.items) || {}).id; return { id: r || null, sure: false };
 }
 const recupExName = id => (recupItems().byId[id] || getEx(id)).name;
 // les séances du fichier, avec l'unité choisie ; doublons et valeurs bizarres

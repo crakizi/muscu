@@ -337,7 +337,8 @@ var IMP = (() => {
     v_pec_fly_machine_poulies_vis_a_vis: ["cable crossover", "cable fly", "cable fly crossovers", "chest fly cable", "vis a vis poulie"],
     squat: ["squat barbell", "back squat barbell", "barbell squat", "squat", "back squat", "squat barre", "sentadilla", "sentadilla barra", "sentadilla con barra"],
     v_squat_front_squat: ["front squat barbell", "front squat", "sentadilla frontal"],
-    v_squat_goblet_squat: ["goblet squat", "goblet squat dumbbell", "goblet squat kettlebell"],
+    v_squat_goblet_squat: ["goblet squat", "goblet squat dumbbell"],
+    f_cat_squat_goblet_kettlebell: ["goblet squat kettlebell"],
     v_squat_smith: ["squat smith machine", "smith machine squat"],
     hack_squat: ["hack squat", "hack squat machine"],
     leg_press: ["leg press", "leg press machine", "presse a cuisses", "presse", "prensa", "prensa de piernas"],
@@ -348,9 +349,11 @@ var IMP = (() => {
     f_Sumo_Deadlift: ["sumo deadlift barbell", "sumo deadlift", "souleve de terre sumo"],
     rdl: ["romanian deadlift barbell", "romanian deadlift", "rdl", "souleve de terre roumain", "peso muerto rumano"],
     v_rdl_halteres: ["romanian deadlift dumbbell", "stiff leg deadlift dumbbell"],
-    hip_thrust: ["hip thrust barbell", "hip thrust", "barbell hip thrust", "hip thrust machine"],
+    hip_thrust: ["hip thrust barbell", "hip thrust", "barbell hip thrust"],
+    v_hip_thrust_machine_hip_thrust: ["hip thrust machine"],
     lunges: ["lunge dumbbell", "lunges", "dumbbell lunge", "lunge", "fentes", "fentes halteres", "zancadas"],
-    v_lunges_fentes_marchees: ["walking lunge", "walking lunge dumbbell", "walking lunge barbell", "fentes marchees"],
+    v_lunges_fentes_marchees: ["walking lunge", "walking lunge barbell", "fentes marchees"],
+    f_cat_fentes_marchees_halteres: ["walking lunge dumbbell", "dumbbell walking lunge"],
     bulgarian: ["bulgarian split squat", "bulgarian split squat dumbbell", "split squat dumbbell", "fente bulgare", "sentadilla bulgara"],
     calf_standing: ["standing calf raise machine", "standing calf raise", "calf raise standing", "mollets debout", "elevacion de talones de pie"],
     calf_seated: ["seated calf raise", "seated calf raise machine", "seated calf raise plate loaded", "mollets assis"],
@@ -380,7 +383,7 @@ var IMP = (() => {
     row_pron_wide: ["seated cable row bar wide grip", "seated wide grip row cable"],
     v_row_neutral_close_rowing_barre_penche: ["bent over row barbell", "barbell row", "bent over barbell row", "pendlay row barbell", "rowing barre", "remo con barra"],
     db_row: ["bent over one arm row dumbbell", "dumbbell row", "one arm dumbbell row", "single arm dumbbell row", "rowing haltere", "remo con mancuerna"],
-    "f_T-Bar_Row_with_Handle": ["t bar row", "t bar row machine"],
+    "f_T-Bar_Row_with_Handle": ["t bar row"],
     v_lat_pulldown_pron_bras_tendus_pull_over: ["straight arm pulldown cable", "straight arm pulldown", "straight arm lat pulldown cable"],
     f_Barbell_Curl: ["bicep curl barbell", "barbell curl", "biceps curl barbell", "curl barre", "curl con barra"],
     f_Dumbbell_Bicep_Curl: ["bicep curl dumbbell", "dumbbell curl", "biceps curl dumbbell", "dumbbell bicep curl", "curl halteres", "curl biceps", "curl de biceps", "curl con mancuernas"],
@@ -409,6 +412,18 @@ var IMP = (() => {
     f_Running_Treadmill: ["running treadmill", "treadmill", "treadmill running", "tapis de course", "cinta de correr"],
     f_Bicycling_Stationary: ["cycling indoor", "stationary bike", "cycling stationary", "velo d appartement", "bicicleta estatica"],
     f_Rowing_Stationary: ["rowing machine", "rower", "rameur", "remo maquina"],
+    // le même mouvement avec un autre matériel (01/01/2027)
+    v_lat_raise_cable_machine_elevations_laterales: ["lateral raise machine", "machine lateral raise"],
+    v_shrug_poulies_basses: ["shrug cable", "cable shrug"],
+    v_shrug_machine_smith: ["shrug smith machine", "smith machine shrug"],
+    f_cat_extension_couche_halteres: ["skullcrusher dumbbell", "dumbbell skullcrusher", "skull crusher dumbbell"],
+    f_cat_developpe_epaules_smith_machine: ["overhead press smith machine", "shoulder press smith machine"],
+    v_bayesian_curl_curl_face_a_la_poulie: ["bicep curl cable", "biceps curl cable", "cable curl"],
+    v_lunges_fentes_arriere: ["reverse lunge dumbbell", "dumbbell reverse lunge"],
+    v_bulgarian_au_smith: ["bulgarian split squat smith machine"],
+    v_rdl_smith: ["romanian deadlift smith machine", "smith machine romanian deadlift"],
+    f_Decline_Dumbbell_Bench_Press: ["decline bench press dumbbell", "decline dumbbell bench press"],
+    f_Smith_Machine_Decline_Press: ["decline bench press smith machine", "smith machine decline bench press"],
     f_Power_Clean: ["power clean"],
     f_Good_Morning: ["good morning barbell", "good morning"],
     f_Overhead_Squat: ["overhead squat barbell", "overhead squat"],
@@ -418,8 +433,8 @@ var IMP = (() => {
     f_cat_swing_a_deux_mains_kettlebell: ["kettlebell swing", "swing kettlebell"],
   };
   const T_IDX = {}; Object.keys(TABLE).forEach(id => TABLE[id].forEach(n => { if (!(n in T_IDX)) T_IDX[n] = id; }));
-  // nom d'origine → id de la table (nom complet, puis sans « (matériel) ») ; null sinon
-  function tableId(name) { const n = norm(name); if (T_IDX[n]) return T_IDX[n]; const b = norm(String(name || "").replace(/\([^)]*\)/g, " ")); return T_IDX[b] || null; }
+  // nom d'origine → id de la table (nom complet, puis sans « (matériel) ») ; null sinon. full : le nom complet seulement
+  function tableId(name, full) { const n = norm(name); if (T_IDX[n]) return T_IDX[n]; if (full) return null; const b = norm(String(name || "").replace(/\([^)]*\)/g, " ")); return T_IDX[b] || null; }
   return { LB, decode, parseCSV, sepOf, norm, num, dur, date, dayFirstOf, dateInfo, read, reread, guessCols, colsOk, colsMissing, FIELDS, READERS, unitInfo, useful, group, dups, weird, tableId, TABLE, rirOf };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = IMP;

@@ -3,6 +3,10 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Muscu : l'import respecte le matériel du fichier (branche `claude/noms-paires`, **pas publié**)
+- « Lunge (Barbell) » d'un fichier partait, sans vérification, dans les fentes aux haltères. Le matériel est maintenant comparé ; au doute, l'exercice passe dans « à vérifier ». Les imports déjà faits ne changent pas.
+- Six noms corrigés : deux kettlebells ou deux haltères au lieu d'un. Détails : `docs/domaines/muscu.md` § 57.
+
 ## 01/01/2027 — Muscu : 6 exercices en double réunis (branche `claude/noms-paires`, **pas publié**, après le lot 3)
 - Une seule ligne par exercice ; historique, programmes et calculs ne changent pas, les anciens noms restent trouvés dans les 8 langues. Deux paires au matériel douteux restent séparées. Détails : `docs/domaines/muscu.md` § 56.
 
