@@ -976,5 +976,8 @@
 "Éteint, ces réglages sont cachés.": "Si está desactivado, estas opciones quedan ocultas.",
 "Tous les réglages expert": "Todas las opciones expertas",
 "déjà allumé pour tous tes programmes, dans Réglages › Séance": "ya activado para todos tus programas, en Configuración › Sesión",
-"Ça n'a pas marché : {s}": "No funcionó: {s}"
+"Ça n'a pas marché : {s}": "No funcionó: {s}",
+"Ta clé Gemini est refusée : vérifie-la dans Réglages › Compte et données.": "Tu clave de Gemini fue rechazada: revísala en Configuración › Cuenta y datos.",
+"Réglages de cette séance": "Configuración de esta sesión",
+"⚙︎ Réglages de cette séance ›": "⚙︎ Configuración de esta sesión ›"
 }

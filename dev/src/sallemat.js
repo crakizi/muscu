@@ -28,7 +28,7 @@ function msaSugHTML(a) {
   const r = salleChercheMateriel(q), pareil = r.liste.some(l => salleNomCle(l.nom) === salleNomCle(q));
   const connus = r.connus.map(c => `<button class="msarow" data-act="msaConnu" data-v="${esc(c.id)}">${msImgHTML(null)}<span class="grow"><b>${esc(c.nom)}</b><span class="msx">${c.n > 1 ? `${c.n} exercices reliés tout seuls` : `${c.n} exercice relié tout seul`}</span></span><span class="mslink">Ajouter</span></button>`).join("");
   const deja = r.liste.map(l => `<div class="msarow msadeja">${msImgHTML(l)}<span class="grow"><b>${esc(l.nom)}</b><span class="msx">déjà dans ta liste · onglet ${esc(msaOngletNom(l.onglet))}</span></span></div>`).join("");
-  const creer = pareil ? "" : `<div class="mslab">${connus ? "Sinon" : "Créer le tien"}</div><button class="msarow" data-act="msaCreer"><span class="msimg msplus" aria-hidden="true">＋</span><span class="grow"><b>Créer « ${esc(q)} »</b><span class="msx">avec ton nom, ta photo, tes exercices</span></span><span class="mslink">Ajouter</span></button>`;
+  const creer = pareil ? "" : `<div class="mslab">${connus ? "Sinon" : "Créer le tien"}</div><button class="msarow" data-act="msaCreer"><span class="msimg msplus" aria-hidden="true">＋</span><span class="grow"><b>Créer « ${esc(recupTel(q))} »</b><span class="msx">avec ton nom, ta photo, tes exercices</span></span><span class="mslink">Ajouter</span></button>`;
   return `${connus ? `<div class="mslab">On connaît déjà</div>${connus}` : ""}${deja ? `<div class="mslab">Déjà dans ta liste</div>${deja}` : ""}${creer}`;
 }
 // 2. créer le sien (ou le modifier)
@@ -44,7 +44,7 @@ function msaFormHTML(a) {
     <div class="msaliens"><button class="linkbtn mslink" data-act="msaExos">+ Choisir des exercices</button><span class="mut" aria-hidden="true">·</span><button class="linkbtn mslink" data-act="msaCxNew">+ Créer un exercice</button></div>
     <p class="cxerr sm" role="alert">${esc(a.err || "")}</p>
     <button class="msok msasave" data-act="msaSave">${a.id ? "Enregistrer" : "Ajouter à ma salle"}</button>
-    ${!a.id ? "" : a.del ? `<div class="msadelq" role="alertdialog" aria-label="Supprimer ce matériel"><p class="sm" style="margin:0 0 8px"><b>Supprimer « ${esc(a.nom)} » ?</b> Tes exercices et tes séries ne changent pas.</p><div class="row"><button class="sec grow" data-act="msaDelNo">Non</button><button class="grow" style="background:var(--red)" data-act="msaDelOk">Oui, supprimer</button></div></div>`
+    ${!a.id ? "" : a.del ? `<div class="msadelq" role="alertdialog" aria-label="Supprimer ce matériel"><p class="sm" style="margin:0 0 8px"><b>Supprimer « ${esc(/^p_/.test(a.id) ? recupTel(a.nom) : a.nom)} » ?</b> Tes exercices et tes séries ne changent pas.</p><div class="row"><button class="sec grow" data-act="msaDelNo">Non</button><button class="grow" style="background:var(--red)" data-act="msaDelOk">Oui, supprimer</button></div></div>`
       : `<button class="linkbtn msadel" data-act="msaDelArm">Supprimer ce matériel</button>`}</div>`;
 }
 // 2 bis. choisir des exercices de l'app (la même recherche que « Ajouter un exercice »)
@@ -117,7 +117,7 @@ Object.assign(ACT, {
   msaCxNew: () => { const a = S.msa; if (!a) return; msaLire(); S.cx = { name: "", add: false, eq: a.onglet === "materiel" ? null : "machine", sec: [], secSet: false, mt: null, note: "", more: false, msa: true }; openSheet(cxSheet); },
   msaSave: () => { const a = S.msa; if (!a) return; msaLire();
     const r = salleMatSave({ id: a.id || undefined, nom: a.nom, onglet: a.onglet, ex: a.ex, img: a.img }, a.lieu); if (r.error) { a.err = r.error; renderSheet(); return; }
-    const l = salleLigne(r.id), modif = !!a.id; if (S.ms) S.ms.onglet = l.onglet; msaFin(modif ? null : r.id); toast(modif ? "Matériel modifié" : `« ${l.nom} » est dans ta liste, coché ${lieuNom(a.lieu, 2)}`); },
+    const l = salleLigne(r.id), modif = !!a.id; if (S.ms) S.ms.onglet = l.onglet; msaFin(modif ? null : r.id); toast(modif ? "Matériel modifié" : `« ${recupTel(l.nom)} » est dans ta liste, coché ${lieuNom(a.lieu, 2)}`); },
   msaDelArm: () => { const a = S.msa; if (!a) return; msaLire(); a.del = true; renderSheet(); const sh = $(".sheet"); if (sh) sh.scrollTop = sh.scrollHeight; },
   msaDelNo: () => { const a = S.msa; if (!a) return; a.del = false; renderSheet(); },
   msaDelOk: () => { const a = S.msa; if (!a || !a.id) return; salleMatDel(a.id); msaFin(); toast("Matériel supprimé. Tes exercices et tes séries ne changent pas."); },

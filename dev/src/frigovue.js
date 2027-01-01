@@ -133,8 +133,8 @@ function fgOftenRow(h) { const d = fgDraft(h.name, { qty: h.q, unit: h.u, gPerPc
   return `<div class="fgline"><button class="fgpickl" data-act="fgPickOften" data-n="${esc(h.name)}" aria-label="${esc(`${h.name}, choisir la quantité et la date`)}">${fgTile(h.name, d.cat)}<span class="grow"><b class="fgn">${esc(h.name)}</b><span class="fgsub">${s}</span></span></button><button class="fgplus" data-act="fgPlus" data-n="${esc(h.name)}" aria-label="${esc(`Ajouter ${h.name}`)}">＋</button></div>`; }
 function fridgeResHTML(res, q) { // résultats sous le champ (mis à jour à chaque lettre sans fermer le clavier)
   const o = document.getElementById("fgoft"); if (o) o.hidden = !!q; if (!q) return "";
-  const row = (i, n, s, c) => `<button class="fgline" data-act="fridgePick" data-i="${i}">${fgTile(n, c)}<span class="grow"><b class="fgn">${esc(n)}</b>${s ? `<span class="fgsub">${esc(s)}</span>` : ""}</span><span class="fgplus" aria-hidden="true">＋</span></button>`;
-  return `<div class="fgc">${row(-1, q, "ajouter tel quel")}${res.map((f, i) => row(i, f.name, f.brand || "")).join("")}</div>`;
+  const row = (i, n, s, c, mot = n) => `<button class="fgline" data-act="fridgePick" data-i="${i}">${fgTile(n, c)}<span class="grow"><b class="fgn">${esc(mot)}</b>${s ? `<span class="fgsub">${esc(s)}</span>` : ""}</span><span class="fgplus" aria-hidden="true">＋</span></button>`;
+  return `<div class="fgc">${row(-1, q, "ajouter tel quel", undefined, recupTel(q))}${res.map((f, i) => row(i, f.name, f.brand || "")).join("")}</div>`;
 }
 
 // ---------- la fiche à ajouter (aussi : changer une ligne de « Ranger mes courses ») ----------
@@ -143,12 +143,13 @@ function fgChips(d) { // quantités : habituelle, 1 pièce, 500 g
   if (gp || d.unit === "pc") add(1, "pc"); add(d.cat === "fromage" ? 200 : fgLiquid(d.name) ? 1000 : 500, "g"); return L.slice(0, 3);
 }
 function fgWhenList(d) { return d.zone === "congel" ? [[30, "1 mois"], [91, "3 mois"], [182, "6 mois"]] : d.lvl ? [[91, "3 mois"], [365, "1 an"]] : [[3, "3 j"], [7, "1 sem."], [30, "1 mois"]]; }
+const fgMot = d => d.tape ? recupTel(d.name) : d.name; // un nom tapé par la personne n'est jamais traduit
 function fgPageNew(f) {
   const d = f.n, n = d.exp ? expDays(d) : null, W = fgWords(), box = d.cat !== "legume" && d.cat !== "fruit" && d.zone !== "congel";
   const how = d.lvl ? "" : `<h2 class="fglab">Combien ?</h2><div class="fghow">${fgChips(d).map(([q, u]) => fgChip("fgNewQ", q + "|" + u, fgAmt(d.name, q, u), !f.other && d.qty === q && d.unit === u)).join("")}${fgChip("fgNewQ", "autre", "Autre…", f.other)}</div>
     ${f.other ? `<div class="fgother"><input id="fqQ" type="number" inputmode="decimal" min="0" value="${esc(f.txt || "")}" aria-label="Quantité"><select id="fqU" aria-label="Unité">${fgUnits(d.name, false).map(([u, l]) => `<option value="${u}" ${f.u === u ? "selected" : ""}>${l}</option>`).join("")}</select>${f.u === "pc" ? `<input id="fqP" type="number" inputmode="decimal" value="${esc(d.gPerPc || "")}" placeholder="g par pièce" aria-label="Grammes par pièce">` : ""}</div>` : ""}`;
   const pack = !box ? "" : `<h2 class="fglab">Sur le paquet</h2>${fgSeg("fgkind", "fgNewK", [["dlc", capFr(W.dlc)], ["ddm", capFr(W.ddm)]], d.kind, "Sorte de date")}<p class="fglead">${d.kindBy ? "Choisi par toi." : d.kind === "ddm" ? "Déjà choisi pour toi selon l'aliment. Après cette date, c'est souvent encore bon." : "Déjà choisi pour toi selon l'aliment. Après cette date, on ne le mange plus."}</p>`;
-  return `<button class="fgback" data-act="fgBack">‹ ${f.shop ? "Ranger mes courses" : "Ajouter"}</button><div class="fghero"><span class="fgtile xl" aria-hidden="true">${fgIcon(d.name, d.cat)}</span><h1 class="fgn">${esc(d.name)}</h1></div>
+  return `<button class="fgback" data-act="fgBack">‹ ${f.shop ? "Ranger mes courses" : "Ajouter"}</button><div class="fghero"><span class="fgtile xl" aria-hidden="true">${fgIcon(d.name, d.cat)}</span><h1 class="fgn">${esc(fgMot(d))}</h1></div>
     ${how}<h2 class="fglab">Où ?</h2>${fgSeg("fgwhere", "fgNewZ", FG_ZONES.map(([k, ic, l]) => [k, `${ic} ${l}`]), d.zone, "Où ?")}${d.lvl ? pack : ""}
     <h2 class="fglab">${d.lvl ? "Date" : "À finir avant"}</h2><div class="fgc fgdate"><b>${d.exp ? `${d.expAuto ? "≈ " : ""}${fgDurL(Math.max(0, n)) === "0 jours" ? "aujourd'hui" : fgDurL(Math.max(0, n))} · ${fgDay(d.exp)}` : "Pas de date"}</b><span class="fgsub">${d.expAuto ? "Proposé d'après les repères officiels de conservation" : d.exp ? "Choisi par toi" : d.lvl ? "Pas besoin : tu peux laisser vide." : "Regarde sur le paquet, ou laisse vide."}</span></div>
     <div class="fghow fgwhen">${fgWhenList(d).map(([x, l]) => fgChip("fgNewD", x, l, !d.expAuto && n === x)).join("")}${fgChip("fgNewD", "date", "📅 Date exacte", f.cal)}</div>
@@ -267,7 +268,7 @@ Object.assign(ACT, {
   // ajouter
   fridgeAddOpen: () => { S.fq = S.fgq || ""; S.fgq = null; closeSheet(); S.tab = "fridge"; fgGo("add"); },
   fgFocus: () => $("#fgAddQ")?.focus(),
-  fridgePick: el => { const i = +el.dataset.i, f = i < 0 ? { name: S.fq.trim() } : S._fres[i]; if (f && f.name) fgNew(f); },
+  fridgePick: el => { const i = +el.dataset.i, f = i < 0 ? { name: S.fq.trim(), tape: true } : S._fres[i]; if (f && f.name) fgNew(f); },
   fgPickOften: el => { const h = fgOften().find(x => x.name === el.dataset.n); if (h) fgNew({ name: h.name, per100: h.per100, qty: h.q, u: h.u, gp: h.gp, cat: h.cat, zone: h.z }); },
   fgPlus: el => { const h = fgOften().find(x => x.name === el.dataset.n); if (!h) return; const d = fgDraft(h.name, { qty: h.q, unit: h.u, gPerPc: h.gp, cat: h.cat, per100: h.per100, zone: h.z }), snap = fgSnap("fridge", "fridgelog"); fridgeAdd([fgDraftItem(d)]); fgBuzz(); render();
     fgBar({ title: d.lvl ? `Ajouté : ${d.name}` : `Ajouté : ${d.name} · ${fgAmt(d.name, d.qty, d.unit)}`, sub: d.exp && !d.lvl ? `À finir avant ${fgDay(d.exp)}` : "", btns: [FG_UNDO], undo: snap }); },
@@ -276,7 +277,7 @@ Object.assign(ACT, {
     d.zone = el.dataset.v; const e = d.exp, k = d.kind; fgDraftDate(d); if (by) { d.exp = e; d.expAuto = false; } if (d.kindBy) d.kind = k; render(); },
   fgNewD: el => { const f = S.fg, d = f.n, v = el.dataset.v; if (v === "date") { f.cal = !f.cal; render(); return; } f.cal = false; d.exp = addDays(todayKey(), +v); d.expAuto = false; d.by = true; render(); },
   fgNewK: el => { const d = S.fg.n; d.kind = el.dataset.v; d.kindBy = true; render(); },
-  fridgeQtyGo: () => { const d = fgNewRead(); if (!d) return; const snap = fgSnap("fridge", "fridgelog"); fridgeAdd([fgDraftItem(d)]); S.fg = null; S.fq = ""; S.fgz = d.zone; S.kTab = "frigo"; window.scrollTo(0, 0); render(); fgBar({ title: d.lvl ? `Ajouté : ${d.name}` : `Ajouté : ${d.name} · ${fgAmt(d.name, d.qty, d.unit)}`, btns: [["fridgeAddOpen", "Ajouter un autre"], FG_UNDO], undo: snap }); },
+  fridgeQtyGo: () => { const d = fgNewRead(); if (!d) return; const snap = fgSnap("fridge", "fridgelog"); fridgeAdd([fgDraftItem(d)]); S.fg = null; S.fq = ""; S.fgz = d.zone; S.kTab = "frigo"; window.scrollTo(0, 0); render(); fgBar({ title: d.lvl ? `Ajouté : ${fgMot(d)}` : `Ajouté : ${fgMot(d)} · ${fgAmt(d.name, d.qty, d.unit)}`, btns: [["fridgeAddOpen", "Ajouter un autre"], FG_UNDO], undo: snap }); },
   // ranger mes courses
   fgStoreEdit: el => { const s = fgToStore().find(x => x.id === el.dataset.v); if (!s) return; const d = clone(fgStoreDraft(s)); d.base = d.base || [d.qty, d.unit]; fgGo("new", { n: d, shop: s.id }); },
   fgStoreSet: () => { const d = fgNewRead(); if (!d) return; S.fgSt = S.fgSt || {}; S.fgSt[S.fg.shop] = d; fgLeave(); },
@@ -300,7 +301,7 @@ Object.assign(ACT, {
   fgAskOk: () => { const o = S.fgAskO || {}; fgCfgSet({ ask: true, jr: !!o.jr, ac: !!o.ac, notif: o.notif || null }); if (o.notif) fgNotifAsk(); else toast("C'est noté"); S.fgAskO = null; render(); },
 });
 function fgNotifAsk() { if (inExpo()) toNative({ type: "notifAsk" }); toast(notifCfg().off ? "Toutes les notifications sont coupées dans tes réglages : rien ne partira." : inExpo() ? "C'est noté" : "C'est noté. La notification du matin arrive dans l'app iPhone seulement."); }
-function fgNew(f) { const d = fgDraft(f.name, { per100: f.per100, micro100: f.micro100, cat: f.cat, qty: f.qty, unit: f.u, gPerPc: f.gp || f.unit || null, zone: f.zone }); d.base = [d.qty, d.unit]; closeSheet(); S.tab = "fridge"; S.kTab = "frigo"; fgGo("new", { n: d }); }
+function fgNew(f) { const d = fgDraft(f.name, { per100: f.per100, micro100: f.micro100, cat: f.cat, qty: f.qty, unit: f.u, gPerPc: f.gp || f.unit || null, zone: f.zone }); d.base = [d.qty, d.unit]; if (f.tape) d.tape = true; /* nom tapé : affiché tel quel, jamais enregistré */ closeSheet(); S.tab = "fridge"; S.kTab = "frigo"; fgGo("new", { n: d }); }
 function fgNewRead() { const f = S.fg, d = f.n; if (f.other) { f.txt = $("#fqQ")?.value ?? f.txt; f.u = $("#fqU")?.value || f.u; const v = parseFloat(String(f.txt || "").replace(",", ".")); if (!(v > 0)) { toast("Écris une quantité, ou choisis-en une au-dessus."); return null; } const gp = parseFloat($("#fqP")?.value); if (gp > 0) d.gPerPc = gp; d.unit = f.u === "pc" ? "pc" : "g"; d.qty = f.u === "pc" ? v : Math.round(v * (FG_UK[f.u] || 1) * 10) / 10; }
   const e = $("#fqE"); if (f.cal && e && e.value) { d.exp = e.value; d.expAuto = false; } return d; }
 // un geste sur un produit : q = quantité choisie sur la page, sinon tout

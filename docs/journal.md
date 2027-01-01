@@ -3,6 +3,14 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Langues : six derniers petits restes (branche `claude/langues-5`, prêt à relire)
+- **Mot tapé** : il reste tel quel aussi à l'ajout au frigo (liste, fiche, message « Ajouté ») et dans « Créer », « Supprimer » et le message d'ajout d'un matériel. Rien ne change dans ce qui est enregistré. **Reste** : une fois rangé, un produit du frigo nommé comme un mot du dictionnaire (« Force ») est encore traduit dans la liste.
+- **Mot très long** : il passe à la ligne au lieu de dépasser, vérifié à 320 points sur 7 écrans.
+- **Service d'analyse** : clé refusée, erreur ou réponse illisible donnent une phrase claire et traduite, jamais un message technique en anglais.
+- **Recherche faite d'espaces** : plus de bouton vide. **Mexique** : « Configuración de esta sesión ».
+- **iPhone** : le bouton « Produits de marque » passe par le traducteur ; le reste de cet écran est encore en français (étape des écrans iPhone). Pas vu sur un vrai iPhone.
+- Langues 72/72, parcours complet 83/83, règles iPhone 700/700.
+
 ## 01/01/2027 — Langues : petits restes corrigés (branche `claude/langues-4`, **en ligne**, version `1798809577`)
 - **Recherche d'un aliment** : le texte d'aide cite « Scanner », le vrai nom de l'onglet, dans chaque langue. Le bouton « Produits de marque (en ligne) » est traduit.
 - **Message d'échec** : « Ça n'a pas marché : … » remplace « Analyse impossible : … » (il sert aussi au coach et au plan de repas) ; la fin du message est traduite aussi.

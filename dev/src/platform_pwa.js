@@ -172,7 +172,9 @@ async function gemini(parts, json) {
     if ([404, 500, 503].includes(r.status)) { last = r.status === 503 ? "service surchargé, réessaie" : "modèle indisponible"; continue; }
     if (r.status === 429) throw { code: "rate_limited", message: "quota gratuit atteint, réessaie dans une minute" };
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw { code: "error", message: j.error?.message || "erreur " + r.status };
+    // clé refusée par le service : une phrase claire, jamais son message technique en anglais
+    if (!r.ok && (r.status === 401 || /API[ _]key/i.test(JSON.stringify(j.error || "")))) throw { code: "no_key", message: "Ta clé Gemini est refusée : vérifie-la dans Réglages › Compte et données." };
+    if (!r.ok) throw { code: "error", message: "erreur " + r.status };
     window._gemOK = m;
     return (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
   }
@@ -186,7 +188,7 @@ async function aiJSON(prompt, images) {
   const parts = [{ text: prompt + iaLangue() }];
   for (const b of images || []) parts.push({ inline_data: { mime_type: b.type || "image/jpeg", data: await blobToB64(b) } });
   const txt = await gemini(parts, true);
-  try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch (e) { const m = txt.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); throw { code: "error", message: "réponse illisible" }; }
+  try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch (e) { const m = txt.match(/\{[\s\S]*\}/); if (m) try { return JSON.parse(m[0]); } catch (e2) {} throw { code: "error", message: "réponse illisible" }; }
 }
 async function aiText(prompt, onText) { const t = await gemini([{ text: prompt + iaLangue() }], false); onText && onText(t); return t; }
 
