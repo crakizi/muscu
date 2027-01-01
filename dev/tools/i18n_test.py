@@ -109,7 +109,7 @@ async def part23():
     check(f"{lang} : aucune erreur", not errs, errs[:3])
     # « i » = l'icône d'information ; Zorglub et x.csv : le fichier de la personne
     noms = r"(English|Español|Deutsch|Italiano|Français|Português)( \(.+\))?"  # chaque langue s'écrit dans sa langue (Réglages › Langue et unités)
-    real = [k for k in miss if k not in ("i", "Zorglub", "x.csv") and not user_data(k) and not re.fullmatch(noms, k)]
+    real = [k for k in miss if k not in ("i", "Zorglub", "x.csv") and not re.fullmatch("(\u200c\\S+\u200c ?)+", k) and not user_data(k) and not re.fullmatch(noms, k)]  # entre deux signes invisibles : un nom du fichier, protégé exprès (recupTel)
     check(f"{lang} : aucun texte resté en français sur les écrans", not real, f"{len(real)} : {real[:12]}")
     new = sorted({f"{t} › {c}" for t in cuts for c in cuts[t] if norm(c) not in {norm(x) for x in fr_cuts.get(t, set())}})
     check(f"{lang} : aucun texte coupé sur 375 × 667 (en plus du français)", not new, f"{len(new)} : {new[:10]}")
