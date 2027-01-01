@@ -16,8 +16,6 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Corrigé après relecture** : « Autre exercice », « Note et réglage » et les autres pages entières ne descendent plus pendant un repos ; en allemand, « −15 s » ne passe plus sur le temps.
 - **Change à l'écran** : pendant un repos, la barre est plus petite (une ligne) quand une fenêtre est ouverte, et aussi quand le clavier de chiffres est ouvert sur un écran peu haut. Détails : `docs/domaines/muscu.md` § 63.
 
-- **Change à l'écran** : une fenêtre ouverte pendant un repos, la barre est plus petite (une ligne). Détails : `docs/domaines/muscu.md` § 63.
-
 ## 01/01/2027 — Langues : six derniers petits restes (branche `claude/langues-5`, prêt à relire)
 - **Mot tapé** : il reste tel quel aussi à l'ajout au frigo (liste, fiche, message « Ajouté ») et dans « Créer », « Supprimer » et le message d'ajout d'un matériel. Rien ne change dans ce qui est enregistré. **Reste** : une fois rangé, un produit du frigo nommé comme un mot du dictionnaire (« Force ») est encore traduit dans la liste.
 - **Mot très long** : il passe à la ligne au lieu de dépasser, vérifié à 320 points sur 7 écrans.
