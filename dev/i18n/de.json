@@ -2721,7 +2721,6 @@
 "ton profil": "dein Profil",
 "tes réglages": "deine Einstellungen",
 "séance « {s} » du {0}": "„{s}“-Training vom {0}",
-"journal du {0}/{1}/{2}": "Tagebuch vom {0}.{1}.{2}",
 "séance": "Training",
 "jour du journal": "Tagebuchtag",
 "jours du journal": "Tagebuchtage",
@@ -6891,5 +6890,12 @@
 "Les {0} séances de ce fichier sont déjà dans ton historique : rien à ajouter.": "Die {0} Trainings in dieser Datei sind schon in deinem Verlauf: nichts hinzuzufügen.",
 "Volume du son": "Lautstärke",
 "Choix de ton dernier import": "Vom letzten Import",
-"Plutôt : {s} ?": "Besser: {s}?"
+"Plutôt : {s} ?": "Besser: {s}?",
+"Restaurer la sauvegarde du {0}": "Backup vom {0} wiederherstellen",
+"journal du {0}…": "Tagebuch vom {0}…",
+"séance « {s} » du {0}…": "„{s}“-Training vom {0}…",
+"ton profil…": "dein Profil…",
+"ton programme…": "dein Plan…",
+"tes réglages…": "deine Einstellungen…",
+"une carte de séance…": "eine Trainingskarte…"
 }

@@ -66,7 +66,7 @@ function i18nKey(s) {
 }
 // Date française → date écrite dans la langue (année devinée : celle où le jour de la semaine tombe juste, sinon la plus proche).
 function i18nDate(tk, lang) {
-  if (tk.dn) { const [j, m, a] = tk.dn.split("/"); return new Date(+a, +m - 1, +j).toLocaleDateString(lang, { day: "2-digit", month: "2-digit", year: "numeric" }); }
+  if (tk.dn) { const [j, m, a] = tk.dn.split("/"), x = new Date(+a, +m - 1, +j); if (x.getMonth() !== +m - 1) return tk.dn; /* 31/02 : pas une vraie date */ return x.toLocaleDateString(lang, { day: "2-digit", month: "2-digit", year: "numeric" }); }
   const now = new Date(), cap = /^[A-ZÀ-Ý]/.test(tk.date), long = s => s && !s.endsWith(".");
   const mo = tk.mo ? i18nMoIdx(tk.mo) : -1, wd = tk.wd ? i18nWdIdx(tk.wd) : -1, day = tk.day ? +tk.day : 1;
   let out;
@@ -90,7 +90,8 @@ function i18nNum(m, dec, th) {
   if (/[  ]/.test(m)) return m.replace(/[  ]/g, ",").replace(/,(\d{1,2}|\d{4,})$/, ".$1");
   return m.replace(",", ".");
 }
-function i18nTokVal(tk, lang) { if (tk.raw) return tk.date; return tk.num !== undefined ? i18nNum(tk.num, langInfo(lang).dec, langInfo(lang).th) : i18nDate(tk, lang); }
+// Date en chiffres : réécrite seulement quand la phrase de l'appli dit « du {n} » (cle : cette phrase, n : le repère). Partout ailleurs (« Leg day, 03/06/2021 »), c'est la personne qui l'a tapée : elle ne change jamais (01/01/2027).
+function i18nTokVal(tk, lang, cle, n) { if (tk.raw || (tk.dn && !String(cle || "").includes("du {" + n + "}"))) return tk.date; return tk.num !== undefined ? i18nNum(tk.num, langInfo(lang).dec, langInfo(lang).th) : i18nDate(tk, lang); }
 // Pluriels propres à chaque langue : « {0} {0|one:set|other:sets} » ; catégories CLDR (zero, one, two, few, many, other).
 function i18nPlural(n, forms, lang) {
   const o = {}; forms.split("|").forEach(f => { const i = f.indexOf(":"); if (i > 0) o[f.slice(0, i).trim()] = f.slice(i + 1); });
@@ -98,9 +99,9 @@ function i18nPlural(n, forms, lang) {
   return o[cat] !== undefined ? o[cat] : (o.other !== undefined ? o.other : "");
 }
 const i18nNumOf = tk => tk && tk.num !== undefined ? parseFloat(tk.num.replace(/[  ]/g, "").replace(",", ".")) : NaN;
-function i18nFill(tpl, toks, lang) {
+function i18nFill(tpl, toks, lang, cle) {
   return tpl.replace(/\{(\d+)\|([^{}]+)\}/g, (a, i, f) => toks[+i] === undefined ? a : i18nPlural(i18nNumOf(toks[+i]), f, lang))
-    .replace(/\{(\d+)\}/g, (a, i) => toks[+i] === undefined ? a : i18nTokVal(toks[+i], lang));
+    .replace(/\{(\d+)\}/g, (a, i) => toks[+i] === undefined ? a : i18nTokVal(toks[+i], lang, cle, i));
 }
 // Chaîne de dictionnaires : en-GB → [en-GB, en] ; es-MX → [es-MX, es, en] ; une langue sans la phrase retombe sur l'anglais.
 function i18nChain(code, dicts) {
@@ -158,7 +159,7 @@ function i18nTr0(core, chain, lang, depth) {
   depth = depth || 0;
   for (const d of chain) if (Object.prototype.hasOwnProperty.call(d, core)) return d[core];
   const { key, nums } = i18nKey(core);
-  for (const d of chain) if (Object.prototype.hasOwnProperty.call(d, key)) return i18nFill(d[key], nums, lang);
+  for (const d of chain) if (Object.prototype.hasOwnProperty.call(d, key)) return i18nFill(d[key], nums, lang, key);
   // « 46 kcal · récent · » suivi d'une alerte dans une autre balise : le point du bord ne fait pas partie de la phrase (28/12)
   if (/^· | ·$/.test(core) && depth < 4) { const a = core.startsWith("· ") ? "· " : "", b = core.endsWith(" ·") ? " ·" : "", c = core.slice(a.length, core.length - b.length); if (c.trim()) { const r = i18nTr0(c, chain, lang, depth); return r === null ? null : a + r + b; } }
   // Liste « a · b · c » ou « a, b, c » : morceau par morceau. Dans une ligne à trous, d'abord la liste ;
@@ -178,7 +179,7 @@ function i18nTr0(core, chain, lang, depth) {
     const hit = key.match(w.re); if (!hit) continue;
     const back = x => x.replace(/\{(\d+)\}/g, (a, i) => nums[+i] ? (nums[+i].num !== undefined ? nums[+i].num : nums[+i].date) : a);
     const sub = {}; const colle = n => new RegExp("[a-zà-ÿ]\\{" + n + "\\}").test(w.key); // un « s » de pluriel seul, collé au mot français, ne se recopie pas (28/12)
-    w.names.forEach((n, i) => { sub[n] = /\d/.test(n) ? i18nTokVal(nums[+hit[i + 1].slice(1, -1)], lang) : hit[i + 1] === "s" && colle(n) ? "" : i18nTr(back(hit[i + 1]), chain, lang, depth + 1); });
+    w.names.forEach((n, i) => { sub[n] = /\d/.test(n) ? i18nTokVal(nums[+hit[i + 1].slice(1, -1)], lang, w.key, n) : hit[i + 1] === "s" && colle(n) ? "" : i18nTr(back(hit[i + 1]), chain, lang, depth + 1); });
     return w.val.replace(/\{([s-z]|\d+)(\|[^{}]*)?\}/g, (a, n, f) => f && /\d/.test(n) ? i18nPlural(i18nNumOf(nums[+hit[w.names.indexOf(n) + 1].slice(1, -1)]), f.slice(1), lang) : (sub[n] !== undefined ? sub[n] : a));
   }
   { const l = list(true); if (l !== null) return l; }

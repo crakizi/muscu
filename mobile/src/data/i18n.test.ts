@@ -38,6 +38,17 @@ test('date en chiffres : jour/mois/année en français, dans l\'ordre de la lang
   assert.equal(tr('Import du 06/03/2021 : 2 séances.', 'de-DE'), 'Import vom 06.03.2021: 2 Trainings.');
   assert.equal(core.i18nKey('12/08 et 31/13/2021').key, '{0}/{1} et {2}/{3}/{4}'); // pas une date : des nombres
 });
+test('date en chiffres tapée par la personne : jamais réécrite', () => {
+  for (const x of ['Leg day, 03/06/2021', '✎ Seat 4, 03/06/2021', 'Leg day · 03/06/2021', '03/06/2021, Leg day', 'Leg day 03/06/2021', 'Leg day (03/06/2021)'])
+    for (const l of ['en-US', 'de-DE', 'pt-BR']) assert.equal(tr(x, l), x);
+  assert.equal(tr('séance « Leg day, 03/06/2021 » du 06/03/2021'), '“Leg day, 03/06/2021” workout from 03/06/2021');
+});
+test('date en chiffres écrite par l\'appli : liste, « … », sauvegarde ; date impossible laissée telle quelle', () => {
+  assert.equal(tr('journal du 07/03/2021, journal du 08/03/2021…'), 'food log from 03/07/2021, food log from 03/08/2021…');
+  assert.equal(tr('Restaurer la sauvegarde du 06/03/2021'), 'Restore backup from 03/06/2021');
+  assert.equal(tr('Restaurer la sauvegarde du 06/03/2021', 'es-MX'), 'Restaurar respaldo del 06/03/2021');
+  assert.equal(tr('Import du 31/02/2021 : 2 séances.'), 'Import from 31/02/2021: 2 workouts.');
+});
 test('français : rien ne change', () => {
   assert.deepEqual(core.i18nChain('fr-FR', dicts), []);
 });
