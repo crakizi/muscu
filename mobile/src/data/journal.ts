@@ -73,7 +73,7 @@ export function moreMenu(d: { k: string; today: string; entries: unknown[]; prev
   if (d.prev && d.prev.n > 0) out.push({ key: 'copy', label: 'Copier hier' });
   if (d.k <= d.today) out.push({ key: 'weight', label: d.weight ? `Mon poids (${kgU(d.weight, d.uB)})` : 'Noter mon poids' });
   if (d.entries.length) out.push({ key: 'fav', label: 'Enregistrer en favori' });
-  out.push({ key: 'profile', label: 'Profil nutrition (régime, allergies…)' }, { key: 'web', label: 'Version complète (IA, micro-nutriments…)' });
+  out.push({ key: 'profile', label: 'Profil nutrition (régime, allergies…)' }, { key: 'web', label: 'Version complète (conseils, micro-nutriments…)' });
   return out;
 }
 // nom proposé pour un favori : le repas si toute la journée est dans le même, sinon « Ma journée »

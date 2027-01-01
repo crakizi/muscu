@@ -11,11 +11,19 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Plantage corrigé** : ajouter ou annuler un import marche même si les choix gardés sont abîmés ; rien n'est effacé. Un nom très long ne sort plus de l'écran.
 - **Reste** : pas essayé sur un vrai téléphone.
 
-## 01/01/2027 — Muscu : import, espagnol du Mexique et noms à double sens (branche `claude/import-suite-4`, prêt à fusionner)
+## 01/01/2027 — Muscu : import, espagnol du Mexique et noms à double sens (branche `claude/import-suite-4`, **en ligne**, version `1798807721`)
 - Les noms courants du Mexique sont reconnus, et le matériel est mieux lu dans les noms étrangers (« Press de pecho en smith », « Squat multipower »).
 - « Fly » ne propose plus la nage papillon ; « Remo máquina », « Mollets », « French Press » passent à vérifier ; « Haltères » tout seul ne propose plus rien.
 - **Règle changée** : un exercice gardé d'un ancien import, sans preuve que la personne l'a choisi, est redemandé si les règles d'aujourd'hui ne disent pas la même chose. Détails : `docs/domaines/muscu.md` § 61.
-- **Reste** : aucun nom relu par une personne du pays ; pas essayé sur un vrai téléphone.
+- **Relu par un autre agent** : 1 621 noms écrits par lui, 1 063 reconnus avec certitude (777 avant), aucune nouvelle erreur certaine ; aucun choix perdu, aucune séance en double.
+- **Reste** : aucun nom relu par une personne du pays ; pas essayé sur un vrai téléphone. Au lot suivant (`claude/import-suite-5`) : le matériel écrit entre parenthèses, « Dos » et « Étirements » seuls, encore reconnus à tort.
+
+## 01/01/2027 — Textes sans le mot « IA » (branche `claude/sans-ia`, **en ligne**, version `1798805367`)
+- **18 textes changés** dans l'app web et l'app iPhone, en français et dans les 7 versions : ils disent ce que fait la fonction (« Décrire », « Ranger mes courses »). Aucune fonction ne change.
+- **Gardé exprès** : la mention des photos créées par ordinateur (elle restait en français dans les autres langues, maintenant traduite). Les textes de confidentialité ne sont pas touchés.
+- **Test des langues** : refuse un nouveau « IA » dans le code ou les traductions ; ouvre aussi « Ajouter un aliment », l'étiquette et les courses. Deux libellés de l'étiquette (sucres, sel) traduits. Langues 58/58, parcours complet 83/83, règles iPhone 699/699.
+- **Un texte gardé en attendant un choix** : « Bilan IA de la semaine » (Q110).
+- **Relu par un autre agent**, tests complets relancés (21 séries web, langues 58/58, règles de l'app iPhone 699/699). **Petits restes, à corriger dans un prochain lot** : la recherche cite « Code-barres » alors que l'onglet s'appelle « Scanner » ; « Analyse impossible » s'affiche aussi pour le coach et le plan de repas ; le bouton « Produits de marque (en ligne) » reste en français dans les autres langues ; en espagnol du Mexique, 26 textes disent « Ajustes » au lieu de « Configuración ».
 
 ## 01/01/2027 — Muscu : import, noms étrangers et propositions jamais touchées (branche `claude/import-suite-3`, **en ligne**, version `1798801605`)
 - Une proposition que la personne n'a jamais touchée reste « à vérifier » au prochain import, au lieu de devenir « reconnue » même fausse. Un vrai choix de la personne reste sûr.

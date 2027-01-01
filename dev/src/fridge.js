@@ -86,7 +86,7 @@ function fridgeShopSheet() {
   if (F.items) return `<div class="row between"><h2>Vérifie tes courses</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     ${F.items.map((x, i) => `<div class="entry"><div class="grow">${esc(x.name)}<div class="xs mut">${FRIDGE_ZONES[x.zone] || "Frigo"} · ${FRIDGE_CATS[x.cat] || ""}</div></div><input type="number" inputmode="decimal" value="${r1(x.qty)}" style="width:70px" data-input="shopQ" data-i="${i}"><span class="xs mut">${x.unit === "pc" ? "pc" : "g"}</span><button class="danger small" data-act="shopDel" data-v="${i}">✕</button></div>`).join("")}
     <div class="row" style="margin-top:10px"><button class="sec grow" data-act="shopReset">Recommencer</button><button class="grow" data-act="shopAdd">Tout ranger</button></div>`;
-  return `<div class="row between"><h2>Courses (IA)</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
+  return `<div class="row between"><h2>Ranger mes courses</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <label>Décris ce que tu as acheté (ou dicte-le)</label><textarea id="shopTxt" placeholder="ex. 1 kg de blanc de poulet, 12 œufs, 4 skyr, 1 brocoli, 6 bananes, 1 kg de riz">${esc(F.txt || "")}</textarea>
     <button style="width:100%;margin-top:8px" data-act="shopGo" ${F.busy ? "disabled" : ""}>${F.busy ? '<span class="spin"></span> Analyse…' : "Analyser"}</button>
     <p class="xs mut c">ou</p><label class="btn sec" style="display:block;text-align:center;background:var(--chip);color:var(--txt)">📷 Photo du ticket ou des courses<input type="file" accept="image/*" data-file="shop" style="display:none"></label>

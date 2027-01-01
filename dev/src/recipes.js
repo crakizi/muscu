@@ -38,7 +38,7 @@ function recipeEditSheet() {
     <p class="xs b">Total : ${r0(t.n.kcal || 0)} kcal · P ${r0(t.n.p || 0)} g · G ${r0(t.n.c || 0)} g · L ${r0(t.n.f || 0)} g · ${r0(t.g)} g</p>
     <input placeholder="Ajouter un ingrédient (ex. riz cru, poulet…)" value="${esc(R.q || "")}" data-input="recQ" autocomplete="off">
     <div id="recRes">${res.map((f, k) => `<div class="entry" data-act="recAddIng" data-i="${k}"><span class="sm">${esc(f.name)}</span><span class="mut">+</span></div>`).join("")}</div>
-    <details style="margin-top:8px"><summary class="sm" style="color:var(--acc)">Ou décris la recette (IA)</summary><textarea id="recAi" placeholder="ex. 500 g de riz cru, 800 g de blanc de poulet, 1 brique de lait de coco, 2 c. à soupe de curry"></textarea><button class="small" style="margin-top:6px" data-act="recAiGo" ${S.busy.rec ? "disabled" : ""}>${S.busy.rec ? '<span class="spin"></span>' : "Analyser les ingrédients"}</button></details>
+    <details style="margin-top:8px"><summary class="sm" style="color:var(--acc)">Ou décris la recette</summary><textarea id="recAi" placeholder="ex. 500 g de riz cru, 800 g de blanc de poulet, 1 brique de lait de coco, 2 c. à soupe de curry"></textarea><button class="small" style="margin-top:6px" data-act="recAiGo" ${S.busy.rec ? "disabled" : ""}>${S.busy.rec ? '<span class="spin"></span>' : "Analyser les ingrédients"}</button></details>
     <div class="row" style="margin-top:14px">${R.id ? `<button class="danger grow" data-act="recDel">Supprimer</button>` : ""}<button class="grow" data-act="recSave">Enregistrer la recette</button></div>`;
 }
 // La photo de sa recette (rangement du 31/12, maquettes 16 et 17 du 3e tour) : la grande case en haut ouvre le menu normal du

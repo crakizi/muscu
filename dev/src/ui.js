@@ -111,7 +111,7 @@ ${weekStripHTML(k)}
       ${macroBar("Protéines", t.p, T.p, "var(--p)")}${macroBar("Glucides", t.c, T.c, "var(--c)")}${macroBar("Lipides", t.f, T.f, "var(--f)")}
     </div></div>`}
     <div class="chips" style="margin-top:10px">${mini("Fibres", t.fib, FIB_GOAL)}${mini("Sucres", t.sugar, sugarMax, 1)}${mini("Sel", t.salt, 5, 1)}${mini("Saturés", t.satfat, satMax, 1)}</div>
-    ${Object.keys(t.micro).length ? `<details style="margin-top:8px"><summary class="xs mut">Micronutriments (estimés pour les aliments analysés par l'IA)</summary><div class="chips" style="margin-top:6px">${Object.entries(MICRO_REFS).map(([m, [l, u, ref]]) => t.micro[m] != null ? `<span class="tag ${t.micro[m] >= ref ? "grn" : ""}">${l} ${r0(t.micro[m])}/${ref} ${u}</span>` : "").join("")}</div><p class="xs mut">Repères EFSA pour un homme adulte.</p></details>` : ""}
+    ${Object.keys(t.micro).length ? `<details style="margin-top:8px"><summary class="xs mut">Micronutriments (estimés pour les aliments photographiés ou décrits)</summary><div class="chips" style="margin-top:6px">${Object.entries(MICRO_REFS).map(([m, [l, u, ref]]) => t.micro[m] != null ? `<span class="tag ${t.micro[m] >= ref ? "grn" : ""}">${l} ${r0(t.micro[m])}/${ref} ${u}</span>` : "").join("")}</div><p class="xs mut">Repères EFSA pour un homme adulte.</p></details>` : ""}
     <div class="row" style="margin-top:10px;gap:6px"><button class="chip" data-act="aiFinish">💡 Que manger ensuite ?</button><button class="chip" data-act="aiFridge">🧊 Recette avec mon frigo</button></div>
     ${S.aiOut.today ? `<div class="ai-out">${aiRich(S.aiOut.today)}</div>` : ""}
   </div>
@@ -146,7 +146,7 @@ function onboardingHTML() {
   if (LS_get("muscu_onb_hide")) return "";
   const st = [];
   st.push({ ok: !!Store.get("profile", {}).weight, t: "Vérifier ton profil (poids, objectif)", act: "tab", v: "profile" });
-  if (typeof Sync !== "undefined") { st.push({ ok: !!Sync.sess(), t: "Créer ton compte pour synchroniser iPhone ↔ Mac", act: "tab", v: "profile" }); st.push({ ok: !!(Store.get("settings", {}).geminiKey), t: "Ajouter ta clé IA (photos, recettes, coach)", act: "tab", v: "profile" }); }
+  if (typeof Sync !== "undefined") { st.push({ ok: !!Sync.sess(), t: "Créer ton compte pour synchroniser iPhone ↔ Mac", act: "tab", v: "profile" }); st.push({ ok: !!(Store.get("settings", {}).geminiKey), t: "Ajouter ta clé Gemini (photos, recettes, coach)", act: "tab", v: "profile" }); }
   if (typeof SP !== "undefined" && SP.clientId()) st.push({ ok: !!SP.tok(), t: "Connecter Spotify (facultatif)", act: "spLogin", v: "" });
   st.push({ ok: Store.ids("d-").some(id => (Store.get(id).entries || []).length), t: "Noter ton premier repas", act: "openAdd", v: "" });
   st.push({ ok: Store.ids("w-").length > 0, t: "Lancer ta première séance", act: "tab", v: "workout" });
@@ -160,7 +160,7 @@ function LS_get(k) { try { return localStorage.getItem(k); } catch (e) { return 
 function addSheet() {
   const A = S.add;
   if (A.sel && A.oilEdit && typeof oilPanelHTML === "function" && oilState()) return oilPanelHTML(); // huile de cuisson (huile.js)
-  const tabs = [["search", "Rechercher"], ["scan", "📷 Scanner"], ["photo", "Photo du plat"], ["ia", "Décrire (IA)"], ["recipes", "Recettes"], ["fav", "Favoris"], ["quick", "⚡ Rapide"]];
+  const tabs = [["search", "Rechercher"], ["scan", "📷 Scanner"], ["photo", "Photo du plat"], ["ia", "Décrire"], ["recipes", "Recettes"], ["fav", "Favoris"], ["quick", "⚡ Rapide"]];
   let body = "";
   if (A.items) body = pendingItemsHTML();
   else if (A.sel) body = selFoodHTML();
@@ -170,7 +170,7 @@ function addSheet() {
       <div class="mut xs" style="margin:6px 0" id="qcount">${A.q ? res.length + " résultat(s)" : "Récents"}</div>
       <div id="qres">${foodList(res)}</div>
       ${HAS_OFF && A.q ? `<button class="sec small" style="margin-top:8px;width:100%" data-act="offSearch" ${A.offBusy ? "disabled" : ""}>${A.offBusy ? '<span class="spin"></span>' : "🔎 Produits de marque (en ligne) : « " + esc(A.q) + " »"}</button>` : ""}
-      <div class="mut xs" style="margin-top:8px">Pas trouvé ? Utilise « Décrire (IA) » ou « Code-barres » : l'aliment sera ensuite enregistré dans tes aliments.</div>`;
+      <div class="mut xs" style="margin-top:8px">Pas trouvé ? Utilise « Décrire » ou « Code-barres » : l'aliment sera ensuite enregistré dans tes aliments.</div>`;
   } else if (A.tab === "ia") {
     body = `<label>Décris ce que tu as mangé (utilise le micro du clavier pour dicter)</label><textarea id="iaTxt" placeholder="ex. 200 g de riz, un blanc de poulet, une cuillère d'huile d'olive et un skyr">${esc(A.note)}</textarea>
       <button style="margin-top:8px;width:100%" data-act="aiText" ${A.busy ? "disabled" : ""}>${A.busy ? '<span class="spin"></span> Analyse…' : "Analyser"}</button>`;
@@ -186,7 +186,7 @@ function addSheet() {
         <button style="width:100%;font-size:17px;padding:16px" data-act="scanLive">📷 Scanner le code-barres</button>
         <p class="xs mut c" style="margin:6px 0 14px">La caméra s'ouvre et lit le code toute seule.</p>
         <label class="btn" style="display:block;text-align:center;background:var(--chip);color:var(--txt)">📸 Photo du produit et/ou de ses valeurs nutritionnelles<input type="file" accept="image/*" multiple data-file="prodphotos" style="display:none"></label>
-        <p class="xs mut c" style="margin:6px 0 14px">1 à 3 photos : l'avant du paquet, le tableau « Información nutricional »… L'IA lit le nom et les valeurs.</p>
+        <p class="xs mut c" style="margin:6px 0 14px">1 à 3 photos : l'avant du paquet, le tableau « Información nutricional »… L'app lit le nom et les valeurs.</p>
         <div class="row"><label class="btn sec small" style="background:var(--chip);color:var(--txt);white-space:nowrap">Photo du code<input type="file" accept="image/*" capture="environment" data-file="barcode" style="display:none"></label><input id="bcManual" inputmode="numeric" placeholder="ou tape le code"><button class="small sec" data-act="bcManual">OK</button></div>`;
   } else if (A.tab === "quick" && typeof quickAddHTML === "function") { body = quickAddHTML();
   } else if (A.tab === "recipes") { body = recipesTabHTML();
