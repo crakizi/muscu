@@ -310,9 +310,9 @@ const pdSay = (t, undo, bar) => { if (bar && REST.end) pdBar(bar, undo); else { 
 
 // ---------- actions ----------
 Object.assign(ACT, {
-  pdUndo: () => { const u = pdUndo; pdUndo = null; $$(".pdtoast").forEach(x => x.remove()); if (u) u(); render(); },
+  pdUndo: () => { const u = pdUndo; pdUndo = null; $$(".pdtoast").forEach(x => x.remove()); if (u) u(); render(); koRevient(); },
   pdBarMenu: () => { const w = liveWorkout(); S._svC = null; const c = w && svCur(w); if (!c) return; S.pdFromBar = true; svExMenuOpen(c.i, true); },
-  pdBarUndo: () => { const u = REST.pd; REST.pd = null; if (u) u.undo(); pdBar("", null); render(); },
+  pdBarUndo: () => { const u = REST.pd; REST.pd = null; if (u) u.undo(); pdBar("", null); render(); koRevient(); },
   pdLater: el => { const bar = S.pdFromBar, st = svSt(); closeSheet(); if (st.focus) svClose(); const r = pdLater(+el.dataset.i); render(); if (r) pdSay(`${r.name} passe après ${r.next}`, r.undo, bar && r.name); },
   pdDb: el => pdTakeAsk(+el.dataset.i, el.dataset.v),
   pdTake: el => pdTakeAsk(+el.dataset.i, el.dataset.v),

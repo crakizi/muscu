@@ -106,15 +106,37 @@ async def main():
         check(f"320 px, en attente puis exercice {nom} : {'plus de rappel' if attendu is None else 'le rappel le suit'}", cache == "attend" and bon, [cache, a, v])
         if v: # « Cocher » note bien dans cet exercice-là, et seulement lui
           av = await J("liveWorkout().ex.map(e => e.sets.length)"); await tap(".koubli button", 300); ap = await J("liveWorkout().ex.map(e => e.sets.length)"); check(f"320 px, exercice {nom} : « Cocher » note dans le bon", [k for k in range(n) if ap[k] != av[k]] == [v[1]], [av, ap])
-      # barre de repos + clavier : la ligne touchée finit toujours visible, d'où qu'elle parte (elle restait parfois derrière la barre) ; à 320×568, clavier et barre remplissent tout l'écran : rien à vérifier
-      for w, h in ((390, 844), (375, 667)):
+      # barre de repos + clavier : la ligne touchée finit toujours visible, d'où qu'elle parte (elle restait parfois derrière la barre) ; écran court : entre la barre et le clavier
+      for w, h in ((390, 844), (375, 667), (360, 640), (375, 553), (320, 568)):
         await pg.set_viewport_size({"width": w, "height": h}); mal = []
         for y in (100, 200, 270, 315, 340, 420, 520):
           await pg.evaluate("y => { if (svSt().focus) svClose(); if (!document.getElementById('restBar')) restStart(150); const e = document.querySelector(\".svrw[data-i='1'][data-r='0']\"); window.scrollBy(0, e.getBoundingClientRect().top - y); svOpenCell(1, 0, 'r'); }", y); await pg.wait_for_timeout(900)
-          v = await pg.evaluate("() => { const r = document.querySelector(\".svrw[data-i='1'][data-r='0']\").getBoundingClientRect(), b = Math.min(...['.svpad', '#restBar'].map(q => document.querySelector(q).getBoundingClientRect().top)), hd = document.querySelector('.svhdr').getBoundingClientRect().bottom; return [Math.round(r.top), Math.round(r.bottom), Math.round(b), Math.round(hd)]; }")
+          v = await pg.evaluate("() => { const r = document.querySelector(\".svrw[data-i='1'][data-r='0']\").getBoundingClientRect(), P = document.querySelector('.svpad').getBoundingClientRect().top, B = document.querySelector('#restBar').getBoundingClientRect(), sous = r.top >= B.bottom, b = sous ? P : Math.min(P, B.top), hd = sous ? B.bottom : document.querySelector('.svhdr').getBoundingClientRect().bottom; return [Math.round(r.top), Math.round(r.bottom), Math.round(b), Math.round(hd)]; }")
           if v[1] > v[2] or v[0] < v[3]: mal.append([y, v])
         check(f"{w} : clavier et repos ouverts, la ligne touchée reste visible", mal == [], mal)
       await pg.evaluate("svClose(); restStop()")
+      # fenêtre ouverte pendant un repos : la barre, sur une ligne, ne couvre rien de la fenêtre (elle cachait « OK » et la poignée du 1er exercice), même très haute
+      for w, h in ((390, 844), (375, 667), (375, 553), (320, 568)):
+        await pg.set_viewport_size({"width": w, "height": h}); await pg.evaluate("restStart(150); ACT.editW()"); await pg.wait_for_timeout(500)
+        VF = "(() => { const B = document.querySelector('#restBar').getBoundingClientRect(), F = document.querySelector('#sheet .sheet').getBoundingClientRect(), libre = q => { const e = document.querySelector(q), r = e.getBoundingClientRect(), x = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return e === x || e.contains(x); }; return [B.bottom <= F.top, libre('#sheet [data-act=closeSheet]'), libre('.edith'), libre('#restBar button.main'), [...document.querySelectorAll('#restBar button')].filter(b => b.offsetHeight).every(b => b.getBoundingClientRect().height >= 43.5)]; })()"
+        v = await J(VF); await pg.evaluate("openSheet(() => '<button data-act=\"closeSheet\">OK</button><span class=\"edith\">x</span>' + '<p>ligne</p>'.repeat(60))"); await pg.wait_for_timeout(400); g = await J(VF)
+        check(f"{w}×{h} : « Réorganiser » pendant un repos, rien n'est caché ; fenêtre très haute aussi", v == [True] * 5 and g == [True] * 5, [v, g]); await pg.evaluate("(closeSheet(), restStop())"); await pg.wait_for_timeout(200)
+      # « Cocher » revient après « Annuler » : « Faire plus tard » (clavier ouvert ou non, tout de suite ou après ses 8 secondes) et « Terminer »
+      KI = "(() => { const k = document.querySelector('.koubli'); return k && k.offsetHeight ? KO.cur.id : null; })()"
+      for w, h in ((390, 844), (320, 568)):
+        for nom, pave, attendre, geste, annuler in (
+          ("faire plus tard", False, 9000, "ACT.pdLater({ dataset: { i: '0' } })", "ACT.svUndo()"), ("faire plus tard, clavier ouvert", True, 700, "ACT.pdLater({ dataset: { i: '0' } })", "ACT.svUndo()"),
+          ("terminer", False, 900, "ACT.fsGo()", "ACT.finUndo()"), ("terminer, clavier ouvert", True, 900, "ACT.fsGo()", "ACT.finUndo()")):
+          await pg.set_viewport_size({"width": w, "height": h}); await J("(koHide(), KO.parti = null, S.svUndo = null, 1)"); await start(); await J("(updW(o => { o.start -= 40 * 6e4; }), render(), 1)")
+          await tap("[data-act=svOk][data-i='0'][data-r='0']")
+          if pave: await tap("[data-act=svCell][data-i='1'][data-r='0'][data-f='w']", 700); await tap(".svpad [data-act=svNext]", 700); await tap(".svpad [data-act=svNext]", 900)
+          else: await tap("[data-act=svOk][data-i='1'][data-r='0']", 900)
+          await pg.evaluate("restStop()"); a = await J("KO.cur && KO.cur.id"); await pg.evaluate(f"(() => {{ {geste}; }})()"); await pg.wait_for_timeout(700)
+          if attendre > 5000: await J("(S.svUndo && (S.svUndo.at += 8000), clearTimeout(window._svUndo), 1)")
+          await pg.wait_for_timeout(attendre); parti = await J("(KO.cur ? 'là' : 'parti')"); await pg.evaluate(f"(() => {{ {annuler}; }})()"); await pg.wait_for_timeout(700); v = await J(KI)
+          check(f"{w} px : « {nom} » puis « Annuler », « Cocher » revient", a == "bench_press" and (parti == "parti" or (pave and h > 700 and "pdLater" in geste)) and v == a, [a, parti, v])  # grand écran, clavier ouvert : il est resté au-dessus du clavier, sans partir
+      n = await J("liveWorkout().ex[0].sets.length"); await tap(".koubli button", 300); check("… et il note les séries oubliées", await J("liveWorkout().ex[0].sets.length") > n)
+      await J("(KO.parti = { c: { i: 0, id: 'bench_press', T: [1] }, at: Date.now() - 21000 }, koRevient(), 1)"); check("… après 20 secondes, ou s'il n'y a plus rien à cocher : rien ne revient", await J(KI) is None)
       await pg.set_viewport_size({"width": 390, "height": 844})
       # 5) barre vide : rien de plus léger, pas de bouton qui ne fait rien
       await start("{ top: 20 }"); check("barre vide : seulement « Autres choix »", await pg.locator(".cdl .cdgo").count() == 0 and await pg.locator(".cdl .cdmo").count() == 1)

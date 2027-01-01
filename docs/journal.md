@@ -3,6 +3,11 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Muscu : trois petits défauts de la séance (branche `claude/seance-restes-53`, prêt à fusionner)
+- Sur un petit écran, la barre de repos ne cache plus « OK » ni le premier exercice de « Réorganiser », ni la ligne qu'on remplit.
+- « Cocher » revient si on annule « Faire plus tard » ou « Terminer », sur le web et dans l'app iPhone.
+- **Change à l'écran** : une fenêtre ouverte pendant un repos, la barre est plus petite (une ligne). Détails : `docs/domaines/muscu.md` § 63.
+
 ## 01/01/2027 — Muscu : import, espagnol du Mexique et noms à double sens (branche `claude/import-suite-4`, **en ligne**, version `1798807721`)
 - Les noms courants du Mexique sont reconnus, et le matériel est mieux lu dans les noms étrangers (« Press de pecho en smith », « Squat multipower »).
 - « Fly » ne propose plus la nage papillon ; « Remo máquina », « Mollets », « French Press » passent à vérifier ; « Haltères » tout seul ne propose plus rien.

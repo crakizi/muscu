@@ -22,6 +22,7 @@ import { cellTxt, cellVal, type Field, nextCell, padAct, PadGoAt, padKey, padNum
 import { dayLabel } from '@/data/past-day';
 import { setPlateMin } from '@/data/plates';
 import { isLb, LB, setUnits, STEP_LB, wIn, wNum, wShow, wSnap, wTxt, wVol } from '@/data/unites';
+import { RappelParti } from '@/data/rappel';
 import { capCrossed, RECORD_CAPS } from '@/data/record-caps';
 import { Feel, Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { recordFx } from '@/data/record-fx';
@@ -337,6 +338,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   // pendant la séance (lot 4) : la fenêtre ouverte ; « … passe après · Annuler » dans la barre de repos (oublié au repos suivant)
   const [pdw, setPdw] = useState<PdOpen>(null), resting = useRest(), [barPass, setBarPass] = useState<string | null>(null);
   const [xr, setXr] = useState<EffortOpen>(null); // « Il t'en restait combien ? » (mode expert, lot 6)
+  const pdwR = useRef<PdOpen>(null); useEffect(() => { pdwR.current = pdw; }, [pdw]); // une fenêtre ouverte cache le rappel « Cocher »
   const [mtw, setMtw] = useState<MtOpen>(null); // la montée en charge (mode expert, lot 6) : la fenêtre ouverte
   const [cdw, setCdw] = useState<CdOpen>(null); // feuille « Autres choix » du conseil de charge
   const [wuw, setWuw] = useState<WuOpen>(null); // l'échauffement (lot 5) : la fenêtre ouverte
@@ -631,7 +633,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     chronoStop(focus ? close() : null); // ce qui est tapé et le temps du chrono sont gardés dans leurs lignes
     const L = shown.map(({ i }) => ({ i, n: missing(rowsOf(i)) })).filter(x => x.n > 0), n = L.reduce((a, x) => a + x.n, 0), old = () => finishOld(L, n);
     const go = () => { if (navOnce()) router.push('/terminer'); };
-    fsAsk().then(a => { if (!a) { old(); return; } setKo(null);
+    RappelParti.garde(ko); fsAsk().then(a => { if (!a) { old(); return; } setKo(null);
       if (a.k !== 'go') { go(); return; } // « On s'arrête là ? » ou « Déjà fini ? » : une seule petite fenêtre
       if (navOnce()) finir({ name: a.name, recs: dayRecords(vus.map(({ i }) => exOf(i))) }); }).catch(old);
   };
@@ -671,8 +673,12 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   // fermeture, et ses 8 secondes partent là ; relu à ce moment (des séries ont pu être cochées). Même règle que le web (fsStack)
   const koB = (focus ? padH : 0) + (undo ? (restH ? restH + space[5] : 84) + undoH + 8 : restH ? restH + space[5] : focus ? 8 : ins.bottom + 10), koAtt = !!ko && !!focus && vueH - koB - koH < Math.max(hdrH, ins.top);
   useEffect(() => { if (!ko) { koWait.current = false; return; } if (koAtt) { koWait.current = true; return; }
-    if (koWait.current) { koWait.current = false; call<typeof ko>('fsAgain', ko).then(m => setKo(m || null)).catch(() => setKo(null)); return; }
-    const to = setTimeout(() => setKo(null), 8000); return () => clearTimeout(to); }, [ko, koAtt]);
+    if (koWait.current) { koWait.current = false; call<typeof ko>('fsAgain', ko).then(m => { if (!m) RappelParti.garde(ko); setKo(m || null); }).catch(() => setKo(null)); return; }
+    // 8 secondes passées : gardé pour « Annuler » s'il était caché par une fenêtre, ou si son exercice vient d'être repoussé
+    const to = setTimeout(() => { setKo(null); if (pdwR.current) RappelParti.garde(ko); else call<typeof ko>('fsAgain', ko).then(m => { if (!m) RappelParti.garde(ko); }).catch(() => {}); }, 8000); return () => clearTimeout(to); }, [ko, koAtt]);
+  // « Annuler » rend aussi le rappel que le geste avait fait partir ; relu par le moteur, une fois le geste défait
+  const koRevient = () => { const c = RappelParti.reprend(); if (c) setTimeout(() => { call<typeof ko>('fsAgain', c).then(m => { if (m) setKo(x => x || m); }).catch(() => {}); }, 400); };
+  useEffect(() => { koRevient(); }, [live.id]); // eslint-disable-line react-hooks/exhaustive-deps -- « Terminer » puis « Annuler » : l'écran se rouvre
   const onRemoved = (text: string) => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } });
 
   return (
@@ -779,7 +785,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
       )}
       {/* grande barre de repos : seulement ici, dans la séance en grand (ailleurs : la pastille) */}
       <RestBar L={L} bottom={(focus ? padH : 0) + space[3]} next={curAt ? sxShort(exsAll, curAt.i) : null} onHeight={setRestH}
-        onMenu={C.pd && curAt ? () => openPd('menu', curAt.i, true) : undefined} undo={barPass ? { name: barPass, run: () => { setBarPass(null); pdUndo(); } } : null} />
+        onMenu={C.pd && curAt ? () => openPd('menu', curAt.i, true) : undefined} undo={barPass ? { name: barPass, run: () => { setBarPass(null); pdUndo(); koRevient(); } } : null} />
       <PendantSheet L={L} t={t} open={pdw} exs={exsAll} ssOk={!!C.ss} onOpen={setPdw} onDone={pdSaid} onSuperset={k => { Haptics.selectionAsync(); setSsPick(k); }} onFini={doneEx} onRemoved={onRemoved} onMontee={i => { mtCall('back', i); }} />
       <MonteeSheet L={L} open={mtw} R={mtw ? live.ex[mtw.i]?.ru ?? null : null} onOpen={setMtw} onSee={i => { setMtw(null); mtCall('open', i); }} onNever={mtNever} onHide={mtHide}
         onKeep={i => mtSaid('keep', i, 'Gardé pour les prochaines fois')} onCalc={i => mtSaid('calc', i, "Calcul de l'appli remis")} onRemove={(i, k) => mtSaid('rm', i, 'Série de montée retirée', k)} />
@@ -818,7 +824,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
       {undo && (
         <View onLayout={e => setUndoH(e.nativeEvent.layout.height)} style={[s.undo, { bottom: (focus ? padH : 0) + (restH ? restH + space[5] : 84), backgroundColor: L.texte }, !!undo.more && { flexWrap: 'wrap', paddingBottom: 2 }]} accessibilityLiveRegion="polite">
           <Text style={[s.undoTxt, { color: L.page }, !!undo.more && { flexBasis: '100%' }]}>{undo.text}</Text>
-          <Pressable onPress={() => { undo.run(); setUndo(null); Haptics.selectionAsync(); }} style={!!undo.more && s.undoB2} hitSlop={undo.more ? 0 : 10} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>{tr('Annuler')}</Text></Pressable>
+          <Pressable onPress={() => { undo.run(); setUndo(null); koRevient(); Haptics.selectionAsync(); }} style={!!undo.more && s.undoB2} hitSlop={undo.more ? 0 : 10} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>{tr('Annuler')}</Text></Pressable>
           {!!undo.more && <Pressable onPress={() => { undo.more!.run(); setUndo(null); Haptics.selectionAsync(); }} style={s.undoB2} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>{tr(undo.more.t)}</Text></Pressable>}
         </View>
       )}
