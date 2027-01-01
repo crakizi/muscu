@@ -74,6 +74,15 @@ async def main():
           else:
             sid = await J("liveWorkout()._id"); await J("(fsGo(), 1)"); await pg.wait_for_timeout(700); await J(f"(fsTogKey('done:' + IDS[{i}]), 1)"); fait = await J(DONE % (f"Store.get('{sid}')", i))
           check(f"{ou}, {nom} : enregistré = affiché", len(vu) == 2 and fait == vu, [vu, fait])
+      # 4 ter) messages du bas : jamais l'un sur l'autre, jamais hors de l'écran
+      RC = "['.toast', '.koubli .kob', '#svUndo', '#restBar'].map(k => document.querySelector(k)).filter(Boolean).map(x => { const r = x.getBoundingClientRect(); return [x.id || x.className, Math.round(r.top), Math.round(r.bottom)]; }).filter(r => r[2] > r[1])"
+      def pile(L, H): return len(L) >= 3 and all(a[1] >= 0 and a[2] <= H for a in L) and all(a[2] <= b[1] + 1 or b[2] <= a[1] + 1 for k, a in enumerate(L) for b in L[k + 1:])
+      for w, h in ((390, 844), (320, 568)):
+        await pg.set_viewport_size({"width": w, "height": h}); await J("(koHide(), S.svUndo = null, 1)"); await start(); await J("(updW(o => { o.start -= 40 * 6e4; }), render(), 1)")
+        await tap("[data-act=svOk][data-i='0'][data-r='0']"); await tap("[data-act=svOk][data-i='1'][data-r='0']", 900); await J("(svUndoShow('72,5 kg aujourd\\'hui', () => {}), toast('🏆 Nouveau record : charge max !'), 1)"); await pg.wait_for_timeout(300); L = await J(RC)
+        check(f"{w} px : « Annuler » après le rappel, record en plus : rien ne se recouvre", any("kob" in str(x[0]) for x in L) and pile(L, h), L); await shot(f"7-pile-{w}")
+        await J("(openSheet(() => '<div>essai</div>'), 1)"); await pg.wait_for_timeout(350); await J("(closeSheet(), 1)"); await pg.wait_for_timeout(700); L = await J(RC); check(f"{w} px : une fenêtre ouverte puis fermée, « Cocher » reste à l'écran", any("kob" in str(x[0]) for x in L) and pile(L + [["x", 0, 0]], h), L)
+      await pg.set_viewport_size({"width": 390, "height": 844})
       # 5) barre vide : rien de plus léger, pas de bouton qui ne fait rien
       await start("{ top: 20 }"); check("barre vide : seulement « Autres choix »", await pg.locator(".cdl .cdgo").count() == 0 and await pg.locator(".cdl .cdmo").count() == 1)
       # 6) superset : une ligne par exercice, avec son nom

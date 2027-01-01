@@ -127,6 +127,20 @@ test('« Cocher » et le bilan notent ce qui est affiché, série par série', (
   }
   assert.deepEqual(j('uncheckedInfo().items[0].vals[0].rp'), [6, 3, 2], 'rest-pause : les mini-séries restent');
 });
+test('après « Cocher », il reste exactement ce qui n’était pas coché', () => {
+  const H: [number, Set2[], string?][] = [3, 6, 9].map(d => [d, s(80, 8, 7, 7)]), reste = () => j(`svRows(0).filter(r => !r.logged && r.kind !== 'w').length`), n = () => j('liveWorkout().ex[0].sets.filter(z => !z.wu).length');
+  const coche = () => { B.run('KO.cur = { i: 0, id: BAR }; koOk(true); 1'); };
+  cas(H); B.run("updW(o => { o.ex[0].sets.push({ w: 80, r: 8 }); o.ex[0].pend = [{ k: 'n' }]; }); 1"); coche(); assert.deepEqual([n(), reste(), j('uncheckedInfo()')], [2, 0, null], 'une ligne retirée ne revient pas');
+  cas(H); B.run("updW(o => { o.ex[0].sets.push({ w: 80, r: 8, k: 'd' }); }); 1"); const vu = reste(); coche(); assert.deepEqual([n(), reste(), j('uncheckedInfo()')], [1 + vu, 0, null], 'série faite passée en drop set');
+  cas(H); B.run("updW(o => { o.ex[0].sets.push({ w: 80, r: 8, wu: true }); o.ex[0].pend = [{ k: 'n' }, { k: 'n' }]; }); 1"); coche(); assert.deepEqual([n(), reste(), j('uncheckedInfo()')], [2, 0, null], 'série faite passée en échauffement');
+});
+test('deux programmes avec une séance du même nom : chacun ses kilos', () => {
+  cas([[3, s(100, 5, 5, 5), 'A'], [5, s(60, 12, 11, 11), 'A']], '{ rr: [10, 12] }');
+  B.run("{ const D = Store.docs; delete D[liveWorkout()._id]; D['w-1'].prog = 'autre'; D['w-2'].prog = 'mine'; ACT.startW({ dataset: { v: 'A' } }); } 1"); assert.match(j('G()'), /^60×/);
+});
+test('conseil coupé : la page Coach ne parle plus de stagnation', () => {
+  cas([3, 6, 9, 12].map(d => [d, s(80, 7, 6, 6)])); const st = () => j("computeRecos().some(x => x.t === 'Stagnation détectée')"); assert.equal(st(), true); B.run('setProfileKeys({ cdOff: true }); 1'); assert.equal(st(), false);
+});
 test('séance pas refaite depuis plus de 5 semaines : jamais plus que ce qui a été soulevé depuis', () => {
   const B60 = (n: number, k: number, r = 8) => Array.from({ length: n }, (_, i) => [3 + k * i, s(60, r, r, r), 'B'] as [number, Set2[], string]);
   assert.deepEqual(cas([...B60(9, 3), [200, s(100, 8, 8, 8), 'A']]), { g: '60×8 60×8 60×8', l: null }, 'longue pause, reprise en B');

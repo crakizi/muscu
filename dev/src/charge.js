@@ -49,12 +49,12 @@ var CHG = (() => {
 const cdOn = () => profile().cdOff !== true, cdFol = () => cdOn() && profile().cdFolOff !== true; // allumés de base
 const cdDay = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const cdNom = w => { const n = wSes(w); return typeof progSesName === "function" ? progSesName((progDocR().progs || {})[progActiveId()], n) : n; }; // une séance renommée dans le programme reste la même
-const cdSes = wid => cdNom(Store.get(wid));
 // historique de référence : la même séance du programme, même si l'exercice a été fait depuis dans une autre (jamais les kilos d'une autre séance,
 // souvent à d'autres reps) ; toutes les séances si le réglage le dit, en séance libre, ou si elle n'a jamais été faite dans celle-ci
 function cdHist(H, w) {
   if (profile().cdRef === "all" || !w) return H; const s = cdNom(w); if (!s || s === "Séance libre") return H;
-  const L = H.filter(h => cdSes(h.wid) === s); return L.length ? L : H;
+  const id = w.prog || progActiveId(), ids = [id].concat(((progDocR().progs || {})[id] || {}).alias || []); // deux programmes peuvent avoir une séance du même nom ; ancienne séance sans programme noté : acceptée
+  const L = H.filter(h => { const x = Store.get(h.wid); return cdNom(x) === s && (!x.prog || ids.includes(x.prog)); }); return L.length ? L : H;
 }
 // la plus longue pause depuis la séance de référence, sans l'exercice ni une de ses variantes (les séances légères comptent : on n'a pas arrêté) ;
 // une pause déjà finie compte aussi : reprise lundi dans la séance A, la séance B de mercredi part de sa charge à elle, baissée pareil ; finie depuis plus de 4 semaines, elle ne compte plus

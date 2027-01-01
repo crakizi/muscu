@@ -59,9 +59,11 @@ const uncheckedSet = (q, t) => Object.assign({ w: q.w, r: q.r, sec: q.sec || und
 function uncheckedInfo() {
   const w = liveWorkout(); if (!w || w.name === "Séance libre") return null;
   const L = sxUnchecked(w.ex, sxPlanOf(w)); if (!L.length) return null;
-  return { n: L.reduce((t, x) => t + x.miss, 0), items: L.map(x => { const mt = mtOf(x.id);
+  // une série faite passée en dégressive laisse toutes ses lignes à faire : on compte ce qui est affiché
+  const RW = L.map(x => uncheckedRows(w, x.i)); L.forEach((x, k) => { x.miss = Math.max(x.miss, RW[k].length); });
+  return { n: L.reduce((t, x) => t + x.miss, 0), items: L.map((x, k) => { const mt = mtOf(x.id);
     const good = q => (mt === "time" ? q.sec > 0 : mt === "dist" ? q.km > 0 : q.r > 0 && (mt !== "wr" || q.w > 0));
-    const vals = uncheckedRows(w, x.i).slice(0, x.miss).map(r => { const q = { w: +r.vals.w || 0, r: +r.vals.r || 0, km: +r.vals.km || 0, sec: +r.vals.sec || 0 };
+    const vals = RW[k].map(r => { const q = { w: +r.vals.w || 0, r: +r.vals.r || 0, km: +r.vals.km || 0, sec: +r.vals.sec || 0 };
       if (r.rir != null) q.rir = r.rir; if (r.kind !== "n") q.k = r.kind; if (r.vals.rp) q.rp = r.vals.rp.slice(); q.ok = good(q); return q; }), L1 = vals.filter(q => q.ok), ok = L1.length > 0, f = vals[0] || {};
     // good : valeurs affichées utilisables (jamais « 0 kg × 8 » inventé pour un exercice sans charge connue)
     return Object.assign({}, x, { w: f.w || 0, r: f.r || 0, km: f.km || 0, sec: f.sec || 0, mt, ok, vals, name: getEx(x.id).name, txt: [...new Set(L1.map(q => fmtSet(Object.assign({ wu: false }, q), mt)))].join(" · ") }); }) };

@@ -329,6 +329,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const [bubble, setBubble] = useState<{ i: number; row: number } | null>(null);
   const [banner, setBanner] = useState<Banner>(null);
   const [cap, setCap] = useState<{ kg: number; au: string } | null>(null);
+  const [undoH, setUndoH] = useState(52); // hauteur d'« Annuler » : le rappel « Cocher » se met au-dessus
   const [undo, setUndo] = useState<{ text: string; run: () => void; more?: { t: string; run: () => void } } | null>(null);
   const [optim, setOptim] = useState<Optim>({});
   const [last, setLast] = useState<{ id: string; i: number } | null>(null), lastI = sxLast(last, live.id); // (noté avec sa séance : une nouvelle séance repart du début) le dernier exercice coché : la « série en cours » et « Ensuite : » partent de lui
@@ -800,7 +801,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
       )}
       {/* le personnage a vu des séries laissées vides : « Cocher » les note avec leurs valeurs ; il part tout seul */}
       {ko && !focus && (
-        <View style={[s.ko, { bottom: restH ? restH + space[5] : ins.bottom + 10 }]} accessibilityLiveRegion="polite">
+        <View style={[s.ko, { bottom: undo ? (restH ? restH + space[5] : 84) + undoH + 8 : restH ? restH + space[5] : ins.bottom + 10 }]} accessibilityLiveRegion="polite">
           <View style={s.koK}><Kettle k="content" height={84} /></View>
           <View style={[s.koB, relief.feuille(L), { borderWidth: 1 }]}>
             <View style={{ flex: 1 }}><Text style={[s.koT, { color: L.texte }]}>{tr(ko.nums.length > 1 ? `Séries ${ko.nums.slice(0, -1).join(', ')} et ${ko.nums[ko.nums.length - 1]} faites\u00a0?` : `Série ${ko.nums[0]} faite\u00a0?`)}</Text><Text style={[s.koS, { color: L.doux }]} numberOfLines={1}>{ko.name}</Text></View>
@@ -809,7 +810,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
         </View>
       )}
       {undo && (
-        <View style={[s.undo, { bottom: (focus ? padH : 0) + (restH ? restH + space[5] : 84), backgroundColor: L.texte }, !!undo.more && { flexWrap: 'wrap', paddingBottom: 2 }]} accessibilityLiveRegion="polite">
+        <View onLayout={e => setUndoH(e.nativeEvent.layout.height)} style={[s.undo, { bottom: (focus ? padH : 0) + (restH ? restH + space[5] : 84), backgroundColor: L.texte }, !!undo.more && { flexWrap: 'wrap', paddingBottom: 2 }]} accessibilityLiveRegion="polite">
           <Text style={[s.undoTxt, { color: L.page }, !!undo.more && { flexBasis: '100%' }]}>{undo.text}</Text>
           <Pressable onPress={() => { undo.run(); setUndo(null); Haptics.selectionAsync(); }} style={!!undo.more && s.undoB2} hitSlop={undo.more ? 0 : 10} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>{tr('Annuler')}</Text></Pressable>
           {!!undo.more && <Pressable onPress={() => { undo.more!.run(); setUndo(null); Haptics.selectionAsync(); }} style={s.undoB2} accessibilityRole="button"><Text style={[s.undoBtn, { color: L.page }]}>{tr(undo.more.t)}</Text></Pressable>}
