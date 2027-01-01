@@ -50,11 +50,14 @@ const cdOn = () => profile().cdOff !== true, cdFol = () => cdOn() && profile().c
 const cdDay = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const cdNom = w => { const n = wSes(w); return typeof progSesName === "function" ? progSesName((progDocR().progs || {})[progActiveId()], n) : n; }; // une séance renommée dans le programme reste la même
 // historique de référence : la même séance du programme, même si l'exercice a été fait depuis dans une autre (jamais les kilos d'une autre séance,
-// souvent à d'autres reps) ; toutes les séances si le réglage le dit, en séance libre, ou si elle n'a jamais été faite dans celle-ci
+// souvent à d'autres reps) ; toutes les séances si le réglage le dit, en séance libre, ou si elle n'a jamais été faite dans celle-ci.
+// Deux programmes peuvent avoir une séance du même nom : celle de CE programme d'abord ; s'il n'a jamais été fait, toutes celles du même nom
 function cdHist(H, w) {
   if (profile().cdRef === "all" || !w) return H; const s = cdNom(w); if (!s || s === "Séance libre") return H;
-  const id = w.prog || progActiveId(), ids = [id].concat(((progDocR().progs || {})[id] || {}).alias || []); // deux programmes peuvent avoir une séance du même nom ; ancienne séance sans programme noté : acceptée
-  const L = H.filter(h => { const x = Store.get(h.wid); return cdNom(x) === s && (!x.prog || ids.includes(x.prog)); }); return L.length ? L : H;
+  const id = w.prog || progActiveId(), ids = [id].concat(((progDocR().progs || {})[id] || {}).alias || []);
+  const pr = h => Store.get(h.wid).prog, M = H.filter(h => cdNom(Store.get(h.wid)) === s), P = M.find(h => ids.includes(pr(h)));
+  if (!P) return M.length ? M : H;
+  return M.filter(h => ids.includes(pr(h)) || (!pr(h) && h.date <= P.date)); // sans programme noté : complète le passé, ne passe jamais devant
 }
 // la plus longue pause depuis la séance de référence, sans l'exercice ni une de ses variantes (les séances légères comptent : on n'a pas arrêté) ;
 // une pause déjà finie compte aussi : reprise lundi dans la séance A, la séance B de mercredi part de sa charge à elle, baissée pareil ; finie depuis plus de 4 semaines, elle ne compte plus
