@@ -184,6 +184,17 @@ async def main():
       check("« Oui » : ajoutées au compte, sans remplacer le repas déjà noté le même jour", srv_has("a", "z") and sorted(d) == ["Repas de a", "Repas de z"], d); await t.logout(); check("ensuite l'espace sans compte est vide", not await t.has("z")); check("et rien n'est effacé de l'appareil", "Seance de z" in await t.phone())
       await t.login("a"); check("pas de 2e question", await t.J("!S.sheet")); await ctx.close()
 
+      print("\n===== 6 bis. choix d'exercices à l'import : compte et notes sans compte réunis (ACC.fill) =====")
+      # le compte a noté le choix de l'appli, l'appareil celui de la personne ; puis l'inverse : la personne gagne toujours, aussi après l'aller-retour par le serveur
+      for cas, compte, appareil in (("la personne a choisi sur l'appareil", "auto", "perso"), ("la personne a choisi dans le compte", "perso", "auto")):
+        ctx = await device(); t = await tab(ctx)
+        imp = lambda q: "Store.set('imports', { map: { 'lunge barbell': %s }, moi: %s, lots: [] })" % (("IMP.tableId('lunge')", "{}") if q == "auto" else ("'leg_press'", "{ 'lunge barbell': 'leg_press' }"))
+        await t.login("a"); await t.do(imp(compte)); await t.sync(); await t.logout(); await t.note("z"); await t.do(imp(appareil)); await t.wait(200)
+        await t.login("a"); ask = await t.J("!!S.sheet"); await t.pg.click("[data-act=accYes]"); await t.wait(400); await t.sync()
+        d = (DB.of("a").get("imports") or {}).get("data") or {}; m = await t.J("recupMatch('Lunge (Barbell)')")
+        check(f"{cas} : son choix gagne", ask and m == {"id": "leg_press", "sure": True}, (ask, m)); check("… et il est bien dans le compte, sur le serveur", d.get("moi") == {"lunge barbell": "leg_press"}, d)
+        await t.reload(); await t.sync(); check("… encore là après rechargement", await t.J("recupMatch('Lunge (Barbell)').id") == "leg_press"); await ctx.close()
+
       print("\n===== 7. appareil installé avec l'ancienne version, compte connecté =====")
       ctx = await device(); t = await tab(ctx, "/old/"); await t.login("a"); await t.note("a"); await t.sync(); DB.down = True; await t.do("Store.set('d-2031-01-05', { entries: [], acts: [], weight: 75 })"); await t.wait(100); docs = await t.J("Store.docs"); DB.down = False; octets = await t.J("Object.entries(localStorage).reduce((a, [k, v]) => a + v.length, 0)")
       await ctx.set_offline(True); await ctx.set_offline(False); await t.go("/"); now = await t.J("Store.docs"); check("mise à jour : exactement les mêmes données", now == docs, [k for k in set(now) | set(docs) if now.get(k) != docs.get(k)]); check("sans se reconnecter, et ce qui attendait est parti", await t.J("!!Sync.sess()") and "d-2031-01-05" in DB.of("a") and await t.dirty() == 0)
