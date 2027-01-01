@@ -361,5 +361,8 @@
 "pots [unité]": "pots",
 "🗄️ Placard [frigo]": "🗄️ Cupboard",
 "‹ Ranger mes courses [retour]": "‹ Put away my shopping",
-"yaourt nature": "natural yoghurt"
+"yaourt nature": "natural yoghurt",
+"{0} pot · au frigo": "{0} {0|one:pot|other:pots} · in the fridge",
+"poivron, kiwi, agrumes, brocoli": "pepper, kiwi, citrus fruit, broccoli",
+"{0} pots · au frigo": "{0} {0|one:pot|other:pots} · in the fridge"
 }

@@ -331,7 +331,7 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .fr-hero .fr-hk{text-transform:uppercase;letter-spacing:.06em;font-weight:700;opacity:.8}.fr-hn{font-size:17px;margin-top:4px}
 .fr-hero .amempty-i{font-size:34px}
 /* personnes, recherche, demandes (maquette 6) */
-.fr-person2{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);width:100%}.fr-person2:first-child{border-top:0}html:is([lang=de],[lang^=es]) div.fr-person2:has(button+button){flex-wrap:wrap}html:is([lang=de],[lang^=es]) div.fr-person2:has(button+button)>.grow{flex:1 1 calc(100% - 70px)}
+.fr-person2{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);width:100%}.fr-person2:first-child{border-top:0}html:is([lang=de],[lang^=es]) div.fr-person2:has(button+button){flex-wrap:wrap}html:is([lang=de],[lang^=es]) div.fr-person2:has(button+button)>.grow{flex:1 1 calc(100% - 70px)}@media(max-width:374px){div.fr-person2:has(button+button){flex-wrap:wrap}div.fr-person2:has(button+button)>.grow{flex:1 1 calc(100% - 70px)}}
 .fr-rowbtn{background:none;color:var(--txt);text-align:left;box-shadow:none;padding-left:0;padding-right:0;border-radius:0}
 .fr-rowbtn .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
 .fr-search input{width:100%}.fr-inv{gap:8px;margin:0 0 12px}

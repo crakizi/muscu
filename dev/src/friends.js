@@ -113,7 +113,18 @@ function frName(p) { return (p && (p.name || p.pseudo)) || "Ami"; }
 // à l'écran, ce que quelqu'un a écrit (prénom, pseudo, commentaire, nom de groupe ou de séance) n'est jamais traduit ; en français, rien ne change
 function frMot(x) { return typeof I18N !== "undefined" && I18N.chain.length ? recupTel(x == null ? "" : x) : String(x == null ? "" : x); }
 function frVu(p) { return p && (p.name || p.pseudo) ? frMot(p.name || p.pseudo) : "Ami"; }
-function frTitre(s) { const x = (s && s.title) || ""; return s && (s.kind === "record" || s.kind === "meal" || /^Diète \d+ jours$/.test(x)) ? x : frMot(x); } // un record porte le nom de l'exercice, un repas le nom des aliments ; « Diète 7 jours » est écrit par l'app
+// Un exercice du catalogue et un aliment de l'app se traduisent ; un exercice créé ou un plat écrit par la personne reste comme tapé.
+function frExApp(x, id) { if (id) return !!EX[id] || /^v_/.test(id); if (!frExApp.n) frExApp.n = new Set(Object.values(EX).map(e => e.name)); return frExApp.n.has(x); } // v_ : variante fabriquée par l'app
+function frEx(x, id) { return frExApp(x, id) ? String(x) : frMot(x); }
+function frPlat(x) { x = String(x == null ? "" : x);
+  if (!frPlat.n) frPlat.n = new Set(FOODS_BASE.map(f => f.name));
+  return frPlat.n.has(x) || (/\s/.test(x) && typeof I18N !== "undefined" && I18N.chain.some(d => Object.prototype.hasOwnProperty.call(d, x))) ? x : frMot(x); } // plusieurs mots connus tels quels : un aliment du pays ou un plat proposé par l'app
+function frTitre(s) { const x = String((s && s.title) || ""), P = (s && s.payload) || {}; if (!s) return "";
+  if (s.kind === "record") return frEx(x, P.exId);
+  if (s.kind === "meal") { // « Déjeuner : Poulet, Riz… » : le moment est écrit par l'app, chaque aliment est jugé à part
+    const m = MEALS.find(k => x.startsWith(k + " : ")), r = m ? x.slice(m.length + 3) : x, f = /…$/.test(r) ? "…" : "", c = f ? r.slice(0, -1) : r, L = (Array.isArray(P.items) ? P.items : []).slice(0, 3).map(i => String((i && i.name) || "")); // contenu envoyé par un autre : jamais supposé correct
+    return (m ? m + " : " : "") + (L.join(", ") === c ? L : c.split(", ")).map(frPlat).join(", ") + f; }
+  return /^Diète \d+ jours$/.test(x) ? x : frMot(x); } // « Diète 7 jours » est écrit par l'app
 function frInit(p) { return esc((Array.from(String(frName(p)).trim())[0] || "?").toUpperCase()); }
 // pastille : demandes reçues + notifications non lues (réactions, commentaires, relances…)
 function frBadge() { if (!frOn()) return 0; return frRequests().length + (FR.inbox || []).filter(n => !n.read && n.kind !== "request").length; }

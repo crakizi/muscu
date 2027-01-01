@@ -468,8 +468,8 @@ function homeRecsHTML(R) {
 // L'ami (§ 6) : la dernière chose partagée par un ami, en une ligne avec 👏 ; rien tant que la partie Amis est éteinte (amisOn).
 function homeFriendHTML(a) {
   if (!a) return "";
-  const K = amKind(a.kind), ago = homeAgo(a.created_at), cheer = typeof frCheer === "function", vu = x => typeof frMot === "function" ? frMot(x) : x; // ce qu'un ami a écrit n'est jamais traduit
-  return `<div class="hfr" data-u="${K[1]}"><span class="hcav" aria-hidden="true">${esc((a.who || "?").charAt(0).toUpperCase())}</span><span class="hcx"><span><b>${esc(vu(a.who))}</b> a partagé ${AM_VERB[a.kind] || AM_VERB.tip}${a.title ? ` : <b>${esc(a.kind === "meal" ? a.title : vu(a.title))}</b>` : ""}</span>${ago ? `<span class="hcago">${ago}</span>` : ""}</span>${cheer ? `<button class="hcheer" data-act="homeCheer" data-v="${esc(a.id)}" data-uid="${esc(a.uid)}" aria-label="Encourager ${esc(vu(a.who))}">👏</button>` : ""}</div>`;
+  const K = amKind(a.kind), ago = homeAgo(a.created_at), cheer = typeof frCheer === "function", vu = x => typeof frMot === "function" ? frMot(x) : x, ti = typeof frTitre === "function" ? frTitre(a) : a.title; // ce qu'un ami a écrit n'est jamais traduit
+  return `<div class="hfr" data-u="${K[1]}"><span class="hcav" aria-hidden="true">${esc((a.who || "?").charAt(0).toUpperCase())}</span><span class="hcx"><span><b>${esc(vu(a.who))}</b> a partagé ${AM_VERB[a.kind] || AM_VERB.tip}${a.title ? ` : <b>${esc(ti)}</b>` : ""}</span>${ago ? `<span class="hcago">${ago}</span>` : ""}</span>${cheer ? `<button class="hcheer" data-act="homeCheer" data-v="${esc(a.id)}" data-uid="${esc(a.uid)}" aria-label="Encourager ${esc(vu(a.who))}">👏</button>` : ""}</div>`;
 }
 // § 2 et § 6 : une seule carte, l'aliment à finir (seulement pour qui l'a mis sur l'Accueil, règle du 25/12) puis l'ami ; rien → pas de carte
 function homeFinFrHTML(fin, fr) {
@@ -561,8 +561,9 @@ function hstAvg(ks) {
 const hstSub = (a, per) => a.today ? `aujourd'hui ${nbFr(a.v)} pas` : a.v ? `${per} ${nbFr(a.v)} / ${per === "moyenne" ? "jour" : "j"}` : `rien de noté ${per === "ce mois" ? "ce mois" : "cette semaine"}`;
 function hstBars(items, what) {
   const mx = Math.max(1, ...items.map(i => i.v || 0));
-  const say = items.filter(i => !i.fut).map(i => `${i.say} ${i.v ? nbFr(i.v) : "rien"}`).join(", ");
-  return `<div class="hst-bars" role="img" aria-label="${esc(`Pas ${what} : ${say}`)}" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">${items.map(i => `<div class="hst-bc${i.on ? " on" : ""}"><i class="${i.v ? "" : "z"}" style="height:${i.v ? Math.max(6, Math.round(100 * i.v / mx)) : 4}px"></i><span>${esc(i.l)}</span></div>`).join("")}</div>`;
+  const tr = x => I18N.chain.length ? i18nTr(x, I18N.chain, I18N.lang, 1) : x; // la phrase lue à voix haute se compose morceau par morceau dans la langue
+  const say = items.filter(i => !i.fut).map(i => `${tr(i.say)} ${tr(i.v ? nbFr(i.v) : "rien")}`).join(", ");
+  return `<div class="hst-bars" role="img" aria-label="${esc(t(`Pas ${what} : {0}`, say))}" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">${items.map(i => `<div class="hst-bc${i.on ? " on" : ""}"><i class="${i.v ? "" : "z"}" style="height:${i.v ? Math.max(6, Math.round(100 * i.v / mx)) : 4}px"></i><span>${esc(i.l)}</span></div>`).join("")}</div>`;
 }
 function hstChart(per) {
   const t = todayKey(), m0 = weekKey(parseKey(t));
@@ -576,7 +577,7 @@ function hstChart(per) {
     const d0 = parseKey(t), M = [...Array(6)].map((_, i) => new Date(d0.getFullYear(), d0.getMonth() - 5 + i, 1));
     const A = M.map(x => { const ks = []; for (const d = new Date(x); d.getMonth() === x.getMonth(); d.setDate(d.getDate() + 1)) { const k = dateKey(d); if (k <= t) ks.push(k); } return hstAvg(ks); });
     return { title: "Pas par jour · mois", sub: hstSub(A[5], "ce mois"),
-      bars: hstBars(M.map((x, i) => ({ l: tSens(MOIS[x.getMonth()], "mois court"), say: HST_ML[x.getMonth()], v: A[i].v, on: i === 5 })), "par jour, mois par mois") };
+      bars: hstBars(M.map((x, i) => ({ l: tSens(MOIS[x.getMonth()], "mois court"), say: tSens(HST_ML[x.getMonth()], "mois"), v: A[i].v, on: i === 5 })), "par jour, mois par mois") };
   }
   const ks = [...Array(7)].map((_, i) => addDays(m0, i)), a = hstAvg(ks.filter(k => k <= t));
   return { title: "Pas · cette semaine", sub: hstSub(a, "moyenne"),
@@ -815,7 +816,7 @@ function viewAmis() {
   if (!all.length) return `${statusBanner()}${head}<div class="card amempty"><div class="amempty-i">👥</div><p><b>Ajoute un ami avec son code pour voir ses partages</b></p>
     <p class="xs mut">Séances, recettes, diètes, programmes : tu pourras les copier en 1 tap.${on ? "" : " Les Amis ne sont pas encore activés dans l'app : il faut d'abord activer les comptes (on le fera ensemble)."}</p></div>`;
   const card = s => { const K = amKind(s.kind);
-    return `<div class="amcard" data-u="${K[1]}">${s.photo ? `<img class="amph" src="${esc(s.photo)}" alt="">` : ""}<div class="row between" style="gap:8px;align-items:center"><div class="grow sm"><span class="amtag">${K[0].toUpperCase()}</span> <b>${esc(s.who)}</b> · ${esc(s.title || "")}${s.summary ? ` · ${esc(s.summary)}` : ""}</div>${s.kind !== "tip" ? `<button class="hlink" data-act="amisCopy" data-v="${esc(s.id)}" data-uid="${esc(s.uid)}">Copier</button>` : ""}</div></div>`; };
+    return `<div class="amcard" data-u="${K[1]}">${s.photo ? `<img class="amph" src="${esc(s.photo)}" alt="">` : ""}<div class="row between" style="gap:8px;align-items:center"><div class="grow sm"><span class="amtag">${K[0].toUpperCase()}</span> <b>${esc(typeof frMot === "function" ? frMot(s.who) : s.who)}</b> · ${esc(typeof frTitre === "function" ? frTitre(s) : s.title || "")}${s.summary ? ` · ${esc(s.summary)}` : ""}</div>${s.kind !== "tip" ? `<button class="hlink" data-act="amisCopy" data-v="${esc(s.id)}" data-uid="${esc(s.uid)}">Copier</button>` : ""}</div></div>`; };
   return `${statusBanner()}${head}<div class="chips amchips">${AM_FILTERS.map(([k, l]) => `<button class="chip ${k === f ? "on" : ""}" data-act="amisF" data-v="${k}">${l}</button>`).join("")}</div>
     ${list.map(card).join("") || `<p class="mut sm" style="margin:8px 4px">Rien de ce type pour l'instant.</p>`}`;
 }

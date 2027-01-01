@@ -66,13 +66,13 @@ function frCardH(s, o) {
     body = `<div class="fr-tt">${esc(frTitre(s))}</div>
       <div class="fr-stats"><div><span class="xs mut">Durée</span><b>${esc(fmtDurH((P.dur || 0) * 60000))}</b></div><div><span class="xs mut">${P.vol ? "Volume" : "Séries"}</span><b>${P.vol ? esc((+P.vol || 0).toLocaleString("fr-FR")) + " kg" : +P.sets || 0}</b></div><div><span class="xs mut">Records</span><b>${(P.recs || []).length} 🏆</b></div></div>
       ${img ? `<img class="fr-img" src="${esc(img)}" alt="Photo de la séance">` : ""}
-      <div class="fr-best">${shown.map(e => `<div class="fr-bl"><span class="sm grow">${esc(e.name)}</span><span class="sm mut">${esc(frPl(+e.n || 0, "série"))} · ${esc(frSetTxt(e.best, e.mt))}${recIds.has(e.id) ? " 🏆" : ""}</span></div>`).join("")}
+      <div class="fr-best">${shown.map(e => `<div class="fr-bl"><span class="sm grow">${esc(frEx(e.name, e.id))}</span><span class="sm mut">${esc(frPl(+e.n || 0, "série"))} · ${esc(frSetTxt(e.best, e.mt))}${recIds.has(e.id) ? " 🏆" : ""}</span></div>`).join("")}
       ${ex.length > 3 ? `<button class="ghost xs fr-moreex" data-act="frMoreEx" data-v="${s.id}">${open ? "Moins" : `+${frPl(ex.length - 3, "exercice")}`}</button>` : ""}</div>
       ${(P.muscles || []).length ? `<div class="fr-mus">${P.muscles.map(m => `<span class="fr-chip">${esc(m)}</span>`).join("")}</div>` : ""}
       ${+P.streak >= 2 ? `<div class="xs fr-streak">🔥 ${+P.streak} semaines d'affilée</div>` : ""}`;
   } else if (s.kind === "record") {
     const v = frRecVal(P);
-    body = `<div class="fr-rec"><div class="sm">${esc(P.name || s.title)}</div><div class="fr-val">${esc(v || frRecLabel(P))}</div><div class="xs mut">${esc(frRecLabel(P))}${frPrevTxt(P) ? ` · avant ${esc(frPrevTxt(P))}` : ""}</div></div>`;
+    body = `<div class="fr-rec"><div class="sm">${esc(frEx(P.name || s.title, P.exId))}</div><div class="fr-val">${esc(v || frRecLabel(P))}</div><div class="xs mut">${esc(frRecLabel(P))}${frPrevTxt(P) ? ` · avant ${esc(frPrevTxt(P))}` : ""}</div></div>`;
   } else {
     body = `<div class="row fr-food"><span class="fr-ic" aria-hidden="true">${K[0]}</span><div class="grow"><div class="b sm">${esc(frTitre(s))}</div><div class="xs mut">${esc(s.summary || "")}</div></div></div>`;
   }
@@ -217,7 +217,7 @@ function frInboxH() {
   if ((FR.inbox || []).some(n => !n.read)) { FR.inbox.forEach(n => { n.read = true; }); frQueue("fr_read", {}, "read", false); frCacheSave(); }
   const L = frInboxGroup(FR.inbox);
   return frHeadH(frBack("frGo", "Amis", ""), "Notifications") + frOffH() + `<div class="card">${L.map(n => {
-    const t = `<b>${n.nb > 1 ? `${n.nb} amis` : esc(frMot(n.name || n.pseudo) || "Un ami")}</b> ${esc((n.nb > 1 ? FR_NTXT_N[n.kind] : FR_NTXT[n.kind]) || "")}${n.kind === "reaction" && n.emoji ? ` ${esc(n.emoji)}` : ""}${n.title && /reaction|comment|reply|did|cooked/.test(n.kind) ? ` · « ${esc((typeof EX !== "undefined" && Object.values(EX).some(e => e.name === n.title) ? n.title : frMot(n.title)))} »` : ""}${/^g_/.test(n.kind) && n.group_name ? ` · « ${esc(frMot(n.group_name))} »` : ""}`;
+    const t = `<b>${n.nb > 1 ? `${n.nb} amis` : esc(frMot(n.name || n.pseudo) || "Un ami")}</b> ${esc((n.nb > 1 ? FR_NTXT_N[n.kind] : FR_NTXT[n.kind]) || "")}${n.kind === "reaction" && n.emoji ? ` ${esc(n.emoji)}` : ""}${n.title && /reaction|comment|reply|did|cooked/.test(n.kind) ? ` · « ${esc(frTitre({ title: n.title, kind: frExApp(n.title) ? "record" : MEALS.some(k => n.title.startsWith(k + " : ")) ? "meal" : "" }))} »` : ""}${/^g_/.test(n.kind) && n.group_name ? ` · « ${esc(frMot(n.group_name))} »` : ""}`;
     const act = n.kind === "meal" ? `data-act="mpInbox"` : /^g_/.test(n.kind) ? (n.group_id && n.kind !== "g_inv" ? `data-act="cmGroupGo" data-v="${n.group_id}"` : `data-act="cmGroupsGo"`) : n.share_id ? `data-act="frComments" data-v="${n.share_id}"` : n.kind === "request" ? `data-act="frGo" data-v="req"` : `data-act="frUser" data-v="${n.actor}"`;
     return `<button class="fr-person2 fr-rowbtn" ${act}>${frAvH(n)}<span class="grow"><span class="sm">${t}</span><span class="xs mut">${esc(frAgo(n.created_at))}</span></span></button>`; }).join("") || `<p class="sm mut">Rien de nouveau.</p>`}</div>
     <p class="xs mut fr-never">Pas de pub ni de message marketing, jamais. Ce que tu reçois se règle dans ⚙️.</p>`;
@@ -270,7 +270,7 @@ function frVsH(u) {
   return frHeadH(frBack("frGo", nm, "u:" + u), `Toi <span class="mut">VS</span> ${esc(nm)}`) + frOffH() +
     `<div class="card fr-vs fr-vshead"><div class="fr-vsr"><span></span><b>Toi</b><b>${esc(nm)}</b><span class="xs mut">écart</span></div>
       <p class="xs mut" style="margin:6px 0 0"><b>1RM réel</b> : la charge la plus lourde soulevée en 1 seule rep. <b>1RM estimé</b> : calculé depuis les séries (formule d'Epley). Les machines et les poulies ne sont pas comparées (elles changent d'une salle à l'autre).</p></div>
-    ${ids.map(id => `<div class="card fr-vs"><div class="sm b">${esc(pgKnownExName(id, his[id].name))}</div>${line("1RM réel", mine[id].one, his[id].one)}${line("1RM estimé", r0(mine[id].e1), r0(his[id].e1))}</div>`).join("")
+    ${ids.map(id => `<div class="card fr-vs"><div class="sm b">${esc(frEx(pgKnownExName(id, his[id].name), id))}</div>${line("1RM réel", mine[id].one, his[id].one)}${line("1RM estimé", r0(mine[id].e1), r0(his[id].e1))}</div>`).join("")
       || `<div class="card"><p class="sm mut">${!FR.own[u] ? "Chargement…" : hidden && !Object.keys(his).length ? `${esc(nm)} ne montre pas ses charges.` : "Pas encore d'exercice en commun (barre, haltères, poids du corps) dans ce qu'il a publié."}</p></div>`}`;
 }
 const pgKnownExName = (id, fb) => { const g = getEx(id); return g.name !== id ? g.name : fb || id; };
@@ -325,7 +325,7 @@ function frCommunity(n) {
   if (!frOn()) return [];
   return frFeedList().filter(s => s.kind === "workout" || s.kind === "record").slice(0, n || 3).map(s => {
     const P = s.payload || {}, who = frVu(s);
-    const text = s.kind === "workout" ? `<b>${esc(who)}</b> a terminé <b>${esc(frTitre(s))}</b>` : `<b>${esc(who)}</b> : record au ${esc(P.name || s.title)} <span>${esc(frRecVal(P))}</span>`;
+    const text = s.kind === "workout" ? `<b>${esc(who)}</b> a terminé <b>${esc(frTitre(s))}</b>` : `<b>${esc(who)}</b> : record au ${esc(frEx(P.name || s.title, P.exId))} <span>${esc(frRecVal(P))}</span>`;
     const sub = s.kind === "workout" ? [fmtDurH((P.dur || 0) * 60000), (P.recs || []).length ? `${(P.recs || []).length} 🏆` : "", frAgo(s.created_at)].filter(Boolean).join(" · ") : frAgo(s.created_at);
     return { id: s.id, owner: s.owner, who, kind: s.kind, text, sub, mine: s.my_reaction || null, item: s };
   });
@@ -347,7 +347,7 @@ function frBravoSheet() {
   const P = b.payload, auto = frSet().frRecAuto !== false, recs = P.recs || [];
   return `<div class="fr-bravo"><div class="fr-bh">Bravo ! 💪</div><h2 style="margin:2px 0 8px">${esc(frMot(b.title))}</h2>
     <div class="fr-stats"><div><span class="xs mut">Durée</span><b>${esc(fmtDurH(P.dur * 60000))}</b></div><div><span class="xs mut">${P.vol ? "Volume" : "Séries"}</span><b>${P.vol ? esc(P.vol.toLocaleString("fr-FR")) + " kg" : P.sets}</b></div><div><span class="xs mut">Records</span><b>${recs.length} 🏆</b></div></div>
-    ${recs.map(r => `<div class="fr-brec"><div class="sm">🏆 <b>Nouveau record</b> · ${esc(r.name)} <span>${esc(frRecVal(r))}</span>${frPrevTxt(r) ? ` <span class="mut">(avant ${esc(frPrevTxt(r))})</span>` : ""}</div>
+    ${recs.map(r => `<div class="fr-brec"><div class="sm">🏆 <b>Nouveau record</b> · ${esc(frEx(r.name, r.exId))} <span>${esc(frRecVal(r))}</span>${frPrevTxt(r) ? ` <span class="mut">(avant ${esc(frPrevTxt(r))})</span>` : ""}</div>
       <div class="xs ${auto ? "fr-ok" : "mut"}">${auto ? "✓ Partagé automatiquement avec tes amis" : "Gardé pour toi (réglable dans Amis › ⚙️)"}</div></div>`).join("")}
     <div class="fr-share2"><div class="sm b" style="margin-bottom:8px">Partager ta séance</div>
       ${(B.photos || []).length ? `<div class="fr-phrow">${B.photos.map((d, i) => `<div class="fr-phprev"><img src="${esc(d)}" alt="Ta photo ${i + 1}"><button class="ghost small" data-act="frBravoPhX" data-v="${i}" aria-label="Retirer la photo ${i + 1}">✕</button></div>`).join("")}</div>` : ""}
@@ -435,16 +435,17 @@ async function frStoryPNG(id) {
   const txt = (t, x, y, size, w, col, max) => { g.fillStyle = col || "#fff"; g.font = `${w || 600} ${size}px ${font}`; let s = String(t);
     if (max) while (s.length > 3 && g.measureText(s).width > max) s = s.slice(0, -2).trimEnd() + "…"; g.fillText(s, x, y); };
   const wid = (t, size, w) => { g.font = `${w || 600} ${size}px ${font}`; return g.measureText(String(t)).width; };
+  const ex = (x, id) => frExApp(x, id) ? t(x) : String(x); // un exercice créé par la personne garde son nom, sans signe invisible dans l'image
   let y = 420;
   if (p.kind === "workout") {
     txt(t("Séance terminée 💪"), 90, y, 46, 500, acc); y += 110; txt(p.title, 90, y, 96, 800, null, 900); y += 70;
     txt(new Date(p.created).toLocaleDateString(typeof curLang === "function" ? curLang() : "fr-FR", { weekday: "long", day: "numeric", month: "long" }), 90, y, 40, 400, "rgba(255,255,255,.7)"); y += 130;
     const st = [["Durée", fmtDurH((P.dur || 0) * 60000)], [P.vol ? "Volume" : "Séries", P.vol ? P.vol.toLocaleString("fr-FR") + " kg" : String(P.sets || 0)], ["Records", `${(P.recs || []).length} 🏆`]];
     st.forEach((s, i) => { const x = 90 + i * 310; txt(t(s[0]), x, y, 36, 500, "rgba(255,255,255,.7)"); txt(t(s[1]), x, y + 70, 58, 800); }); y += 200;
-    (P.recs || []).slice(0, 4).forEach(r => { const v = t(frRecVal(r)); g.fillStyle = "rgba(255,255,255,.1)"; g.fillRect(90, y - 62, 900, 96); txt(`🏆 ${t(r.name)}`, 120, y, 40, 600, null, 820 - wid(v, 40, 800) - 40); g.textAlign = "right"; txt(v, 960, y, 40, 800, acc); g.textAlign = "left"; y += 120; });
-    y += 30; (P.ex || []).slice(0, 5).forEach(e => { const v = t(frSetTxt(e.best, e.mt)); txt(t(e.name), 90, y, 38, 500, "rgba(255,255,255,.85)", 900 - wid(v, 38, 700) - 40); g.textAlign = "right"; txt(v, 990, y, 38, 700); g.textAlign = "left"; y += 70; });
+    (P.recs || []).slice(0, 4).forEach(r => { const v = t(frRecVal(r)); g.fillStyle = "rgba(255,255,255,.1)"; g.fillRect(90, y - 62, 900, 96); txt(`🏆 ${ex(r.name, r.exId)}`, 120, y, 40, 600, null, 820 - wid(v, 40, 800) - 40); g.textAlign = "right"; txt(v, 960, y, 40, 800, acc); g.textAlign = "left"; y += 120; });
+    y += 30; (P.ex || []).slice(0, 5).forEach(e => { const v = t(frSetTxt(e.best, e.mt)); txt(ex(e.name, e.id), 90, y, 38, 500, "rgba(255,255,255,.85)", 900 - wid(v, 38, 700) - 40); g.textAlign = "right"; txt(v, 990, y, 38, 700); g.textAlign = "left"; y += 70; });
   } else {
-    txt(t("Nouveau record 🏆"), 90, y, 50, 500, acc); y += 140; txt(t(P.name || p.title), 90, y, 84, 800, null, 900); y += 170; txt(t(frRecVal(P)), 90, y, 130, 800, acc); y += 90;
+    txt(t("Nouveau record 🏆"), 90, y, 50, 500, acc); y += 140; txt(ex(P.name || p.title, P.exId), 90, y, 84, 800, null, 900); y += 170; txt(t(frRecVal(P)), 90, y, 130, 800, acc); y += 90;
     txt(t(frRecLabel(P) + (frPrevTxt(P) ? ` · avant ${frPrevTxt(P)}` : "")), 90, y, 42, 500, "rgba(255,255,255,.75)");
   }
   if (FR.me && FR.me.pseudo) txt(`@${FR.me.pseudo}`, 90, 1800, 44, 600, "rgba(255,255,255,.8)");

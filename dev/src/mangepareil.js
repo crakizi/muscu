@@ -41,7 +41,7 @@ function mpTableSheet() {
   const kimg = typeof KETTLE !== "undefined" && KETTLE.content ? `<img class="mpket" src="${KETTLE.content.src}" alt="" width="84" height="104">` : "";
   const all = frFriends(), rows = T.u.map(u => `<div class="entry"><span class="grow sm">${esc(frVu(FR.people[u]))}</span><input type="number" inputmode="numeric" min="1" max="3000" value="${esc(T.g[u] || r0(e.g))}" data-mpg="${u}" style="width:86px" aria-label="Grammes pour ${esc(frVu(FR.people[u]))}"><span class="xs mut">g</span></div>`).join("");
   return `<div class="row between"><span></span><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    <div class="mptop">${kimg}<h2>À table !</h2><p class="sm mut">${esc(e.name)}</p></div>
+    <div class="mptop">${kimg}<h2>À table !</h2><p class="sm mut">${esc(frPlat(e.name))}</p></div>
     <div class="card"><h3 style="margin:0 0 6px;text-align:center">Qui mange avec toi ?</h3><div class="mpavs mpwrap">${all.map(p => `<button class="mpav${T.u.includes(p.user_id) ? " on" : ""}" data-act="mpTPick" data-v="${p.user_id}" aria-pressed="${T.u.includes(p.user_id)}">${cmAv(p, "mpbig")}<span class="sm b">${esc(frVu(p))}</span></button>`).join("")}</div></div>
     ${T.u.length ? `<div class="card"><div class="entry"><span class="grow sm b">Toi</span><input type="number" inputmode="numeric" min="1" max="3000" value="${esc(T.me || r0(e.g))}" id="mpMe" style="width:86px" aria-label="Tes grammes"><span class="xs mut">g</span></div>${rows}</div>
       <button style="width:100%" data-act="mpTableGo">Noter pour nous ${["", "", "deux", "trois", "quatre", "cinq", "six"][T.u.length + 1]}</button>
@@ -59,7 +59,7 @@ function mpInboxSheet() {
   const L = MP.inbox || [];
   return `<div class="row between"><h2>On a mangé pareil</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     ${L.map(x => `<div class="card mpinv"><p class="sm"><b>${esc(frVu(FR.people[x.from]))}</b> a noté un repas avec toi</p>
-      <p class="b" style="margin:4px 0">${esc(x.dish.name)}</p><p class="xs mut">${esc(MEALS[x.meal] || "Sans repas")}, ${esc(mpDayTxt(x.day))} · ${r0(x.g)} g · ${r0(x.dish.per100.kcal * x.g / 100)} kcal</p>
+      <p class="b" style="margin:4px 0">${esc(frPlat(x.dish.name))}</p><p class="xs mut">${esc(MEALS[x.meal] || "Sans repas")}, ${esc(mpDayTxt(x.day))} · ${r0(x.g)} g · ${r0(x.dish.per100.kcal * x.g / 100)} kcal</p>
       <div class="row" style="margin-top:8px"><button class="sec grow" data-act="mpNo" data-v="${x.id}">Non merci</button><button class="grow" data-act="mpYes" data-v="${x.id}">Ajouter à mon journal</button></div></div>`).join("")
       || `<p class="sm mut">Rien en attente.</p>`}
     <p class="xs mut">Rien n'est ajouté sans ton oui. Celui qui t'a invité ne voit pas ta réponse.</p>`;

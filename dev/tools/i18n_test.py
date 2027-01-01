@@ -181,7 +181,7 @@ def SH(nom, v=None): return f"ACT.{nom}({{dataset:{json.dumps(v or {})},disabled
 ID = lambda n: f"00000000-0000-4000-8000-{n:012d}"
 AMIS = [  # « avant » : sans compte, sans Amis, sans profil
   *[(f"amis {t}", COM + f"S.cmT='{t}'" + RD) for t in ("amis", "classement", "defis", "groupes")],
-  ("code ouvert", "S.cmCodeOpen=true;S.cmInv=true;S.cmT='amis'" + RD), ("fil", "S.cmFeed=true" + RD), *[(f"publication {n}", COM + f"S.cmPost='{ID(n)}'" + RD) for n in (101, 103, 104, 106, 107)],
+  ("code ouvert", "S.cmCodeOpen=true;S.cmInv=true;S.cmT='amis'" + RD), ("fil", "S.cmFeed=true" + RD), *[(f"publication {n}", COM + f"S.cmPost='{ID(n)}'" + RD) for n in (101, 103, 104, 105, 106, 107, 108)],
   *[(f"ami {n}", COM + f"S.cmU='{ID(n)}'" + RD) for n in (2, 3, 6)], ("défi, arrêter", COM + f"S.cmT='defis';S.cmStop='{ID(501)}'" + RD), ("défi neuf", SH("cmDefiNew", {"v": ID(2)})), ("défi neuf, jours", SH("cmDSet", {"k": "kind", "v": "jours"})),
   *[(f"profil {v or 'moi'}", "S.frSetup=null;" + FRI + f"'{v}'" + RD) for v in ("", "setup", "add", "req", "list", "inbox", "set", "u:" + ID(2), "u:" + ID(3), "vs:" + ID(2), "vs:" + ID(6))],
   ("nutrition d'un ami", FRI + f"'u:{ID(3)}';S.frSec='nutrition'" + RD), ("pseudo pris", FRI + "'setup';S.frPsOk=false;S.frPsIdeas=['alex.fit2']" + RD), ("pseudo libre", "S.frPsOk=true;S.frSetup={ps:'force',name:'Force',city:''}" + RD), ("arrêter Amis", FRI + "'set';S.frConfirm='off'" + RD),
@@ -206,6 +206,19 @@ def amis_phrases():
   L -= {"Envoi dès qu'il y a internet", "ils n'ont", "ton ami"}  # morceaux de phrases : les phrases entières sont là
   L |= {f"{a} : {b} plus qu'à dire oui" for a in ("Envoyé", "Envoi dès qu'il y a internet") for b in ("ils n'ont", "\u200cLucas\u200c n'a")} | {"Demande envoyée à \u200cLucas\u200c", "\u200cLucas\u200c est ton ami ✓", "« \u200cForce\u200c » ajoutée à tes séances", "👏 envoyé à \u200cLucas\u200c"}
   return sorted(x for x in L if re.search("[a-zà-ÿ]{3}", x) and " " in x)
+PG_ = {}
+AMIS_PIEGES = """async()=>{const K=[],ko=(n,x)=>K.push(n+' : '+x),vu=h=>{const e=document.createElement('div');e.innerHTML=h;document.body.append(e);i18nTree(e);const x=e.innerText.replace(/\\u200c/g,'').replace(/\\s+/g,' ');e.remove();return x};
+  const P={name:'Force',dur:60,sets:3,vol:1000,ex:[{id:'squat',name:'Squat (barre)',mt:'wr',n:3,best:{w:100,r:5}},{id:'c_x',name:'Repos',mt:'wr',n:3,best:{w:20,r:5}}],recs:[{exId:'c_x',name:'Repos',type:'charge',mt:'wr',w:20,r:5,prev:18},{exId:'squat',name:'Squat (barre)',type:'charge',mt:'wr',w:100,r:5,prev:90}]};
+  const fp=frPost,fb=frBuild,ft=CanvasRenderingContext2D.prototype.fillText;let C=[];CanvasRenderingContext2D.prototype.fillText=function(x){C.push(String(x));return ft.apply(this,arguments)};
+  try{window.frPost=()=>({kind:'workout',title:'Force',created:Date.now(),payload:P});await frStoryPNG('x');for(const w of ['Force','Repos','🏆 Repos'])if(!C.includes(w))ko('image',w+' absent de '+C.join('|'));
+    window.frPost=()=>({kind:'record',title:'Repos',created:Date.now(),payload:P.recs[0]});C=[];await frStoryPNG('x');if(!C.includes('Repos'))ko('image, record',C.join('|'));if(C.some(x=>x.includes('\\u200c')))ko('image','signe invisible');
+    const b0=S.frB;S.frB={wid:workouts()[0]._id,photos:[]};window.frBuild=()=>({title:'Force',payload:P});const b=vu(frBravoSheet());S.frB=b0;if(!b.includes('· Repos 20'))ko('fin de séance',b.slice(0,200));
+  }finally{window.frPost=fp;window.frBuild=fb;CanvasRenderingContext2D.prototype.fillText=ft}
+  const h=vu(homeFriendHTML({kind:'diet',title:'Diète 7 jours',who:'Force',id:'1',uid:'2',created_at:new Date().toISOString()}));if(/Diète/.test(h)||!h.includes('Force'))ko('accueil',h);
+  const m=vu(homeFriendHTML({kind:'meal',title:'Déjeuner : Menu 5€, Poulet',who:'Lucas',id:'1',uid:'2',created_at:new Date().toISOString()}));if(/Déjeuner/.test(m)||!m.includes('Menu 5€, Poulet'))ko('accueil, repas',m);
+  for(const it of ['abc',[null],[{name:{}}],7])try{frTitre({kind:'meal',title:'Déjeuner : Riz',payload:{items:it}})}catch(e){ko('repas abîmé',String(e))}
+  for(const x of ['Menu 5€','Menu 5 €','Formule 12,50 € midi']){const r=i18nTr(frMot(x),I18N.chain,I18N.lang).replace(/\\u200c/g,'');if(r!==x)ko('prix',r)}
+  const e=i18nTr(frMot('Menu 5€')+' · 3,20 €',I18N.chain,I18N.lang).replace(/\\u200c/g,'');if(!e.startsWith('Menu 5€ · ')||(/^en|MX/.test(I18N.lang)&&!/[€]3\\.20|3\\.20/.test(e)))ko('prix à côté',e);return K}"""
 async def part_amis(b, cut):
   import subprocess; from i18n_page import open_app, _MEM
   F = [f"{D}/dist/{x}" for x in ("index.html", "version.json", "sw.js")]; PG = os.path.normpath(F[0]); avant = [(f, open(f, "rb").read(), os.stat(f)) for f in F]
@@ -230,6 +243,7 @@ async def part_amis(b, cut):
         for k in await pg.evaluate("[...I18N.miss.keys()].filter(k=>!I18N.dit||!I18N.dit.has(k))"): miss.setdefault(k, nom)
         if os.environ.get("SHOTS") and lang[:2] in os.environ.get("SHOTS_L", "de").split(","): os.makedirs(os.environ["SHOTS"], exist_ok=True); await pg.screenshot(path=f"{os.environ['SHOTS']}/{lang}-{i:02d}.png")
       P = await pg.evaluate("L=>L.map(x=>{I18N.miss.clear();return [x,i18nTr(x,I18N.chain,I18N.lang,0),[...I18N.miss.keys()].filter(k=>!/^\u200c\\S+\u200c$/.test(k)).length]}).filter(r=>r[1]===null||r[1]===r[0]||r[2])", phr) if lang != "fr-FR" else []
+      if lang != "fr-FR": PG_[lang] = await pg.evaluate(AMIS_PIEGES)
       await cx.close(); return lang, cuts, miss, errs, vus, P
   R = {r[0]: r for r in await asyncio.gather(*[une(l) for l in ["fr-FR"] + ready_langs()])}; _MEM.pop(PG); _MEM.pop(VR); fr = R["fr-FR"]; norm = lambda s: re.sub(r" : .*", "", s)
   check(f"Amis, français : {len(fr[4])} écrans ouverts sans erreur", not fr[3] and len(fr[4]) == len(AMIS + AMIS_VIDE), fr[3][:4])
@@ -239,8 +253,10 @@ async def part_amis(b, cut):
     real = {k: v for k, v in miss.items() if not re.fullmatch("[\\W\\d]*(\u200c[^\u200c]+\u200c[\\W\\d]*)+(\\{\\d+\\}[\\W]*)*", k) and k not in ("i", "contact@example.com") and not re.fullmatch("([A-Z] ){5}[A-Z]|.*‌, \\S", k) and not re.search("[\"'`]" + re.sub(r"\\\{\d+\\\}", r"[\\d.,]+", re.escape(k)) + "[\"'`]", demo, re.I)}
     check(f"{lang}, Amis : aucun texte resté en français ({len(vus)} écrans)", not real, f"{len(real)} : {list(real.items())[:40]}"); check(f"{lang}, Amis : phrases du bas de l'écran et erreurs traduites ({len(phr)})", len(phr) > 60 and not P, P[:5])
     new = sorted({f"{t} › {c}" for t in cuts for c in cuts[t] if norm(c) not in {norm(x) for x in fr[1].get(t, set())}}); check(f"{lang}, Amis : aucun texte coupé sur 375 × 667 (en plus du français)", not new, f"{len(new)} : {new[:10]}")
-    tape = [n for n, w in (("groupe", "Force"), ("fil", "Force"), ("fil", "Volume"), ("commentaires", "Merci ! Repos demain"), ("commentaires", "Bravo"), ("groupe", "Repos")) if w not in vus.get(n, "")]
+    tape = [n for n, w in (("groupe", "Force"), ("fil", "Force"), ("fil", "Volume"), ("commentaires", "Merci ! Repos demain"), ("commentaires", "Bravo"), ("groupe", "Repos"), ("publication 101", "Repos"), ("publication 108", "Repos"), ("publication 104", "Menu 5€"), ("publication 105", "Menu 5€"), ("même repas", "Menu 5€")) if w not in vus.get(n, "")]
     check(f"{lang}, Amis : ce que les amis écrivent reste comme tapé", not tape, tape)
+    brut = [n for n in ("publication 104", "publication 105") if "Blanc de poulet" in vus.get(n, "")]; check(f"{lang}, Amis : un aliment de l'app reste traduit à côté d'un plat écrit par la personne", not brut, brut)
+    check(f"{lang}, Amis : exercice créé, plat et prix de la personne (fin de séance, image, accueil)", not PG_[lang], PG_[lang])
 # les pages du frigo, sur les données d'exemple
 # Un champ qui a encore le curseur empêche l'app de se redessiner : on l'enlève avant d'ouvrir la page suivante, puis on vérifie que l'écran a VRAIMENT été refait (repère « vieux »).
 LIBRE = "document.activeElement?.blur();document.querySelector('#app').insertAdjacentHTML('beforeend','<i id=vieux></i>');"
@@ -284,6 +300,8 @@ for(const n of ['1 produit coché','3 produits cochés'])for(const x of ["Les da
 for(const w of ["À consommer jusqu'au 01/03",'De préférence avant le 03/02/2026'])for(const x of ['',' · date proposée','. Date dépassée mais pas dangereuse : regarde, sens, goûte avant de jeter.',' · date proposée. Date dépassée mais pas dangereuse : regarde, sens, goûte avant de jeter.'])a(w+x);
 for(const n of ['skyr','thon','saumon','brocoli'])for(const q of [0.5,1,2])for(const f of [x=>x,x=>'avant : '+x,x=>x+' · ouvert',x=>'Il restera '+x+', avec la même date.',x=>'Il restera '+x+'.'])a(f(fgAmt(n,q,'pc')));
 for(const i of [-400,-2,3,100])for(const p of ['préparé ','depuis ','prévu la veille de ','à sortir la veille de ','À finir avant '])a(p+fgDay(addDays(todayKey(),i)));
+for(const n of ['skyr','thon','saumon','kiwi'])for(const q of [0.5,1,3])for(const z of Object.values(FG_AT))for(const e of ['',' ·'])a(fgAmt(n,q,'pc')+' · '+z+e);DRV_MALE.forEach(d=>a(d[5]));
+for(const [w,S] of [['par jour, mois par mois',HST_ML.map(x=>tSens(x,'mois'))],['par jour, semaine par semaine',MOIS.map(x=>'semaine du 3 '+x)],['cette semaine',JOUR_C]]){const e=document.createElement('div');e.innerHTML=hstBars(S.map((s,i)=>({l:'',say:s,v:i%2?5000:0})),w);const s=e.firstElementChild.getAttribute('aria-label');if(/\\b(Pas|par|cette|rien|semaine|du|juin|juillet|décembre)\\b|lun\\.|févr|août/.test(s)||/5 000/.test(s))Z.push([s,null,[]])}
 for(const q of ['1 portion','3 portions','1,5 portions'])a(q+' au frigo · préparé '+fgDay(addDays(todayKey(),-2)));
 for(let m=1;m<13;m++)a('Congelé : thon · à manger avant '+parseKey('2026-'+String(m).padStart(2,'0')+'-01').toLocaleDateString('fr-FR',{month:'long'}));
 for(const c of ["À consommer jusqu'au",'De préférence avant','📅 Date exacte','Une recette pour le finir','« {0} » est déjà dans ta liste.','« {0} » est déjà dans ta liste (onglet Matériel).'])a(c);

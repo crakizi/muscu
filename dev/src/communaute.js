@@ -151,7 +151,7 @@ function cmTileH(s) {
   const t = Date.parse(s.created_at) || 0, P = s.payload || {}, ts = s.kind === "workout" && P.start ? P.start : t, dl = cmDayL(ts);
   if (s.kind === "workout") { const m = cmMuscKeys(P.muscles); return `<button class="cmtile cmtw" data-act="frComments" data-v="${s.id}" aria-label="${esc(frTitre(s) || "Séance")}, ${dl}">${m.length && typeof muscleSVG === "function" ? cmBodyH(m) : `<svg viewBox="0 0 24 24" class="cmti">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg>`}<i>${dl}</i></button>`; }
   const img = s.photo ? frPhotoURL(s.photo) : "";
-  return `<button class="cmtile cmtm" data-act="frComments" data-v="${s.id}" aria-label="${esc(s.title ? frMot(s.title) : "Repas")}, ${dl}">${img ? `<img src="${esc(img)}" alt="">` : `<span class="cmti">${typeof PF_FORK !== "undefined" ? PF_FORK : "🍽"}</span>`}<i>${dl}</i></button>`;
+  return `<button class="cmtile cmtm" data-act="frComments" data-v="${s.id}" aria-label="${esc(frTitre(s) || "Repas")}, ${dl}">${img ? `<img src="${esc(img)}" alt="">` : `<span class="cmti">${typeof PF_FORK !== "undefined" ? PF_FORK : "🍽"}</span>`}<i>${dl}</i></button>`;
 }
 function cmWeekOf(u) {
   const mon = cmMonTs(), sp = cmSport(), fo = cmFood();
@@ -402,7 +402,7 @@ function cmPostH(s) {
 function cmPostPageH(id) {
   const s = frFind(id); if (!s) { S.cmPost = null; return ""; }
   const P = s.payload || {}, L = s.kind === "recipe" ? P.ings || [] : s.kind === "meal" ? P.items || [] : [];
-  const det = L.length ? `<div class="card cmings">${L.map(x => `<div class="cmingr"><span class="grow">${esc(x.name || "")}</span><b>${x.g ? `${r0(+x.g)} g` : ""}</b></div>`).join("")}</div>` : "";
+  const det = L.length ? `<div class="card cmings">${L.map(x => `<div class="cmingr"><span class="grow">${esc(frPlat(x.name))}</span><b>${x.g ? `${r0(+x.g)} g` : ""}</b></div>`).join("")}</div>` : "";
   return frHeadH(frBack("cmPostX", ""), "") + `<div class="cmpopen">${cmMediaH(s, true)}</div>` + (L.length ? `<h1 class="cmptitle">${esc(frTitre(s))}</h1><p class="sm mut cmpsub">De ${esc(frVu(FR.people[s.owner]) || frVu(s))}${s.summary ? ` · ${esc(s.summary)}` : ""}</p>` : frCardH(s, { noActs: true })) + det
     + `<div class="cmpbtm">${cmCopyBtnH(s, true)}</div>
     <button class="ghost small" style="width:100%" data-act="frComments" data-v="${s.id}">💬 Commentaires</button>`;
@@ -480,7 +480,7 @@ Object.assign(ACT, {
 .cmpm:has(.cmpmus),.cmpopen:has(.cmpmus){background:var(--bg)}.cmptitle{margin:4px 0 2px;overflow-wrap:normal;hyphens:auto}.cmpsub{margin:0 0 10px}
 .cmpmus{display:flex;height:100%;align-items:center;justify-content:center;padding:8px}.cmpmus svg{height:100%;width:auto;max-width:100%}
 .cmpic{display:flex;height:100%;align-items:center;justify-content:center;color:rgba(255,255,255,.85)}.cmpic svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.5}
-.cmpf{display:flex;align-items:center;gap:8px;padding:10px 12px 12px}.cmpt{font-size:17px;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:auto}
+.cmpf{display:flex;align-items:center;gap:8px;padding:10px 12px 12px}.cmpt{font-size:17px;min-width:0;overflow-wrap:anywhere;word-break:normal;hyphens:auto}@media(max-width:374px){.cmdrow>.grow{overflow-wrap:anywhere;hyphens:auto}.cmdrow:has(button+button){flex-wrap:wrap}.cmdrow:has(button+button)>.grow{flex:1 1 100%}}
 .cmcp{min-height:44px;border-radius:22px;padding:0 16px;white-space:nowrap}.cmcp.on{background:var(--u-hero,#1f2a44);color:#fff;opacity:1}
 .cmclapn{min-height:44px;min-width:44px;border-radius:22px;padding:0 12px;background:var(--chip,rgba(0,0,0,.06));color:var(--txt);white-space:nowrap}.cmclapn.on{box-shadow:inset 0 0 0 2px var(--acc)}
 .cmpm,.cmpopen{position:relative}.cmphn{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font:600 12px/1 system-ui;font-style:normal;padding:5px 8px;border-radius:10px}
@@ -986,7 +986,7 @@ function cmLnkSheet() {
   const L = S.cmLnk; if (!L) return "";
   const P = L.P, on = typeof amisOn === "function" && amisOn();
   return `<h2 style="margin:0 0 4px">${esc(frMot(P.name) || "Séance")}</h2><p class="xs mut" style="margin:0 0 10px">Une séance envoyée par un ami${P.dur ? ` · ${P.dur} min` : ""}</p>
-    <div class="card cmings">${P.ex.map(e => `<div class="cmingr"><span class="grow">${esc(cmExN(e))}</span><span class="xs mut">${e.n ? `${e.n} série${e.n > 1 ? "s" : ""}` : ""}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt))}</b></div>`).join("")}</div>
+    <div class="card cmings">${P.ex.map(e => `<div class="cmingr"><span class="grow">${esc(frEx(cmExN(e), e.id))}</span><span class="xs mut">${e.n ? `${e.n} série${e.n > 1 ? "s" : ""}` : ""}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt))}</b></div>`).join("")}</div>
     ${L.done ? `<button class="cmcp on cmcpbig" disabled>✓ Copiée dans tes séances</button>` : `<button class="cmbig" data-act="cmLnkCopy">Copier dans mes séances</button>`}
     ${L.code ? `<button class="sec cmbig2" data-act="cmLnkAdd">${on ? "Ajouter cet ami" : "Ajouter cet ami (Amis à activer)"}</button>` : ""}
     <p class="xs mut cmnever">Tu la retrouves ensuite dans tes séances, avec tes charges à toi.</p>`;
@@ -1064,7 +1064,7 @@ function cmSideSheet() {
   const bravo = s.my_reaction === "👏";
   return `<h2 style="margin:0 0 10px">La même séance</h2>
     <div class="card cmside"><div class="cmsidep">${cmAv({ me: true }, "cmavb")}<b>Toi</b><span class="xs">${fmt(myDur)}</span></div><div class="cmsidep">${cmAv(p, "cmavb")}<b>${esc(frVu(p))}</b><span class="xs">${P.dur ? fmt(P.dur) : ""}</span></div></div>
-    <div class="card cmings">${(P.ex || []).map(e => { const m = myBest(e.id); return `<div class="cmsider"><b>${esc(m ? cmSetTxt(m, true, mtOf(e.id)) || "—" : "—")}</b><span class="xs mut grow">${esc(cmExN(e))}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt) || "—")}</b></div>`; }).join("")}</div>
+    <div class="card cmings">${(P.ex || []).map(e => { const m = myBest(e.id); return `<div class="cmsider"><b>${esc(m ? cmSetTxt(m, true, mtOf(e.id)) || "—" : "—")}</b><span class="xs mut grow">${esc(frEx(cmExN(e), e.id))}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt) || "—")}</b></div>`; }).join("")}</div>
     ${bravo ? `<button class="cmcp on cmcpbig" disabled>👏 Bravo envoyé</button>` : `<button class="cmbig" data-act="frReact" data-v="${esc(s.id)}" data-e="👏">Dire bravo à ${esc(frVu(p))}</button>`}`;
 }
 ACT.cmSide = el => { S.cmSide = el.dataset.v; openSheet(cmSideSheet); };

@@ -1083,5 +1083,8 @@
 "‹ Réglages [retour]": "‹ Configuración",
 "ajouter tel quel": "agregar tal cual",
 "Tu as marqué « Mangé » {0} de {1} dans ton frigo à {2}.": "A las {2} marcaste {0} de {1} como “Comido” en tu refri.",
-"on a coché le plus courant. Coche ce que tu as.": "ya marcamos lo más común. Marca lo que tienes."
+"on a coché le plus courant. Coche ce que tu as.": "ya marcamos lo más común. Marca lo que tienes.",
+"{0} pot · au frigo": "{0} {0|one:envase|other:envases} · en el refri",
+"{0} pots · au frigo": "{0} {0|one:envase|other:envases} · en el refri",
+"Choisis un ami et un objectif pour la semaine : vous avancez ensemble.": "Elige un amigo y un objetivo para la semana: lo consiguen juntos."
 }

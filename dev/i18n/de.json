@@ -7297,7 +7297,7 @@
 "🔥 {0} semaines d'affilée": "🔥 {0} Wochen in Folge",
 "nouveau record 🏆": "neuer Rekord 🏆",
 "recette": "Rezept",
-"Diète {0} jours": "{0}-Tage-Ernährungsplan",
+"Diète {0} jours": "{0}-Tage-Ernährungs­plan",
 "avant {0} kg": "vorher {0} kg",
 "avant +{0} kg": "vorher +{0} kg",
 "(avant {0} kg)": "(vorher {0} kg)",
@@ -7805,5 +7805,17 @@
 "depuis décembre": "seit Dezember",
 "brocoli": "Brokkoli",
 "bananes": "Bananen",
-"riz basmati": "Basmatireis"
+"riz basmati": "Basmatireis",
+"{0} pot · au frigo": "{0} Becher · im Kühlschrank",
+"semaine du {0}": "Woche vom {0}",
+"Pas par jour, semaine par semaine : {0}": "Schritte pro Tag, Woche für Woche: {0}",
+"Pas par jour, mois par mois : {0}": "Schritte pro Tag, Monat für Monat: {0}",
+"Pas cette semaine : {0}": "Schritte diese Woche: {0}",
+"poivron, kiwi, agrumes, brocoli": "Paprika, Kiwi, Zitrusfrüchte, Brokkoli",
+"{0} pots · au frigo": "{0} Becher · im Kühlschrank",
+"Petit-déj : {s}": "Frühstück: {s}",
+"Déjeuner : {s}": "Mittagessen: {s}",
+"Collation : {s}": "Snack: {s}",
+"Dîner : {s}": "Abendessen: {s}",
+"{0} aliments": "{0} Lebensmittel"
 }

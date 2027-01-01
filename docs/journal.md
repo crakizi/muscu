@@ -6,6 +6,10 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 ## 01/01/2027 — Langues : Amis réuni avec les corrections du frigo (branche `claude/langues-amis-2`, prêt à relire)
 - `claude/langues-amis` (e1771dc) réunie avec `claude/langues-6` (3974957), mot par mot dans les dictionnaires. Une fusion ordinaire aurait remis des mots seuls retirés exprès (« Viande », les mois, « pot »), qui traduisaient des noms tapés par la personne.
 - **Contrôlé par programme** : aucun mot retiré n'est revenu ; aucun texte d'Amis n'est perdu ; environ 900 textes affichés sur les écrans d'Amis, dans chaque langue, sont traduits exactement comme avant la réunion.
+- **Trois restes corrigés** : « 3 pots · au frigo » dans la fiche d'un yaourt ; la phrase lue à voix haute sur les graphiques de pas (semaine, semaines, mois) ; les aliments conseillés pour la vitamine C. Le test des langues contrôle maintenant ces formes.
+- **Ce que la personne écrit, suite** : un exercice créé, un plat, un ingrédient et un prix écrits par quelqu'un (« Menu 5€ ») restent comme tapés, à l'écran et dans l'image de partage ; les exercices et les aliments de l'app restent traduits.
+- **Traductions ajoutées** : « Diète 7 jours » sur l'Accueil, le moment du repas dans un repas partagé (« Déjeuner : … »), le nombre d'aliments ; un seul mot pour « diète » dans Amis, par langue.
+- **Petits écrans (moins de 375 points), français compris** : les boutons d'une demande d'ami passent sous le nom, « ⋯ » (signaler, bloquer) est toujours à l'écran ; pareil pour « Accepter » et « Refuser » d'un défi ; les longs mots allemands se coupent. Rien ne change à 390 points.
 - Aucun texte français ni aucune fonction ne change.
 
 ## 01/01/2027 — Langues : toute la partie Amis (branche `claude/langues-amis`, posée sur `claude/langues-6`, prêt à relire)
