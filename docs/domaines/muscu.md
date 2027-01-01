@@ -1198,5 +1198,10 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
   - « Hammer Strength » est une marque (`RECUP_MARQUE`) : seule, à vérifier ; suivie d'un mouvement, on cherche ce mouvement à la machine à disques, à vérifier. Sauf nos propres noms en entier (« Hammer Strength Bench »), toujours reconnus.
   - « Plate Loaded » sans parenthèses se lit comme avec : « Leg Press Plate Loaded » est reconnu.
   - « Hammer » tout seul propose le curl marteau.
-- **Contrôles** : sur 14 686 noms, en trois langues, par rapport à la version en ligne : un seul n'est plus reconnu d'office, « Hammer Strength » seul (voulu) ; aucun nom reconnu ne change d'exercice. Import 197/197, séance 111/111, langues 72/72, règles iPhone 702/702.
+- **Corrigé après relecture** :
+  - « Rowing Machine Plate Loaded » devenait « Rameur », d'office, et s'enregistrait en cardio. Un nom avec des disques ne va plus jamais d'office sur un cardio, avec ou sans parenthèses (`recupPasCardio`).
+  - Des séries en kilos et en reps (au moins la moitié) non plus : « Rowing Machine », 63 kg × 8, propose un tirage, à vérifier (`recupSelonSeries`). Sauf si la personne a déjà choisi.
+  - Un exercice créé par la personne passe avant toute lecture du nom (`recupAMoi`) : « Chest Press sans disques » reste le sien.
+  - « Plate Loaded » sans parenthèses n'est reconnu d'office que pour les machines de `RECUP_DISQUES_SURS` ; « Back Extension » et « Squat Machine » sont à vérifier.
+- **Contrôles** : sur 14 686 noms, en trois langues, par rapport à la version en ligne : un seul n'est plus reconnu d'office, « Hammer Strength » seul (voulu) ; aucun nom reconnu ne change d'exercice. Import 200/200, séance 111/111, parcours 84/84, langues 87/87, règles iPhone 705/705.
 - **Ouvert** : pas essayé sur un vrai téléphone. Sur l'iPhone, rien à changer pour la ligne qui saute ni pour la rotation (app en portrait).

@@ -129,13 +129,25 @@ const RECUP_DISQUES = /\b(plate loaded|(a|de|con|com|mit) (disques|discos|scheib
 const RECUP_SANS_DISQUES = /\b(?:non|not|no|pas|sans|sin|ohne|senza|sem|nicht|kein[e]?|without)[ -]+(?:de )?(?:plate[ -]?loaded|plates?|disques?|discos?|scheiben?|dischi|disco|anilhas?|hantelscheiben)\b/gi;
 // la marque d'une machine à disques, pas un mouvement : « Hammer Strength Row » se lit « Row (Plate Loaded) ». Seule, on ne sait pas laquelle
 const RECUP_MARQUE = /\bhammer(?:[ -]?strength\b|(?= rows?\b))/gi;
+// « Rowing Machine Plate Loaded » : le tirage, jamais le rameur. Un nom avec des disques (ou des séries en kilos et en reps, recupPlan) n'est jamais certain sur un cardio
+const RECUP_TIRAGE = "v_row_neutral_close_machine_appui_poitrine";
+function recupPasCardio(m, disques) {
+  if (!m.id || recupSien(m.id) || mtOf(m.id) !== "dist") return m; const t = disques ? RECUP_A_DISQUES[RECUP_TIRAGE] : RECUP_TIRAGE;
+  return m.id === "f_Rowing_Stationary" && recupExists(t) ? { id: t, sure: false, doute: true } : { id: m.id, sure: false, doute: m.doute };
+}
+// les machines à disques qu'on reconnaît d'office quand « plate loaded » est écrit sans parenthèses ; les autres sont proposées, à vérifier
+const RECUP_DISQUES_SURS = ["leg_press", "hack_squat", "calf_seated", ...Object.values(RECUP_A_DISQUES)];
+const recupAMoi = name => Object.values(customEx()).find(x => x && !x.deleted && recupSien(x.id) && IMP.norm(name) && IMP.norm(x.name) === IMP.norm(name));
 function recupMatchNeuf(name) {
-  const t = String(name), sans = t.replace(RECUP_SANS_DISQUES, " "); if (sans !== t) { const m = recupMatchNeuf(sans), s = recupMatDit(t) === "machine" && Object.keys(RECUP_A_DISQUES).find(k => RECUP_A_DISQUES[k] === m.id); return { id: s || m.id, sure: false, doute: m.doute }; }
-  const reste = t.replace(RECUP_MARQUE, " "); if (reste !== t) { const a = Object.values(customEx()).find(x => recupSien(x.id) && !x.deleted && IMP.norm(x.name) === IMP.norm(t)); if (a) return { id: a.id, sure: true };
+  const t = String(name), a = recupAMoi(t); if (a) return { id: a.id, sure: true }; // un exercice créé par la personne, avant toute lecture du nom
+  const sans = t.replace(RECUP_SANS_DISQUES, " "); if (sans !== t) { const m = recupPasCardio(recupMatchNeuf(sans), false), s = recupMatDit(t) === "machine" && Object.keys(RECUP_A_DISQUES).find(k => RECUP_A_DISQUES[k] === m.id); return { id: s || m.id, sure: false, doute: m.doute }; }
+  const reste = t.replace(RECUP_MARQUE, " "); if (reste !== t) {
     const mot = IMP.norm(recupMots(IMP.norm(reste))), e = mot && recupMatchVersion(t); if (e && e.sure) return e; // un de nos noms en entier (« Hammer Strength Bench »)
     const m = mot ? recupMatchNeuf(RECUP_DISQUES.test(IMP.norm(reste)) ? reste : `${reste} (plate loaded)`) : { id: "chest_press" }; return { id: m.id, sure: false, doute: m.doute }; }
-  const m = recupMatchVersion(t); if (m.sure || /[()]/.test(t) || !/\bplate[ -]?loaded\b/i.test(t)) return m;
-  const p = recupMatchVersion(`${t.replace(/\bplate[ -]?loaded\b/i, " ").trim()} (plate loaded)`); return p.id ? p : m; // « Leg Press Plate Loaded » : lu comme « Leg Press (Plate Loaded) »
+  const disques = RECUP_DISQUES.test(IMP.norm(t)), fin = m => (disques ? recupPasCardio(m, true) : m);
+  const m = recupMatchVersion(t); if (m.sure || /[()]/.test(t) || !/\bplate[ -]?loaded\b/i.test(t)) return fin(m);
+  const p = recupMatchVersion(`${t.replace(/\bplate[ -]?loaded\b/i, " ").trim()} (plate loaded)`); // « Leg Press Plate Loaded » : lu comme « Leg Press (Plate Loaded) »
+  return fin(p.id ? Object.assign({}, p, { sure: p.sure && RECUP_DISQUES_SURS.includes(p.id) }) : m);
 }
 function recupMatchVersion(name) { const m = recupMatchBase(name), d = m.id && RECUP_A_DISQUES[m.id]; return d && RECUP_DISQUES.test(IMP.norm(name)) && recupMatDit(name) === "machine" && recupExists(d) ? Object.assign({}, m, { id: d }) : m; }
 function recupMatchBase(name) {
@@ -217,12 +229,18 @@ function recupMatchNom(name) {
 // un mot écrit par la personne (nom de son fichier, mot cherché) : entouré d'un signe invisible, il n'est jamais traduit
 const recupTel = s => String(s).replace(/\S+/g, w => `\u200c${w}\u200c`);
 const recupExName = id => { const n = (recupItems().byId[id] || getEx(id)).name; return recupSien(id) ? recupTel(n) : n; };
+// des séries en kilos et en reps (au moins la moitié) ne vont jamais d'office sur un cardio : « Rowing Machine », 63 kg × 8, est un tirage. Sauf si la personne l'a déjà choisi
+function recupSelonSeries(n, m, seances) {
+  if (!m.sure || recupSien(m.id) || mtOf(m.id) !== "dist" || typeof recupOwn(recupDoc().moi, recupCle(n)) === "string") return m;
+  const L = seances.flatMap(w => w.ex.filter(e => e.name === n).flatMap(e => e.sets)), k = L.filter(s => s.w > 0 && s.r > 0).length;
+  return k && k * 2 >= L.length ? recupPasCardio(m, false) : m;
+}
 // les séances du fichier, avec l'unité choisie ; doublons et valeurs bizarres
 function recupPlan() {
   const I = S.imp, ws = IMP.group(I.R.sets, { unit: I.fix && I.fix.unit }), starts = workouts().filter(w => !w.live && w.start).flatMap(w => (w.start0 ? [w.start, w.start0] : [w.start])); // start0 : date d'origine d'une séance importée dont on a changé la date (modifseance.js)
   const dup = new Set(IMP.dups(ws, starts)), add = ws.filter(w => !dup.has(w)), weird = IMP.weird(add);
   const names = []; add.forEach(w => w.ex.forEach(e => { if (!names.includes(e.name)) names.push(e.name); }));
-  I.map = I.map || Object.create(null); I.auto = I.auto || Object.create(null); names.forEach(n => { if (!I.map[n]) I.map[n] = I.auto[n] = recupMatch(n); }); // auto : ce que l'appli a proposé, pour savoir à l'ajout ce que la personne a changé
+  I.map = I.map || Object.create(null); I.auto = I.auto || Object.create(null); names.forEach(n => { if (!I.map[n]) I.map[n] = I.auto[n] = recupSelonSeries(n, recupMatch(n), add); }); // auto : ce que l'appli a proposé, pour savoir à l'ajout ce que la personne a changé
   return (I.plan = { ws, add, dup: [...dup], weird, names });
 }
 
