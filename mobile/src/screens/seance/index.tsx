@@ -345,7 +345,6 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const asked = useRef(new Set<string>());
   // la fin de la séance (étape 2, 28/12) : le personnage qui voit des séries oubliées, « Séance effacée · Annuler », « Séance oubliée ? »
   const [ko, setKo] = useState<{ i: number; id: string; name: string; nums: number[] } | null>(null);
-  useEffect(() => { if (!ko) return; const to = setTimeout(() => setKo(null), 8000); return () => clearTimeout(to); }, [ko]);
   useEffect(() => { // 3 h sans série : la question est posée une fois à l'ouverture et à chaque retour dans l'appli
     const see = () => { call<{ t: number } | null>('fsForgot').then(f => { if (f && navOnce()) router.push('/seance-oubliee' as never); }).catch(() => {}); };
     see(); const sub = AppState.addEventListener('change', st => { if (st === 'active') see(); }); return () => sub.remove();
@@ -668,7 +667,14 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const fe = focus ? exOf(focus.i) : null, frows = focus ? rowsOf(focus.i) : null, fr = frows && focus ? frows[focus.row] : null;
   const fcol = focus ? colOf(focus.i, focus.field) : null;
   const fpf = focus?.field === 'r' && fr && isMulti(fr.kind) ? 'rp' : fcol?.pf ?? focus?.field ?? 'w', fval = !focus || !fr ? null : pad && !pad.fresh ? cellVal(fpf, pad.text) : fr.vals[focus.field] ?? null; // valeur affichée dans la case ouverte
-  const padH = usePadH(), onRemoved = (text: string) => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } });
+  const padH = usePadH(), koH = 92, koWait = useRef(false);
+  // « Cocher » : au-dessus d'« Annuler », du repos et du clavier de chiffres. Clavier ouvert sans la place au-dessus : il attend sa
+  // fermeture, et ses 8 secondes partent là ; relu à ce moment (des séries ont pu être cochées). Même règle que le web (fsStack)
+  const koB = (focus ? padH : 0) + (undo ? (restH ? restH + space[5] : 84) + undoH + 8 : restH ? restH + space[5] : focus ? 8 : ins.bottom + 10), koAtt = !!ko && !!focus && H - koB - koH < ins.top;
+  useEffect(() => { if (!ko) { koWait.current = false; return; } if (koAtt) { koWait.current = true; return; }
+    if (koWait.current) { koWait.current = false; call<typeof ko>('fsMiss', ko.i).then(m => setKo(m || null)).catch(() => setKo(null)); return; }
+    const to = setTimeout(() => setKo(null), 8000); return () => clearTimeout(to); }, [ko, koAtt]);
+  const onRemoved = (text: string) => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } });
 
   return (
     <Reanimated.View style={[StyleSheet.absoluteFill, s.sheet, { backgroundColor: L.page, shadowColor: L.bulleOmbre }, sheetSt]} onAccessibilityEscape={reduce}>
@@ -801,8 +807,8 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
         </View>
       )}
       {/* le personnage a vu des séries laissées vides : « Cocher » les note avec leurs valeurs ; il part tout seul */}
-      {ko && !focus && (
-        <View style={[s.ko, { bottom: undo ? (restH ? restH + space[5] : 84) + undoH + 8 : restH ? restH + space[5] : ins.bottom + 10 }]} accessibilityLiveRegion="polite">
+      {ko && !koAtt && (
+        <View style={[s.ko, { bottom: koB }]} accessibilityLiveRegion="polite">
           <View style={s.koK}><Kettle k="content" height={84} /></View>
           <View style={[s.koB, relief.feuille(L), { borderWidth: 1 }]}>
             <View style={{ flex: 1 }}><Text style={[s.koT, { color: L.texte }]}>{tr(ko.nums.length > 1 ? `Séries ${ko.nums.slice(0, -1).join(', ')} et ${ko.nums[ko.nums.length - 1]} faites\u00a0?` : `Série ${ko.nums[0]} faite\u00a0?`)}</Text><Text style={[s.koS, { color: L.doux }]} numberOfLines={1}>{ko.name}</Text></View>

@@ -82,6 +82,14 @@ async def main():
         await tap("[data-act=svOk][data-i='0'][data-r='0']"); await tap("[data-act=svOk][data-i='1'][data-r='0']", 900); await J("(svUndoShow('72,5 kg aujourd\\'hui', () => {}), toast('🏆 Nouveau record : charge max !'), 1)"); await pg.wait_for_timeout(300); L = await J(RC)
         check(f"{w} px : « Annuler » après le rappel, record en plus : rien ne se recouvre", any("kob" in str(x[0]) for x in L) and pile(L, h), L); await shot(f"7-pile-{w}")
         await J("(openSheet(() => '<div>essai</div>'), 1)"); await pg.wait_for_timeout(350); await J("(closeSheet(), 1)"); await pg.wait_for_timeout(700); L = await J(RC); check(f"{w} px : une fenêtre ouverte puis fermée, « Cocher » reste à l'écran", any("kob" in str(x[0]) for x in L) and pile(L + [["x", 0, 0]], h), L)
+        # clavier de chiffres ouvert (relecture du 01/01) : « Cocher » au-dessus de lui, ou gardé jusqu'à sa fermeture s'il n'y a pas la place
+        await J("(koHide(), S.svUndo = null, document.querySelectorAll('.toast').forEach(x => x.remove()), 1)"); await start(); await J("(updW(o => { o.start -= 40 * 6e4; }), render(), 1)")
+        await tap("[data-act=svOk][data-i='0'][data-r='0']"); await tap("[data-act=svCell][data-i='1'][data-r='0'][data-f='w']", 700); await tap(".svpad [data-act=svKey][data-v='5']", 80); await tap(".svpad [data-act=svKey][data-v='0']", 80); await tap(".svpad [data-act=svNext]", 600); await tap(".svpad [data-act=svNext]", 900)
+        VU = "(() => { const b = document.querySelector('.koubli button'); if (!b) return 'absent'; const r = b.getBoundingClientRect(), e = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return r.top >= 0 && e === b ? 'touchable' : getComputedStyle(b).visibility === 'hidden' ? 'attend' : 'caché'; })()"
+        v = await J(VU); check(f"{w} px, clavier ouvert : « Cocher » se touche, ou attend", v == ("touchable" if h > 600 else "attend"), v); await shot(f"7-clavier-{w}")
+        if h < 600: await pg.wait_for_timeout(8500); check(f"{w} px : il attend toujours après 8 secondes", await J(VU) == "attend", await J(VU))
+        await tap("[data-act=svPadClose]", 900); v = await J(VU); check(f"{w} px, clavier fermé : « Cocher » se touche", v == "touchable", v)
+        n = await J("liveWorkout().ex[0].sets.length"); await tap(".koubli button", 300); check(f"{w} px : « Cocher » note les séries oubliées", await J("liveWorkout().ex[0].sets.length") > n and await J(VU) == "absent")
       await pg.set_viewport_size({"width": 390, "height": 844})
       # 5) barre vide : rien de plus léger, pas de bouton qui ne fait rien
       await start("{ top: 20 }"); check("barre vide : seulement « Autres choix »", await pg.locator(".cdl .cdgo").count() == 0 and await pg.locator(".cdl .cdmo").count() == 1)

@@ -142,10 +142,13 @@ function fsDoneHTML(w) { const d = fsAllDone(w); return d ? `<div class="sdone" 
 let fsStT = 0;
 function fsStack() {
   clearTimeout(fsStT); const ko = document.querySelector(".koubli"), un = document.getElementById("svUndo"), to = document.querySelector(".toast"); if (!ko && !un) { if (to && to.dataset.st) { to.style.bottom = ""; delete to.dataset.st; } return; }
-  fsStT = setTimeout(fsStack, 150); if (S.sheet || document.querySelector(".svpad")) return; const H = window.innerHeight;
-  const at = L => { const T = L.filter(Boolean).map(x => x.getBoundingClientRect()).filter(r => r.height && r.top > 0 && r.top < H).map(r => r.top); return T.length ? Math.round(H - Math.min(...T) + 8) + "px" : ""; }, put = (x, v) => { if (x.style.bottom !== v) x.style.bottom = v; };
-  if (ko) put(ko, at([document.getElementById("restBar"), document.getElementById("chronoBar"), un]));
-  if (to && S.tab === "workout") { put(to, at([ko, un])); to.dataset.st = 1; }
+  fsStT = setTimeout(fsStack, 150); if (S.sheet) return; const H = window.innerHeight, pad = document.querySelector(".svpad"); let att = false;
+  const at = L => { const T = L.filter(Boolean).map(x => x.getBoundingClientRect()).filter(r => r.height && r.bottom > 0 && r.top < H).map(r => r.top); return T.length ? Math.round(H - Math.min(...T) + 8) + "px" : ""; }, put = (x, v) => { if (x.style.bottom !== v) x.style.bottom = v; };
+  if (ko) { put(ko, at([document.getElementById("restBar"), document.getElementById("chronoBar"), un, pad]));
+    // clavier ouvert sur un petit écran : pas la place au-dessus. « Cocher » attend que le clavier se ferme ; ses 8 secondes partent là
+    att = !!pad && H - (parseFloat(ko.style.bottom) || 0) - ko.offsetHeight < 0;
+    if (att) { ko.dataset.wait = 1; ko.style.visibility = "hidden"; clearTimeout(KO.t); } else if (ko.dataset.wait) { const i = +ko.dataset.i; koHide(); koShow(i); return; } } // relu : des séries ont pu être cochées entre-temps
+  if (to && S.tab === "workout") { const v = at([att ? null : ko, un]); put(to, pad && H - (parseFloat(v) || 0) - to.offsetHeight < 0 ? "" : v); to.dataset.st = 1; }
 }
 const KO = { cur: null, t: 0 };
 function koHide() { clearTimeout(KO.t); KO.cur = null; $$(".koubli").forEach(x => x.remove()); }
@@ -159,7 +162,7 @@ function koShow(j) {
   koHide(); KO.cur = { i: j, id: x.id };
   const el = document.createElement("div"); el.className = "koubli"; el.dataset.i = String(j); el.setAttribute("role", "status");
   el.innerHTML = `${fsImg("content", "kok")}<div class="kob"><span class="grow"><b>${koNums(fsWork(w.ex[j]), n)}</b><span>${esc(getEx(x.id).name)}</span></span><button data-act="koOk">Cocher</button></div>`;
-  document.body.appendChild(el); fsStack(); KO.t = setTimeout(koHide, FS.askMs); // il part tout seul
+  document.body.appendChild(el); KO.t = setTimeout(koHide, FS.askMs); fsStack(); // il part tout seul
 }
 // faute de frappe (décision 7 du 18/12) : un chiffre énorme n'est jamais noté sans « C'est bon ? », même par un raccourci (« Cocher », « Je les ai faites »)
 function fsBig(w, i, vals) {
