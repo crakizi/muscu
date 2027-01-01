@@ -15,6 +15,7 @@
 // série retirée au milieu = les suivantes remontent et se recomparent ; autre variante = « — » + charge proposée convertie.
 import { wSet } from './montee.ts';
 import { type MSet, type Mt, recView, setCmp } from './measure.ts';
+import { snap } from './unites.ts';
 
 export type Kind = 'w' | 'n' | 'd' | 'f' | 'rp' | 'my' | 'pa' | 'tp' | 'pt' | 'am' | 'ng'; // échauffement, normale, drop set, à l'échec + techniques avancées
 export type Cls = 'w' | 'work' | 'd';      // classes comparées entre elles (F = une série de travail poussée à l'échec)
@@ -269,6 +270,15 @@ export function typePending(rows: Row[], at: number, field: 'w' | 'r' | 'sec' | 
 export function rirGoal(rows: Pick<Row, 'kind'>[], k: number, light?: boolean): number | null {
   const r = rows[k]; if (!r || r.kind === 'w') return null; if (r.kind === 'f' || r.kind === 'am') return 0; if (light) return 3;
   return rows.slice(k + 1).some(x => x.kind !== 'w') ? 2 : 1;
+}
+// Les lignes d'un exercice de la séance en cours : une seule écriture pour l'écran (screens/seance) et la carte de l'écran verrouillé (carte.ts).
+// Livres : les charges proposées tombent sur de vraies charges en lb (unites.ts).
+export type ExLive = Omit<RowsIn, 'light' | 'step' | 'lb'>;
+export function rowsLive(e: ExLive, o: { light: boolean; step: number; lb: boolean }): Row[] {
+  const rows = buildRows({ sets: e.sets, pend: e.pend, prev: e.prev, planK: e.planK, planN: e.planN, sug: e.mt === 'wr' ? e.sug : null, light: o.light, fol: e.fol, off: e.off,
+    rr: e.rr, mt: e.mt, step: o.step, eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.bar, barSup: e.barSup, lb: o.lb });
+  if (o.lb) rows.forEach(r => { if (!r.logged && !r.typed.w && r.vals.w != null && r.vals.w > 0) r.vals.w = snap(r.vals.w, 'lb'); });
+  return rows;
 }
 // séries pas faites (« 2 séries pas faites : Les faire / Les retirer ») : lignes à faire hors échauffement
 export const missing = (rows: Row[]) => rows.filter(r => !r.logged && r.kind !== 'w').length;

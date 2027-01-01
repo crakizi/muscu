@@ -33,3 +33,8 @@ export function useT(): (s: string) => string {
   return tr;
 }
 export const curLang = () => lang;
+/** Carte de séance et widgets, dessinés hors de l'app (hors-app.ts) : null en français ; un nombre seul (« −2,5 ») prend la virgule de la langue. */
+export const trHors = (): ((s: string) => string) | null => (!chain.length ? null : s => { if (!s) return s;
+  if (!/[A-Za-zÀ-ÿ]/.test(s)) return s.replace(/\d+(?:[  ]\d{3})*(?:,\d+)?/g, m => core.i18nNum(m, core.langInfo(lang).dec, core.langInfo(lang).th)); return tr(s); });
+export const motsLangue = () => ({ dec: core.langInfo(lang).dec as string, jours: [1, 2, 3, 4, 5, 6, 0].map(d => new Date(2023, 0, 1 + d).toLocaleDateString(lang, { weekday: 'narrow' })).join(' ') });
+export const suivreLangue = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };

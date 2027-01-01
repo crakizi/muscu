@@ -24,9 +24,10 @@ test('fin vue tout de suite = son + vibration ; vue en retard (app fermée) = ri
 
 test('reprise au lancement : seulement un repos encore en cours', () => {
   const now = at(21, 15);
-  assert.deepEqual(restoreRest({ end: now + 30000, total: 105, exId: 'lat_raise_cable', label: 'x' }, now), { end: now + 30000, total: 105, exId: 'lat_raise_cable', label: 'x' });
+  assert.deepEqual(restoreRest({ end: now + 30000, total: 105, exId: 'lat_raise_cable', label: 'x' }, now), { id: now - 75000, end: now + 30000, total: 105, exId: 'lat_raise_cable', label: 'x' });
+  assert.equal(restoreRest({ id: 7, end: now + 1000, total: 60 }, now)?.id, 7); // carte de l'écran verrouillé : c'est toujours CE repos
   assert.equal(restoreRest({ end: now - 1000, total: 105 }, now), null); // déjà fini : la notification a sonné
   assert.equal(restoreRest(null, now), null);
   assert.equal(restoreRest({ end: 'demain' }, now), null);
-  assert.deepEqual(restoreRest({ end: now + 1000, total: 60 }, now), { end: now + 1000, total: 60, exId: '', label: '' });
+  assert.deepEqual(restoreRest({ end: now + 1000, total: 60 }, now), { id: now - 59000, end: now + 1000, total: 60, exId: '', label: '' });
 });

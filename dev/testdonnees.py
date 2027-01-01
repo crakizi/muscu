@@ -9,7 +9,7 @@ import asyncio, csv, io, json, os, re, subprocess, sys, tempfile, time
 
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8822")); SHOTS = os.environ.get("SHOTS", "")
 PAGE = "dist/index.html" if os.environ.get("PWA") else "index.local.html"  # PWA=1 : l'app telle qu'en ligne (python3 build.py --pwa), stockage + synchro
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = (os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 TMP = tempfile.mkdtemp(prefix="testdonnees-")
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):

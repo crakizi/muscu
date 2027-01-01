@@ -10,7 +10,7 @@
 import asyncio, csv, io, json, os, re, subprocess, sys, tempfile, time
 
 D = os.path.dirname(os.path.abspath(__file__)); PAGE = "dist/index.html" if os.environ.get("PWA") else "index.local.html"; PORT = int(os.environ.get("PORT", "8823")); SHOTS = os.environ.get("SHOTS", "")
-EXD = os.path.join(D, "exemples-import"); CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+EXD = os.path.join(D, "exemples-import"); CHROME = (os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 TMP = tempfile.mkdtemp(prefix="testimport-"); LB = 0.45359237
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):

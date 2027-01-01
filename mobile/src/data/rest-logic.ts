@@ -1,5 +1,5 @@
 // Règles du minuteur de repos sans dépendance à l'iPhone (testées : rest-logic.test.ts).
-export type SavedRest = { end: number; total: number; exId: string; label: string };
+export type SavedRest = { id: number; end: number; total: number; exId: string; label: string };
 
 const pad = (n: number) => String(n).padStart(2, '0');
 export const hhmm = (t: number) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -17,5 +17,5 @@ export function restoreRest(saved: unknown, now: number): SavedRest | null {
   if (!saved || typeof saved !== 'object') return null;
   const s = saved as Partial<SavedRest>;
   if (!(typeof s.end === 'number' && s.end > now && typeof s.total === 'number' && s.total > 0)) return null;
-  return { end: s.end, total: s.total, exId: String(s.exId || ''), label: String(s.label || '') };
+  return { id: typeof s.id === 'number' ? s.id : s.end - s.total * 1000, end: s.end, total: s.total, exId: String(s.exId || ''), label: String(s.label || '') };
 }

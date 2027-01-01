@@ -5,7 +5,7 @@
 #     sont ouverts : rien ne doit devenir une balise. Un nouvel écran qui oublie esc() ou num() fait échouer ce test.
 # Lancer : cd dev && python3 build.py --local && PORT=8871 python3 testrestaure.py     (sans le balayage : RAPIDE=1 ; autre page : PAGE=<fichier>)
 import asyncio, json, os, socket, subprocess, sys, tempfile, time
-D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8871")); CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; ROOT = os.environ.get("ROOT", D); PAGE = os.environ.get("PAGE", "index.local.html")
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8871")); CHROME = (os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"); ROOT = os.environ.get("ROOT", D); PAGE = os.environ.get("PAGE", "index.local.html")
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:6000]})" if info != "" and not cond else ""), flush=True)

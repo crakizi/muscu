@@ -5,7 +5,7 @@
 import asyncio, json, os, shutil, subprocess, sys, time
 
 D = os.path.dirname(os.path.abspath(__file__)); M = os.path.join(D, "..", "mobile", "src", "data"); PORT = int(os.environ.get("PORT", "8774"))
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = (os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 NODE = shutil.which("node") or os.path.expanduser("~/.local/node/bin/node")
 
 P = lambda **k: k

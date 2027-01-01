@@ -57,7 +57,7 @@ def pont():
   M, F = P.as_uri(), P.as_posix()   # Windows : les imports veulent une adresse file://, et le script passe par l'entrée (ligne de commande trop longue)
   i = src.index("export const INJECT = `") + len("export const INJECT = "); j = src.index("})(); true;`;", i) + len("})(); true;`")
   js = f"""import {{ readFileSync as R }} from 'node:fs';
-import {{ editInject }} from '{M}/edit-inject.ts'; import {{ endInject }} from '{M}/end-inject.ts'; import {{ exlibInject }} from '{M}/exlib-inject.ts'; import {{ exfichesInject }} from '{M}/exfiches-inject.ts';
+import {{ carteInject }} from '{M}/carte-inject.ts'; import {{ widgetsInject }} from '{M}/widgets-inject.ts'; import {{ editInject }} from '{M}/edit-inject.ts'; import {{ endInject }} from '{M}/end-inject.ts'; import {{ exlibInject }} from '{M}/exlib-inject.ts'; import {{ exfichesInject }} from '{M}/exfiches-inject.ts';
 import {{ INSTR_JS }} from '{M}/instr-inject.ts'; import {{ recordPriorJs }} from '{M}/record-inject.ts'; import {{ bestsJs }} from '{M}/records-live.ts'; import {{ nomsJs }} from '{M}/noms-inject.ts';
 const EXLIB = JSON.parse(R('{F}/exlib.json', 'utf8')), EXFICHES = JSON.parse(R('{F}/exfiches.json', 'utf8'));
 process.stdout.write({src[i:j]});"""

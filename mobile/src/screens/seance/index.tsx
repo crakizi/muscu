@@ -21,7 +21,7 @@ import { navOnce } from '@/data/once';
 import { cellTxt, cellVal, type Field, nextCell, padAct, PadGoAt, padKey, padNum, padStep, type PadState, stepBy } from '@/data/pad';
 import { dayLabel } from '@/data/past-day';
 import { setPlateMin } from '@/data/plates';
-import { isLb, LB, setUnits, STEP_LB, wIn, wNum, wShow, wSnap, wTxt, wVol } from '@/data/unites';
+import { isLb, LB, setUnits, STEP_LB, wIn, wNum, wShow, wTxt, wVol } from '@/data/unites';
 import { capCrossed, RECORD_CAPS } from '@/data/record-caps';
 import { Feel, Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { recordFx } from '@/data/record-fx';
@@ -31,7 +31,7 @@ import { nextLabel } from '@/data/rest-logic';
 import { restSpeech } from '@/data/sons';
 import { dragReduces } from '@/data/shell';
 import { LIEU_EMO, lieuOf, LIEUX, StartLieu } from '@/data/start-lieu';
-import { addRow, afterLog, bigAsk, bigMsg, buildRows, canLog, goneAfterLog, isMulti, type Kind, kindName, kindPatch, kindSay, liveTotals, missing, parseReps, type Pend, pendOf, removePending, repsTxt, rirGoal, type Row, setKindPending, stepFor, typePending, typeReps } from '@/data/seance-rows';
+import { addRow, afterLog, bigAsk, bigMsg, canLog, goneAfterLog, isMulti, type Kind, kindName, kindPatch, kindSay, liveTotals, missing, parseReps, type Pend, pendOf, removePending, rowsLive, repsTxt, rirGoal, type Row, setKindPending, stepFor, typePending, typeReps } from '@/data/seance-rows';
 import { CreatCard } from '@/screens/nutrition/complements';
 import { tr } from '@/data/i18n';
 import { sxGroup, sxLast, sxShort, sxTourEnd, sxTours } from '@/data/superset-tours';
@@ -359,10 +359,8 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   const padStepOf = (e: LiveEx, f: string) => (isLb() && f === 'w' ? STEP_LB : stepOf(e));
   type Edit = { i: number; rows: Row[]; sets: SetRow[] };
   const rowsOf = (i: number, pend?: Pend[], sets?: SetRow[]) => { const e = exOf(i), mt = e.mt ?? 'wr';
-    const rows = buildRows({ sets: sets ?? e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: mt === 'wr' ? e.sug : null, light: !!live.light, fol: !!e.cd?.fol, off: !!e.cd?.off,
-      rr: e.rr, mt, step: stepOf(e), eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.wb !== undefined ? e.wb : e.bar?.kg, barSup: e.barSup, lb: isLb() });
-    if (isLb()) rows.forEach(r => { if (!r.logged && !r.typed.w && r.vals.w != null && r.vals.w > 0) r.vals.w = wSnap(r.vals.w); }); // livres : vraies charges en lb (unites.ts)
-    return rows; };
+    return rowsLive({ sets: sets ?? e.sets, pend: pend ?? e.pend, prev: e.prev?.sets ?? null, planK: e.planK, planN: e.planN, sug: e.sug, fol: !!e.cd?.fol, off: !!e.cd?.off, rr: e.rr, mt,
+      eq: e.eq, sib: e.sib, bw: e.bw, start: e.start, bar: e.wb !== undefined ? e.wb : e.bar?.kg, barSup: e.barSup }, { light: !!live.light, step: stepOf(e), lb: isLb() }); };
   const keep = (i: number, sets: SetRow[], pend: Pend[]) => setOptim(o => ({ ...o, [i]: { sets, pend, at: Date.now() } }));
   const C = vm?.caps ?? {}; // ce que sait faire l'app web en ligne (pas de bouton qui ne ferait rien)
 

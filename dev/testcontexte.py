@@ -5,7 +5,7 @@
 #  4) plus de prénom, de salle ni de profil personnel dans le code de l'app.
 # Lancer : cd dev && python3 build.py --local && PORT=8872 python3 testcontexte.py     Aucun appel à une vraie IA.
 import asyncio, json, os, re, socket, subprocess, sys, time
-D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8872")); CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8872")); CHROME = (os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 RES = {"ok": 0, "bad": []}
 def check(name, cond, info=""):
   print(("OK   " if cond else "FAIL ") + name + (f"  ({str(info)[:700]})" if info != "" and not cond else ""), flush=True)
@@ -23,7 +23,7 @@ ALL = r"""async () => { const blob = new Blob(['x'], { type: 'image/jpeg' }), ou
   openSheet(() => '<textarea id="fridge">riz</textarea><input type="checkbox" id="fridgeKeep"><div id="fridgeOut"></div>'); document.querySelector('#fridge').value = 'riz'; await run('recette du frigo', () => ACT.aiFridgeGo()); closeSheet(); return out; }"""
 # rien de tout ça ne peut venir d'un profil vide
 # Profil vide : aucune personne ne doit apparaître. Ici, seulement des formes générales ; la liste des vraies infos à chercher est privée (jamais dans ce dépôt).
-PRIVE = os.environ.get("MOTS_PERSO", os.path.expanduser("~/Applications/Muscu-projet/.private/securite/mots-personnels.txt"))
+PRIVE = os.environ.get("MOTS_PERSO", os.path.expanduser("~/Applications/App/.private/securite/mots-personnels.txt"))
 MOTS = [l.strip() for l in open(PRIVE, encoding="utf-8") if l.strip() and not l.startswith("#")] if os.path.exists(PRIVE) else []
 CODE_PRIVE = [m[5:] for m in MOTS if m.startswith("code:")]; MOTS = [m for m in MOTS if not m.startswith("code:")] # « code: » : cherché aussi dans le code de l'app
 PERSO = re.compile("|".join([r"\bhomme\b", r"\bfemme\b", r"\b\d+ ans\b", r"\bde \d+ kg\b", r"\b\d{3} cm\b"] + MOTS), re.I)
