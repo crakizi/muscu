@@ -8,6 +8,26 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - Séance, petit écran : la ligne ne saute plus d'une série à l'autre ; elle reste visible quand on tourne le téléphone ; un repos de 10 minutes ou plus ne touche plus les boutons ; boutons des reps en réserve plus hauts ; « Cocher » part dès que tout est coché.
 - Détails : `docs/domaines/muscu.md` § 65.
 
+## 01/01/2027 — Langues : Amis réuni avec les corrections du frigo (branche `claude/langues-amis-2`, **en ligne**, version `1798836980`)
+- `claude/langues-amis` (e1771dc) réunie avec `claude/langues-6` (3974957), mot par mot dans les dictionnaires. Une fusion ordinaire aurait remis des mots seuls retirés exprès (« Viande », les mois, « pot »), qui traduisaient des noms tapés par la personne.
+- **Contrôlé par programme** : aucun mot retiré n'est revenu ; aucun texte d'Amis n'est perdu ; environ 900 textes affichés sur les écrans d'Amis, dans chaque langue, sont traduits exactement comme avant la réunion.
+- **Trois restes corrigés** : « 3 pots · au frigo » dans la fiche d'un yaourt ; la phrase lue à voix haute sur les graphiques de pas (semaine, semaines, mois) ; les aliments conseillés pour la vitamine C. Le test des langues contrôle maintenant ces formes.
+- **Ce que la personne écrit, suite** : un exercice créé, un plat, un ingrédient et un prix écrits par quelqu'un (« Menu 5€ ») restent comme tapés, à l'écran et dans l'image de partage ; les exercices et les aliments de l'app restent traduits.
+- **Traductions ajoutées** : « Diète 7 jours » sur l'Accueil, le moment du repas dans un repas partagé (« Déjeuner : … »), le nombre d'aliments ; un seul mot pour « diète » dans Amis, par langue.
+- **Après relecture** : un texte très long avec des prix ne fige plus l'écran ; une publication ou une notification au contenu abîmé s'affiche sans bloquer la page ; un exercice inconnu n'est plus pris pour un exercice du catalogue.
+- **Petits écrans (moins de 375 points), français compris** : les boutons d'une demande d'ami passent sous le nom, « ⋯ » (signaler, bloquer) est toujours à l'écran ; pareil pour « Accepter » et « Refuser » d'un défi ; les longs mots allemands se coupent. Rien ne change à 390 points.
+- Aucun texte français ne change.
+- **Reste** : sous le graphique de pas par semaine, les dates sont en jour/mois aussi en anglais américain.
+
+## 01/01/2027 — Langues : toute la partie Amis (branche `claude/langues-amis`, posée sur `claude/langues-6`, **en ligne**, version `1798836980`)
+- **Amis, Communauté, groupes, défis, profil et partage** traduits dans les 7 versions, textes partagés et image de partage compris. Aucun texte français ni aucune fonction ne change. Amis reste fermé au public.
+- **Ce que la personne écrit n'est jamais traduit** : prénom, pseudo, commentaire, nom de séance, de groupe ou de repas, même quand c'est un mot de l'app (« Force », « Repos »).
+- **Affichage** : en allemand, le bouton « ⋯ » (signaler, bloquer) d'une demande d'ami sortait de l'écran ; les boutons passent à la ligne, en espagnol aussi.
+- **Test des langues** : 101 écrans d'Amis par langue, avec des comptes inventés et un faux serveur dans la page (`tools/amis_exemple.js`) ; `python3 tools/i18n_test.py --amis` pour cette partie seule. Rien ne part vers la vraie base.
+- **Textes avec une icône** (« 👥 Amis », « 💬 Commenter ») écrits en entier dans les dictionnaires, depuis le retrait de la règle générale sur `claude/langues-6`.
+- Langues 124 contrôles, parcours complet 83/83, Communauté 272, Amis 102, onglet Amis 43, essai 31, filtre d'Amis 33, règles iPhone 703/703. `testamisfiltre.py` se lance maintenant sur la page d'essai (`AMIS_TEST=1 AMIS_TEST_PWA=1`).
+- **Reste** : faire relire les textes de vie privée, d'âge et de signalement ; pas vu sur un vrai iPhone, pas relu par des natifs.
+
 ## 01/01/2027 — Scanner : toujours pouvoir en sortir (Coordination, **en ligne**, version `1798831558`)
 - **Bug vu par Vuthy sur son iPhone** : « Fermer » était caché sous l'heure et la batterie. L'écran a maintenant une marge minimale en haut (62 points avec encoche ou îlot, 20 sinon) dans l'app iPhone et le raccourci.
 - **Deux sorties** : « ‹ Retour » en haut à gauche, « Fermer » en grand en bas. Même chose depuis le frigo, l'Accueil et l'ajout d'un aliment, clavier ouvert compris. Échap ferme aussi.

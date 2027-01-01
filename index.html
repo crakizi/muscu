@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SbQDrIJiwG0MzXX/JDBqlT7WguV07ERsJ3dtbKjIbvE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jDODSB6nyNlsdNOH/inysnJXKMtyMpyMoWN6F/yQjZc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -338,7 +338,7 @@ button.extag{background:var(--acc2);color:var(--on-action-soft,var(--acc));borde
 .fr-hero .fr-hk{text-transform:uppercase;letter-spacing:.06em;font-weight:700;opacity:.8}.fr-hn{font-size:17px;margin-top:4px}
 .fr-hero .amempty-i{font-size:34px}
 /* personnes, recherche, demandes (maquette 6) */
-.fr-person2{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);width:100%}.fr-person2:first-child{border-top:0}
+.fr-person2{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);width:100%}.fr-person2:first-child{border-top:0}html:is([lang=de],[lang^=es]) div.fr-person2:has(button+button){flex-wrap:wrap}html:is([lang=de],[lang^=es]) div.fr-person2:has(button+button)>.grow{flex:1 1 calc(100% - 70px)}@media(max-width:374px){div.fr-person2:has(button+button){flex-wrap:wrap}div.fr-person2:has(button+button)>.grow{flex:1 1 calc(100% - 70px)}}
 .fr-rowbtn{background:none;color:var(--txt);text-align:left;box-shadow:none;padding-left:0;padding-right:0;border-radius:0}
 .fr-rowbtn .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
 .fr-search input{width:100%}.fr-inv{gap:8px;margin:0 0 12px}
@@ -2241,8 +2241,8 @@ html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(-
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798831558";
-const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {"Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Configuración."}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "dcfb302080", "de": "e5874573a1", "en-GB.contenu": "784d4a71a5", "en-GB": "bbc31c26c7", "en.contenu": "576f8a3118", "en": "eb78fdeb52", "es-MX.contenu": "9283bcff80", "es-MX": "d9d5891404", "es.contenu": "6af8ee9ebf", "es": "e26d23a4ac", "it.contenu": "64a95fc188", "it": "1877df8e08", "pt.contenu": "3991108171", "pt": "bffba5654b"};
+const BUILD_VERSION = "1798836980";
+const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {"Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Configuración."}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "dcfb302080", "de": "a49300393a", "en-GB.contenu": "784d4a71a5", "en-GB": "7757b62d0c", "en.contenu": "576f8a3118", "en": "b248cc8e17", "es-MX.contenu": "9283bcff80", "es-MX": "27ce9c8f33", "es.contenu": "6af8ee9ebf", "es": "d8032be18f", "it.contenu": "64a95fc188", "it": "e3ae08ce2a", "pt.contenu": "3991108171", "pt": "a8e5b2bc9a"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -2431,9 +2431,11 @@ function i18nPrix(num, cur, lang) { // num : nombre déjà écrit dans la langue
   let ps; try { const o = { style: "currency", currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }; if (cur === "EUR" || cur === "GBP") o.currencyDisplay = "narrowSymbol"; ps = new Intl.NumberFormat(lang, o).formatToParts(1); } catch (e) { return num ? num + " " + cur : cur; }
   return num ? ps.map(x => x.type === "integer" ? num : x.value).join("") : ps.find(x => x.type === "currency").value;
 }
+// À cet endroit, un mot écrit par la personne (entre deux signes invisibles) : on n'y touche pas. Les endroits sont demandés dans l'ordre : on compte au fur et à mesure (un texte très long ne fige pas l'écran).
+function i18nTape(s) { let p = s.indexOf("\u200c"), n = 0; return i => { while (p >= 0 && p < i) { n++; p = s.indexOf("\u200c", p + 1); } return n % 2 === 1; }; }
 function i18nCurOut(s, curs, lang) {
-  let i = 0; const N = "\\d+(?:[.,\u00a0\u202f ]\\d+)*";
-  return s.replace(new RegExp("€ ?(" + N + ")|(" + N + ")[ \u00a0\u202f]?€|€", "g"), (a, x, y) => i18nPrix(x || y, curs[i++] || curs[curs.length - 1], lang));
+  let i = 0; const tape = i18nTape(s), N = "\\d+(?:[.,\u00a0\u202f ]\\d+)*";
+  return s.replace(new RegExp("€ ?(" + N + ")|(" + N + ")[ \u00a0\u202f]?€|€", "g"), (a, x, y, o) => tape(o) ? a : i18nPrix(x || y, curs[i++] || curs[curs.length - 1], lang));
 }
 // Traduit un texte affiché. Renvoie le texte tel quel s'il est inconnu (et le note dans I18N.miss pour le test des trous).
 function i18nTr(s, chain, lang, depth) {
@@ -2442,7 +2444,7 @@ function i18nTr(s, chain, lang, depth) {
   const str = String(s); const m = str.match(/^(\s*)([\s\S]*?)(\s*)$/); const core = m[2];
   if (/^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?$/.test(core)) { const f = langInfo(lang); return m[1] + i18nNum(core, f.dec, f.th) + m[3]; } // nombre seul : « 2 176 » → « 2.176 »
   if (!depth && core && !I18N.done.has(core)) { // une monnaie dans le texte
-    const C = i18nCurs(), curs = []; const eu = core.replace(/\s+/g, " ").replace(C.re, (a, b, c) => { curs.push(C.by[c]); return b + "€"; });
+    const C = i18nCurs(), curs = [], net = core.replace(/\s+/g, " "), tape = i18nTape(net); const eu = net.replace(C.re, (a, b, c, o) => { if (tape(o)) return a; curs.push(C.by[c]); return b + "€"; });
     if (curs.length) { const r = i18nTr0(eu, chain, lang, 0), out = i18nCurOut(r === null ? eu : r, curs, lang); I18N.done.add(out); return m[1] + out + m[3]; }
   }
   if (!core || !/[A-Za-zÀ-ÿŒœ]/.test(core) || I18N.done.has(core)) return str;
@@ -12533,8 +12535,8 @@ function homeRecsHTML(R) {
 // L'ami (§ 6) : la dernière chose partagée par un ami, en une ligne avec 👏 ; rien tant que la partie Amis est éteinte (amisOn).
 function homeFriendHTML(a) {
   if (!a) return "";
-  const K = amKind(a.kind), ago = homeAgo(a.created_at), cheer = typeof frCheer === "function";
-  return `<div class="hfr" data-u="${K[1]}"><span class="hcav" aria-hidden="true">${esc((a.who || "?").charAt(0).toUpperCase())}</span><span class="hcx"><span><b>${esc(a.who)}</b> a partagé ${AM_VERB[a.kind] || AM_VERB.tip}${a.title ? ` : <b>${esc(a.title)}</b>` : ""}</span>${ago ? `<span class="hcago">${ago}</span>` : ""}</span>${cheer ? `<button class="hcheer" data-act="homeCheer" data-v="${esc(a.id)}" data-uid="${esc(a.uid)}" aria-label="Encourager ${esc(a.who)}">👏</button>` : ""}</div>`;
+  const K = amKind(a.kind), ago = homeAgo(a.created_at), cheer = typeof frCheer === "function", vu = x => typeof frMot === "function" ? frMot(x) : x, ti = typeof frTitre === "function" ? frTitre(a) : a.title; // ce qu'un ami a écrit n'est jamais traduit
+  return `<div class="hfr" data-u="${K[1]}"><span class="hcav" aria-hidden="true">${esc((a.who || "?").charAt(0).toUpperCase())}</span><span class="hcx"><span><b>${esc(vu(a.who))}</b> a partagé ${AM_VERB[a.kind] || AM_VERB.tip}${a.title ? ` : <b>${esc(ti)}</b>` : ""}</span>${ago ? `<span class="hcago">${ago}</span>` : ""}</span>${cheer ? `<button class="hcheer" data-act="homeCheer" data-v="${esc(a.id)}" data-uid="${esc(a.uid)}" aria-label="Encourager ${esc(vu(a.who))}">👏</button>` : ""}</div>`;
 }
 // § 2 et § 6 : une seule carte, l'aliment à finir (seulement pour qui l'a mis sur l'Accueil, règle du 25/12) puis l'ami ; rien → pas de carte
 function homeFinFrHTML(fin, fr) {
@@ -12626,8 +12628,9 @@ function hstAvg(ks) {
 const hstSub = (a, per) => a.today ? `aujourd'hui ${nbFr(a.v)} pas` : a.v ? `${per} ${nbFr(a.v)} / ${per === "moyenne" ? "jour" : "j"}` : `rien de noté ${per === "ce mois" ? "ce mois" : "cette semaine"}`;
 function hstBars(items, what) {
   const mx = Math.max(1, ...items.map(i => i.v || 0));
-  const say = items.filter(i => !i.fut).map(i => `${i.say} ${i.v ? nbFr(i.v) : "rien"}`).join(", ");
-  return `<div class="hst-bars" role="img" aria-label="${esc(`Pas ${what} : ${say}`)}" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">${items.map(i => `<div class="hst-bc${i.on ? " on" : ""}"><i class="${i.v ? "" : "z"}" style="height:${i.v ? Math.max(6, Math.round(100 * i.v / mx)) : 4}px"></i><span>${esc(i.l)}</span></div>`).join("")}</div>`;
+  const tr = x => I18N.chain.length ? i18nTr(x, I18N.chain, I18N.lang, 1) : x; // la phrase lue à voix haute se compose morceau par morceau dans la langue
+  const say = items.filter(i => !i.fut).map(i => `${tr(i.say)} ${tr(i.v ? nbFr(i.v) : "rien")}`).join(", ");
+  return `<div class="hst-bars" role="img" aria-label="${esc(t(`Pas ${what} : {0}`, say))}" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">${items.map(i => `<div class="hst-bc${i.on ? " on" : ""}"><i class="${i.v ? "" : "z"}" style="height:${i.v ? Math.max(6, Math.round(100 * i.v / mx)) : 4}px"></i><span>${esc(i.l)}</span></div>`).join("")}</div>`;
 }
 function hstChart(per) {
   const t = todayKey(), m0 = weekKey(parseKey(t));
@@ -12641,7 +12644,7 @@ function hstChart(per) {
     const d0 = parseKey(t), M = [...Array(6)].map((_, i) => new Date(d0.getFullYear(), d0.getMonth() - 5 + i, 1));
     const A = M.map(x => { const ks = []; for (const d = new Date(x); d.getMonth() === x.getMonth(); d.setDate(d.getDate() + 1)) { const k = dateKey(d); if (k <= t) ks.push(k); } return hstAvg(ks); });
     return { title: "Pas par jour · mois", sub: hstSub(A[5], "ce mois"),
-      bars: hstBars(M.map((x, i) => ({ l: tSens(MOIS[x.getMonth()], "mois court"), say: HST_ML[x.getMonth()], v: A[i].v, on: i === 5 })), "par jour, mois par mois") };
+      bars: hstBars(M.map((x, i) => ({ l: tSens(MOIS[x.getMonth()], "mois court"), say: tSens(HST_ML[x.getMonth()], "mois"), v: A[i].v, on: i === 5 })), "par jour, mois par mois") };
   }
   const ks = [...Array(7)].map((_, i) => addDays(m0, i)), a = hstAvg(ks.filter(k => k <= t));
   return { title: "Pas · cette semaine", sub: hstSub(a, "moyenne"),
@@ -12880,7 +12883,7 @@ function viewAmis() {
   if (!all.length) return `${statusBanner()}${head}<div class="card amempty"><div class="amempty-i">👥</div><p><b>Ajoute un ami avec son code pour voir ses partages</b></p>
     <p class="xs mut">Séances, recettes, diètes, programmes : tu pourras les copier en 1 tap.${on ? "" : " Les Amis ne sont pas encore activés dans l'app : il faut d'abord activer les comptes (on le fera ensemble)."}</p></div>`;
   const card = s => { const K = amKind(s.kind);
-    return `<div class="amcard" data-u="${K[1]}">${s.photo ? `<img class="amph" src="${esc(s.photo)}" alt="">` : ""}<div class="row between" style="gap:8px;align-items:center"><div class="grow sm"><span class="amtag">${K[0].toUpperCase()}</span> <b>${esc(s.who)}</b> · ${esc(s.title || "")}${s.summary ? ` · ${esc(s.summary)}` : ""}</div>${s.kind !== "tip" ? `<button class="hlink" data-act="amisCopy" data-v="${esc(s.id)}" data-uid="${esc(s.uid)}">Copier</button>` : ""}</div></div>`; };
+    return `<div class="amcard" data-u="${K[1]}">${s.photo ? `<img class="amph" src="${esc(s.photo)}" alt="">` : ""}<div class="row between" style="gap:8px;align-items:center"><div class="grow sm"><span class="amtag">${K[0].toUpperCase()}</span> <b>${esc(typeof frMot === "function" ? frMot(s.who) : s.who)}</b> · ${esc(typeof frTitre === "function" ? frTitre(s) : s.title || "")}${s.summary ? ` · ${esc(s.summary)}` : ""}</div>${s.kind !== "tip" ? `<button class="hlink" data-act="amisCopy" data-v="${esc(s.id)}" data-uid="${esc(s.uid)}">Copier</button>` : ""}</div></div>`; };
   return `${statusBanner()}${head}<div class="chips amchips">${AM_FILTERS.map(([k, l]) => `<button class="chip ${k === f ? "on" : ""}" data-act="amisF" data-v="${k}">${l}</button>`).join("")}</div>
     ${list.map(card).join("") || `<p class="mut sm" style="margin:8px 4px">Rien de ce type pour l'instant.</p>`}`;
 }
@@ -14247,7 +14250,7 @@ function pgRankExIds(frs) {
 function friendRecordHTML() {
   const f = friendRecord(); if (!f) return "";
   const k = pgFrKind(f);
-  return `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(f.who)} · ${esc(f.s.title)}</span><span class="pgkind xs">${k ? `${esc(k)} · ` : ""}ami</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`;
+  return `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(frMot(f.who))} · ${esc(frTitre(f.s))}</span><span class="pgkind xs">${k ? `${esc(k)} · ` : ""}ami</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`;
 }
 function progExosHTML() {
   const done = pgDone(), L = recordLog(done), rr = recentRecords(3, L), wk = pgWeekSummary(), me = myExercises(3, L), today = todayKey();
@@ -14297,15 +14300,15 @@ function recordsMineHTML() {
 }
 function recordsFriendsHTML(frs) {
   const today = todayKey(), ago = c => { const t = new Date(c); return isNaN(t) ? "" : ` · ${agoShort(daysBetween(dateKey(t), today))}`; };
-  const rows = frs.slice(0, 20).map(f => `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(f.who)}</span><span class="pgkind xs">${esc(f.s.title)}${ago(f.s.created_at)}</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`).join("");
+  const rows = frs.slice(0, 20).map(f => `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(frMot(f.who))}</span><span class="pgkind xs">${esc(frTitre(f.s))}${ago(f.s.created_at)}</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`).join("");
   const ids = pgRankExIds(frs), ex = ids.includes(S.pgRankEx) ? S.pgRankEx : ids[0], mt = ex ? pgFrExMt(ex, frs) : null;
   const by = mt === "wr" && S.pgRankBy === "e1rm" ? "e1rm" : "charge", rank = ex ? friendRanking(ex, by, frs) : [];
   const priv = "seulement les amis qui partagent (privé par défaut)";
   // « Change d'exercice ▾ » : le texte gris de la maquette ; la liste native s'ouvre par-dessus (sélecteur transparent)
-  const pick = ids.length > 1 ? `<label class="pgrankx">Change d'exercice ▾<select data-act="pgRankEx" aria-label="Change d'exercice">${ids.map(id => `<option value="${esc(id)}" ${id === ex ? "selected" : ""}>${esc(pgFrExName(id, frs))}</option>`).join("")}</select></label> · ` : "";
+  const pick = ids.length > 1 ? `<label class="pgrankx">Change d'exercice ▾<select data-act="pgRankEx" aria-label="Change d'exercice">${ids.map(id => `<option value="${esc(id)}" ${id === ex ? "selected" : ""}>${esc(frEx(pgFrExName(id, frs), id))}</option>`).join("")}</select></label> · ` : "";
   const toggle = mt === "wr" ? `<div class="row pgrankby" role="group" aria-label="Classer par">${[["charge", "Charge max"], ["e1rm", "1RM estimé"]].map(([k, l]) => `<button class="chip${k === by ? " on" : ""}" aria-pressed="${k === by}" data-act="pgRankBy" data-v="${k}">${l}</button>`).join("")}</div>` : "";
-  const rankCard = ex ? `<div class="card pgcard pgrank"><h2>${esc(pgFrExName(ex, frs))} entre amis</h2>${toggle}
-      ${rank.map((r, i) => `<div class="pgrow pgfr${r.me ? " me" : ""}"><span class="pgname">${i + 1}. ${esc(r.who)}</span><span class="pgval">${esc(by === "e1rm" ? `≈ ${mVolU(r.v, r0)}` : pgRecVal(r.set, mt))}</span></div>`).join("")}
+  const rankCard = ex ? `<div class="card pgcard pgrank"><h2>${esc(frEx(pgFrExName(ex, frs), ex))} entre amis</h2>${toggle}
+      ${rank.map((r, i) => `<div class="pgrow pgfr${r.me ? " me" : ""}"><span class="pgname">${i + 1}. ${esc(r.me ? r.who : frMot(r.who))}</span><span class="pgval">${esc(by === "e1rm" ? `≈ ${mVolU(r.v, r0)}` : pgRecVal(r.set, mt))}</span></div>`).join("")}
       <p class="xs mut pgpriv">${pick}${pick ? priv : priv[0].toUpperCase() + priv.slice(1)}</p></div>` : "";
   return `<div class="card pgcard"><h2>Derniers records de tes amis</h2>${rows}${ex ? "" : `<p class="xs mut pgpriv">${priv[0].toUpperCase() + priv.slice(1)}</p>`}</div>${rankCard}`;
 }
@@ -22098,6 +22101,23 @@ function frFriends() { return (FR.list || []).filter(p => p.status === "friends"
 function frRequests() { return (FR.list || []).filter(p => p.status === "received"); }
 function frSent() { return (FR.list || []).filter(p => p.status === "sent"); }
 function frName(p) { return (p && (p.name || p.pseudo)) || "Ami"; }
+// à l'écran, ce que quelqu'un a écrit (prénom, pseudo, commentaire, nom de groupe ou de séance) n'est jamais traduit ; en français, rien ne change
+function frMot(x) { return typeof I18N !== "undefined" && I18N.chain.length ? recupTel(x == null ? "" : x) : String(x == null ? "" : x); }
+function frVu(p) { return p && (p.name || p.pseudo) ? frMot(p.name || p.pseudo) : "Ami"; }
+// Un exercice du catalogue et un aliment de l'app se traduisent ; un exercice créé ou un plat écrit par la personne reste comme tapé.
+const frListe = x => (Array.isArray(x) ? x : []).filter(i => i && typeof i === "object"); // liste envoyée par un autre : jamais supposée correcte
+function frExVar(id) { return Object.keys(EX_DB).some(r => id.startsWith("v_" + r + "_") && (EX_DB[r][2] || []).some(x => varKey(r, x) === id)); } // variante du catalogue
+function frExApp(x, id) { if (id) { id = String(id); return Object.prototype.hasOwnProperty.call(EX, id) || (/^v_/.test(id) && frExVar(id)); } if (!frExApp.n) frExApp.n = new Set(Object.values(EX).map(e => e.name)); return frExApp.n.has(x); }
+function frEx(x, id) { return frExApp(x, id) ? String(x) : frMot(x); }
+function frPlat(x) { x = String(x == null ? "" : x);
+  if (!frPlat.n) frPlat.n = new Set(FOODS_BASE.map(f => f.name));
+  return frPlat.n.has(x) || (/\s/.test(x) && typeof I18N !== "undefined" && I18N.chain.some(d => Object.prototype.hasOwnProperty.call(d, x))) ? x : frMot(x); } // plusieurs mots connus tels quels : un aliment du pays ou un plat proposé par l'app
+function frTitre(s) { const x = String((s && s.title) || ""), P = (s && s.payload) || {}; if (!s) return "";
+  if (s.kind === "record") return frEx(x, P.exId);
+  if (s.kind === "meal") { // « Déjeuner : Poulet, Riz… » : le moment est écrit par l'app, chaque aliment est jugé à part
+    const m = MEALS.find(k => x.startsWith(k + " : ")), r = m ? x.slice(m.length + 3) : x, f = /…$/.test(r) ? "…" : "", c = f ? r.slice(0, -1) : r, L = frListe(P.items).slice(0, 3).map(i => String(i.name || ""));
+    return (m ? m + " : " : "") + (L.join(", ") === c ? L : c.split(", ")).map(frPlat).join(", ") + f; }
+  return /^Diète \d+ jours$/.test(x) ? x : frMot(x); } // « Diète 7 jours » est écrit par l'app
 function frInit(p) { return esc((Array.from(String(frName(p)).trim())[0] || "?").toUpperCase()); }
 // pastille : demandes reçues + notifications non lues (réactions, commentaires, relances…)
 function frBadge() { if (!frOn()) return 0; return frRequests().length + (FR.inbox || []).filter(n => !n.read && n.kind !== "request").length; }
@@ -22418,17 +22438,17 @@ function frApply0(s) {
     const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {};
     let name = P.name || "Séance"; const all = program(); if (all[name]) name = `${P.name} (${from})`; let i = 2; while (all[name]) name = `${P.name} (${from} ${i++})`;
     doc.templates[name] = { warmup: false, ex: (P.ex || []).map(e => e.id) }; Store.set("program", doc);
-    frApply0.ok = true; return `« ${name} » ajoutée à tes séances`;
+    frApply0.ok = true; return `« ${frMot(name)} » ajoutée à tes séances`;
   }
   if (s.kind === "program") {
     if (typeof progCreate !== "function") return "Les programmes ne sont pas disponibles ici";
     frAddCustom(P.custom); progCreate(`${P.name} (${from})`, clone(P.sessions || {}), false);
-    frApply0.ok = true; return `Programme « ${P.name} » ajouté à tes programmes`;
+    frApply0.ok = true; return `Programme « ${frMot(P.name)} » ajouté à tes programmes`;
   }
   if (s.kind === "recipe") {
     const doc = clone(Store.get("recipes", { items: [] })); doc.items = doc.items || [];
     doc.items.unshift({ id: uid(), name: P.name, portions: P.portions, cookedG: P.cookedG, ings: clone(P.ings || []) }); Store.set("recipes", doc);
-    frApply0.ok = true; return `« ${P.name} » ajoutée à tes recettes`;
+    frApply0.ok = true; return `« ${frMot(P.name)} » ajoutée à tes recettes`;
   }
   if (s.kind === "meal") {
     updDay(d => (P.items || []).forEach(x => d.entries.push(makeEntry({ name: x.name, brand: x.brand, per100: x.per100, unit: x.unit, src: "ami" }, x.g, P.meal || null))));
@@ -22608,7 +22628,7 @@ function frReactH(s) {
 </div>`;
 }
 function frCardH(s, o) {
-  o = o || {}; const K = FR_KIND[s.kind] || FR_KIND.workout, P = s.payload || {}, who = s.mine ? "Toi" : frName(s);
+  o = o || {}; const K = FR_KIND[s.kind] || FR_KIND.workout, P = s.payload || {}, who = s.mine ? "Toi" : frVu(s);
   const img = s.photo || s.mine ? frPhotoURL(s.photo, s.mine ? s.id : null) : "";
   const head = `<div class="fr-ph"><button class="fr-av" data-act="frUser" data-v="${esc(s.owner)}" aria-label="Profil de ${esc(who)}">${frInit(s)}</button>
     <div class="grow"><div class="sm"><b>${esc(who)}</b>${s.kind === "record" ? " · nouveau record 🏆" : ` · ${esc(K[2].toLowerCase())}`}</div><div class="xs mut">${esc(frAgo(s.created_at))}${s.mine ? ` · ${frStateH(s.state)}` : ""}</div></div>
@@ -22616,19 +22636,19 @@ function frCardH(s, o) {
     <button class="ghost fr-more" data-act="frMenu" data-v="${s.id}" aria-label="Plus d'options">⋯</button></div>`;
   let body = "";
   if (s.kind === "workout") {
-    const ex = P.ex || [], open = S.frExOpen === s.id, recIds = new Set((P.recs || []).map(r => r.exId)), shown = open ? ex : ex.slice(0, 3);
-    body = `<div class="fr-tt">${esc(s.title)}</div>
+    const ex = frListe(P.ex), open = S.frExOpen === s.id, recIds = new Set(frListe(P.recs).map(r => r.exId)), shown = open ? ex : ex.slice(0, 3);
+    body = `<div class="fr-tt">${esc(frTitre(s))}</div>
       <div class="fr-stats"><div><span class="xs mut">Durée</span><b>${esc(fmtDurH((P.dur || 0) * 60000))}</b></div><div><span class="xs mut">${P.vol ? "Volume" : "Séries"}</span><b>${P.vol ? esc((+P.vol || 0).toLocaleString("fr-FR")) + " kg" : +P.sets || 0}</b></div><div><span class="xs mut">Records</span><b>${(P.recs || []).length} 🏆</b></div></div>
       ${img ? `<img class="fr-img" src="${esc(img)}" alt="Photo de la séance">` : ""}
-      <div class="fr-best">${shown.map(e => `<div class="fr-bl"><span class="sm grow">${esc(e.name)}</span><span class="sm mut">${esc(frPl(+e.n || 0, "série"))} · ${esc(frSetTxt(e.best, e.mt))}${recIds.has(e.id) ? " 🏆" : ""}</span></div>`).join("")}
+      <div class="fr-best">${shown.map(e => `<div class="fr-bl"><span class="sm grow">${esc(frEx(e.name, e.id))}</span><span class="sm mut">${esc(frPl(+e.n || 0, "série"))} · ${esc(frSetTxt(e.best, e.mt))}${recIds.has(e.id) ? " 🏆" : ""}</span></div>`).join("")}
       ${ex.length > 3 ? `<button class="ghost xs fr-moreex" data-act="frMoreEx" data-v="${s.id}">${open ? "Moins" : `+${frPl(ex.length - 3, "exercice")}`}</button>` : ""}</div>
       ${(P.muscles || []).length ? `<div class="fr-mus">${P.muscles.map(m => `<span class="fr-chip">${esc(m)}</span>`).join("")}</div>` : ""}
       ${+P.streak >= 2 ? `<div class="xs fr-streak">🔥 ${+P.streak} semaines d'affilée</div>` : ""}`;
   } else if (s.kind === "record") {
     const v = frRecVal(P);
-    body = `<div class="fr-rec"><div class="sm">${esc(P.name || s.title)}</div><div class="fr-val">${esc(v || frRecLabel(P))}</div><div class="xs mut">${esc(frRecLabel(P))}${frPrevTxt(P) ? ` · avant ${esc(frPrevTxt(P))}` : ""}</div></div>`;
+    body = `<div class="fr-rec"><div class="sm">${esc(frEx(P.name || s.title, P.exId))}</div><div class="fr-val">${esc(v || frRecLabel(P))}</div><div class="xs mut">${esc(frRecLabel(P))}${frPrevTxt(P) ? ` · avant ${esc(frPrevTxt(P))}` : ""}</div></div>`;
   } else {
-    body = `<div class="row fr-food"><span class="fr-ic" aria-hidden="true">${K[0]}</span><div class="grow"><div class="b sm">${esc(s.title)}</div><div class="xs mut">${esc(s.summary || "")}</div></div></div>`;
+    body = `<div class="row fr-food"><span class="fr-ic" aria-hidden="true">${K[0]}</span><div class="grow"><div class="b sm">${esc(frTitre(s))}</div><div class="xs mut">${esc(s.summary || "")}</div></div></div>`;
   }
   return `<div class="card fr-post" data-u="${K[1] === "food" ? (s.kind === "diet" ? "nutrition" : "cuisine") : "muscu"}">${head}${body}${o.noActs ? "" : frReactH(s)}</div>`;
 }
@@ -22640,7 +22660,7 @@ function frProfileCard() {
   if (!frOn()) return `<div class="card fr-pcard row between"><div><h2 style="margin:0">Amis</h2><div class="xs mut">Désactivé · rien n'est partagé</div></div><button class="sec small" data-act="frEnable">Activer</button></div>`;
   const n = frFriends().length, b = frBadge();
   return `<div class="card fr-pcard entry" data-act="frGo" data-v="" role="button" tabindex="0"><div class="grow"><h2 style="margin:0">Amis${b ? ` <span class="fr-dot">${b}</span>` : ""}</h2>
-    <div class="xs mut">${FR.me ? `${frPl(n, "ami")} · @${esc(FR.me.pseudo)}` : "À configurer"}</div></div><div class="mut">›</div></div>`;
+    <div class="xs mut">${FR.me ? `${frPl(n, "ami")} · @${esc(frMot(FR.me.pseudo))}` : "À configurer"}</div></div><div class="mut">›</div></div>`;
 }
 
 // ---------- Profil › Amis (onglet « friends ») ----------
@@ -22665,7 +22685,7 @@ function viewFriends() {
 // première fois : prénom, @pseudo (unique), ville (facultative)
 function frSetupH() {
   const e = FR.me || {}, f = S.frSetup || {}, ps = f.ps != null ? f.ps : e.pseudo || "";
-  const chk = S.frPsOk == null || !ps ? "" : S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(ps)} est libre</span>` : frPsTakenH();
+  const chk = S.frPsOk == null || !ps ? "" : S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(frMot(ps))} est libre</span>` : frPsTakenH();
   return frHeadH(frBack(FR.me ? "frGo" : "frHome", FR.me ? "Amis" : "Profil", FR.me ? "set" : ""), FR.me ? "Mon profil Amis" : "Crée ton profil Amis") + frOffH() + (FR.err ? `<div class="banner err">${esc(FR.err)}</div>` : "") +
     `<div class="card fr-setup"><p class="xs mut">Ton identifiant sert à te trouver (jamais ton prénom). Tes séances, ta ville et tes publications : seulement tes amis acceptés. Jamais public.</p>
       <label for="frName">Prénom</label><input id="frName" maxlength="40" autocomplete="given-name" placeholder="ex. Alex" value="${esc(f.name != null ? f.name : e.name || "")}">
@@ -22680,7 +22700,7 @@ function frSetupH() {
 // pseudo pris (maquette 20 du 3e tour) : « Déjà pris », puis jusqu'à 3 identifiants libres proposés par le serveur ; en toucher un le met dans la case
 function frPsTakenH() {
   const L = S.frPsIdeas || [];
-  return `<span class="xs fr-bad">Déjà pris</span>${L.length ? `<p class="sm b" style="margin:10px 0 4px">Libres en ce moment</p><div class="fr-psideas">${L.map(x => `<button class="fr-rowbtn fr-psidea" data-act="frPsUse" data-v="${esc(x.p)}">@${esc(x.p)}<span class="mut">›</span></button>`).join("")}</div>` : ""}`;
+  return `<span class="xs fr-bad">Déjà pris</span>${L.length ? `<p class="sm b" style="margin:10px 0 4px">Libres en ce moment</p><div class="fr-psideas">${L.map(x => `<button class="fr-rowbtn fr-psidea" data-act="frPsUse" data-v="${esc(x.p)}">@${esc(frMot(x.p))}<span class="mut">›</span></button>`).join("")}</div>` : ""}`;
 }
 const frPsNow = () => ($("#frPs")?.value || "").trim().toLowerCase().replace(/^@/, "");
 async function frPsIdeas(ps) {
@@ -22689,21 +22709,21 @@ async function frPsIdeas(ps) {
   const c = $("#frPsChk"); if (c && S.frPsOk === false) c.innerHTML = frPsTakenH();
 }
 ACT.frPsUse = el => { const i = $("#frPs"); if (!i) return; i.value = el.dataset.v; S.frSetup = Object.assign(S.frSetup || {}, { ps: el.dataset.v, name: ($("#frName")?.value || "").trim(), city: ($("#frCity")?.value || "").trim() }); /* le prénom tapé reste */ S.frPsOk = true; S.frPsIdeas = [];
-  const c = $("#frPsChk"); if (c) c.innerHTML = `<span class="xs fr-ok">✓ @${esc(el.dataset.v)} est libre</span>`; };
+  const c = $("#frPsChk"); if (c) c.innerHTML = `<span class="xs fr-ok">✓ @${esc(frMot(el.dataset.v))} est libre</span>`; };
 // Mon profil (maquette 2) : mes publications et leur statut
 function frMeH() {
   const me = FR.me, n = frFriends().length, rq = frRequests().length, unread = (FR.inbox || []).filter(x => !x.read && x.kind !== "request").length;
   const posts = frPosts(), last = frLastUnshared();
   const rows = posts.map(p => { const it = frMineItem(p), st = it.state, R = it.reactions || {}, nr = Object.values(R).reduce((a, b) => a + b, 0), K = FR_KIND[p.kind] || FR_KIND.workout;
-    return `<div class="fr-mrow"><span class="fr-ic" aria-hidden="true">${K[0]}</span><button class="grow fr-mmain" data-act="frComments" data-v="${p.id}"><span class="sm b">${esc(p.title)}</span>
+    return `<div class="fr-mrow"><span class="fr-ic" aria-hidden="true">${K[0]}</span><button class="grow fr-mmain" data-act="frComments" data-v="${p.id}"><span class="sm b">${esc(frTitre(p))}</span>
       <span class="xs mut">${esc(frAgo(p.created))} · ${frStateH(st)}${st === "sent" ? ` · 👏 ${nr} · 💬 ${it.comments || 0}` : ""}</span></button>
-      <button class="ghost fr-more" data-act="frMenu" data-v="${p.id}" aria-label="Plus d'options pour ${esc(p.title)}">⋯</button></div>`; }).join("");
+      <button class="ghost fr-more" data-act="frMenu" data-v="${p.id}" aria-label="Plus d'options pour ${esc(frTitre(p))}">⋯</button></div>`; }).join("");
   return frHeadH(frBack("frHome", "Profil"), "", `<button class="ghost fr-gear" data-act="frGo" data-v="set" aria-label="Réglages Amis">⚙️</button>`) + frOffH() + (FR.err ? `<div class="banner err">${esc(FR.err)}</div>` : "") +
-    `<div class="card fr-me"><div class="row" style="gap:12px;align-items:center">${frAvH(me, "fr-big")}<div class="grow"><h1 style="margin:0">${esc(frName(me))}</h1>
-      <div class="sm mut">@${esc(me.pseudo)}${me.city ? ` · ${esc(me.city)}` : ""}</div><button class="ghost fr-nfr" data-act="frGo" data-v="list">${frPl(n, "ami")} ›</button></div></div>
+    `<div class="card fr-me"><div class="row" style="gap:12px;align-items:center">${frAvH(me, "fr-big")}<div class="grow"><h1 style="margin:0">${esc(frVu(me))}</h1>
+      <div class="sm mut">@${esc(frMot(me.pseudo))}${me.city ? ` · ${esc(frMot(me.city))}` : ""}</div><button class="ghost fr-nfr" data-act="frGo" data-v="list">${frPl(n, "ami")} ›</button></div></div>
       <div class="row fr-mebtn"><button class="grow" data-act="frGo" data-v="add">＋ Ajouter des amis</button><button class="sec grow" data-act="frGo" data-v="req">Demandes${rq ? ` <span class="fr-dot">${rq}</span>` : ""}</button></div></div>
     ${unread ? `<button class="card fr-notif" data-act="frGo" data-v="inbox">🔔 ${frPl(unread, "nouvelle notification", "nouvelles notifications")} <span class="mut">›</span></button>` : ""}
-    ${last ? `<div class="card fr-last row between"><div class="grow"><div class="sm b">Partager ta dernière séance ?</div><div class="xs mut">${esc(last.name || "Séance")} · ${esc(frAgo(last.end || last.start))}</div></div>
+    ${last ? `<div class="card fr-last row between"><div class="grow"><div class="sm b">Partager ta dernière séance ?</div><div class="xs mut">${esc(frMot(last.name) || "Séance")} · ${esc(frAgo(last.end || last.start))}</div></div>
       <button class="small" data-act="frBravo" data-v="${esc(last._id)}">Partager</button><button class="ghost small" data-act="frSkipLast" data-v="${esc(last._id)}" aria-label="Ne pas partager">✕</button></div>` : ""}
     <div class="row between fr-sec"><h3 class="hsec">Mes publications</h3><button class="hlink" data-act="frFeedOpen">Communauté ›</button></div>
     <div class="card fr-mine">${rows || `<p class="sm mut">Rien pour l'instant. À la fin d'une séance, tu pourras la partager (avec une photo si tu veux). Tes records partent tout seuls${frSet().frRecAuto === false ? " (désactivé dans les réglages)" : ""}.</p>`}</div>
@@ -22738,8 +22758,8 @@ function frPersonH(p, why) {
   const st = p.status === "friends" ? `<span class="xs fr-ok">Ami ✓</span>` : p.status === "sent" ? `<button class="sec small" disabled>En attente</button>`
     : p.status === "received" ? `<button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button>`
     : frQueued("req:" + p.user_id) ? `<button class="sec small" disabled>En attente</button>` : `<button class="small" data-act="frRequest" data-v="${p.user_id}">Ajouter</button>`;
-  const sub = [`@${p.pseudo}`, p.city, p.mutual ? frPl(p.mutual, "ami en commun", "amis en commun") : "", why].filter(Boolean).map(esc).join(" · ");
-  return `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">${sub}</div></div>${st}</div>`;
+  const sub = [`@${frMot(p.pseudo)}`, p.city ? frMot(p.city) : "", p.mutual ? frPl(p.mutual, "ami en commun", "amis en commun") : "", why].filter(Boolean).map(esc).join(" · ");
+  return `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frVu(p))}</div><div class="xs mut">${sub}</div></div>${st}</div>`;
 }
 function frResH(res, q) {
   if (!q || q.replace(/^@/, "").trim().length < 3) return `<p class="xs mut" style="margin:8px 2px 0">Au moins 3 lettres.</p>`;
@@ -22750,14 +22770,14 @@ function frResH(res, q) {
 function frReqH() {
   const rq = frRequests(), sent = frSent();
   return frHeadH(frBack("frGo", "Amis", ""), "Demandes") + frOffH() +
-    `<div class="card">${rq.map(p => `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">@${esc(p.pseudo)}${p.city ? ` · ${esc(p.city)}` : ""}${p.mutual ? ` · ${frPl(p.mutual, "ami en commun", "amis en commun")}` : ""}</div></div>
-      <button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button><button class="sec small" data-act="frAnswer" data-v="${p.user_id}" data-ok="">Refuser</button><button class="ghost small fr-more" data-act="frModOpen" data-k="q${p.user_id}" aria-label="Signaler ou bloquer ${esc(frName(p))}">⋯</button></div>${S.frMod === "q" + p.user_id ? frModH({ k: "q" + p.user_id, u: p.user_id, name: frName(p) }) : ""}`).join("") || `<p class="sm mut">Aucune demande pour l'instant.</p>`}</div>
-    ${sent.length ? `<h3 class="hsec fr-sec">Envoyées</h3><div class="card">${sent.map(p => `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">@${esc(p.pseudo)} · en attente</div></div><button class="ghost small" data-act="frUnfriend" data-v="${p.user_id}">Annuler</button></div>`).join("")}</div>` : ""}`;
+    `<div class="card">${rq.map(p => `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frVu(p))}</div><div class="xs mut">@${esc(frMot(p.pseudo))}${p.city ? ` · ${esc(frMot(p.city))}` : ""}${p.mutual ? ` · ${frPl(p.mutual, "ami en commun", "amis en commun")}` : ""}</div></div>
+      <button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button><button class="sec small" data-act="frAnswer" data-v="${p.user_id}" data-ok="">Refuser</button><button class="ghost small fr-more" data-act="frModOpen" data-k="q${p.user_id}" aria-label="Signaler ou bloquer ${esc(frVu(p))}">⋯</button></div>${S.frMod === "q" + p.user_id ? frModH({ k: "q" + p.user_id, u: p.user_id, name: frName(p) }) : ""}`).join("") || `<p class="sm mut">Aucune demande pour l'instant.</p>`}</div>
+    ${sent.length ? `<h3 class="hsec fr-sec">Envoyées</h3><div class="card">${sent.map(p => `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frVu(p))}</div><div class="xs mut">@${esc(frMot(p.pseudo))} · en attente</div></div><button class="ghost small" data-act="frUnfriend" data-v="${p.user_id}">Annuler</button></div>`).join("")}</div>` : ""}`;
 }
 // Mes amis
 function frListH() {
   const fr = frFriends().slice().sort((a, b) => frName(a).localeCompare(frName(b), "fr"));
-  return frHeadH(frBack("frGo", "Amis", ""), "Mes amis") + frOffH() + `<div class="card">${fr.map(p => `<button class="fr-person2 fr-rowbtn" data-act="frUser" data-v="${p.user_id}">${frAvH(p)}<span class="grow"><span class="sm b">${esc(frName(p))}</span><span class="xs mut">@${esc(p.pseudo)}${p.last_active ? ` · s'est entraîné ${esc(frAgo(p.last_active))}` : ""}</span></span><span class="mut">›</span></button>`).join("")
+  return frHeadH(frBack("frGo", "Amis", ""), "Mes amis") + frOffH() + `<div class="card">${fr.map(p => `<button class="fr-person2 fr-rowbtn" data-act="frUser" data-v="${p.user_id}">${frAvH(p)}<span class="grow"><span class="sm b">${esc(frVu(p))}</span><span class="xs mut">@${esc(frMot(p.pseudo))}${p.last_active ? ` · s'est entraîné ${esc(frAgo(p.last_active))}` : ""}</span></span><span class="mut">›</span></button>`).join("")
     || `<p class="sm mut">Pas encore d'amis. Ajoute-les avec leur pseudo, ton lien ou ton QR code.</p><button style="width:100%" data-act="frGo" data-v="add">👤＋ Ajouter des amis</button>`}</div>`;
 }
 // Notifications (pastille dans l'app ; notification du téléphone : voir docs/domaines/amis.md)
@@ -22771,7 +22791,7 @@ function frInboxH() {
   if ((FR.inbox || []).some(n => !n.read)) { FR.inbox.forEach(n => { n.read = true; }); frQueue("fr_read", {}, "read", false); frCacheSave(); }
   const L = frInboxGroup(FR.inbox);
   return frHeadH(frBack("frGo", "Amis", ""), "Notifications") + frOffH() + `<div class="card">${L.map(n => {
-    const t = `<b>${n.nb > 1 ? `${n.nb} amis` : esc(n.name || n.pseudo || "Un ami")}</b> ${esc((n.nb > 1 ? FR_NTXT_N[n.kind] : FR_NTXT[n.kind]) || "")}${n.kind === "reaction" && n.emoji ? ` ${esc(n.emoji)}` : ""}${n.title && /reaction|comment|reply|did|cooked/.test(n.kind) ? ` · « ${esc(n.title)} »` : ""}${/^g_/.test(n.kind) && n.group_name ? ` · « ${esc(n.group_name)} »` : ""}`;
+    const t = `<b>${n.nb > 1 ? `${n.nb} amis` : esc(frMot(n.name || n.pseudo) || "Un ami")}</b> ${esc((n.nb > 1 ? FR_NTXT_N[n.kind] : FR_NTXT[n.kind]) || "")}${n.kind === "reaction" && n.emoji ? ` ${esc(n.emoji)}` : ""}${n.title && /reaction|comment|reply|did|cooked/.test(n.kind) ? ` · « ${esc(frTitre({ title: n.title, kind: frExApp(n.title) ? "record" : MEALS.some(k => String(n.title).startsWith(k + " : ")) ? "meal" : "" }))} »` : ""}${/^g_/.test(n.kind) && n.group_name ? ` · « ${esc(frMot(n.group_name))} »` : ""}`;
     const act = n.kind === "meal" ? `data-act="mpInbox"` : /^g_/.test(n.kind) ? (n.group_id && n.kind !== "g_inv" ? `data-act="cmGroupGo" data-v="${n.group_id}"` : `data-act="cmGroupsGo"`) : n.share_id ? `data-act="frComments" data-v="${n.share_id}"` : n.kind === "request" ? `data-act="frGo" data-v="req"` : `data-act="frUser" data-v="${n.actor}"`;
     return `<button class="fr-person2 fr-rowbtn" ${act}>${frAvH(n)}<span class="grow"><span class="sm">${t}</span><span class="xs mut">${esc(frAgo(n.created_at))}</span></span></button>`; }).join("") || `<p class="sm mut">Rien de nouveau.</p>`}</div>
     <p class="xs mut fr-never">Pas de pub ni de message marketing, jamais. Ce que tu reçois se règle dans ⚙️.</p>`;
@@ -22789,8 +22809,8 @@ function frUserH(u) {
   const isFr = p.status === "friends", canN = isFr && frCanNudge(p), done = frNudgedToday(u);
   const sec = S.frSec === "food" ? "food" : "sport", items = all.filter(s => (FR_KIND[s.kind] || [])[1] === sec);
   return frHeadH(frBack("frUserBack", ""), "", `<button class="ghost fr-more" data-act="frUserMenu" data-v="${u}" aria-label="Plus d'options">⋯</button>`) + frOffH() +
-    `<div class="card fr-me"><div class="row" style="gap:12px;align-items:center">${frAvH(p, "fr-big")}<div class="grow"><h1 style="margin:0">${esc(frName(p))}</h1>
-      <div class="sm mut">@${esc(p.pseudo || "")}${p.city ? ` · ${esc(p.city)}` : ""}</div>${p.mutual ? `<div class="xs mut">${frPl(p.mutual, "ami en commun", "amis en commun")}</div>` : ""}</div></div>
+    `<div class="card fr-me"><div class="row" style="gap:12px;align-items:center">${frAvH(p, "fr-big")}<div class="grow"><h1 style="margin:0">${esc(frVu(p))}</h1>
+      <div class="sm mut">@${esc(frMot(p.pseudo || ""))}${p.city ? ` · ${esc(frMot(p.city))}` : ""}</div>${p.mutual ? `<div class="xs mut">${frPl(p.mutual, "ami en commun", "amis en commun")}</div>` : ""}</div></div>
       <div class="fr-stats fr-wk"><div><span class="xs mut">Séances</span><b>${wk.length}</b></div><div><span class="xs mut">Durée</span><b>${dur ? esc(fmtDurH(dur * 60000)) : "—"}</b></div><div><span class="xs mut">${vol ? "Volume" : "Records"}</span><b>${vol ? esc(vol.toLocaleString("fr-FR")) + " kg" : recW + " 🏆"}</b></div></div>
       <div class="xs mut">Cette semaine, d'après ce qu'il a publié${streak >= 2 ? ` · 🔥 ${streak} semaines d'affilée` : ""}</div>
       ${isFr ? `<div class="row fr-mebtn"><button class="grow" data-act="frGo" data-v="vs:${u}">Comparer</button>${canN || done ? `<button class="sec grow" data-act="frNudge" data-v="${u}"${done ? " disabled" : ""}>${done ? "Relancé ✓" : "Relancer 💪"}</button>` : ""}</div>` : ""}</div>
@@ -22820,11 +22840,11 @@ function frVsH(u) {
   const ids = Object.keys(his).filter(id => mine[id] && !skip(id)).sort((a, b) => String(his[a].name).localeCompare(String(his[b].name), "fr"));
   const pct = (a, b) => { if (!(a > 0 && b > 0)) return ""; const x = Math.round((a - b) / b * 100); return x > 0 ? `<span class="fr-up">+${x} %</span>` : x < 0 ? `<span class="fr-down">−${-x} %</span>` : `<span class="mut">=</span>`; };
   const line = (lab, a, b) => `<div class="fr-vsr"><span class="xs mut">${lab}</span><b>${a ? frKg(a) : "—"}</b><b>${b ? frKg(b) : "—"}</b><span class="xs">${pct(a, b)}</span></div>`;
-  const nm = frName(p);
+  const nm = frVu(p);
   return frHeadH(frBack("frGo", nm, "u:" + u), `Toi <span class="mut">VS</span> ${esc(nm)}`) + frOffH() +
     `<div class="card fr-vs fr-vshead"><div class="fr-vsr"><span></span><b>Toi</b><b>${esc(nm)}</b><span class="xs mut">écart</span></div>
       <p class="xs mut" style="margin:6px 0 0"><b>1RM réel</b> : la charge la plus lourde soulevée en 1 seule rep. <b>1RM estimé</b> : calculé depuis les séries (formule d'Epley). Les machines et les poulies ne sont pas comparées (elles changent d'une salle à l'autre).</p></div>
-    ${ids.map(id => `<div class="card fr-vs"><div class="sm b">${esc(pgKnownExName(id, his[id].name))}</div>${line("1RM réel", mine[id].one, his[id].one)}${line("1RM estimé", r0(mine[id].e1), r0(his[id].e1))}</div>`).join("")
+    ${ids.map(id => `<div class="card fr-vs"><div class="sm b">${esc(frEx(pgKnownExName(id, his[id].name), id))}</div>${line("1RM réel", mine[id].one, his[id].one)}${line("1RM estimé", r0(mine[id].e1), r0(his[id].e1))}</div>`).join("")
       || `<div class="card"><p class="sm mut">${!FR.own[u] ? "Chargement…" : hidden && !Object.keys(his).length ? `${esc(nm)} ne montre pas ses charges.` : "Pas encore d'exercice en commun (barre, haltères, poids du corps) dans ce qu'il a publié."}</p></div>`}`;
 }
 const pgKnownExName = (id, fb) => { const g = getEx(id); return g.name !== id ? g.name : fb || id; };
@@ -22833,7 +22853,7 @@ function frSetH() {
   const st = frSet(), pr = (FR.me && FR.me.prefs) || {}, on = k => pr[k] !== false;
   if (S.frBl === undefined && navigator.onLine) { S.frBl = null; frCall("fr_blocked").then(r => { S.frBl = r || []; frPaint(); }).catch(() => { S.frBl = []; }); }
   return frHeadH(frBack("frGo", "Amis", ""), "Réglages Amis") + frOffH() +
-    `<button class="card fr-pcard fr-pset" data-act="frGo" data-v="setup"><span class="grow" style="display:flex;flex-direction:column;gap:2px"><span class="sm b">Mon profil</span><span class="xs mut">${esc(frName(FR.me))} · @${esc(FR.me.pseudo)}${FR.me.city ? ` · ${esc(FR.me.city)}` : ""}</span></span><span class="mut">›</span></button>
+    `<button class="card fr-pcard fr-pset" data-act="frGo" data-v="setup"><span class="grow" style="display:flex;flex-direction:column;gap:2px"><span class="sm b">Mon profil</span><span class="xs mut">${esc(frVu(FR.me))} · @${esc(frMot(FR.me.pseudo))}${FR.me.city ? ` · ${esc(frMot(FR.me.city))}` : ""}</span></span><span class="mut">›</span></button>
     <div class="card"><h2>Qui voit quoi</h2>
       <div class="sm" style="margin-bottom:6px">Mes séances, par défaut</div><div class="chips"><button class="chip ${st.frVis !== "me" ? "on" : ""}" data-act="frDefVis" data-v="friends">👥 Amis</button><button class="chip ${st.frVis === "me" ? "on" : ""}" data-act="frDefVis" data-v="me">🔒 Moi seul</button></div>
       ${frSw("frSetSw", st.frLoads !== false, "Montrer mes charges", "Sinon tes amis voient tes exercices et tes reps, sans les kilos.", ' data-k="frLoads"')}
@@ -22845,7 +22865,7 @@ function frSetH() {
       ${frSw("frPref", on("n_req"), "Demandes d'amis", "", ' data-k="n_req"')}${frSw("frPref", on("n_react"), "Réactions", "", ' data-k="n_react"')}
       ${frSw("frPref", on("n_com"), "Commentaires et réponses", "", ' data-k="n_com"')}${frSw("frPref", on("n_nudge"), "Relances", "", ' data-k="n_nudge"')}${frSw("frPref", on("n_defi"), "Défis", "", ' data-k="n_defi"')}${frSw("frPref", on("n_group"), "Groupes", "", ' data-k="n_group"')}</div>
     ${FR_CONTACTS_OPEN || st.frContacts ? `<div class="card"><h2>Contacts</h2><div class="row between"><span class="sm">${st.frContacts ? "✓ Activés" : "Désactivés"}</span><button class="ghost small" data-act="frGo" data-v="add">${st.frContacts ? "Gérer" : "Activer"}</button></div></div>` : ""}
-    <div class="card"><h2>Personnes bloquées</h2>${S.frBl == null ? `<p class="xs mut">${navigator.onLine ? "Chargement…" : "Avec internet seulement."}</p>` : S.frBl.map(b => `<div class="fr-person2">${frAvH(b)}<div class="grow"><div class="sm b">${esc(frName(b))}</div><div class="xs mut">@${esc(b.pseudo)}</div></div><button class="ghost small" data-act="frUnblock" data-v="${b.user_id}">Débloquer</button></div>`).join("") || `<p class="xs mut">Personne.</p>`}</div>
+    <div class="card"><h2>Personnes bloquées</h2>${S.frBl == null ? `<p class="xs mut">${navigator.onLine ? "Chargement…" : "Avec internet seulement."}</p>` : S.frBl.map(b => `<div class="fr-person2">${frAvH(b)}<div class="grow"><div class="sm b">${esc(frVu(b))}</div><div class="xs mut">@${esc(frMot(b.pseudo))}</div></div><button class="ghost small" data-act="frUnblock" data-v="${b.user_id}">Débloquer</button></div>`).join("") || `<p class="xs mut">Personne.</p>`}</div>
     <button class="danger" style="width:100%;margin-bottom:24px" data-act="frDisable">${S.frConfirm === "off" ? "Confirmer : retirer mon profil et mes publications" : "Désactiver Amis"}</button>`;
 }
 
@@ -22878,8 +22898,8 @@ viewAmis = frFeedH;
 function frCommunity(n) {
   if (!frOn()) return [];
   return frFeedList().filter(s => s.kind === "workout" || s.kind === "record").slice(0, n || 3).map(s => {
-    const P = s.payload || {}, who = frName(s);
-    const text = s.kind === "workout" ? `<b>${esc(who)}</b> a terminé <b>${esc(s.title)}</b>` : `<b>${esc(who)}</b> : record au ${esc(P.name || s.title)} ${esc(frRecVal(P))}`;
+    const P = s.payload || {}, who = frVu(s);
+    const text = s.kind === "workout" ? `<b>${esc(who)}</b> a terminé <b>${esc(frTitre(s))}</b>` : `<b>${esc(who)}</b> : record au ${esc(frEx(P.name || s.title, P.exId))} <span>${esc(frRecVal(P))}</span>`;
     const sub = s.kind === "workout" ? [fmtDurH((P.dur || 0) * 60000), (P.recs || []).length ? `${(P.recs || []).length} 🏆` : "", frAgo(s.created_at)].filter(Boolean).join(" · ") : frAgo(s.created_at);
     return { id: s.id, owner: s.owner, who, kind: s.kind, text, sub, mine: s.my_reaction || null, item: s };
   });
@@ -22899,9 +22919,9 @@ function frBravoSheet() {
   const B = S.frB || {}, w = Store.get(B.wid); if (!w) return `<p class="sm mut">Séance introuvable.</p>`;
   const b = frBuild("workout", B.wid); if (!b) return `<p class="sm mut">Rien à partager dans cette séance.</p>`;
   const P = b.payload, auto = frSet().frRecAuto !== false, recs = P.recs || [];
-  return `<div class="fr-bravo"><div class="fr-bh">Bravo ! 💪</div><h2 style="margin:2px 0 8px">${esc(b.title)}</h2>
+  return `<div class="fr-bravo"><div class="fr-bh">Bravo ! 💪</div><h2 style="margin:2px 0 8px">${esc(frMot(b.title))}</h2>
     <div class="fr-stats"><div><span class="xs mut">Durée</span><b>${esc(fmtDurH(P.dur * 60000))}</b></div><div><span class="xs mut">${P.vol ? "Volume" : "Séries"}</span><b>${P.vol ? esc(P.vol.toLocaleString("fr-FR")) + " kg" : P.sets}</b></div><div><span class="xs mut">Records</span><b>${recs.length} 🏆</b></div></div>
-    ${recs.map(r => `<div class="fr-brec"><div class="sm">🏆 <b>Nouveau record</b> · ${esc(r.name)} ${esc(frRecVal(r))}${frPrevTxt(r) ? ` <span class="mut">(avant ${esc(frPrevTxt(r))})</span>` : ""}</div>
+    ${recs.map(r => `<div class="fr-brec"><div class="sm">🏆 <b>Nouveau record</b> · ${esc(frEx(r.name, r.exId))} <span>${esc(frRecVal(r))}</span>${frPrevTxt(r) ? ` <span class="mut">(avant ${esc(frPrevTxt(r))})</span>` : ""}</div>
       <div class="xs ${auto ? "fr-ok" : "mut"}">${auto ? "✓ Partagé automatiquement avec tes amis" : "Gardé pour toi (réglable dans Amis › ⚙️)"}</div></div>`).join("")}
     <div class="fr-share2"><div class="sm b" style="margin-bottom:8px">Partager ta séance</div>
       ${(B.photos || []).length ? `<div class="fr-phrow">${B.photos.map((d, i) => `<div class="fr-phprev"><img src="${esc(d)}" alt="Ta photo ${i + 1}"><button class="ghost small" data-act="frBravoPhX" data-v="${i}" aria-label="Retirer la photo ${i + 1}">✕</button></div>`).join("")}</div>` : ""}
@@ -22918,17 +22938,17 @@ function frThreadSheet() {
   const gone = new Set(frLS.get(FR_OUT, []).filter(o => o.fn === "fr_uncomment").map(o => o.args.p_id));
   const hid = frHid(), L = rows.filter(c => !gone.has(c.id) && !gone.has(c.parent_id) && !hid.has(c.id) && !hid.has(c.parent_id)), top = L.filter(c => !c.parent_id);
   const one = (c, rep) => { const n = Object.values(c.reactions || {}).reduce((a, b) => a + b, 0);
-    return `<div class="fr-c${rep ? " rep" : ""}">${frAvH(c, "sm")}<div class="grow"><div class="sm"><b>${esc(c.mine ? "Toi" : frName(c))}</b> ${esc(c.body)}</div>
+    return `<div class="fr-c${rep ? " rep" : ""}">${frAvH(c, "sm")}<div class="grow"><div class="sm"><b>${esc(c.mine ? "Toi" : frVu(c))}</b> ${esc(frMot(c.body))}</div>
       <div class="xs mut fr-cact">${c.pending ? "⏳ en attente d'internet" : esc(frAgo(c.created_at))} · <button class="ghost xs" data-act="frReply" data-v="${c.parent_id || c.id}" data-n="${esc(c.mine ? "toi" : frName(c))}">Répondre</button>
       · <button class="ghost xs${c.my_reaction ? " on" : ""}" data-act="frCReact" data-v="${c.id}" aria-pressed="${!!c.my_reaction}" aria-label="J'aime">❤️${n ? " " + n : ""}</button>${c.can_delete ? ` · <button class="ghost xs" data-act="frUncom" data-v="${c.id}">Supprimer</button>` : ""}${!c.mine && !c.pending ? ` · <button class="ghost xs" data-act="frModOpen" data-k="c${c.id}" aria-label="Signaler ou bloquer">⋯</button>` : ""}</div>
       ${S.frMod === "c" + c.id ? frModH({ k: "c" + c.id, u: c.user_id, name: frName(c), comment: c.id }) : ""}</div></div>`; };
   const list = top.map(c => one(c) + L.filter(r => r.parent_id === c.id).map(r => one(r, true)).join("")).join("");
   return `<div class="row between"><h2 style="margin:0">Commentaires</h2><button class="ghost" data-act="closeSheet" aria-label="Fermer">✕</button></div>
-    <div class="fr-mini">${frAvH(s, "sm")}<div class="grow"><div class="sm"><b>${esc(s.mine ? "Toi" : frName(s))}</b> · ${esc(s.title)}</div><div class="xs mut">${esc(s.summary || "")}</div></div></div>
+    <div class="fr-mini">${frAvH(s, "sm")}<div class="grow"><div class="sm"><b>${esc(s.mine ? "Toi" : frVu(s))}</b> · ${esc(frTitre(s))}</div><div class="xs mut">${esc(s.summary || "")}</div></div></div>
     ${frReactH(Object.assign({}, s, { comments: 0 })).replace(/<button class="fr-rx com"[\s\S]*?<\/button>/, "")}
     ${S.frModO && S.frModO.comment && S.frModDone === S.frModO.k ? frModH(S.frModO) : ""}<div class="fr-th">${FR.threads[id] === undefined && navigator.onLine ? `<p class="xs mut">Chargement…</p>` : list || `<p class="xs mut">Pas encore de commentaire. Sois le premier !</p>`}</div>
     <div class="fr-emo">${FR_EMOJI.concat(["🙌", "🏆"]).map(e => `<button class="ghost" data-act="frEmoIns" data-e="${e}" aria-label="Ajouter ${e}">${e}</button>`).join("")}</div>
-    ${S.frReply ? `<div class="xs mut">Réponse à ${esc(S.frReplyN || "")} <button class="ghost xs" data-act="frReplyX" aria-label="Annuler la réponse">✕</button></div>` : ""}
+    ${S.frReply ? `<div class="xs mut">Réponse à ${esc(S.frReplyN === "toi" ? "toi" : frMot(S.frReplyN))} <button class="ghost xs" data-act="frReplyX" aria-label="Annuler la réponse">✕</button></div>` : ""}
     <div class="row fr-cin"><textarea id="frCom" rows="1" maxlength="500" placeholder="Écrire un commentaire…" aria-label="Écrire un commentaire">${esc((S.frDraft || {})[id] || "")}</textarea><button data-act="frSend">Envoyer</button></div>`;
 }
 function frPickSheet() {
@@ -22938,7 +22958,7 @@ function frMenuSheet() {
   const id = S.frMenu, p = frPost(id);
   if (p && !p.gone) {
     const vis = p.vis === "me" ? "me" : "friends";
-    return `<h2 style="margin-bottom:4px">${esc(p.title)}</h2><div class="xs mut" style="margin-bottom:10px">${frStateH(frPostState(p))}</div>
+    return `<h2 style="margin-bottom:4px">${esc(frTitre(p))}</h2><div class="xs mut" style="margin-bottom:10px">${frStateH(frPostState(p))}</div>
       <div class="sm" style="margin-bottom:6px">Visible par</div><div class="chips"><button class="chip ${vis === "me" ? "on" : ""}" data-act="frVis" data-v="me">🔒 Moi seul</button><button class="chip ${vis === "friends" ? "on" : ""}" data-act="frVis" data-v="friends">👥 Amis</button><button class="chip fr-visall" disabled aria-disabled="true" title="Pas encore ouvert">🌍 Tout le monde · plus tard</button></div>
       ${p.kind === "workout" ? `<label class="sec fr-phbtn" role="button" tabindex="0">📷 ${p.photo ? "Changer la photo" : "Ajouter une photo"}<input type="file" accept="image/*" data-frfile="post" hidden></label>
         ${p.photo && (p.more || []).length < 2 ? `<label class="sec fr-phbtn" role="button" tabindex="0">＋ Ajouter une autre photo <span class="xs mut">${1 + (p.more || []).length} sur 3</span><input type="file" accept="image/*" data-frfile="postmore" hidden></label>` : ""}` : ""}
@@ -22947,7 +22967,7 @@ function frMenuSheet() {
       ${p.kind === "workout" ? `<p class="xs mut c">La séance reste dans ton historique.</p>` : ""}`;
   }
   const s = frFind(id); if (!s) return S.frModO && S.frModDone === "s" + id ? frModH(S.frModO) : `<p class="sm mut">Publication introuvable.</p>`;
-  return `<h2>${esc(s.title)}</h2><button class="sec" style="width:100%" data-act="frUser" data-v="${esc(s.owner)}">Voir le profil de ${esc(frName(s))}</button>
+  return `<h2>${esc(frTitre(s))}</h2><button class="sec" style="width:100%" data-act="frUser" data-v="${esc(s.owner)}">Voir le profil de ${esc(frVu(s))}</button>
     ${FR_COPY[s.kind] && !s.cut ? `<button class="sec" style="width:100%;margin-top:8px" data-act="frCopy" data-v="${s.id}">Copier dans mes ${s.kind === "workout" ? "séances" : s.kind === "program" ? "programmes" : s.kind === "diet" ? "diètes" : s.kind === "meal" ? "repas" : "recettes"}</button>` : ""}
     ${frModH({ k: "s" + s.id, u: s.owner, name: frName(s), share: s.id })}`;
 }
@@ -22955,7 +22975,7 @@ function frMenuSheet() {
 // signaler cache tout de suite le contenu chez moi, puis propose de bloquer ; le serveur garde une copie de ce qui est signalé
 function frModH(o) {
   const bl = `<button class="${S.frModDone === o.k ? "danger" : "sec"} small" data-act="frModBl" data-k="${o.k}" data-u="${esc(o.u)}">${S.frConfirm === "mbl" + o.k ? "Confirmer : bloquer" : "Bloquer"}</button>`;
-  if (S.frModDone === o.k) return `<div class="fr-mod" role="group" aria-label="Après le signalement"><p class="xs" style="margin:0 0 6px">Merci, c'est signalé et caché pour toi. Bloquer aussi ${esc(o.name)} ?</p>
+  if (S.frModDone === o.k) return `<div class="fr-mod" role="group" aria-label="Après le signalement"><p class="xs" style="margin:0 0 6px">Merci, c'est signalé et caché pour toi. Bloquer aussi ${esc(frMot(o.name))} ?</p>
     <div class="row" style="gap:8px">${bl}<button class="ghost small" data-act="frModNo">Non merci</button></div></div>`;
   return `<div class="fr-mod" role="group" aria-label="Signaler ou bloquer"><div class="row" style="gap:8px"><button class="danger small" data-act="frModRep" data-k="${o.k}" data-u="${esc(o.u)}" data-s="${o.share || ""}" data-c="${o.comment || ""}" data-n="${esc(o.name)}">${S.frConfirm === "mrep" + o.k ? "Confirmer le signalement" : "Signaler"}</button>${bl}</div>
     <p class="xs mut" style="margin:4px 0 0">Bloquer : vous ne voyez plus rien l'un de l'autre. Il n'est pas prévenu.</p></div>`;
@@ -22963,7 +22983,7 @@ function frModH(o) {
 function frModRe() { if (S.sheet) renderSheet(); else render(); }
 function frUserMenuSheet() {
   const u = S.frMenuU, p = FR.people[u]; if (!p) return "";
-  return `<h2>${esc(frName(p))}</h2>
+  return `<h2>${esc(frVu(p))}</h2>
     ${p.status === "friends" ? `<button class="sec" style="width:100%" data-act="frUnfriend" data-v="${u}">${S.frConfirm === "rm" + u ? "Confirmer : retirer de mes amis" : "Retirer de mes amis"}</button>` : ""}
     <button class="danger" style="width:100%;margin-top:8px" data-act="frBlock" data-v="${u}">${S.frConfirm === "bl" + u ? "Confirmer : bloquer" : "Bloquer"}</button>
     <p class="xs mut">Bloquer : vous ne voyez plus rien l'un de l'autre, et il ne peut plus te demander en ami. Il n'est pas prévenu.</p>
@@ -22989,17 +23009,18 @@ async function frStoryPNG(id) {
   const txt = (t, x, y, size, w, col, max) => { g.fillStyle = col || "#fff"; g.font = `${w || 600} ${size}px ${font}`; let s = String(t);
     if (max) while (s.length > 3 && g.measureText(s).width > max) s = s.slice(0, -2).trimEnd() + "…"; g.fillText(s, x, y); };
   const wid = (t, size, w) => { g.font = `${w || 600} ${size}px ${font}`; return g.measureText(String(t)).width; };
+  const ex = (x, id) => frExApp(x, id) ? t(x) : String(x); // un exercice créé par la personne garde son nom, sans signe invisible dans l'image
   let y = 420;
   if (p.kind === "workout") {
-    txt("Séance terminée 💪", 90, y, 46, 500, acc); y += 110; txt(p.title, 90, y, 96, 800, null, 900); y += 70;
-    txt(new Date(p.created).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }), 90, y, 40, 400, "rgba(255,255,255,.7)"); y += 130;
+    txt(t("Séance terminée 💪"), 90, y, 46, 500, acc); y += 110; txt(p.title, 90, y, 96, 800, null, 900); y += 70;
+    txt(new Date(p.created).toLocaleDateString(typeof curLang === "function" ? curLang() : "fr-FR", { weekday: "long", day: "numeric", month: "long" }), 90, y, 40, 400, "rgba(255,255,255,.7)"); y += 130;
     const st = [["Durée", fmtDurH((P.dur || 0) * 60000)], [P.vol ? "Volume" : "Séries", P.vol ? P.vol.toLocaleString("fr-FR") + " kg" : String(P.sets || 0)], ["Records", `${(P.recs || []).length} 🏆`]];
-    st.forEach((s, i) => { const x = 90 + i * 310; txt(s[0], x, y, 36, 500, "rgba(255,255,255,.7)"); txt(s[1], x, y + 70, 58, 800); }); y += 200;
-    (P.recs || []).slice(0, 4).forEach(r => { const v = frRecVal(r); g.fillStyle = "rgba(255,255,255,.1)"; g.fillRect(90, y - 62, 900, 96); txt(`🏆 ${r.name}`, 120, y, 40, 600, null, 820 - wid(v, 40, 800) - 40); g.textAlign = "right"; txt(v, 960, y, 40, 800, acc); g.textAlign = "left"; y += 120; });
-    y += 30; (P.ex || []).slice(0, 5).forEach(e => { const v = frSetTxt(e.best, e.mt); txt(e.name, 90, y, 38, 500, "rgba(255,255,255,.85)", 900 - wid(v, 38, 700) - 40); g.textAlign = "right"; txt(v, 990, y, 38, 700); g.textAlign = "left"; y += 70; });
+    st.forEach((s, i) => { const x = 90 + i * 310; txt(t(s[0]), x, y, 36, 500, "rgba(255,255,255,.7)"); txt(t(s[1]), x, y + 70, 58, 800); }); y += 200;
+    (P.recs || []).slice(0, 4).forEach(r => { const v = t(frRecVal(r)); g.fillStyle = "rgba(255,255,255,.1)"; g.fillRect(90, y - 62, 900, 96); txt(`🏆 ${ex(r.name, r.exId)}`, 120, y, 40, 600, null, 820 - wid(v, 40, 800) - 40); g.textAlign = "right"; txt(v, 960, y, 40, 800, acc); g.textAlign = "left"; y += 120; });
+    y += 30; (P.ex || []).slice(0, 5).forEach(e => { const v = t(frSetTxt(e.best, e.mt)); txt(ex(e.name, e.id), 90, y, 38, 500, "rgba(255,255,255,.85)", 900 - wid(v, 38, 700) - 40); g.textAlign = "right"; txt(v, 990, y, 38, 700); g.textAlign = "left"; y += 70; });
   } else {
-    txt("Nouveau record 🏆", 90, y, 50, 500, acc); y += 140; txt(P.name || p.title, 90, y, 84, 800, null, 900); y += 170; txt(frRecVal(P), 90, y, 130, 800, acc); y += 90;
-    txt(frRecLabel(P) + (frPrevTxt(P) ? ` · avant ${frPrevTxt(P)}` : ""), 90, y, 42, 500, "rgba(255,255,255,.75)");
+    txt(t("Nouveau record 🏆"), 90, y, 50, 500, acc); y += 140; txt(ex(P.name || p.title, P.exId), 90, y, 84, 800, null, 900); y += 170; txt(t(frRecVal(P)), 90, y, 130, 800, acc); y += 90;
+    txt(t(frRecLabel(P) + (frPrevTxt(P) ? ` · avant ${frPrevTxt(P)}` : "")), 90, y, 42, 500, "rgba(255,255,255,.75)");
   }
   if (FR.me && FR.me.pseudo) txt(`@${FR.me.pseudo}`, 90, 1800, 44, 600, "rgba(255,255,255,.8)");
   return await new Promise(ok => cv.toBlob(ok, "image/png"));
@@ -23031,7 +23052,7 @@ var FR_ACT2 = {
     el.disabled = false; render();
   },
   frInvite: async () => {
-    if (!FR.me) return; const link = frInviteLink(), txt = `Ajoute-moi dans l'app Muscu (@${FR.me.pseudo}, code ${FR.me.code}) : ${link}`;
+    if (!FR.me) return; const link = frInviteLink(), txt = t("Ajoute-moi dans l'app Muscu (@{0}, code {1}) : {2}", FR.me.pseudo, FR.me.code, link);
     try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast("Lien copié ✓"); } }
     catch (e) { if (!e || e.name !== "AbortError") toast(`Ton code : ${FR.me.code}`); }
   },
@@ -23039,12 +23060,12 @@ var FR_ACT2 = {
   frAdd: async el => {
     frBlur(); const c = ($("#frCode")?.value || "").trim(); if (!c) return; if (!navigator.onLine) { toast("Il faut internet pour ajouter un ami avec son code"); return; }
     el.disabled = true;
-    try { const r = await frCall("fr_add", { p_code: c }); if (!r) { toast("Code introuvable"); el.disabled = false; return; } S.frPrefill = ""; toast(r && r.status === "accepted" ? `${r.name || r.pseudo} est ton ami ✓` : `Demande envoyée à ${(r && (r.name || r.pseudo)) || "ton ami"}`); frSoon(0); }
+    try { const r = await frCall("fr_add", { p_code: c }); if (!r) { toast("Code introuvable"); el.disabled = false; return; } S.frPrefill = ""; toast(r && r.status === "accepted" ? `${frVu(r)} est ton ami ✓` : `Demande envoyée à ${r && (r.name || r.pseudo) ? frVu(r) : "ton ami"}`); frSoon(0); }
     catch (e) { toast(/introuvable/.test(String(e.message)) ? "Code introuvable" : frErr(e)); }
     el.disabled = false; render();
   },
   frRequest: el => { const u = el.dataset.v; frQueue("fr_request", { p_user: u }, "req:" + u); (S.frRes || []).concat(S.frSug || []).forEach(p => { if (p.user_id === u) p.status = "sent"; }); toast(navigator.onLine ? "Demande envoyée" : "Demande en attente d'internet ⏳"); render(); },
-  frAnswer: el => { const u = el.dataset.v, ok = !!el.dataset.ok; frQueue("fr_answer", { p_from: u, p_ok: ok }, "ans:" + u); const p = FR.people[u]; if (p) { if (ok) p.status = "friends"; else FR.list = FR.list.filter(x => x.user_id !== u); } frIndex(); toast(ok ? `${frName(p)} est ton ami ✓` : "Demande refusée"); render(); },
+  frAnswer: el => { const u = el.dataset.v, ok = !!el.dataset.ok; frQueue("fr_answer", { p_from: u, p_ok: ok }, "ans:" + u); const p = FR.people[u]; if (p) { if (ok) p.status = "friends"; else FR.list = FR.list.filter(x => x.user_id !== u); } frIndex(); toast(ok ? `${frVu(p)} est ton ami ✓` : "Demande refusée"); render(); },
   frUnfriend: el => { const u = el.dataset.v, p = FR.people[u];
     if (p && p.status === "friends" && S.frConfirm !== "rm" + u) { S.frConfirm = "rm" + u; renderSheet(); return; }
     frQueue("fr_unfriend", { p_user: u }, "rm:" + u); FR.list = FR.list.filter(x => x.user_id !== u); FR.feed = FR.feed.filter(x => x.owner !== u); delete FR.own[u]; frIndex(); frCacheSave();
@@ -23074,7 +23095,7 @@ var FR_ACT2 = {
     if (sh && S.sheet) closeSheet(); else frModRe(); render(); },
   frUserMenu: el => { S.frMenuU = el.dataset.v; S.frConfirm = null; openSheet(frUserMenuSheet); },
   frSec: el => { S.frSec = el.dataset.v; render(); },
-  frNudge: el => { const u = el.dataset.v; if (!frNudge(u)) { toast("Déjà relancé aujourd'hui"); return; } toast(`${frName(FR.people[u])} va recevoir : « ${frName(FR.me)} te motive : on y retourne ? 💪 »`); render(); },
+  frNudge: el => { const u = el.dataset.v; if (!frNudge(u)) { toast("Déjà relancé aujourd'hui"); return; } toast(`${frVu(FR.people[u])} va recevoir : « ${frVu(FR.me)} te motive : on y retourne ? 💪 »`); render(); },
   frMoreEx: el => { S.frExOpen = S.frExOpen === el.dataset.v ? null : el.dataset.v; render(); if (S.sheet) renderSheet(); },
   // réagir : une réaction par personne et par publication, qu'on peut changer (re-taper la même = la retirer)
   frReact: el => {
@@ -23174,7 +23195,7 @@ document.addEventListener("input", ev => {
   if (el.id === "frPs") { const ps = el.value.trim().toLowerCase().replace(/^@/, ""); clearTimeout(frPsT); S.frPsOk = null; const c = $("#frPsChk"); if (c) c.innerHTML = "";
     if (/^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(ps) && navigator.onLine) frPsT = setTimeout(async () => { let ok = null; try { ok = await frCall("fr_pseudo_free", { p_pseudo: ps }); } catch (e) {}
       if (frPsNow() !== ps) return; S.frPsOk = ok; // réponse en retard : la case a changé entre-temps
-      S.frPsIdeas = []; const c2 = $("#frPsChk"); if (c2 && S.frPsOk != null) c2.innerHTML = S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(ps)} est libre</span>` : frPsTakenH();
+      S.frPsIdeas = []; const c2 = $("#frPsChk"); if (c2 && S.frPsOk != null) c2.innerHTML = S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(frMot(ps))} est libre</span>` : frPsTakenH();
       if (S.frPsOk === false) frPsIdeas(ps); }, 400); }
 });
 document.addEventListener("change", async ev => {
@@ -23930,6 +23951,7 @@ const cmSport = () => cmMode() !== "nutri", cmFood = () => cmMode() !== "muscu";
 const cmPts = r => (cmSport() ? r.seances : 0) + (cmFood() ? r.jours : 0); // classement : 1 point par séance et par jour noté, selon le mode (à valider)
 const cmPtsW = n => `${n} point${n > 1 ? "s" : ""}`;
 const CM_DAYL = ["L", "M", "M", "J", "V", "S", "D"];
+const cmDayL = ts => { const d = new Date(ts); return I18N.chain.length ? d.toLocaleDateString(curLang(), { weekday: "narrow" }) : CM_DAYL[(d.getDay() + 6) % 7]; }; // la lettre du jour, dans la langue de l'app
 // avatars : une couleur par personne (tirée de son identifiant), ses initiales en blanc ; moi = Kettle (maquettes)
 const CM_AVC = ["#7a2840", "#2a8a87", "#4a5f8a", "#b9774a", "#5d6b3a", "#8a5aa8", "#a0446a", "#3f7a5a"];
 const cmAvCol = id => { let h = 2166136261; String(id || "").split("").forEach(c => { h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; }); h ^= h >>> 13; return CM_AVC[(h >>> 0) % CM_AVC.length]; };
@@ -24043,8 +24065,8 @@ function cmInviteH() {
 // demandes reçues : Accepter / Refuser (le refus n'est jamais annoncé)
 function cmReqH() {
   const rq = frRequests(); if (!rq.length) return "";
-  return `<h3 class="hsec cmsec">Demandes</h3><div class="card">${rq.map(p => `<div class="fr-person2">${cmAv(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">@${esc(p.pseudo)}${p.mutual ? ` · ${frPl(p.mutual, "ami en commun", "amis en commun")}` : ""}</div></div>
-    <button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button><button class="sec small" data-act="frAnswer" data-v="${p.user_id}" data-ok="" aria-label="Refuser ${esc(frName(p))}">Refuser</button><button class="ghost small fr-more" data-act="frModOpen" data-k="q${p.user_id}" aria-label="Signaler ou bloquer ${esc(frName(p))}">⋯</button></div>${S.frMod === "q" + p.user_id ? frModH({ k: "q" + p.user_id, u: p.user_id, name: frName(p) }) : ""}`).join("")}
+  return `<h3 class="hsec cmsec">Demandes</h3><div class="card">${rq.map(p => `<div class="fr-person2">${cmAv(p)}<div class="grow"><div class="sm b">${esc(frVu(p))}</div><div class="xs mut">@${esc(frMot(p.pseudo))}${p.mutual ? ` · ${frPl(p.mutual, "ami en commun", "amis en commun")}` : ""}</div></div>
+    <button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button><button class="sec small" data-act="frAnswer" data-v="${p.user_id}" data-ok="" aria-label="Refuser ${esc(frVu(p))}">Refuser</button><button class="ghost small fr-more" data-act="frModOpen" data-k="q${p.user_id}" aria-label="Signaler ou bloquer ${esc(frVu(p))}">⋯</button></div>${S.frMod === "q" + p.user_id ? frModH({ k: "q" + p.user_id, u: p.user_id, name: frName(p) }) : ""}`).join("")}
     <p class="xs mut" style="margin:6px 0 0">Il n'est jamais prévenu d'un refus.</p></div>`;
 }
 // une case de la semaine : séance = les muscles travaillés, repas = la photo du plat (sinon une fourchette)
@@ -24055,10 +24077,10 @@ function cmBodyH(m) {
   return muscleSVG(m, [], [], true).replace(/viewBox="0 0 210 196" style="[^"]*"/, `viewBox="${back ? 110 : 0} 0 100 196"`);
 }
 function cmTileH(s) {
-  const t = Date.parse(s.created_at) || 0, P = s.payload || {}, ts = s.kind === "workout" && P.start ? P.start : t, dl = CM_DAYL[(new Date(ts).getDay() + 6) % 7];
-  if (s.kind === "workout") { const m = cmMuscKeys(P.muscles); return `<button class="cmtile cmtw" data-act="frComments" data-v="${s.id}" aria-label="${esc(s.title || "Séance")}, ${dl}">${m.length && typeof muscleSVG === "function" ? cmBodyH(m) : `<svg viewBox="0 0 24 24" class="cmti">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg>`}<i>${dl}</i></button>`; }
+  const t = Date.parse(s.created_at) || 0, P = s.payload || {}, ts = s.kind === "workout" && P.start ? P.start : t, dl = cmDayL(ts);
+  if (s.kind === "workout") { const m = cmMuscKeys(P.muscles); return `<button class="cmtile cmtw" data-act="frComments" data-v="${s.id}" aria-label="${esc(frTitre(s) || "Séance")}, ${dl}">${m.length && typeof muscleSVG === "function" ? cmBodyH(m) : `<svg viewBox="0 0 24 24" class="cmti">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg>`}<i>${dl}</i></button>`; }
   const img = s.photo ? frPhotoURL(s.photo) : "";
-  return `<button class="cmtile cmtm" data-act="frComments" data-v="${s.id}" aria-label="${esc(s.title || "Repas")}, ${dl}">${img ? `<img src="${esc(img)}" alt="">` : `<span class="cmti">${typeof PF_FORK !== "undefined" ? PF_FORK : "🍽"}</span>`}<i>${dl}</i></button>`;
+  return `<button class="cmtile cmtm" data-act="frComments" data-v="${s.id}" aria-label="${esc(frTitre(s) || "Repas")}, ${dl}">${img ? `<img src="${esc(img)}" alt="">` : `<span class="cmti">${typeof PF_FORK !== "undefined" ? PF_FORK : "🍽"}</span>`}<i>${dl}</i></button>`;
 }
 function cmWeekOf(u) {
   const mon = cmMonTs(), sp = cmSport(), fo = cmFood();
@@ -24068,14 +24090,14 @@ function cmLastShare(u) { return (FR.feed || []).filter(s => s.owner === u && s.
 function cmClapH(u, cls) {
   const s = cmLastShare(u); if (!s) return `<button class="ghost cmclap ${cls || ""}" disabled aria-label="Rien à applaudir pour l'instant">👏</button>`;
   const on = s.my_reaction === "👏";
-  return `<button class="ghost cmclap ${on ? "on" : ""} ${cls || ""}" data-act="frReact" data-v="${s.id}" data-e="👏" aria-pressed="${on}" aria-label="Bravo à ${esc(frName(FR.people[u]))}">👏</button>`;
+  return `<button class="ghost cmclap ${on ? "on" : ""} ${cls || ""}" data-act="frReact" data-v="${s.id}" data-e="👏" aria-pressed="${on}" aria-label="Bravo à ${esc(frVu(FR.people[u]))}">👏</button>`;
 }
 function cmAmisH() {
   const fr = frFriends().slice().sort((a, b) => cmWeekOf(b.user_id).length - cmWeekOf(a.user_id).length || frName(a).localeCompare(frName(b), "fr"));
   if (!FR.loaded) frKick();
   if (!fr.length) return cmReqH() + cmHelloH(false);
   const rows = fr.map(p => { const w = cmWeekOf(p.user_id).slice(0, 4), tiles = w.map(cmTileH).join("") + `<span class="cmtile cmt0"></span>`.repeat(4 - w.length);
-    return `<div class="cmfr"><button class="cmfrh" data-act="cmUser" data-v="${p.user_id}">${cmAv(p)}<span class="grow"><span class="sm b">${esc(frName(p))}</span><span class="xs mut">${w.length ? frPl(w.length, "partage", "partages") + " cette semaine" : "Rien partagé cette semaine"}</span></span></button>${cmClapH(p.user_id)}
+    return `<div class="cmfr"><button class="cmfrh" data-act="cmUser" data-v="${p.user_id}">${cmAv(p)}<span class="grow"><span class="sm b">${esc(frVu(p))}</span><span class="xs mut">${w.length ? frPl(w.length, "partage", "partages") + " cette semaine" : "Rien partagé cette semaine"}</span></span></button>${cmClapH(p.user_id)}
       <div class="cmtiles">${tiles}</div></div>`; }).join("");
   return cmReqH() + `<div class="card cmlist">${rows}</div>
     <button class="ghost small cmall" data-act="cmFeed">Toutes leurs publications ›</button>
@@ -24093,7 +24115,7 @@ function cmBoardH() {
   if (B == null) return `<div class="card"><p class="sm mut">${navigator.onLine ? "Chargement…" : "Pas de connexion : le classement revient avec internet."}</p></div>`;
   const L = cmRank(B), what = cmSport() && cmFood() ? "1 point par séance et par jour où tu notes tes repas" : cmSport() ? "1 point par séance" : "1 point par jour où tu notes tes repas";
   if (L.length < 2) return `<div class="card cmhello">${cmKet("big")}<p class="b">Le classement se joue entre amis</p><p class="xs mut">Ajoute un ami pour comparer vos semaines.</p><button class="cmbig" data-act="cmTab" data-v="amis">Inviter un ami</button></div>`;
-  const nm = r => r.me ? "Toi" : esc(frName(r)), pod = [L[1], L[0], L[2]].filter(Boolean);
+  const nm = r => r.me ? "Toi" : esc(frVu(r)), pod = [L[1], L[0], L[2]].filter(Boolean);
   const podium = `<div class="card cmdark cmpod"><div class="xs cmpk">Cette semaine</div><div class="cmpodr">${pod.map(r => `<div class="cmpc p${r.place > 3 ? 3 : r.place}${r.me ? " me" : ""}">${cmAv(r)}<div class="sm b cmpn">${nm(r)}</div><div class="cmstep"><b>${r.place}</b><span class="xs">${cmPtsW(r.pts)}</span></div></div>`).join("")}</div></div>`;
   const rest = L.slice(3), me = L.find(r => r.me), far = me && me.place > 3 && L.indexOf(me) > 9;
   const line = r => `<div class="cmrow${r.me ? " me" : ""}"><b class="cmpl">${r.place}</b>${cmAv(r)}<span class="grow sm${r.me ? " b" : ""}">${nm(r)}</span><span class="sm">${cmPtsW(r.pts)}</span></div>`;
@@ -24109,17 +24131,17 @@ const cmKindOk = d => (d.kind === "seances" ? cmSport() : cmFood());
 function cmBarH(d) { // une pastille par séance (ou jour noté) de l'objectif : les miennes, les siennes, celles qui restent
   const n = Math.max(d.target, d.my_n + d.his_n), cell = c => `<i class="${c}"></i>`;
   const cells = cell("a").repeat(d.my_n) + cell("b").repeat(d.his_n) + cell("z").repeat(Math.max(0, n - d.my_n - d.his_n));
-  return `<div class="cmbar${n > 16 ? " fine" : ""}" role="img" aria-label="Toi ${d.my_n}, ${esc(frName(d))} ${d.his_n}, objectif ${d.target}">${cells}</div>
-    <div class="row between xs cmbarl"><span><i class="dot a"></i>Toi ${d.my_n}</span><span><i class="dot b"></i>${esc(frName(d))} ${d.his_n}</span><span class="mut">${d.my_n + d.his_n} / ${d.target}</span></div>`;
+  return `<div class="cmbar${n > 16 ? " fine" : ""}" role="img" aria-label="Toi ${d.my_n}, ${esc(frVu(d))} ${d.his_n}, objectif ${d.target}">${cells}</div>
+    <div class="row between xs cmbarl"><span><i class="dot a"></i>Toi ${d.my_n}</span><span><i class="dot b"></i>${esc(frVu(d))} ${d.his_n}</span><span class="mut">${d.my_n + d.his_n} / ${d.target}</span></div>`;
 }
 function cmDefiBigH(d) {
-  const nm = esc(frName(d)), done = d.status === "done", won = d.my_n + d.his_n >= d.target;
+  const nm = esc(frVu(d)), done = d.status === "done", won = d.my_n + d.his_n >= d.target;
   return `<div class="card cmdefi"><div class="cmkets">${cmKet("cmk1")}${cmKet("cmk2")}</div><div class="cmdb">
     <div class="b cmdt">Toi et ${nm}</div><div class="sm mut">${cmDw(d, d.target)} à deux · ${done ? (won ? "réussi 🎉" : "terminé") : esc(cmLeft(d))}</div>${cmBarH(d)}
     ${done ? "" : `<div class="row cmacts"><button class="grow" data-act="cmCheer" data-v="${d.other}">Encourager ${nm}</button><button class="ghost small" data-act="cmDefiStop" data-v="${d.id}">${S.cmStop === d.id ? "Confirmer l'arrêt" : "Arrêter"}</button></div>`}</div></div>`;
 }
 function cmDefiRowH(d) {
-  const nm = esc(frName(d));
+  const nm = esc(frVu(d));
   if (d.status === "pending" && !d.mine) return `<div class="cmrow cmdrow"><span class="grow"><span class="sm b">${nm} te lance un défi</span><span class="xs mut">${cmDw(d, d.target)} à deux en ${d.days} jours</span></span>
     <button class="small" data-act="cmDefiOk" data-v="${d.id}" data-ok="1">Accepter</button><button class="sec small" data-act="cmDefiOk" data-v="${d.id}" data-ok="">Refuser</button></div>`;
   if (d.status === "pending") return `<div class="cmrow cmdrow"><span class="grow"><span class="sm b">${cmDw(d, d.target)} avec ${nm}</span><span class="xs mut">En attente de sa réponse</span></span><button class="ghost small" data-act="cmDefiStop" data-v="${d.id}">${S.cmStop === d.id ? "Confirmer" : "Annuler"}</button></div>`;
@@ -24141,7 +24163,7 @@ function cmDefiSheet() {
   const F = S.cmD || {}, fr = frFriends(), kinds = [cmSport() && ["seances", "Séances"], cmFood() && ["jours", "Repas notés"]].filter(Boolean);
   const k = kinds.some(x => x[0] === F.kind) ? F.kind : kinds[0][0], tg = CM_TG[k].includes(F.target) ? F.target : CM_TG[k][1];
   return `<h2>Lancer un défi</h2><div class="sm" style="margin:8px 0 6px">Avec qui ?</div>
-    <div class="chips">${fr.map(p => `<button class="chip ${F.to === p.user_id ? "on" : ""}" data-act="cmDSet" data-k="to" data-v="${p.user_id}">${esc(frName(p))}</button>`).join("")}</div>
+    <div class="chips">${fr.map(p => `<button class="chip ${F.to === p.user_id ? "on" : ""}" data-act="cmDSet" data-k="to" data-v="${p.user_id}">${esc(frVu(p))}</button>`).join("")}</div>
     ${kinds.length > 1 ? `<div class="sm" style="margin:12px 0 6px">Le défi</div><div class="chips">${kinds.map(([v, l]) => `<button class="chip ${k === v ? "on" : ""}" data-act="cmDSet" data-k="kind" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
     <div class="sm" style="margin:12px 0 6px">À deux, en 7 jours</div><div class="chips">${CM_TG[k].map(n => `<button class="chip ${tg === n ? "on" : ""}" data-act="cmDSet" data-k="target" data-v="${n}">${cmDw({ kind: k }, n)}</button>`).join("")}</div>
     <p class="xs mut">Vos ${k === "seances" ? "séances" : "jours notés"} s'additionnent. Il voit seulement le nombre, jamais le détail.</p>
@@ -24152,7 +24174,7 @@ function cmDefiSheet() {
 
 // ---------- page d'un ami : deux blasons face à face, puis la comparaison ----------
 function cmUserH(u) {
-  const p = FR.people[u], nm = esc(frName(p)); cmCmp(u);
+  const p = FR.people[u], nm = esc(frVu(p)); cmCmp(u);
   if (!FR.own[u] && !S["frL" + u]) { S["frL" + u] = 1; frLoadShares(u).then(() => { S["frL" + u] = 0; }); }
   const C = FR.cm.cmp[u], mi = C && C.find(r => r.user_id === frMeId()), hi = C && C.find(r => r.user_id === u);
   const bl = typeof rgBlason === "function" && !(typeof rangsHidden === "function" && rangsHidden()) ? rgBlason("bois", "shade") : cmKet();
@@ -24201,8 +24223,8 @@ Object.assign(ACT, {
   cmUser: el => { S.cmU = el.dataset.v; render(); window.scrollTo(0, 0); },
   cmUserBack: () => { S.cmU = null; render(); window.scrollTo(0, 0); },
   cmCheer: el => { // une relance s'il ne s'est pas entraîné depuis 2 jours ; sinon un 👏 sur sa dernière publication
-    const u = el.dataset.v, p = FR.people[u], nm = frName(p);
-    if (p && frCanNudge(p) && frNudge(u)) { toast(`${nm} va recevoir : « ${frName(FR.me)} te motive : on y retourne ? 💪 »`); render(); return; }
+    const u = el.dataset.v, p = FR.people[u], nm = frVu(p);
+    if (p && frCanNudge(p) && frNudge(u)) { toast(`${nm} va recevoir : « ${frVu(FR.me)} te motive : on y retourne ? 💪 »`); render(); return; }
     const s = cmLastShare(u);
     if (s && s.my_reaction !== "👏") { ACT.frReact({ dataset: { v: s.id, e: "👏" } }); toast(`👏 envoyé à ${nm}`); return; }
     toast(frNudgedToday(u) || (s && s.my_reaction === "👏") ? `Tu as déjà encouragé ${nm} aujourd'hui` : `${nm} s'est entraîné il y a peu : il est lancé !`);
@@ -24215,7 +24237,7 @@ Object.assign(ACT, {
     const kinds = [cmSport() && "seances", cmFood() && "jours"].filter(Boolean), k = kinds.includes(F.kind) ? F.kind : kinds[0], tg = CM_TG[k].includes(F.target) ? F.target : CM_TG[k][1];
     el.disabled = true;
     try { const id = await frCall("fr_defi_new", { p_to: F.to, p_kind: k, p_target: tg, p_days: 7 }); if (!id) throw new Error("défi refusé");
-      S.cmD = null; closeSheet(); toast(`Défi envoyé à ${frName(FR.people[F.to])} ✓`); S.cmT = "defis"; S.cmU = null; cmStale(); render(); }
+      S.cmD = null; closeSheet(); toast(`Défi envoyé à ${frVu(FR.people[F.to])} ✓`); S.cmT = "defis"; S.cmU = null; cmStale(); render(); }
     catch (e) { el.disabled = false; toast(/refus/.test(String(e && e.message)) ? "Ce défi n'est pas possible (trop de défis en cours ?)" : frErr(e)); }
   },
   cmDefiOk: async el => {
@@ -24299,18 +24321,18 @@ function cmClapNH(s) {
   return `<button class="cmclapn${on ? " on" : ""}" data-act="frReact" data-v="${s.id}" data-e="👏" aria-pressed="${on}" aria-label="Bravo${n ? `, ${n}` : ""}">👏${n ? ` ${n}` : ""}</button>`;
 }
 function cmPostH(s) {
-  const p = FR.people[s.owner] || { user_id: s.owner }, nm = frName(p) || frName(s);
+  const p = FR.people[s.owner] || { user_id: s.owner }, nm = p.name || p.pseudo ? frVu(p) : frVu(s);
   return `<article class="card cmpost"><div class="cmph"><button class="cmfrh" data-act="cmUser" data-v="${esc(s.owner)}">${cmAv(p)}<span class="grow"><span class="sm b">${esc(nm)}</span><span class="xs mut">${esc(frAgo(s.created_at))}</span></span></button>
     <button class="ghost fr-more" data-act="frMenu" data-v="${s.id}" aria-label="Plus d'options : signaler, voir le profil">⋯</button></div>
-    <button class="cmpm" data-act="cmPost" data-v="${s.id}" aria-label="Ouvrir : ${esc(s.title || "")}">${cmMediaH(s)}</button>
-    <div class="cmpf"><span class="b grow cmpt">${esc(s.title || "")}</span>${cmCopyBtnH(s)}${cmClapNH(s)}</div></article>`;
+    <button class="cmpm" data-act="cmPost" data-v="${s.id}" aria-label="Ouvrir : ${esc(frTitre(s))}">${cmMediaH(s)}</button>
+    <div class="cmpf"><span class="b grow cmpt">${esc(frTitre(s))}</span>${cmCopyBtnH(s)}${cmClapNH(s)}</div></article>`;
 }
 // la publication ouverte [10] : le détail (exercices ou ingrédients), puis « Copier » en bas
 function cmPostPageH(id) {
   const s = frFind(id); if (!s) { S.cmPost = null; return ""; }
-  const P = s.payload || {}, L = s.kind === "recipe" ? P.ings || [] : s.kind === "meal" ? P.items || [] : [];
-  const det = L.length ? `<div class="card cmings">${L.map(x => `<div class="cmingr"><span class="grow">${esc(x.name || "")}</span><b>${x.g ? `${r0(+x.g)} g` : ""}</b></div>`).join("")}</div>` : "";
-  return frHeadH(frBack("cmPostX", ""), "") + `<div class="cmpopen">${cmMediaH(s, true)}</div>` + (L.length ? `<h1 class="cmptitle">${esc(s.title || "")}</h1><p class="sm mut cmpsub">De ${esc(frName(FR.people[s.owner]) || frName(s))}${s.summary ? ` · ${esc(s.summary)}` : ""}</p>` : frCardH(s, { noActs: true })) + det
+  const P = s.payload || {}, L = frListe(s.kind === "recipe" ? P.ings : s.kind === "meal" ? P.items : []);
+  const det = L.length ? `<div class="card cmings">${L.map(x => `<div class="cmingr"><span class="grow">${esc(frPlat(x.name))}</span><b>${x.g ? `${r0(+x.g)} g` : ""}</b></div>`).join("")}</div>` : "";
+  return frHeadH(frBack("cmPostX", ""), "") + `<div class="cmpopen">${cmMediaH(s, true)}</div>` + (L.length ? `<h1 class="cmptitle">${esc(frTitre(s))}</h1><p class="sm mut cmpsub">De ${esc(frVu(FR.people[s.owner]) || frVu(s))}${s.summary ? ` · ${esc(s.summary)}` : ""}</p>` : frCardH(s, { noActs: true })) + det
     + `<div class="cmpbtm">${cmCopyBtnH(s, true)}</div>
     <button class="ghost small" style="width:100%" data-act="frComments" data-v="${s.id}">💬 Commentaires</button>`;
 }
@@ -24320,7 +24342,7 @@ function cmFeedTabH() {
   if (!fr.length) return cmReqH() + cmHelloH(false);
   const shown = L.slice(0, 20);
   // mes amis en une rangée (la liste du lot 3, gardée) : on touche un ami pour voir sa page, sa semaine et le défier
-  const strip = `<div class="cmstrip" role="list" aria-label="Mes amis">${fr.slice().sort((x, y) => frName(x).localeCompare(frName(y), "fr")).map(p => `<div class="cmfr cmfrs" role="listitem"><button class="cmfrh" data-act="cmUser" data-v="${p.user_id}">${cmAv(p)}<span class="xs">${esc(frName(p))}</span></button></div>`).join("")}</div>`;
+  const strip = `<div class="cmstrip" role="list" aria-label="Mes amis">${fr.slice().sort((x, y) => frName(x).localeCompare(frName(y), "fr")).map(p => `<div class="cmfr cmfrs" role="listitem"><button class="cmfrh" data-act="cmUser" data-v="${p.user_id}">${cmAv(p)}<span class="xs">${esc(frVu(p))}</span></button></div>`).join("")}</div>`;
   return cmReqH() + strip + (shown.length ? shown.map(cmPostH).join("") : `<div class="card"><p class="sm mut">Tes amis n'ont encore rien publié.</p></div>`)
     + `<button class="ghost small cmall" data-act="cmFeed">Toutes leurs publications ›</button>
     ${S.cmInv ? cmInviteH() : `<button class="sec cmaddbtn" data-act="cmInv">＋ Inviter un ami</button>`}
@@ -24368,7 +24390,7 @@ function cmWeekTilesH(u) {
         && !workouts().some(w => w.name === c.name && w.start >= c.t)).sort((a, b) => b.t - a.t);
       if (!W.length) return h;
       const ago = t => { const m = Math.round((now - t) / 60e3); return m < 2 ? "à l'instant" : typeof frAgo === "function" ? frAgo(new Date(t).toISOString()) : ""; };
-      const cards = W.slice(0, 2).map(c => `<button class="svline cmnext" data-act="svPreview" data-v="${esc(c.name)}"><span class="cmnexti" aria-hidden="true"><svg viewBox="0 0 24 24">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg></span><span class="grow"><b>${esc(c.name.replace(/ \(.*\)$/, ""))}${c.from && amisOn() ? `, de ${esc(c.from)}` : ""}</b><span class="xs mut">Copiée ${esc(ago(c.t))}</span></span><b>›</b></button>`).join("");
+      const cards = W.slice(0, 2).map(c => `<button class="svline cmnext" data-act="svPreview" data-v="${esc(c.name)}"><span class="cmnexti" aria-hidden="true"><svg viewBox="0 0 24 24">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg></span><span class="grow"><b>${esc(frMot(c.name.replace(/ \(.*\)$/, "")))}${c.from && amisOn() ? `<span>, de ${esc(frMot(c.from))}</span>` : ""}</b><span class="xs mut">Copiée ${esc(ago(c.t))}</span></span><b>›</b></button>`).join("");
       const i = h.indexOf('<button class="svline"');
       return i < 0 ? h + cards : h.slice(0, i) + cards + h.slice(i);
     };
@@ -24387,7 +24409,7 @@ Object.assign(ACT, {
 .cmpm:has(.cmpmus),.cmpopen:has(.cmpmus){background:var(--bg)}.cmptitle{margin:4px 0 2px;overflow-wrap:normal;hyphens:auto}.cmpsub{margin:0 0 10px}
 .cmpmus{display:flex;height:100%;align-items:center;justify-content:center;padding:8px}.cmpmus svg{height:100%;width:auto;max-width:100%}
 .cmpic{display:flex;height:100%;align-items:center;justify-content:center;color:rgba(255,255,255,.85)}.cmpic svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.5}
-.cmpf{display:flex;align-items:center;gap:8px;padding:10px 12px 12px}.cmpt{font-size:17px;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:auto}
+.cmpf{display:flex;align-items:center;gap:8px;padding:10px 12px 12px}.cmpt{font-size:17px;min-width:0;overflow-wrap:anywhere;word-break:normal;hyphens:auto}@media(max-width:374px){.cmdrow>.grow{overflow-wrap:anywhere;hyphens:auto}.cmdrow:has(button+button){flex-wrap:wrap}.cmdrow:has(button+button)>.grow{flex:1 1 100%}}
 .cmcp{min-height:44px;border-radius:22px;padding:0 16px;white-space:nowrap}.cmcp.on{background:var(--u-hero,#1f2a44);color:#fff;opacity:1}
 .cmclapn{min-height:44px;min-width:44px;border-radius:22px;padding:0 12px;background:var(--chip,rgba(0,0,0,.06));color:var(--txt);white-space:nowrap}.cmclapn.on{box-shadow:inset 0 0 0 2px var(--acc)}
 .cmpm,.cmpopen{position:relative}.cmphn{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font:600 12px/1 system-ui;font-style:normal;padding:5px 8px;border-radius:10px}
@@ -24417,7 +24439,7 @@ const cmGroupLoad = id => cmLoad("g:" + id, "fr_group_get", { p_group: id, p_tod
 });
 const cmGCol = g => CM_GC[(g && g.color) || 0] || CM_GC[0];
 const cmGMuted = m => !!m && (m === "infinity" || Date.parse(m) > Date.now());
-const cmGName = (G, u) => { const m = (G.members || []).find(x => x.user_id === u); return m ? (m.me ? "Toi" : frName(m)) : "Ancien membre"; };
+const cmGName = (G, u) => { const m = (G.members || []).find(x => x.user_id === u); return m ? (m.me ? "Toi" : frVu(m)) : "Ancien membre"; };
 const cmGAv = (G, u, cls) => { const m = u && (G.members || []).find(x => x.user_id === u); return m ? cmAv(m, cls) : `<span class="cmav cmavold ${cls || ""}" aria-hidden="true">·</span>`; }; // ancien membre : ni nom ni lien
 const cmGStack = (G, ids, n) => `<span class="cmgstack">${ids.slice(0, n || 4).map(u => cmGAv(G, u, "sm")).join("")}</span>`;
 const cmGIn = G => (G.members || []).filter(m => m.role !== "invited");
@@ -24433,14 +24455,14 @@ function cmGroupsH() {
   cmGroupsLoad(); const L = FR.cm.groups;
   if (L == null) return `<div class="card"><p class="sm mut">${navigator.onLine ? "Chargement…" : "Pas de connexion : les groupes reviennent avec internet."}</p></div>`;
   const inv = L.filter(g => g.role === "invited"), mine = L.filter(g => g.role !== "invited");
-  const invH = inv.map(g => `<div class="cmrow cmgrow"><span class="cmgsq" style="--gc:${cmGCol(g)}"></span><span class="grow"><span class="sm b">${esc(g.by || "Un ami")} t'invite dans ${esc(g.name)}</span><span class="xs mut">${frPl(g.n, "personne", "personnes")}</span></span>
-    <button class="small" data-act="cmGAnswer" data-v="${g.id}" data-ok="1">Rejoindre</button><button class="sec small" data-act="cmGAnswer" data-v="${g.id}" data-ok="" aria-label="Refuser ${esc(g.name)}">Non</button></div>`).join("");
+  const invH = inv.map(g => `<div class="cmrow cmgrow"><span class="cmgsq" style="--gc:${cmGCol(g)}"></span><span class="grow"><span class="sm b">${esc(frMot(g.by) || "Un ami")} t'invite dans ${esc(frMot(g.name))}</span><span class="xs mut">${frPl(g.n, "personne", "personnes")}</span></span>
+    <button class="small" data-act="cmGAnswer" data-v="${g.id}" data-ok="1">Rejoindre</button><button class="sec small" data-act="cmGAnswer" data-v="${g.id}" data-ok="" aria-label="Refuser ${esc(frMot(g.name))}">Non</button></div>`).join("");
   const code = `<details class="cmenter"${S.cmGCodeOpen ? " open" : ""}><summary class="sm">J'ai un code de groupe</summary><div class="row" style="gap:8px;margin-top:6px">
     <input id="cmGCode" maxlength="12" placeholder="6 lettres" autocapitalize="characters" autocomplete="off" spellcheck="false" style="flex:1"><button data-act="cmGCodeGo">Voir</button></div></details>`;
   if (!mine.length) return (invH ? `<div class="card cmranks">${invH}</div>` : "") + `<div class="card cmhello">${cmKet("big")}<p class="b cmht">Un groupe pour avancer ensemble</p>
     <p class="xs mut">Un nom, une couleur, des amis. Vous vous retrouvez à la salle ou vous lancez un défi.</p><button class="cmbig" data-act="cmGNew">Créer un groupe</button>${code}</div>`;
   return (invH ? `<div class="card cmranks">${invH}</div>` : "") + `<div class="card cmranks">${mine.map(g => `<button class="cmrow cmgrow cmgbtn" data-act="cmGOpen" data-v="${g.id}"><span class="cmgsq" style="--gc:${cmGCol(g)}"></span>
-    <span class="grow"><span class="sm b">${esc(g.name)}</span><span class="xs mut">${frPl(g.n, "personne", "personnes")}${g.role === "admin" ? " · responsable" : ""}${cmGMuted(g.mute_until) ? " · coupé 🔕" : ""}</span></span><span class="mut">›</span></button>`).join("")}</div>
+    <span class="grow"><span class="sm b">${esc(frMot(g.name))}</span><span class="xs mut">${frPl(g.n, "personne", "personnes")}${g.role === "admin" ? " · responsable" : ""}${cmGMuted(g.mute_until) ? " · coupé 🔕" : ""}</span></span><span class="mut">›</span></button>`).join("")}</div>
     <button class="sec cmaddbtn" data-act="cmGNew">＋ Créer un groupe</button>${code}`;
 }
 // avant d'entrer (lien ou code) : ce que le groupe verra, et ce qu'il ne verra jamais
@@ -24454,7 +24476,7 @@ function cmGJoinH() {
   if (!g) return `<div class="card cmhello">${cmKet("big")}<p class="b">Ce code ne marche plus</p><p class="xs mut">Un lien de groupe marche 7 jours. Demande-en un nouveau.</p><button class="sec cmbig2" data-act="cmGJoinX">Fermer</button></div>`;
   if (g.in) { S.cmJoin = null; S.cmG = g.id; setTimeout(render, 0); return `<div class="card"><p class="sm mut">Tu es déjà dans ce groupe.</p></div>`; }
   const ok = t => `<li class="sm"><span class="cmok">✓</span>${t}</li>`, no = t => `<li class="sm"><span class="cmno">✕</span>${t}</li>`;
-  return `<div class="cmgjoin"><span class="cmgbig" style="--gc:${cmGCol(g)}">${esc(frInit({ name: g.by || g.name }))}</span><p class="b cmht">${esc(g.by || "Un ami")} t'invite dans<br>${esc(g.name)}</p><p class="xs mut">${frPl(g.n, "personne", "personnes")}</p></div>
+  return `<div class="cmgjoin"><span class="cmgbig" style="--gc:${cmGCol(g)}">${esc(frInit({ name: g.by || g.name }))}</span><p class="b cmht">${esc(frMot(g.by) || "Un ami")} t'invite dans<br>${esc(frMot(g.name))}</p><p class="xs mut">${frPl(g.n, "personne", "personnes")}</p></div>
     <div class="card"><p class="sm b" style="margin:0 0 6px">Ils verront</p><ul class="cmglist">${ok("Tes séances, quand tu en finis une (le nombre, pas le détail)")}${ok("Si tu viens au rendez-vous")}${no("Ton poids, tes calories, tes photos")}</ul></div>
     <button class="cmbig" data-act="cmGJoin">Rejoindre</button><button class="sec cmbig2" data-act="cmGJoinX">Non merci</button>`;
 }
@@ -24462,7 +24484,7 @@ function cmGJoinH() {
 // ----- la page d'un groupe -----
 function cmGroupPageH(id) {
   cmGroupLoad(id); const G = FR.cm.g[id], li = (FR.cm.groups || []).find(g => g.id === id);
-  const nm = (G && G.group.name) || (li && li.name) || "Groupe";
+  const nm = frMot((G && G.group.name) || (li && li.name)) || "Groupe";
   const back = S.cmGV ? "cmGSub" : "cmGBack";
   const more = G && !S.cmGV ? `<button class="ghost fr-more" data-act="cmGSub" data-v="menu" aria-label="Le groupe : membres, notifications, inviter, quitter">⋯</button>` : "";
   const head = frHeadH(frBack(back, S.cmGV ? "" : ""), `<span class="cmgh"><span class="cmgsq" style="--gc:${cmGCol(G ? G.group : li)}"></span>${esc(S.cmGV === "menu" ? "Le groupe" : S.cmGV === "members" ? "Membres" : S.cmGV === "notif" ? "Notifications" : S.cmGV === "voit" ? "Ce que le groupe voit" : S.cmGV === "edit" ? "Nom et couleur" : nm)}</span>`, more);
@@ -24485,11 +24507,11 @@ function cmGMeetH(G) {
   const maybe = M.answers.filter(a => a.answer === "maybe").length;
   const b = (v, l) => `<button class="cmgrsvp${mine === v ? " on" : ""}" data-act="cmGRsvp" data-v="${v}" aria-pressed="${mine === v}">${l}</button>`;
   return `<div class="card cmdark cmgmeet"><div class="xs">${esc(cmDayLbl(M.day))}, ${cmHour(M.at)}${M.weekly ? " · chaque semaine" : ""}</div>
-    <div class="b cmgmt">${esc(M.session || "Séance ensemble")}</div>${M.place ? `<div class="xs">📍 ${esc(M.place)}</div>` : ""}
+    <div class="b cmgmt">${esc(frMot(M.session) || "Séance ensemble")}</div>${M.place ? `<div class="xs">📍 ${esc(frMot(M.place))}</div>` : ""}
     <div class="row cmgwho">${cmGStack(G, yes)}<span class="xs">${yes.length ? frPl(yes.length, "vient", "viennent") : "Personne pour l'instant"}${maybe ? ` · ${maybe} peut-être` : ""}</span></div>
     <div class="row cmgrs">${b("yes", "Je viens")}${b("maybe", "Peut-être")}${b("no", "Non")}</div></div>
     ${S.cmGMeetAll ? `<div class="card cmranks">${cmGIn(G).map(m => { const a = (M.answers.find(x => x.user_id === m.user_id) || {}).answer;
-      return `<div class="cmrow">${cmAv(m)}<span class="grow sm">${esc(m.me ? "Toi" : frName(m))}</span><span class="sm ${a === "yes" ? "cmok" : a === "maybe" ? "cmmay" : "mut"}">${a === "yes" ? "vient" : a === "maybe" ? "peut-être" : a === "no" ? "ne vient pas" : "pas encore répondu"}</span></div>`; }).join("")}</div>` : ""}
+      return `<div class="cmrow">${cmAv(m)}<span class="grow sm">${esc(m.me ? "Toi" : frVu(m))}</span><span class="sm ${a === "yes" ? "cmok" : a === "maybe" ? "cmmay" : "mut"}">${a === "yes" ? "vient" : a === "maybe" ? "peut-être" : a === "no" ? "ne vient pas" : "pas encore répondu"}</span></div>`; }).join("")}</div>` : ""}
     <div class="row cmgsmall"><button class="ghost small" data-act="cmGMeetAll">${S.cmGMeetAll ? "Moins" : "Qui vient ?"}</button><button class="ghost small" data-act="cmGMeetNew">Changer</button></div>`;
 }
 // ----- défi du groupe -----
@@ -24532,20 +24554,20 @@ function cmGSaysH(G) {
 }
 function cmGWeekH(G) {
   const L = cmGIn(G).slice().sort((a, b) => b.week - a.week);
-  return `<h3 class="hsec cmsec">Cette semaine</h3><div class="card cmranks">${L.map(m => `<div class="cmrow">${cmAv(m)}<span class="grow sm">${esc(m.me ? "Toi" : frName(m))}</span><span class="sm mut">${m.week ? frPl(m.week, "séance", "séances") : "pas encore"}</span></div>`).join("")}</div>`;
+  return `<h3 class="hsec cmsec">Cette semaine</h3><div class="card cmranks">${L.map(m => `<div class="cmrow">${cmAv(m)}<span class="grow sm">${esc(m.me ? "Toi" : frVu(m))}</span><span class="sm mut">${m.week ? frPl(m.week, "séance", "séances") : "pas encore"}</span></div>`).join("")}</div>`;
 }
 // ----- les trois points -----
 function cmGMenuH(G) {
   const n = cmGIn(G).length, admin = G.role === "admin", row = (act, t, s, v) => `<button class="cmrow cmgbtn" data-act="${act}"${v ? ` data-v="${v}"` : ""}><span class="grow"><span class="sm b">${t}</span>${s ? `<span class="xs mut">${s}</span>` : ""}</span><span class="mut">›</span></button>`;
-  return `<div class="card cmdark cmghero" style="--gc:${cmGCol(G.group)}"><div class="grow"><div class="b cmgmt">${esc(G.group.name)}</div><div class="xs">créé par ${esc(G.group.by || "un ancien membre")}</div></div>${cmGStack(G, cmGIn(G).map(m => m.user_id))}</div>
+  return `<div class="card cmdark cmghero" style="--gc:${cmGCol(G.group)}"><div class="grow"><div class="b cmgmt">${esc(frMot(G.group.name))}</div><div class="xs">créé par ${esc(frMot(G.group.by) || "un ancien membre")}</div></div>${cmGStack(G, cmGIn(G).map(m => m.user_id))}</div>
     <div class="card cmranks">${row("cmGSub", "Membres", frPl(n, "personne", "personnes"), "members")}${row("cmGSub", "Notifications", cmGMuted(G.mute_until) ? "Coupées 🔕" : "Rendez-vous, défis, phrases", "notif")}${row("cmGSub", "Ce que le groupe voit de moi", "Mes séances, pas le détail", "voit")}${admin ? row("cmGInvite", "Inviter quelqu'un", "Lien, QR code ou code") : ""}</div>
     <div class="card cmranks">${admin ? row("cmGSub", "Nom et couleur", "", "edit") : ""}<button class="cmrow cmgbtn" data-act="cmGReport"><span class="grow sm b">${S.cmGRepOk ? "Confirmer le signalement" : "Signaler le groupe"}</span><span class="mut">›</span></button></div>
     <div class="card cmranks"><button class="cmrow cmgbtn" data-act="cmGLeave"><span class="grow sm b cmred">Quitter le groupe</span></button>${admin ? `<button class="cmrow cmgbtn" data-act="cmGDel"><span class="grow sm b cmred">Supprimer le groupe</span></button>` : ""}</div>`;
 }
 function cmGMembersH(G) {
   const admin = G.role === "admin", act = cmGIn(G), wait = admin ? G.members.filter(m => m.role === "invited") : [];
-  return `${admin ? `<div class="row between"><span></span><button class="ghost small" data-act="cmGInvite">Inviter</button></div>` : ""}<div class="card cmranks">${act.map(m => `<button class="cmrow cmgbtn" data-act="cmGMember" data-v="${m.user_id}"${m.me ? " disabled" : ""}>${cmAv(m)}<span class="grow"><span class="sm b">${esc(m.me ? "Toi" : frName(m))}</span>${m.role === "admin" ? `<span class="xs mut">responsable</span>` : ""}</span>${m.me ? "" : `<span class="mut">›</span>`}</button>`).join("")}</div>
-    ${wait.length ? `<h3 class="hsec cmsec">En attente</h3><div class="card cmranks">${wait.map(m => `<div class="cmrow">${cmAv(m)}<span class="grow"><span class="sm b">${esc(frName(m))}</span><span class="xs mut">invité</span></span><button class="sec small" data-act="cmGKick" data-v="${m.user_id}">Annuler</button></div>`).join("")}</div>` : ""}`;
+  return `${admin ? `<div class="row between"><span></span><button class="ghost small" data-act="cmGInvite">Inviter</button></div>` : ""}<div class="card cmranks">${act.map(m => `<button class="cmrow cmgbtn" data-act="cmGMember" data-v="${m.user_id}"${m.me ? " disabled" : ""}>${cmAv(m)}<span class="grow"><span class="sm b">${esc(m.me ? "Toi" : frVu(m))}</span>${m.role === "admin" ? `<span class="xs mut">responsable</span>` : ""}</span>${m.me ? "" : `<span class="mut">›</span>`}</button>`).join("")}</div>
+    ${wait.length ? `<h3 class="hsec cmsec">En attente</h3><div class="card cmranks">${wait.map(m => `<div class="cmrow">${cmAv(m)}<span class="grow"><span class="sm b">${esc(frVu(m))}</span><span class="xs mut">invité</span></span><button class="sec small" data-act="cmGKick" data-v="${m.user_id}">Annuler</button></div>`).join("")}</div>` : ""}`;
 }
 function cmGNotifH(G) {
   const mu = cmGMuted(G.mute_until), b = (v, l) => `<button class="${S.cmGMute === v ? "on" : ""}" data-act="cmGMute" data-v="${v}">${l}</button>`;
@@ -24571,7 +24593,7 @@ function cmGNewSheet() {
   const F = S.cmGN || (S.cmGN = { name: "", color: 0, f: {} }), fr = frFriends(), n = Object.keys(F.f).filter(k => F.f[k]).length;
   return `<h2>Nouveau groupe</h2><div class="card cmdark cmgnew" style="--gc:${CM_GC[F.color]}"><label class="xs" for="cmGName">Nom du groupe</label><input id="cmGName" maxlength="40" placeholder="La salle du mardi" value="${esc(F.name)}" class="cmgname">
     <div class="cmgcols">${CM_GC.map((c, i) => `<button class="cmgcol${F.color === i ? " on" : ""}" style="--c:${c}" data-act="cmGNSet" data-k="color" data-v="${i}" aria-label="Couleur ${i + 1}" aria-pressed="${F.color === i}"></button>`).join("")}</div></div>
-    ${fr.length ? `<div class="sm" style="margin:10px 0 6px">Avec qui ?</div><div class="cmgfr">${fr.map(p => `<button class="cmgf${F.f[p.user_id] ? " on" : ""}" data-act="cmGNSet" data-k="f" data-v="${p.user_id}" aria-pressed="${!!F.f[p.user_id]}">${cmAv(p)}<span class="xs">${esc(frName(p))}</span></button>`).join("")}</div>`
+    ${fr.length ? `<div class="sm" style="margin:10px 0 6px">Avec qui ?</div><div class="cmgfr">${fr.map(p => `<button class="cmgf${F.f[p.user_id] ? " on" : ""}" data-act="cmGNSet" data-k="f" data-v="${p.user_id}" aria-pressed="${!!F.f[p.user_id]}">${cmAv(p)}<span class="xs">${esc(frVu(p))}</span></button>`).join("")}</div>`
       : `<p class="xs mut">Tu pourras inviter avec un lien ou un code une fois le groupe créé.</p>`}
     <button style="width:100%;margin-top:12px" data-act="cmGCreate">${n ? `Créer avec ${frPl(n, "ami", "amis")}` : "Créer le groupe"}</button>`;
 }
@@ -24584,7 +24606,7 @@ function cmGInviteSheet() {
     <div class="c"><span class="cmcode cmgcode" aria-label="Code ${esc(C.code.split("").join(" "))}">${esc(C.code)}</span></div>
     <button style="width:100%;margin-top:10px" data-act="cmGSend">Envoyer un lien</button>
     <p class="xs mut c">Le lien marche 7 jours. <button class="ghost small cmglink" data-act="cmGNewCode">${S.cmGNewOk ? "Confirmer : l'ancien ne marchera plus" : "Le changer"}</button></p>
-    ${out.length ? `<div class="sm" style="margin:10px 0 6px">Ou inviter un ami</div><div class="chips">${out.map(p => `<button class="chip" data-act="cmGInvF" data-v="${p.user_id}">${esc(frName(p))}</button>`).join("")}</div>` : ""}`;
+    ${out.length ? `<div class="sm" style="margin:10px 0 6px">Ou inviter un ami</div><div class="chips">${out.map(p => `<button class="chip" data-act="cmGInvF" data-v="${p.user_id}">${esc(frVu(p))}</button>`).join("")}</div>` : ""}`;
 }
 function cmGMeetSheet() {
   const F = S.cmGM, G = FR.cm.g[S.cmG]; if (!F || !G) return ""; const t = todayKey(), others = cmGIn(G).length - 1;
@@ -24619,12 +24641,12 @@ function cmGDefiSheet() {
 }
 function cmGLeaveSheet() {
   const G = FR.cm.g[S.cmG]; if (!G) return ""; const me = frMeId(), others = cmGIn(G).filter(m => !m.me), lastAdmin = G.role === "admin" && !others.some(m => m.role === "admin");
-  if (!others.length) return `<div class="c">${cmKet("cmgk")}</div><h2 class="c">Quitter ${esc(G.group.name)} ?</h2><p class="sm mut c">Tu es le dernier : le groupe disparaît. Tes séances restent chez toi.</p>
+  if (!others.length) return `<div class="c">${cmKet("cmgk")}</div><h2 class="c">Quitter ${esc(frMot(G.group.name))} ?</h2><p class="sm mut c">Tu es le dernier : le groupe disparaît. Tes séances restent chez toi.</p>
     <button class="danger" style="width:100%" data-act="cmGLeaveGo">Quitter</button><button class="sec" style="width:100%;margin-top:8px" data-act="closeSheet">Rester</button>`;
-  if (lastAdmin && S.cmGNext !== undefined) return `<h2 class="c">Qui prend la suite ?</h2><p class="sm mut c">Tu es responsable. Choisis quelqu'un.</p><div class="card cmranks">${others.map(m => `<button class="cmrow cmgbtn" data-act="cmGNextSet" data-v="${m.user_id}" aria-pressed="${S.cmGNext === m.user_id}">${cmAv(m)}<span class="grow sm b">${esc(frName(m))}</span><span class="cmradio${S.cmGNext === m.user_id ? " on" : ""}"></span></button>`).join("")}</div>
-    <button style="width:100%" data-act="cmGLeaveGo"${S.cmGNext ? "" : " disabled"}>${S.cmGNext ? `${esc(frName(others.find(m => m.user_id === S.cmGNext)))} prend la suite, je quitte` : "Choisis quelqu'un"}</button>`;
-  const ad = cmGIn(G).filter(m => m.role === "admin" && !m.me).map(m => frName(m));
-  return `<div class="c">${cmKet("cmgk")}</div><h2 class="c">Quitter ${esc(G.group.name)} ?</h2><p class="sm mut c">Tes séances restent chez toi.<br>${ad.length ? `Seul${ad.length > 1 ? "s" : ""} ${esc(ad.join(", "))} le saur${ad.length > 1 ? "ont" : "a"}.` : "Personne n'est prévenu."}</p>
+  if (lastAdmin && S.cmGNext !== undefined) return `<h2 class="c">Qui prend la suite ?</h2><p class="sm mut c">Tu es responsable. Choisis quelqu'un.</p><div class="card cmranks">${others.map(m => `<button class="cmrow cmgbtn" data-act="cmGNextSet" data-v="${m.user_id}" aria-pressed="${S.cmGNext === m.user_id}">${cmAv(m)}<span class="grow sm b">${esc(frVu(m))}</span><span class="cmradio${S.cmGNext === m.user_id ? " on" : ""}"></span></button>`).join("")}</div>
+    <button style="width:100%" data-act="cmGLeaveGo"${S.cmGNext ? "" : " disabled"}>${S.cmGNext ? `${esc(frVu(others.find(m => m.user_id === S.cmGNext)))} prend la suite, je quitte` : "Choisis quelqu'un"}</button>`;
+  const ad = cmGIn(G).filter(m => m.role === "admin" && !m.me).map(m => frVu(m));
+  return `<div class="c">${cmKet("cmgk")}</div><h2 class="c">Quitter ${esc(frMot(G.group.name))} ?</h2><p class="sm mut c">Tes séances restent chez toi.<br>${ad.length ? `Seul${ad.length > 1 ? "s" : ""} ${esc(ad.join(", "))} le saur${ad.length > 1 ? "ont" : "a"}.` : "Personne n'est prévenu."}</p>
     <button class="danger" style="width:100%" data-act="${lastAdmin ? "cmGNextAsk" : "cmGLeaveGo"}">Quitter</button><button class="sec" style="width:100%;margin-top:8px" data-act="closeSheet">Rester</button>`;
 }
 function cmGDelSheet() {
@@ -24635,7 +24657,7 @@ function cmGDelSheet() {
 function cmGMemberSheet() {
   const G = FR.cm.g[S.cmG], m = G && G.members.find(x => x.user_id === S.cmGU); if (!m) return ""; const admin = G.role === "admin", fr = FR.people[m.user_id] && FR.people[m.user_id].status === "friends";
   const row = (act, t, s, cls) => `<button class="cmrow cmgbtn" data-act="${act}" data-v="${m.user_id}"><span class="grow"><span class="sm b ${cls || ""}">${t}</span>${s ? `<span class="xs mut">${s}</span>` : ""}</span><span class="mut">›</span></button>`;
-  return `<div class="c">${cmAv(m, "big")}<h2>${esc(frName(m))}</h2></div><div class="cmranks">
+  return `<div class="c">${cmAv(m, "big")}<h2>${esc(frVu(m))}</h2></div><div class="cmranks">
     ${fr ? row("cmGUser", "Voir sa page") : ""}${admin && m.role !== "admin" ? row("cmGAdmin", S.cmGOk === "ad" ? "Confirmer" : "En faire un responsable", "il pourra inviter et retirer") : ""}
     ${admin ? row("cmGKick", S.cmGOk === "k" + m.user_id ? "Confirmer : retirer" : "Retirer du groupe", "il ne sera pas prévenu") : ""}
     ${row("cmGBlock", S.cmGOk === "bl" ? "Confirmer : signaler et bloquer" : "Signaler ou bloquer", "", "cmred")}</div>`;
@@ -24676,9 +24698,9 @@ Object.assign(ACT, {
   cmGInvite: async () => { const G = cmGCur(); if (!G) return; S.cmGC = null; S.cmGNewOk = false; openSheet(cmGInviteSheet); if (!navigator.onLine) return;
     try { S.cmGC = await frCall("fr_group_code", { p_group: G.id, p_new: false }); } catch (e) { toast(frErr(e)); } renderSheet(); },
   cmGNewCode: async () => { if (!S.cmGNewOk) { S.cmGNewOk = true; renderSheet(); return; } S.cmGNewOk = false; const r = await cmGDo(null, "fr_group_code", { p_group: S.cmG, p_new: true }, "Nouveau lien ✓"); if (r && r.code) S.cmGC = r; renderSheet(); },
-  cmGSend: async () => { const C = S.cmGC, G = cmGCur(); if (!C || !G) return; const txt = `Rejoins « ${G.group.name} » dans l'app (code ${C.code}, 7 jours) : ${cmGLink(C.code)}`;
+  cmGSend: async () => { const C = S.cmGC, G = cmGCur(); if (!C || !G) return; const txt = t("Rejoins « {0} » dans l'app (code {1}, 7 jours) : {2}", G.group.name, C.code, cmGLink(C.code));
     try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast("Lien copié ✓"); } } catch (e) { if (!e || e.name !== "AbortError") toast(`Code du groupe : ${C.code}`); } },
-  cmGInvF: async el => { const u = el.dataset.v; if (await cmGDo(el, "fr_group_invite", { p_group: S.cmG, p_friends: [u] }, `Invitation envoyée à ${frName(FR.people[u])} ✓`)) { FR.cm.t["g:" + S.cmG] = 0; cmGroupLoad(S.cmG); el.remove(); } },
+  cmGInvF: async el => { const u = el.dataset.v; if (await cmGDo(el, "fr_group_invite", { p_group: S.cmG, p_friends: [u] }, `Invitation envoyée à ${frVu(FR.people[u])} ✓`)) { FR.cm.t["g:" + S.cmG] = 0; cmGroupLoad(S.cmG); el.remove(); } },
   cmGMeetNew: () => { const G = cmGCur(), M = G && G.meet; const nx = typeof nextSessionName === "function" ? nextSessionName() : "";
     S.cmGM = M ? { day: M.day, at: M.at, session: M.session, place: M.place, weekly: M.weekly } : { day: addDays(todayKey(), 1), at: "19:00", session: nx || "", place: "", weekly: false }; openSheet(cmGMeetSheet); },
   cmGMSet: el => { const F = S.cmGM; ["At", "Ses", "Place"].forEach((k, i) => { const x = document.getElementById("cmG" + k); if (x) F[["at", "session", "place"][i]] = x.value; }); const w = document.getElementById("cmGWeekly"); if (w) F.weekly = w.checked; F[el.dataset.k] = el.dataset.v; renderSheet(); },
@@ -24747,7 +24769,7 @@ if (!ACT.closeSheet) ACT.closeSheet = () => closeSheet();
       const w = S.fin && Store.get(S.fin.id); if (!w || !w.end || w.end - w.start < CM_MIN) return h; const me = frMeId();
       const G = Object.values(FR.cm.g || {}).find(g => g.defi && g.defi.kind !== "repas5" && (g.defi.people.find(p => p.user_id === me) || {}).ok && !cmGState(g.defi).over && !cmGState(g.defi).soon);
       if (!G) return h; const D = G.defi, st = cmGState(D);
-      const line = `<div class="card cmgfin"><div class="row between"><span class="sm b">Compte pour ${esc(G.group.name)}</span>${D.kind === "ensemble" ? `<span class="sm">${st.sum} sur ${D.target}</span>` : ""}</div>${D.kind === "ensemble" ? `<div class="cmgprog"><i style="width:${Math.min(100, Math.round(st.sum / D.target * 100))}%"></i></div>` : ""}</div>`;
+      const line = `<div class="card cmgfin"><div class="row between"><span class="sm b">Compte pour ${esc(frMot(G.group.name))}</span>${D.kind === "ensemble" ? `<span class="sm">${st.sum} sur ${D.target}</span>` : ""}</div>${D.kind === "ensemble" ? `<div class="cmgprog"><i style="width:${Math.min(100, Math.round(st.sum / D.target * 100))}%"></i></div>` : ""}</div>`;
       return h.replace(/(<\/div>\s*(?:<div class="fsundo|<div class="finbtns))/, line + "$1").replace(line + line, line);
     } catch (e) { return h; }
   };
@@ -24848,7 +24870,7 @@ html.dark .cmbar .a,html.dark .dot.a{background:#c25a80}html.dark .cmbar .b,html
 // Toucher la ligne ouvre l'onglet Communauté, où sont les demandes (Accepter / Refuser). Une demande traitée disparaît toute seule.
 function homeBellMore() {
   if (typeof amisOn !== "function" || !amisOn()) return [];
-  return frRequests().slice(0, 10).map(p => ({ id: `freq:${p.user_id}`, ic: "👋", t: frName(p), s: t("veut t'ajouter en ami"), act: 'data-act="tab" data-v="amis"' }));
+  return frRequests().slice(0, 10).map(p => ({ id: `freq:${p.user_id}`, ic: "👋", t: frVu(p), s: t("veut t'ajouter en ami"), act: 'data-act="tab" data-v="amis"' }));
 }
 // une feuille qui s'ouvre fait partir le message noir du bas : il cachait ses boutons (planche du lot E, Coordination)
 // seulement quand Amis est ouvert, et jamais un message qui a un bouton (« Annuler »…)
@@ -24892,8 +24914,8 @@ const cmExN = e => (typeof EX !== "undefined" && EX[e.id] && EX[e.id].name) || e
 function cmLnkSheet() {
   const L = S.cmLnk; if (!L) return "";
   const P = L.P, on = typeof amisOn === "function" && amisOn();
-  return `<h2 style="margin:0 0 4px">${esc(P.name || "Séance")}</h2><p class="xs mut" style="margin:0 0 10px">Une séance envoyée par un ami${P.dur ? ` · ${P.dur} min` : ""}</p>
-    <div class="card cmings">${P.ex.map(e => `<div class="cmingr"><span class="grow">${esc(cmExN(e))}</span><span class="xs mut">${e.n ? `${e.n} série${e.n > 1 ? "s" : ""}` : ""}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt))}</b></div>`).join("")}</div>
+  return `<h2 style="margin:0 0 4px">${esc(frMot(P.name) || "Séance")}</h2><p class="xs mut" style="margin:0 0 10px">Une séance envoyée par un ami${P.dur ? ` · ${P.dur} min` : ""}</p>
+    <div class="card cmings">${P.ex.map(e => `<div class="cmingr"><span class="grow">${esc(frEx(cmExN(e), e.id))}</span><span class="xs mut">${e.n ? `${e.n} série${e.n > 1 ? "s" : ""}` : ""}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt))}</b></div>`).join("")}</div>
     ${L.done ? `<button class="cmcp on cmcpbig" disabled>✓ Copiée dans tes séances</button>` : `<button class="cmbig" data-act="cmLnkCopy">Copier dans mes séances</button>`}
     ${L.code ? `<button class="sec cmbig2" data-act="cmLnkAdd">${on ? "Ajouter cet ami" : "Ajouter cet ami (Amis à activer)"}</button>` : ""}
     <p class="xs mut cmnever">Tu la retrouves ensuite dans tes séances, avec tes charges à toi.</p>`;
@@ -24909,7 +24931,7 @@ function cmLnkSendSheet() {
   const w = cmLastW(); if (!w) return `<p class="sm mut">Termine d'abord une séance pour l'envoyer.</p>`;
   const L = cmLnkOf(w, S.cmLnkKg), P = frBuild("workout", w._id).payload, solo = frRecVis(w._id) === "me", nb = (P.ex || []).length;
   return `<h2 style="margin:0 0 10px">Envoyer ma séance</h2>
-    <div class="card cmlnkw"><b>${esc(L.name || cmLnkName(P.name))}</b><span class="xs mut">${esc(fmtDay(dateKey(new Date(w.end || w.start))))} · ${nb} exercice${nb > 1 ? "s" : ""}${P.dur ? ` · ${P.dur} min` : ""}</span></div>
+    <div class="card cmlnkw"><b>${esc(frMot(L.name || cmLnkName(P.name)))}</b><span class="xs mut">${esc(fmtDay(dateKey(new Date(w.end || w.start))))} · ${nb} exercice${nb > 1 ? "s" : ""}${P.dur ? ` · ${P.dur} min` : ""}</span></div>
     ${frLoads() ? frSw("cmLnkKg", !!S.cmLnkKg, "Montrer mes charges", "Sinon, ton ami voit seulement tes répétitions.") : `<p class="xs mut cmlnkn">Tes charges ne partent pas : « Montrer mes charges » est coupé dans tes réglages d'Amis.</p>`}
     ${L.cut ? `<p class="xs cmlnkn cmwarn">Séance trop longue pour un lien : ${L.cut === nb ? "elle ne peut pas partir" : `les ${L.cut} derniers exercices ne partent pas`}.</p>` : ""}
     ${solo ? `<p class="xs cmlnkn cmwarn">Cette séance est en « Moi seul ». Celui qui reçoit le lien la verra.</p>` : ""}
@@ -24921,7 +24943,7 @@ Object.assign(ACT, {
   cmLnkGo: async () => {
     const w = cmLastW(), L = cmLnkOf(w, S.cmLnkKg), link = L.link; if (!link) { toast("Termine d'abord une séance pour l'envoyer"); return; } closeSheet();
     S.cmLnkLast = link; // pour les tests
-    const txt = `Ma séance « ${L.name} » dans l'app Muscu : ${link}`;
+    const txt = t("Ma séance « {0} » dans l'app Muscu : {1}", L.name, link);
     try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast("Lien copié ✓"); } } catch (e) { if (!e || e.name !== "AbortError") toast("Impossible d'envoyer le lien"); }
   },
   cmLnkCopy: () => { const L = S.cmLnk; if (!L || L.done) return; toast(frApply({ kind: "workout", payload: L.P, owner: null })); L.done = frApply.ok; renderSheet(); render(); },
@@ -24953,7 +24975,7 @@ if (typeof exploreBodyHTML === "function") {
     const h = x0.apply(this, arguments), L = S.xq ? [] : cmFrRecipes(); if (!L.length) return h;
     const row = `<div class="xrow cmxfr"><div class="xhd"><h3 class="hsec">Cuisiné par tes amis</h3></div><div class="xscroll">${L.map(s => {
       const p = FR.people[s.owner] || s;
-      return `<button class="cmxcard" data-act="cmPostFrom" data-v="${esc(s.id)}"><span class="cmxph">${cmMediaH(s, false)}</span><b>${esc(s.title || (s.payload || {}).name || "Recette")}</b>${cmJuge(s) === "verifier" ? `<span class="xs cmxwarn">Allergènes à vérifier</span>` : ""}<span class="cmxwho">${cmAv(p, "cmavs")}<span class="xs">${esc(frName(p))}</span></span></button>`; }).join("")}</div></div>`;
+      return `<button class="cmxcard" data-act="cmPostFrom" data-v="${esc(s.id)}"><span class="cmxph">${cmMediaH(s, false)}</span><b>${esc(frTitre(s) || frMot((s.payload || {}).name) || "Recette")}</b>${cmJuge(s) === "verifier" ? `<span class="xs cmxwarn">Allergènes à vérifier</span>` : ""}<span class="cmxwho">${cmAv(p, "cmavs")}<span class="xs">${esc(frVu(p))}</span></span></button>`; }).join("")}</div></div>`;
     const i = h.indexOf('<h3 class="hsec">Programmes</h3>'), j = i < 0 ? -1 : h.lastIndexOf('<div class="xrow">', i);
     return j < 0 ? h + row : h.slice(0, j) + row + h.slice(j);
   };
@@ -24970,9 +24992,9 @@ function cmSideSheet() {
   const fmt = m => m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`;
   const bravo = s.my_reaction === "👏";
   return `<h2 style="margin:0 0 10px">La même séance</h2>
-    <div class="card cmside"><div class="cmsidep">${cmAv({ me: true }, "cmavb")}<b>Toi</b><span class="xs">${fmt(myDur)}</span></div><div class="cmsidep">${cmAv(p, "cmavb")}<b>${esc(frName(p))}</b><span class="xs">${P.dur ? fmt(P.dur) : ""}</span></div></div>
-    <div class="card cmings">${(P.ex || []).map(e => { const m = myBest(e.id); return `<div class="cmsider"><b>${esc(m ? cmSetTxt(m, true, mtOf(e.id)) || "—" : "—")}</b><span class="xs mut grow">${esc(cmExN(e))}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt) || "—")}</b></div>`; }).join("")}</div>
-    ${bravo ? `<button class="cmcp on cmcpbig" disabled>👏 Bravo envoyé</button>` : `<button class="cmbig" data-act="frReact" data-v="${esc(s.id)}" data-e="👏">Dire bravo à ${esc(frName(p))}</button>`}`;
+    <div class="card cmside"><div class="cmsidep">${cmAv({ me: true }, "cmavb")}<b>Toi</b><span class="xs">${fmt(myDur)}</span></div><div class="cmsidep">${cmAv(p, "cmavb")}<b>${esc(frVu(p))}</b><span class="xs">${P.dur ? fmt(P.dur) : ""}</span></div></div>
+    <div class="card cmings">${frListe(P.ex).map(e => { const m = myBest(e.id); return `<div class="cmsider"><b>${esc(m ? cmSetTxt(m, true, mtOf(e.id)) || "—" : "—")}</b><span class="xs mut grow">${esc(frEx(cmExN(e), e.id))}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt) || "—")}</b></div>`; }).join("")}</div>
+    ${bravo ? `<button class="cmcp on cmcpbig" disabled>👏 Bravo envoyé</button>` : `<button class="cmbig" data-act="frReact" data-v="${esc(s.id)}" data-e="👏">Dire bravo à ${esc(frVu(p))}</button>`}`;
 }
 ACT.cmSide = el => { S.cmSide = el.dataset.v; openSheet(cmSideSheet); };
 (function () {
@@ -24990,7 +25012,7 @@ ACT.cmSide = el => { S.cmSide = el.dataset.v; openSheet(cmSideSheet); };
   ACT.frCopy = function (el) {
     const s = frFind(el.dataset.v), was = s && cmCopied(s.id), rb = s && s.kind === "recipe" ? new Set(((Store.get("recipes", { items: [] }) || {}).items || []).map(r => r.id)) : null;
     const r = c0.apply(this, arguments), c = s && !was && cmCopied(s.id);
-    if (c && !s.mine && (s.kind === "workout" || s.kind === "recipe") && frDefVis() !== "me") toast(`Copiée ✓ ${frName(FR.people[s.owner] || s)} le saura quand tu l'auras ${s.kind === "workout" ? "faite" : "cuisinée"}`);
+    if (c && !s.mine && (s.kind === "workout" || s.kind === "recipe") && frDefVis() !== "me") toast(`Copiée ✓ ${frVu(FR.people[s.owner] || s)} le saura quand tu l'auras ${s.kind === "workout" ? "faite" : "cuisinée"}`);
     if (c && !s.mine && rb) { const n = ((Store.get("recipes", { items: [] }) || {}).items || []).find(x => !rb.has(x.id)); if (n) { const all = cmCopiedAll(); all[s.id].rid = n.id; cmMineSet(CM_CP, all); } } // pour savoir quand je la cuisine
     return r;
   };
@@ -25097,7 +25119,7 @@ const MP = { inbox: [], t: 0, busy: false };
 const mpMine = () => { const all = frLS.get(MP_LS, {}) || {}; return all[frMeId()] || { sent: {}, hide: {} }; };
 function mpSave(m) { const all = frLS.get(MP_LS, {}) || {}; all[frMeId()] = m; frLS.set(MP_LS, all); }
 const mpOk = () => frOn() && !!FR.me && frFriends().length > 0;
-const mpWho = ids => { const n = ids.map(u => frName(FR.people[u])); return n.length <= 2 ? n.join(" et ") : `${n.length} amis`; };
+const mpWho = ids => { const n = ids.map(u => frVu(FR.people[u])); return n.length <= 2 ? n.join(" et ") : `${n.length} amis`; };
 // l'entrée de journal qu'on vient de noter (aujourd'hui, moins de 2 h, pas une huile de cuisson), une seule à la fois
 function mpRecent(k) {
   if (k !== todayKey() || !mpOk()) return null; const m = mpMine();
@@ -25105,7 +25127,7 @@ function mpRecent(k) {
   return e && Date.now() - e.t < MP_CARD_H * 36e5 && !m.sent[e.id] && !m.hide[e.id] ? e : null;
 }
 const mpAvs = (sel, act, id) => frFriends().slice(0, 4).map(p => `<button class="mpav${sel.includes(p.user_id) ? " on" : ""}" data-act="${act}" data-v="${p.user_id}" data-e="${esc(id)}" aria-pressed="${sel.includes(p.user_id)}">
-    ${cmAv(p, "mpbig")}<span class="sm b">${esc(frName(p))}</span></button>`).join("") + (frFriends().length > 4 ? `<button class="mpav mpmore" data-act="mpTable" data-v="${esc(id)}" aria-label="Tous mes amis">${"…"}<span class="sm b">Autres</span></button>` : "");
+    ${cmAv(p, "mpbig")}<span class="sm b">${esc(frVu(p))}</span></button>`).join("") + (frFriends().length > 4 ? `<button class="mpav mpmore" data-act="mpTable" data-v="${esc(id)}" aria-label="Tous mes amis">${"…"}<span class="sm b">Autres</span></button>` : "");
 // 13 : la carte sous le plat
 function mpCardH(e) {
   const sel = S.mpSel && S.mpSel.e === e.id ? S.mpSel.u : [];
@@ -25120,16 +25142,16 @@ function mpSend(e, to) { // to : [[ami, grammes], …]
   const mi = MEALS.indexOf(e.meal);
   frQueue("fr_meal_send", { p_id: id, p_day: S.day, p_meal: mi < 0 ? 4 : mi, p_dish: dish, p_to: to.map(([u, g]) => ({ u, g: Math.round(g) })) }, "meal:" + id);
   m.sent[e.id] = 1; mpSave(m); S.mpSel = null;
-  toast(`${navigator.onLine ? "Envoyé" : "Envoi dès qu'il y a internet"} : ${to.length > 1 ? "ils n'ont" : `${frName(FR.people[to[0][0]])} n'a`} plus qu'à dire oui`);
+  toast(`${navigator.onLine ? "Envoyé" : "Envoi dès qu'il y a internet"} : ${to.length > 1 ? "ils n'ont" : `${frVu(FR.people[to[0][0]])} n'a`} plus qu'à dire oui`);
 }
 // 14 : « À table ! »
 function mpTableSheet() {
   const T = S.mpT, e = (day(S.day).entries || []).find(x => x.id === T.e); if (!e) return "";
   const kimg = typeof KETTLE !== "undefined" && KETTLE.content ? `<img class="mpket" src="${KETTLE.content.src}" alt="" width="84" height="104">` : "";
-  const all = frFriends(), rows = T.u.map(u => `<div class="entry"><span class="grow sm">${esc(frName(FR.people[u]))}</span><input type="number" inputmode="numeric" min="1" max="3000" value="${esc(T.g[u] || r0(e.g))}" data-mpg="${u}" style="width:86px" aria-label="Grammes pour ${esc(frName(FR.people[u]))}"><span class="xs mut">g</span></div>`).join("");
+  const all = frFriends(), rows = T.u.map(u => `<div class="entry"><span class="grow sm">${esc(frVu(FR.people[u]))}</span><input type="number" inputmode="numeric" min="1" max="3000" value="${esc(T.g[u] || r0(e.g))}" data-mpg="${u}" style="width:86px" aria-label="Grammes pour ${esc(frVu(FR.people[u]))}"><span class="xs mut">g</span></div>`).join("");
   return `<div class="row between"><span></span><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    <div class="mptop">${kimg}<h2>À table !</h2><p class="sm mut">${esc(e.name)}</p></div>
-    <div class="card"><h3 style="margin:0 0 6px;text-align:center">Qui mange avec toi ?</h3><div class="mpavs mpwrap">${all.map(p => `<button class="mpav${T.u.includes(p.user_id) ? " on" : ""}" data-act="mpTPick" data-v="${p.user_id}" aria-pressed="${T.u.includes(p.user_id)}">${cmAv(p, "mpbig")}<span class="sm b">${esc(frName(p))}</span></button>`).join("")}</div></div>
+    <div class="mptop">${kimg}<h2>À table !</h2><p class="sm mut">${esc(frPlat(e.name))}</p></div>
+    <div class="card"><h3 style="margin:0 0 6px;text-align:center">Qui mange avec toi ?</h3><div class="mpavs mpwrap">${all.map(p => `<button class="mpav${T.u.includes(p.user_id) ? " on" : ""}" data-act="mpTPick" data-v="${p.user_id}" aria-pressed="${T.u.includes(p.user_id)}">${cmAv(p, "mpbig")}<span class="sm b">${esc(frVu(p))}</span></button>`).join("")}</div></div>
     ${T.u.length ? `<div class="card"><div class="entry"><span class="grow sm b">Toi</span><input type="number" inputmode="numeric" min="1" max="3000" value="${esc(T.me || r0(e.g))}" id="mpMe" style="width:86px" aria-label="Tes grammes"><span class="xs mut">g</span></div>${rows}</div>
       <button style="width:100%" data-act="mpTableGo">Noter pour nous ${["", "", "deux", "trois", "quatre", "cinq", "six"][T.u.length + 1]}</button>
       <p class="xs mut" style="text-align:center">${esc(mpWho(T.u))} ${T.u.length > 1 ? "n'auront" : "n'aura"} plus qu'à dire oui.</p>` : `<p class="xs mut" style="text-align:center">Touche les amis qui ont mangé avec toi (5 au plus).</p>`}`;
@@ -25145,8 +25167,8 @@ const mpDayTxt = k => k === todayKey() ? "aujourd'hui" : k === addDays(todayKey(
 function mpInboxSheet() {
   const L = MP.inbox || [];
   return `<div class="row between"><h2>On a mangé pareil</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    ${L.map(x => `<div class="card mpinv"><p class="sm"><b>${esc(frName(FR.people[x.from]))}</b> a noté un repas avec toi</p>
-      <p class="b" style="margin:4px 0">${esc(x.dish.name)}</p><p class="xs mut">${esc(MEALS[x.meal] || "Sans repas")}, ${esc(mpDayTxt(x.day))} · ${r0(x.g)} g · ${r0(x.dish.per100.kcal * x.g / 100)} kcal</p>
+    ${L.map(x => `<div class="card mpinv"><p class="sm"><b>${esc(frVu(FR.people[x.from]))}</b> a noté un repas avec toi</p>
+      <p class="b" style="margin:4px 0">${esc(frPlat(x.dish.name))}</p><p class="xs mut">${esc(MEALS[x.meal] || "Sans repas")}, ${esc(mpDayTxt(x.day))} · ${r0(x.g)} g · ${r0(x.dish.per100.kcal * x.g / 100)} kcal</p>
       <div class="row" style="margin-top:8px"><button class="sec grow" data-act="mpNo" data-v="${x.id}">Non merci</button><button class="grow" data-act="mpYes" data-v="${x.id}">Ajouter à mon journal</button></div></div>`).join("")
       || `<p class="sm mut">Rien en attente.</p>`}
     <p class="xs mut">Rien n'est ajouté sans ton oui. Celui qui t'a invité ne voit pas ta réponse.</p>`;
@@ -25154,7 +25176,7 @@ function mpInboxSheet() {
 function mpInvCardH(k) {
   if (k !== todayKey() || !mpOk()) return ""; setTimeout(() => mpLoad(), 0);
   const L = MP.inbox || []; if (!L.length) return "";
-  return `<button class="card mpinvc fr-rowbtn" data-act="mpInbox">🍽️ <span class="grow sm"><b>${esc(frName(FR.people[L[0].from]))}</b>${L.length > 1 ? ` et ${L.length - 1} autre${L.length > 2 ? "s" : ""}` : ""} ${L.length > 1 ? "ont" : "a"} noté un repas avec toi</span><span class="mut">›</span></button>`;
+  return `<button class="card mpinvc fr-rowbtn" data-act="mpInbox">🍽️ <span class="grow sm"><b>${esc(frVu(FR.people[L[0].from]))}</b>${L.length > 1 ? ` et ${L.length - 1} autre${L.length > 2 ? "s" : ""}` : ""} ${L.length > 1 ? "ont" : "a"} noté un repas avec toi</span><span class="mut">›</span></button>`;
 }
 Object.assign(ACT, {
   mpHide: el => { const m = mpMine(); m.hide[el.dataset.v] = 1; mpSave(m); S.mpSel = null; render(); },

@@ -224,7 +224,7 @@ function pgRankExIds(frs) {
 function friendRecordHTML() {
   const f = friendRecord(); if (!f) return "";
   const k = pgFrKind(f);
-  return `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(f.who)} · ${esc(f.s.title)}</span><span class="pgkind xs">${k ? `${esc(k)} · ` : ""}ami</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`;
+  return `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(frMot(f.who))} · ${esc(frTitre(f.s))}</span><span class="pgkind xs">${k ? `${esc(k)} · ` : ""}ami</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`;
 }
 function progExosHTML() {
   const done = pgDone(), L = recordLog(done), rr = recentRecords(3, L), wk = pgWeekSummary(), me = myExercises(3, L), today = todayKey();
@@ -274,15 +274,15 @@ function recordsMineHTML() {
 }
 function recordsFriendsHTML(frs) {
   const today = todayKey(), ago = c => { const t = new Date(c); return isNaN(t) ? "" : ` · ${agoShort(daysBetween(dateKey(t), today))}`; };
-  const rows = frs.slice(0, 20).map(f => `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(f.who)}</span><span class="pgkind xs">${esc(f.s.title)}${ago(f.s.created_at)}</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`).join("");
+  const rows = frs.slice(0, 20).map(f => `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(frMot(f.who))}</span><span class="pgkind xs">${esc(frTitre(f.s))}${ago(f.s.created_at)}</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`).join("");
   const ids = pgRankExIds(frs), ex = ids.includes(S.pgRankEx) ? S.pgRankEx : ids[0], mt = ex ? pgFrExMt(ex, frs) : null;
   const by = mt === "wr" && S.pgRankBy === "e1rm" ? "e1rm" : "charge", rank = ex ? friendRanking(ex, by, frs) : [];
   const priv = "seulement les amis qui partagent (privé par défaut)";
   // « Change d'exercice ▾ » : le texte gris de la maquette ; la liste native s'ouvre par-dessus (sélecteur transparent)
-  const pick = ids.length > 1 ? `<label class="pgrankx">Change d'exercice ▾<select data-act="pgRankEx" aria-label="Change d'exercice">${ids.map(id => `<option value="${esc(id)}" ${id === ex ? "selected" : ""}>${esc(pgFrExName(id, frs))}</option>`).join("")}</select></label> · ` : "";
+  const pick = ids.length > 1 ? `<label class="pgrankx">Change d'exercice ▾<select data-act="pgRankEx" aria-label="Change d'exercice">${ids.map(id => `<option value="${esc(id)}" ${id === ex ? "selected" : ""}>${esc(frEx(pgFrExName(id, frs), id))}</option>`).join("")}</select></label> · ` : "";
   const toggle = mt === "wr" ? `<div class="row pgrankby" role="group" aria-label="Classer par">${[["charge", "Charge max"], ["e1rm", "1RM estimé"]].map(([k, l]) => `<button class="chip${k === by ? " on" : ""}" aria-pressed="${k === by}" data-act="pgRankBy" data-v="${k}">${l}</button>`).join("")}</div>` : "";
-  const rankCard = ex ? `<div class="card pgcard pgrank"><h2>${esc(pgFrExName(ex, frs))} entre amis</h2>${toggle}
-      ${rank.map((r, i) => `<div class="pgrow pgfr${r.me ? " me" : ""}"><span class="pgname">${i + 1}. ${esc(r.who)}</span><span class="pgval">${esc(by === "e1rm" ? `≈ ${mVolU(r.v, r0)}` : pgRecVal(r.set, mt))}</span></div>`).join("")}
+  const rankCard = ex ? `<div class="card pgcard pgrank"><h2>${esc(frEx(pgFrExName(ex, frs), ex))} entre amis</h2>${toggle}
+      ${rank.map((r, i) => `<div class="pgrow pgfr${r.me ? " me" : ""}"><span class="pgname">${i + 1}. ${esc(r.me ? r.who : frMot(r.who))}</span><span class="pgval">${esc(by === "e1rm" ? `≈ ${mVolU(r.v, r0)}` : pgRecVal(r.set, mt))}</span></div>`).join("")}
       <p class="xs mut pgpriv">${pick}${pick ? priv : priv[0].toUpperCase() + priv.slice(1)}</p></div>` : "";
   return `<div class="card pgcard"><h2>Derniers records de tes amis</h2>${rows}${ex ? "" : `<p class="xs mut pgpriv">${priv[0].toUpperCase() + priv.slice(1)}</p>`}</div>${rankCard}`;
 }

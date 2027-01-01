@@ -19,9 +19,23 @@ OPEN = {
   "accueil": "()=>{closeSheet();S.tab='home';render();ACT.scanHub()}",
   "nutrition": "()=>{S.tab='today';render();resetAdd(defaultMeal());S.add.tab='scan';openSheet(addSheet);ACT.scanLive()}",
 }
+CAM = "{const g=MediaDevices.prototype.getUserMedia;MediaDevices.prototype.getUserMedia=function(c){return g.call(this,c).catch(e=>{window._cam=e.name+' '+e.message;throw e})}}"
 GONE = "()=>!document.querySelector('.scanov')"
+# la fausse caméra de Chrome disparaît parfois sur un PC chargé (NotFoundError) : l'app se ferme alors avec son message, on rouvre
+async def ouvre(pg, js, ms):
+  for essai in range(4):
+    await pg.evaluate("()=>{window._cam=null}"); await pg.evaluate(js)
+    try: await pg.wait_for_selector(".scanov", timeout=10000)
+    except Exception:
+      if not await pg.evaluate("()=>window._cam"): raise
+    await pg.wait_for_timeout(ms)
+    if await pg.evaluate("()=>!!document.querySelector('.scanov')&&!window._cam"): return
+    print("  (fausse caméra absente, on rouvre)", await pg.evaluate("()=>window._cam")); await pg.evaluate("()=>closeSheet()"); await pg.wait_for_timeout(1500)
+  raise RuntimeError("le scanner ne reste pas ouvert")
 async def seen(pg, n):
-  for b in await pg.evaluate(SEEN):
+  L = await pg.evaluate(SEEN)
+  if None in L: print("scanner fermé :", n, await pg.evaluate("()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent).join(' | ')+' · caméra : '+(window._cam||'sans erreur')"))
+  for b in L:
     t(b and b["touch"] and b["vu"] and b["large"] and b["h"] >= 44 and b["w"] >= 44, f"{n} : {b}")
 async def main():
   async with async_playwright() as p:
@@ -29,13 +43,13 @@ async def main():
     for w, h in [(320, 568), (390, 844)]:
       for mode in ["light", "dark"]:
         c = await b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True, locale="fr-FR", color_scheme=mode, permissions=["camera"])
-        pg = await c.new_page(); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); er = []; pg.on("pageerror", lambda e: er.append(str(e)))
+        pg = await c.new_page(); await pg.add_init_script(CAM); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); er = []; pg.on("pageerror", lambda e: er.append(str(e)))
         await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
         for lg in (["fr-FR", "en-US", "en-GB", "es-ES", "es-MX", "de-DE", "it-IT", "pt-BR"] if mode == "light" else ["fr-FR"]):
           await pg.evaluate("l=>localStorage.setItem('muscu_lang',l)", lg); await pg.reload(); await pg.evaluate("()=>I18N.ready"); await pg.wait_for_timeout(500)
           for k, js in OPEN.items():
             n = f"{k} {w} {mode} {lg}"
-            await pg.evaluate(js); await pg.wait_for_selector(".scanov"); await pg.wait_for_timeout(500)
+            await ouvre(pg, js, 500)
             await seen(pg, n)
             if lg != "fr-FR": t("Retour" not in (await pg.inner_text("#scanClose")), n + " : pas traduit")
             t(await pg.evaluate("()=>!/INPUT|TEXTAREA/.test(document.activeElement.tagName)"), n + " : clavier resté ouvert")
@@ -49,7 +63,7 @@ async def main():
         await pg.evaluate("""()=>{const v=visualViewport;window._vv={offsetLeft:0,offsetTop:0,width:innerWidth,height:innerHeight};
           for(const k of Object.keys(_vv))Object.defineProperty(v,k,{configurable:true,get:()=>_vv[k]})}""")
         for k in OPEN:
-          await pg.evaluate(OPEN[k]); await pg.wait_for_selector(".scanov"); await pg.wait_for_timeout(300)
+          await ouvre(pg, OPEN[k], 300)
           await pg.evaluate("()=>{_vv.offsetTop=120;_vv.height=300;visualViewport.dispatchEvent(new Event('resize'))}"); await seen(pg, f"clavier {k} {w} {mode}")
           if OUT and mode == "light": await pg.screenshot(path=f"{OUT}/clavier-{k}-{w}.png")
           await pg.evaluate("()=>{_vv.offsetTop=0;_vv.height=innerHeight;visualViewport.dispatchEvent(new Event('scroll'))}"); await seen(pg, f"clavier refermé {k} {w}")
@@ -68,9 +82,9 @@ async def main():
     for nom, js, (w, h), lo, hi in [("app", "window.MUSCU_EXPO=true", (393, 852), 62, 90), ("raccourci", "Object.defineProperty(navigator,'standalone',{get:()=>true})", (402, 874), 62, 90),
                                     ("petit iPhone", "window.MUSCU_EXPO=true", (375, 667), 20, 45), ("affichage agrandi", "window.MUSCU_EXPO=true", (320, 693), 62, 90), ("Safari", "0", (393, 852), 0, 20)]:
       c = await b.new_context(viewport={"width": w, "height": h}, screen={"width": w, "height": h}, is_mobile=True, has_touch=True, locale="fr-FR", user_agent=UA, permissions=["camera"])
-      pg = await c.new_page(); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); await pg.add_init_script(js); await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
+      pg = await c.new_page(); await pg.add_init_script(CAM); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); await pg.add_init_script(js); await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
       for k in OPEN:
-        await pg.evaluate(OPEN[k]); await pg.wait_for_selector(".scanov"); await pg.wait_for_timeout(300); await seen(pg, f"{nom} {k}")
+        await ouvre(pg, OPEN[k], 300); await seen(pg, f"{nom} {k}")
         y = await pg.evaluate("()=>document.querySelector('#scanClose').getBoundingClientRect().top"); t(lo <= y <= hi, f"{nom} {k} : haut du bouton à {y}")
         if OUT and k == "frigo": await pg.screenshot(path=f"{OUT}/iphone-{nom.replace(' ', '-')}.png")
         await pg.tap("#scanClose2"); t(await pg.evaluate(GONE), f"{nom} {k} fermé"); await pg.evaluate("()=>closeSheet()")
@@ -78,19 +92,19 @@ async def main():
     # téléphone couché : les deux sorties et les trois choix de l'Accueil restent là ; page agrandie deux fois : les deux sorties aussi
     for w, h in [(667, 375), (568, 320)]:
       c = await b.new_context(viewport={"width": w, "height": h}, screen={"width": w, "height": h}, is_mobile=True, has_touch=True, locale="de-DE", permissions=["camera"])
-      pg = await c.new_page(); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
+      pg = await c.new_page(); await pg.add_init_script(CAM); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
       for k in OPEN:
-        await pg.evaluate(OPEN[k]); await pg.wait_for_selector(".scanov"); await pg.wait_for_timeout(300); await seen(pg, f"couché {k} {w}")
+        await ouvre(pg, OPEN[k], 300); await seen(pg, f"couché {k} {w}")
         if k == "accueil": t(await pg.evaluate("()=>{const m=[...document.querySelectorAll('.scanmodes>*')];return m.length===3&&m.every(x=>{const r=x.getBoundingClientRect(),q=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return x.contains(q)&&r.bottom<=innerHeight})}"), f"couché {w} : photo, étiquette et chercher")
         if OUT: await pg.screenshot(path=f"{OUT}/couche-{k}-{w}.png")
         await pg.tap("#scanClose2"); t(await pg.evaluate(GONE), f"couché {k} fermé"); await pg.evaluate("()=>closeSheet()")
       await c.close()
     for w, h in [(320, 568), (390, 844)]:
       c = await b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True, locale="fr-FR", permissions=["camera"])
-      pg = await c.new_page(); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
+      pg = await c.new_page(); await pg.add_init_script(CAM); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
       cd = await c.new_cdp_session(pg); await cd.send("Emulation.setPageScaleFactor", {"pageScaleFactor": 2})
       for k in OPEN:
-        await pg.evaluate(OPEN[k]); await pg.wait_for_selector(".scanov"); await pg.wait_for_timeout(300)
+        await ouvre(pg, OPEN[k], 300)
         for x in await pg.evaluate(SEEN): t(x and x["vu"] and x["h"] >= 44, f"agrandi {k} {w} : {x}")
         if OUT: await pg.screenshot(path=f"{OUT}/agrandi-{k}-{w}.png")
         await pg.evaluate("()=>{document.querySelector('#scanClose').click();closeSheet()}")

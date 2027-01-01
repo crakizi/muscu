@@ -232,7 +232,7 @@ const recupExName = id => { const n = (recupItems().byId[id] || getEx(id)).name;
 // des séries en kilos et en reps (au moins la moitié) ne vont jamais d'office sur un cardio : « Rowing Machine », 63 kg × 8, est un tirage. Sauf si la personne l'a déjà choisi
 function recupSelonSeries(n, m, seances) {
   if (!m.sure || recupSien(m.id) || mtOf(m.id) !== "dist" || typeof recupOwn(recupDoc().moi, recupCle(n)) === "string") return m;
-  const L = seances.flatMap(w => w.ex.filter(e => e.name === n).flatMap(e => e.sets)), k = L.filter(s => s.w > 0 && s.r > 0).length;
+  const L = seances.flatMap(w => w.ex.filter(e => e.name === n).flatMap(e => e.sets)), k = L.filter(s => s.w > 0 && s.r > 0 && !(s.km > 0) && !(s.sec > 0)).length; // une distance ou un temps : un vrai rameur, où les kilos sont le niveau
   return k && k * 2 >= L.length ? recupPasCardio(m, false) : m;
 }
 // les séances du fichier, avec l'unité choisie ; doublons et valeurs bizarres
@@ -240,7 +240,8 @@ function recupPlan() {
   const I = S.imp, ws = IMP.group(I.R.sets, { unit: I.fix && I.fix.unit }), starts = workouts().filter(w => !w.live && w.start).flatMap(w => (w.start0 ? [w.start, w.start0] : [w.start])); // start0 : date d'origine d'une séance importée dont on a changé la date (modifseance.js)
   const dup = new Set(IMP.dups(ws, starts)), add = ws.filter(w => !dup.has(w)), weird = IMP.weird(add);
   const names = []; add.forEach(w => w.ex.forEach(e => { if (!names.includes(e.name)) names.push(e.name); }));
-  I.map = I.map || Object.create(null); I.auto = I.auto || Object.create(null); names.forEach(n => { if (!I.map[n]) I.map[n] = I.auto[n] = recupSelonSeries(n, recupMatch(n), add); }); // auto : ce que l'appli a proposé, pour savoir à l'ajout ce que la personne a changé
+  I.map = I.map || Object.create(null); I.auto = I.auto || Object.create(null); I.base = I.base || Object.create(null);
+  names.forEach(n => { if (!I.map[n] || I.map[n] === I.auto[n]) I.map[n] = I.auto[n] = recupSelonSeries(n, I.base[n] || (I.base[n] = recupMatch(n)), add); }); // relu à chaque fois (colonne des kilos corrigée), sauf une ligne touchée par la personne. // auto : ce que l'appli a proposé, pour savoir à l'ajout ce que la personne a changé
   return (I.plan = { ws, add, dup: [...dup], weird, names });
 }
 
@@ -418,7 +419,7 @@ function recupErrTxt(t, name, lu) { // lu : la lecture a été essayée et n'a r
   return ["On n'a pas trouvé de séances dans ce fichier", "Il faut un fichier CSV avec une ligne par série : une date, un exercice et des chiffres. Tu ne l'as pas ? Touche « Je n'ai pas encore mon fichier »."];
 }
 function recupText(text, name) {
-  const I = S.imp || (S.imp = { step: 1 }); I.file = name || ""; I.err = I.errSub = null; I.map = I.auto = null; I.plan = null; I.fix = null; I.dr = null; I.more = false; I.weirdSkip = false; S.impItems = null;
+  const I = S.imp || (S.imp = { step: 1 }); I.file = name || ""; I.err = I.errSub = null; I.map = I.auto = I.base = null; I.plan = null; I.fix = null; I.dr = null; I.more = false; I.weirdSkip = false; S.impItems = null;
   const t = String(text || "");
   if (/^\s*[{[]/.test(t) && typeof DON !== "undefined" && DON.unpack(t)) { I.err = "C'est une sauvegarde de l'app"; I.errSub = "Pour la remettre : Réglages › Compte et données › « Restaurer »."; I.step = 1; S.tab = "recup"; render(); return false; }
   const bad = recupErrTxt(t, I.file); if (bad) { [I.err, I.errSub] = bad; I.step = 1; S.tab = "recup"; S.sheet = null; window.scrollTo(0, 0); render(); return false; } // PDF, image, Excel, zip : jamais lus comme un tableau
