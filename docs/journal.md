@@ -4,7 +4,8 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 
 
 ## 01/01/2027 — Muscu : import, suite de la relecture (branche `claude/import-suite`, **pas publié**)
-- Un mot inconnu entre parenthèses mène toujours à « à vérifier » ; assisté et lesté compris en espagnol, allemand et italien ; une ligne redemandée dit pourquoi et montre le nouvel exercice ; ajout d'un gros fichier deux fois plus rapide environ. Détails : `docs/domaines/muscu.md` § 58.
+- Un mot inconnu entre parenthèses mène toujours à « à vérifier » ; assisté et lesté compris en espagnol, allemand et italien ; une ligne redemandée dit pourquoi et montre le nouvel exercice  ; à l'ajout, l'appli ne cherche plus chaque nom deux fois (gain variable, de presque rien à la moitié du temps : § 58). Détails : `docs/domaines/muscu.md` § 58.
+- **2e relecture** (branche `claude/import-suite-2`) : « Pull Up (Band Assisted) » va à l'élastique et plus à la machine ; « sans lest » et « con peso corporal » donnent la version simple ; une ligne jamais touchée n'est plus notée comme un choix de la personne ; les noms du fichier ne sont plus jamais traduits ; un double toucher ne choisit plus un exercice. Détails : § 59.
 
 ## 01/01/2027 — Langues : récupération de l'historique traduite en entier (branche `claude/langues-3`, **pas publié**, relecture à faire)
 - **Écrans d'import** : une soixantaine de phrases restées en français ou traduites à moitié (« 12 Trainings seront hinzugefügtes… »), corrigées dans les 7 versions. Le contenu du fichier de la personne (colonnes, noms d'exercices) n'est plus traduit dans les colonnes et la liste.

@@ -43,7 +43,7 @@ function recupItems() {
   items.forEach(x => [x.name, ...(x.en || []), ...(x.syn || [])].forEach(n => { const k = IMP.norm(n); if (k && !(k in idx)) idx[k] = x.id; }));
   items.forEach(x => (x.anc || []).forEach(n => { const k = IMP.norm(n); if (k && !(k in idx)) idx[k] = x.id; })); // anciens noms (avant le 31/12), après tous les autres
   const st = exUseStats(); Object.keys(idx).forEach(k => { idx[k] = exJumeauFait(idx[k], st); }); // même exercice sous deux identifiants : celui déjà fait
-  return (S.impItems = { items, idx, parMat: {}, byId: Object.fromEntries(items.map(x => [x.id, x])) });
+  return (S.impItems = { items, idx, parMat: Object.create(null), aide: Object.create(null), byId: Object.fromEntries(items.map(x => [x.id, x])) });
 }
 const recupExists = id => !!(id && (EX[id] || customEx()[id] || recupItems().byId[id]));
 // le matériel écrit dans un nom du fichier : [comment le reconnaître, mots à essayer devant ou derrière le nom]. Le plus précis d'abord.
@@ -57,22 +57,38 @@ const RECUP_MAT = {
   halteres: [/\b(dumb+el+s?|db|halteres?|mancuernas?|kurzhanteln?|manubri[o]?)\b/, ["dumbbell", "halteres", "haltere"]],
   poulie: [/\b(cables?|poulies?|poleas?|kabel|kabelzug|cav[oi]|polias?)\b/, ["cable", "poulie"]],
   barre: [/\b(barbell|bb|barre|barra|langhantel|bilanciere)\b(?! (fixe|fija|au front))/, ["barbell", "barre"]],
-  machine: [/\b(machine|maquina|maschine|macchina|lever|leverage|plate loaded)\b/, ["machine"]],
-  corps: [/\b(bodyweight|body weight|poids du corps|peso corporal|korpergewicht|corpo libero)\b/, ["bodyweight", "au poids du corps"]],
+  machine: [/\b(machine plates?|machine|maquina|maschine|macchina|lever|leverage|plate loaded)\b/, ["machine"]],
+  corps: [/\b(bodyweight|body weight|poids d[ue] corps|peso (?:corporal|corporeo|del? cuerpo|do corpo|del corpo|propio|proprio)|prop(?:io|rio) peso|korpergewicht|eigengewicht|corpo libero)\b/, ["bodyweight", "au poids du corps"]],
 };
 const recupMat = s => Object.keys(RECUP_MAT).find(k => RECUP_MAT[k][0].test(s)) || null;
 // un de nos exercices se fait-il avec ce matériel ? Celui que dit son nom (Smith, barre EZ, kettlebell…) passe avant celui de sa fiche
 function recupMemeMat(id, e) {
   const x = recupItems().byId[id] || getEx(id); if (!x) return false;
   const n = IMP.norm(`${x.name} ${exNomCalc(x)}`), p = ["smith", "ez", "trap", "landmine", "kettlebell", "elastique"].filter(k => RECUP_MAT[k][0].test(n));
-  return p.length ? p.includes(e) : exEqOf(x) === e;
+  return p.length ? p.includes(e) : exEqOf(x) === e || (e === "machine" && exEqOf(x) === "corps" && RECUP_MAT.machine[0].test(n)); // « Tractions assistées (machine) » est rangée au poids du corps
 }
 // entre parenthèses, les seuls mots qui ne changent pas l'exercice, à part son matériel. Tout autre mot, dans n'importe quelle langue : jamais « certain »
-const RECUP_NEUTRE = /\b(machine|heavy|light|lourde?|legere?|pesado|ligero|schwer|leicht|pesante|leggero|flat|plat|olympic|olympique|regular|standard|straight bar|barre droite|warm up|echauffement|with|avec|con|mit|a|la|le|au|de|the|et|and)\b/g;
-const recupSansReste = (q, e) => !(e ? q.replace(new RegExp(RECUP_MAT[e][0].source, "g"), " ") : q).replace(RECUP_NEUTRE, " ").trim();
+const RECUP_NEUTRE = /\b(machine|heavy|light|lourde?|legere?|pesado|ligero|schwer|leicht|pesante|leggero|flat|plat|olympic|olympique|regular|standard|straight bar|barre droite|warm up|echauffement|with|avec|con|com|mit|a|la|le|au|de|the|et|and)\b/g;
+// « un bras » n'est pas un reste : recupMemeCote compare les côtés ensuite. Deux matériels (« Band Machine ») : jamais « certain »
+const recupSansReste = (q, e) => !(["ez", "trap", "kettlebell", "elastique", "halteres", "barre", "corps"].includes(e) && RECUP_MAT.machine[0].test(q)) &&
+  !(e ? q.replace(new RegExp(RECUP_MAT[e][0].source, "g"), " ") : q).replace(new RegExp(RECUP_COTE.source, "g"), " ").replace(RECUP_NEUTRE, " ").trim();
 // assisté ou lesté, dans les langues de l'appli : sans lui, une charge d'aide deviendrait un record
-const RECUP_AIDE = [[/\b(assist\w*|asistid\w*|unterstutz\w*)\b/, "assisted"], [/\b(weighted|lest\w*|lastrad\w*|con peso|com peso|gewichtet\w*|mit gewicht|zavorrat\w*)\b/, "weighted"]];
+const RECUP_AIDE = [[/\b(assist\w*|asistid\w*|unterstutz\w*)\b/, "assisted"], [/\b(weighted|lest\w*|lastr\w*|con peso|com peso|with weights?|avec poids|gewichtet\w*|mit gewicht|zavorr\w*)\b/, "weighted"]];
+// « non assistées », « sans lest », « unweighted » : la version simple
+const RECUP_SANS = /\b(?:un(?:assisted|weighted)|(?:non|not|no|pas|sans|sin|ohne|senza|sem|nicht) (?:assist\w*|asistid\w*|unterstutz\w*|weight\w*|lest\w*|lastr\w*|peso|poids|gewicht\w*|zavorr\w*|ayuda|aide))\b/g;
+// ce qu'un nom dit de l'aide ou du lest : ["assisted"], ["weighted"], les deux, ou rien. « Con peso corporal » parle du corps, pas d'un lest
+const recupAides = n => { const q = n.replace(RECUP_SANS, " ").replace(new RegExp(RECUP_MAT.corps[0].source, "g"), " "); return RECUP_AIDE.filter(a => a[0].test(q)).map(a => a[1]); };
+const recupAideDe = id => { const I = recupItems(), x = I.byId[id] || getEx(id); return I.aide[id] || (I.aide[id] = x ? recupAides(IMP.norm([x.name, ...(x.en || [])].join(" "))) : []); };
+// le fichier et notre exercice parlent-ils de la même aide, du même lest ? « Crunch (Weighted Cable) » : la charge de la poulie est le lest
+function recupMemeAide(dit, sans, id, e) {
+  const a = recupAideDe(id); if (dit.length > 1 || (dit.length && e === "corps")) return false;
+  if (dit[0] === "assisted") return a.includes("assisted");
+  if (dit[0] === "weighted") return !a.includes("assisted") && (a.includes("weighted") || ["poulie", "halteres", "barre", "kettlebell", "smith", "ez", "trap", "landmine"].includes(e));
+  return !sans || !a.length;
+}
 const recupOwn = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined); // un exercice peut s'appeler « constructor »
+// la case d'un nom dans les choix gardés. Un nom dans un autre alphabet (russe, japonais…) garde son écriture : sans elle, tous ces noms partageraient la même case
+const recupCle = name => (/[^\p{Script=Latin}\P{L}]/u.test(name) ? String(name).normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim() : IMP.norm(name));
 // un seul côté (un bras, une jambe) dans un nom ; et les mouvements qui se font toujours d'un seul côté, même quand le nom ne le dit pas
 const RECUP_COTE = /\b(single|one|1) ?(arm|leg|hand|side)|\bsingle dumbbell|\bunilat|\ba? ?une? (bras|main|jambe)\b|\buna? (brazo|mano|pierna|braccio|gamba|perna)\b|\bum braco\b|\beinarm|\beinbein/;
 const RECUP_COTE_DIT = /\b(dumbbell row|rowing haltere|remo con mancuerna|meadows row|pistol|standing leg curl|dumbbell snatch|shotgun row)\b/, RECUP_COTE_SEUL = /\b(fentes?|montees? sur|sur le cote|pistol)\b/;
@@ -93,35 +109,51 @@ function recupChoixAppli(name, mem) {
 }
 // nom d'origine → { id, sure } : choix déjà fait lors d'un import d'avant, table des noms courants, nom exact ; sinon une proposition à vérifier
 function recupMatch(name) {
-  const n = IMP.norm(name), D = recupDoc(), moi = recupOwn(D.moi, n), mem = typeof moi === "string" ? moi : recupOwn(D.map, n); // moi : l'exercice choisi par la personne, avant celui noté par l'appli (deux appareils réunis)
+  const n = recupCle(name), D = recupDoc(), moi = recupOwn(D.moi, n), mem = typeof moi === "string" ? moi : recupOwn(D.map, n); // moi : l'exercice choisi par la personne, avant celui noté par l'appli (deux appareils réunis)
   if (!mem || !recupExists(mem) || customEx()[mem]?.deleted) return recupMatchNeuf(name);
   if (moi || !recupChoixAppli(name, mem)) return { id: mem, sure: true }; // choisi ou confirmé par la personne
-  const f = recupMatchNeuf(name); return f.sure && exJumeaux(f.id).includes(mem) ? { id: mem, sure: true } : { id: mem, sure: false, avant: true, neuf: f.id && !exJumeaux(f.id).includes(mem) ? f.id : null }; // décidé par l'appli et contredit par les règles d'aujourd'hui : à vérifier, l'ancien choix proposé
+  const f = recupMatchNeuf(name), meme = !!f.id && exJumeaux(f.id).includes(mem);
+  return f.sure && meme ? { id: mem, sure: true } : { id: mem, sure: false, avant: true, neuf: f.sure ? f.id : null }; // décidé par l'appli et contredit par les règles d'aujourd'hui : à vérifier, l'ancien exercice gardé ; le nouveau n'est montré que s'il est sûr
 }
 // sans les choix gardés
 function recupMatchNeuf(name) { const m = recupMatchNom(name); return m.sure && !recupMemeCote(IMP.norm(name), m.id) ? { id: m.id, sure: false } : m; }
+// des noms qui veulent souvent dire autre chose que ce que dit notre liste : toujours à vérifier (« extension nuque » : les triceps, pas le cou)
+const RECUP_DOUTE = { __proto__: null, "extension nuque": "v_tri_oh_cable_haltere_a_deux_mains", "extensions nuque": "v_tri_oh_cable_haltere_a_deux_mains", rame: "v_row_neutral_close_machine_appui_poitrine" };
 function recupMatchNom(name) {
-  const n = IMP.norm(name), I = recupItems();
+  const n = IMP.norm(name), I = recupItems(), RAMEUR = "f_Rowing_Stationary";
   const exact = k => { const t = IMP.tableId(k, true); return t && recupExists(t) ? t : I.idx[k] && !customEx()[I.idx[k]]?.deleted ? I.idx[k] : null; };
-  const rame = n === "rowing machine" && /\(/.test(name); // « Rowing (Machine) » : le tirage, pas le rameur
-  const x = !rame && exact(n); if (x) return { id: x, sure: true };
-  const st = typeof exUseStats === "function" ? exUseStats() : {}, sug = l => (typeof exSuggest === "function" ? exSuggest(l, name, st) : null);
-  const b = IMP.norm(String(name).replace(/\([^)]*\)/g, " ")), q = b !== n ? IMP.norm((String(name).match(/\([^)]*\)/g) || []).join(" ")) : "", e = recupMat(q || n);
-  if (q) {
-    // « Dominadas (Asistidas) » : la version assistée ou lestée du même mouvement
-    const aide = RECUP_AIDE.find(a => a[0].test(q)), b0 = aide && exact(b);
-    if (b0) for (const t of [b, ...(IMP.TABLE[b0] || [])]) for (const k of [`${aide[1]} ${t}`, `${t} ${aide[1]}`]) { const c = exact(k); if (c) return { id: c, sure: recupSansReste(q.replace(aide[0], " "), e) }; }
+  const x = exact(n), rame = x === RAMEUR && /\(/.test(name) && RECUP_MAT.machine[0].test(n); // « Rowing (Machine) », « Remo (Máquina) » : le tirage, pas le rameur
+  if (RECUP_DOUTE[n] && recupExists(RECUP_DOUTE[n])) return { id: RECUP_DOUTE[n], sure: false };
+  if (x && !rame) return { id: x, sure: true };
+  if (rame && recupExists(RECUP_DOUTE.rame)) return { id: RECUP_DOUTE.rame, sure: false };
+  const q0 = IMP.norm((String(name).match(/\([^)]*\)/g) || []).join(" ")), dit = recupAides(n), sans = !dit.length && (n.replace(RECUP_SANS, " ") !== n || RECUP_MAT.corps[0].test(n)), net = k => k.replace(RECUP_SANS, " ").replace(/ +/g, " ").trim();
+  const b = net(IMP.norm(String(name).replace(/\([^)]*\)/g, " "))), q = net(q0), e = recupMat(q || (q0 ? "" : n));
+  const st = typeof exUseStats === "function" ? exUseStats() : {}, sug = l => (typeof exSuggest === "function" ? exSuggest(l, sans ? `${b} ${q}` : name, st) : null);
+  const cle = dit.join("+") || (sans ? "sans" : ""), contre = id => !!cle && recupAideDe(id).some(d => !dit.includes(d)); // assisté pour du lesté, lesté pour « sans lest » : jamais proposé
+  let autre = null; // la bonne version, mais avec un autre matériel
+  const ok = (id, sure) => ({ id, sure: sure && recupMemeAide(dit, sans, id, e) });
+  if (q0) {
+    // « Dominadas (Asistidas) », « Dips (Band Assisted) » : la version assistée ou lestée du même mouvement, avec le même matériel s'il est dit
+    const aide = RECUP_AIDE.find(a => recupAides(q).includes(a[1])), b0 = aide && exact(b), reste = aide ? q.replace(aide[0], " ") : q;
+    if (b0) for (const t of [b, ...(IMP.TABLE[b0] || [])]) for (const w of (e ? RECUP_MAT[e][1].map(m => `${m} ${aide[1]}`) : []).concat(aide[1])) for (const k of [`${w} ${t}`, `${t} ${w}`]) {
+      const c = exact(k); if (!c) continue; if (!e || recupMemeMat(c, e)) return ok(c, recupSansReste(reste, e)); autre = autre || c; }
     // « Lunge (Barbell) » : le même nom avec son matériel devant ou derrière (« barbell lunge »)
-    if (!rame) for (const w of [q].concat(e ? RECUP_MAT[e][1] : [])) for (const k of [`${w} ${b}`, `${b} ${w}`]) { const c = exact(k); if (c && (!e || recupMemeMat(c, e))) return { id: c, sure: (w === q || recupSansReste(q, e)) }; }
+    for (const w of (q ? [q] : []).concat(e ? RECUP_MAT[e][1] : [])) for (const k of [`${w} ${b}`, `${b} ${w}`]) { const c = exact(k); if (c && (!e || recupMemeMat(c, e)) && !contre(c)) return ok(c, w === q || recupSansReste(reste, e)); }
     // sinon le nom sans ses parenthèses : certain seulement si rien entre parenthèses ne dit un autre exercice
-    const t = IMP.tableId(b, true), c = exact(b); if (c && (!e || recupMemeMat(c, e))) return { id: c, sure: c === t && recupSansReste(q, e) };
+    const t = IMP.tableId(b, true), c = exact(b); if (c && (!e || recupMemeMat(c, e)) && (!dit.length || recupMemeAide(dit, sans, c, e))) return ok(c, c === t && recupSansReste(reste, e));
   }
-  // à vérifier : d'abord parmi ceux du même matériel, si la proposition reprend presque tous les mots du mouvement ; sinon le même mouvement avec un autre matériel
-  const ws = (q ? b : e ? n.replace(RECUP_MAT[e][0], " ") : n).split(" ").filter(w => w && !EX_STOP.has(w)), dit = y => ws.filter(w => exWordScore(w, exTokens(y)) > 0).length >= Math.ceil(ws.length * 0.75);
-  let s = e ? sug(I.parMat[e] = I.parMat[e] || I.items.filter(y => recupMemeMat(y.id, e))) : null; if (s && !dit(s)) s = null;
-  const r = s ? s.id : (q && exact(b)) || (sug(I.items) || {}).id; return { id: r || null, sure: false };
+  // à vérifier : d'abord parmi ceux du même matériel (et de la même aide, du même lest), si la proposition reprend presque tous les mots du mouvement ; sinon le même mouvement avec un autre matériel
+  const ws = (q0 ? b : e ? n.replace(RECUP_MAT[e][0], " ") : n).split(" ").filter(w => w && !EX_STOP.has(w) && !(dit.length && RECUP_AIDE.some(a => a[0].test(w)))), proche = y => !!y && ws.filter(w => exWordScore(w, exTokens(y)) > 0).length >= Math.ceil(ws.length * 0.75);
+  const liste = (k, f) => I.parMat[k] || (I.parMat[k] = I.items.filter(f)), aideOk = y => dit.length ? dit.some(d => recupAideDe(y.id).includes(d)) : !recupAideDe(y.id).length, essais = [];
+  if (e && cle) essais.push(() => liste(`${e} ${cle}`, y => recupMemeMat(y.id, e) && aideOk(y)));
+  if (e) essais.push(() => liste(cle ? `${e} ~${cle}` : e, y => recupMemeMat(y.id, e) && !contre(y.id)));
+  if (cle) essais.push(() => liste(` ${cle}`, aideOk));
+  for (const l of essais) { const s = sug(l()); if (proche(s)) return { id: s.id, sure: false }; }
+  return { id: autre || (q0 && exact(b)) || (sug(I.items) || {}).id || null, sure: false };
 }
-const recupExName = id => (recupItems().byId[id] || getEx(id)).name;
+// un nom écrit par la personne (fichier, exercice à elle) dans une phrase traduite : chaque mot est entouré d'un signe invisible, aucun dictionnaire ne le reconnaît (« Dos » reste « Dos »)
+const recupTel = s => String(s).replace(/\S+/g, w => `\u200c${w}\u200c`);
+const recupExName = id => { const n = (recupItems().byId[id] || getEx(id)).name; return customEx()[id] ? recupTel(n) : n; };
 // les séances du fichier, avec l'unité choisie ; doublons et valeurs bizarres
 function recupPlan() {
   const I = S.imp, ws = IMP.group(I.R.sets, { unit: I.fix && I.fix.unit }), starts = workouts().filter(w => !w.live && w.start).flatMap(w => (w.start0 ? [w.start, w.start0] : [w.start])); // start0 : date d'origine d'une séance importée dont on a changé la date (modifseance.js)
@@ -196,7 +228,7 @@ function recupColsHTML() {
   const set = more.filter(f => c[f[0]] != null); // repliées par défaut : la ligne dit lesquelles sont déjà remplies
   const lack = [miss.includes("date") && "la date", miss.includes("exercice") && "l'exercice", miss.includes("chiffre") && "la charge ou les reps"].filter(Boolean);
   return `${recupHead(I.plan ? 2 : 1, "recupColsBack")}<h2 class="imph">Quelle colonne contient quoi ?</h2>
-    ${lack.length ? `<p class="sm impneed" role="alert">Il nous manque ${lack.length > 1 ? lack.slice(0, -1).join(", ") + " et " + lack[lack.length - 1] : lack[0]} : montre-nous la bonne colonne.</p>` : `<p class="xs mut impsub">Voici ce qu'on a deviné dans « ${esc(I.file || "ton fichier")} ». Change ce qui ne va pas.</p>`}
+    ${lack.length ? `<p class="sm impneed" role="alert">Il nous manque ${lack.length > 1 ? lack.slice(0, -1).join(", ") + " et " + lack[lack.length - 1] : lack[0]} : montre-nous la bonne colonne.</p>` : `<p class="xs mut impsub">Voici ce qu'on a deviné dans « ${I.file ? esc(recupTel(I.file)) : "ton fichier"} ». Change ce qui ne va pas.</p>`}
     <div class="card impcols">${main.map(row).join("")}<details class="impmore"${I.more ? " open" : ""}><summary class="xs mut">Autres colonnes${set.length ? ` · déjà ${set.length > 1 ? "trouvées" : "trouvée"} : ${set.map(f => esc(f[1].toLowerCase())).join(", ")}` : ""}</summary>${more.map(row).join("")}</details></div>
     <button style="width:100%;margin-top:10px" data-act="recupColsOk" ${miss.length ? "disabled" : ""}>Voir le résultat</button>
     ${recupChanged(d) ? `<button class="ghost" style="width:100%;margin-top:6px" data-act="recupFixReset">Remettre comme deviné</button>` : ""}`;
@@ -215,10 +247,10 @@ function recupStep2HTML() {
   const cnt = {}; add.forEach(w => w.ex.forEach(e => { cnt[e.name] = (cnt[e.name] || 0) + e.sets.length; }));
   const exs = add.flatMap(w => w.ex).filter(e => e.sets.some(s => s._raw > 0)).sort((a, b) => cnt[b.name] - cnt[a.name]);
   const top = exs[0], ss = top ? top.sets.filter(s => s._raw > 0).sort((a, b) => b._raw - a._raw)[0] : null, ui = IMP.unitInfo(I.R.sets), u = ss ? ss._u : "kg";
-  const exTxt = ss ? `${esc(top.name)}, ${recupNum(ss._raw)}${u === "lb" ? " lb" : ""} × ${ss.r || 0}${u === "lb" ? ` = ${recupNum(ss.w)} kg` : ""}` : "";
+  const exTxt = ss ? `${esc(recupTel(top.name))}, ${recupNum(ss._raw)}${u === "lb" ? " lb" : ""} × ${ss.r || 0}${u === "lb" ? ` = ${recupNum(ss.w)} kg` : ""}` : "";
   const unitCard = ss ? `<div class="card impline"><span class="impic2" aria-hidden="true">⚖️</span><p class="sm" style="margin:0">Poids lus en <b>${u === "lb" ? "lb" : "kg"}</b>${ui.said && !(I.fix && I.fix.unit) ? ", comme écrit dans le fichier" : ""}. Exemple : ${exTxt}. <button class="linkbtn" data-act="recupFlip" data-v="${u === "lb" ? "kg" : "lb"}">${u === "lb" ? "C'était en kg ?" : "C'était en lb ?"}</button></p></div>` : "";
   const dupCard = P.dup.length ? `<div class="card impline"><span class="impic2" aria-hidden="true">↺</span><p class="sm" style="margin:0"><b>${recupPl(P.dup.length, "séance est", "séances sont")}</b> déjà dans ton historique : on ${P.dup.length > 1 ? "les" : "la"} laisse, pas de doublon.</p></div>` : "";
-  const W = P.weird, wtxt = x => x.why === "date" ? `séance « ${esc(x.w.name)} », datée du ${recupDate(x.w.start)}` : `${esc(x.e.name)}, ${x.why === "charge" ? recupKg(x.s.w) : x.why === "reps" ? `${x.s.r} reps` : x.why === "duree" ? `${Math.round(x.s.sec / 60)} min` : `${recupNum(x.s.km)} km`} le ${recupDate(x.w.start)}`;
+  const W = P.weird, wtxt = x => x.why === "date" ? `séance « ${esc(recupTel(x.w.name))} », datée du ${recupDate(x.w.start)}` : `${esc(recupTel(x.e.name))}, ${x.why === "charge" ? recupKg(x.s.w) : x.why === "reps" ? `${x.s.r} reps` : x.why === "duree" ? `${Math.round(x.s.sec / 60)} min` : `${recupNum(x.s.km)} km`} le ${recupDate(x.w.start)}`;
   const weirdCard = W.length ? `<div class="card impline impweird"><span class="impic2" aria-hidden="true">?</span><div class="grow"><p class="sm" style="margin:0"><b>${recupPl(W.length, "valeur bizarre", "valeurs bizarres")} :</b> ${wtxt(W[0])}${W.length > 1 ? "…" : "."} On ne corrige rien tout seul.</p>
       ${W.length > 1 ? `<details><summary class="xs mut">Voir les ${W.length}</summary><ul class="xs">${W.slice(0, 30).map(x => `<li>${wtxt(x)}</li>`).join("")}</ul></details>` : ""}
       <div class="segtabs impseg" role="radiogroup" aria-label="Valeurs bizarres"><button role="radio" aria-checked="${!I.weirdSkip}" class="${I.weirdSkip ? "" : "on"}" data-act="recupWeird" data-v="0">${W.length > 1 ? "Les ajouter telles quelles" : "L'ajouter telle quelle"}</button><button role="radio" aria-checked="${!!I.weirdSkip}" class="${I.weirdSkip ? "on" : ""}" data-act="recupWeird" data-v="1">${W.length > 1 ? "Les" : "La"} laisser de côté</button></div></div></div>` : "";
@@ -232,7 +264,7 @@ function recupStep2HTML() {
     ${recupFixLink}<p class="xs mut c" style="margin:4px 0 6px">Rien n'est encore ajouté.</p><button style="width:100%" data-act="recupNext">Continuer</button>`;
 }
 function recupExRow(name, i) {
-  const m = S.imp.map[name], g = m.create && EX_GROUPS.find(x => x.key === m.create.grp), to = m.create ? `<span class="impnew">✓ Créer le mien</span><span class="xs mut" style="display:block">${esc(g ? g.label : `comme ${recupExName(m.create.like)}`)}</span>` : m.id ? `<b class="sm">${esc(recupExName(m.id))}</b>${m.avant ? `<span class="xs mut impavant">Choix de ton dernier import</span>${m.neuf ? `<span class="xs impavant">Plutôt : ${esc(recupExName(m.neuf))} ?</span>` : ""}` : ""}` : `<span class="impnew">＋ Créer le mien</span>`;
+  const m = S.imp.map[name], g = m.create && EX_GROUPS.find(x => x.key === m.create.grp), to = m.create ? `<span class="impnew">✓ Créer le mien</span><span class="xs mut" style="display:block">${esc(g ? g.label : `comme ${recupExName(m.create.like)}`)}</span>` : m.id ? `<b class="sm">${esc(recupExName(m.id))}</b>${m.avant ? `<span class="xs mut impavant">Comme la dernière fois</span>${m.neuf ? `<span class="xs impavant">Plutôt : ${esc(recupExName(m.neuf))} ?</span>` : ""}` : ""}` : `<span class="impnew">＋ Créer le mien</span>`;
   return `<button class="prow-in improw impex" data-act="recupEx" data-v="${i}"><span class="grow xs mut impfrom" translate="no">${esc(name)}</span><span class="mut" aria-hidden="true">→</span><span class="grow impto">${to}</span></button>`;
 }
 function recupStep3HTML() {
@@ -249,7 +281,7 @@ function recupExSheet() {
   const I = S.imp, name = I.plan.names[I.exAt], m = I.map[name];
   if (I.exCreate) {
     const sug = m.id && !m.create ? m.id : (recupMatch(name).id || null);
-    return `<div><h2 style="margin:0 0 4px">Créer « ${esc(name)} »</h2><p class="xs mut" style="margin:0 0 12px">Il sera dans tes exercices, avec son historique. Il travaille surtout :</p>
+    return `<div><h2 style="margin:0 0 4px">Créer « ${esc(recupTel(name))} »</h2><p class="xs mut" style="margin:0 0 12px">Il sera dans tes exercices, avec son historique. Il travaille surtout :</p>
       ${sug ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="recupCreate" data-v="like">Comme ${esc(recupExName(sug))}</button>` : ""}
       <div class="chips">${EX_GROUPS.map(g => `<button class="chip" data-act="recupCreate" data-v="${g.key}">${esc(g.label)}</button>`).join("")}</div>
       <button class="ghost" style="width:100%;margin-top:12px" data-act="recupExBack">Retour</button></div>`;
@@ -257,7 +289,7 @@ function recupExSheet() {
   return `<div><h2 style="margin:0 0 2px" translate="no">${esc(name)}</h2><p class="xs mut" style="margin:0 0 10px">C'est lequel chez nous ?</p>${I.need ? `<p class="sm impneed" role="alert">Il manque celui-là : choisis un exercice, ou crée le tien.</p>` : ""}
     <input id="impq" placeholder="Cherche un exercice" autocomplete="off" data-recup="q" value="${esc(I.q || "")}">
     <div class="wmenu impres" id="impres" style="margin-top:6px">${recupResHTML()}</div>
-    <button class="sec" style="width:100%;margin-top:10px" data-act="recupExNew">＋ Créer « ${esc(name)} »</button>
+    <button class="sec" style="width:100%;margin-top:10px" data-act="recupExNew">＋ Créer « ${esc(recupTel(name))} »</button>
     <button class="ghost" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button></div>`;
 }
 function recupResHTML() {
@@ -266,7 +298,7 @@ function recupResHTML() {
   const cur = I.map[name] && I.map[name].id, m = I.map[name], by = recupItems().byId;
   // une ligne redemandée : l'ancien choix et celui qu'on propose maintenant, en haut de la liste
   if (m && m.avant && !(I.q || "").trim()) { const top = [m.neuf, m.id].map(id => id && by[id]).filter(Boolean); list.unshift(...top); for (let i = list.length - 1; i >= top.length; i--) if (top.includes(list[i])) list.splice(i, 1); }
-  return list.length ? list.map(x => `<button data-act="recupExPick" data-v="${esc(x.id)}" class="${x.id === cur ? "on" : ""}">${esc(x.name)}${x.id === cur ? " ✓" : ""}</button>`).join("")
+  return list.length ? list.map(x => `<button data-act="recupExPick" data-v="${esc(x.id)}" class="${x.id === cur ? "on" : ""}">${esc(customEx()[x.id] ? recupTel(x.name) : x.name)}${x.id === cur ? " ✓" : ""}</button>`).join("")
     : `<p class="xs mut">Rien trouvé : essaie un autre mot, ou crée le tien.</p>`;
 }
 function recupDoneHTML() {
@@ -338,8 +370,8 @@ function recupCommit() {
       id = r.id || null; if (id) cx.push(id); }
     else if (/^v_/.test(id) && !EX[id] && !customEx()[id] && typeof ensureVariant === "function") id = ensureVariant(id, id) || id;
     idOf[n] = id; if (!id) return;
-    const auto = (I.auto && I.auto[n]) || recupMatch(n); if (!auto.sure || auto.id !== m.id) doc.moi[IMP.norm(n)] = id; // ligne « à vérifier » gardée, ou exercice changé : son choix, plus jamais redemandé
-    doc.map[IMP.norm(n)] = id;
+    const auto = (I.auto && I.auto[n]) || recupMatch(n); if (m !== auto || m.create) doc.moi[recupCle(n)] = id; // ligne touchée : son choix, plus jamais redemandé. Jamais touchée : ce n'est pas son choix
+    doc.map[recupCle(n)] = id;
   });
   const skip = I.weirdSkip ? new Set(P.weird.filter(x => x.s).map(x => x.s)) : new Set(), skipW = I.weirdSkip ? new Set(P.weird.filter(x => !x.s).map(x => x.w)) : new Set();
   const taken = new Set(Object.keys(Store.docs)), put = {};
@@ -353,7 +385,7 @@ function recupCommit() {
   // records retrouvés : exercices dont la meilleure série (1RM estimé) vient de cet import
   let rec = 0, recEx = "", recN = -1; [...new Set(Object.values(idOf).filter(Boolean))].forEach(id => { if (mtOf(id) !== "wr") return;
     let best = null, bw = null; exerciseHistory(id, null, null, true).forEach(h => h.sets.forEach(s => { const v = e1rm(s); if (!s.wu && v > 0 && (!best || v > best.v)) { best = { v, s }; bw = h.wid; } }));
-    if (best && put[bw]) { rec++; const n = ids.reduce((a, k) => a + (put[k].ex.some(e => e.id === id) ? 1 : 0), 0); if (n > recN) { recN = n; recEx = `${getEx(id).name} ${recupKg(best.s.w)}`; } } });
+    if (best && put[bw]) { rec++; const n = ids.reduce((a, k) => a + (put[k].ex.some(e => e.id === id) ? 1 : 0), 0); if (n > recN) { recN = n; recEx = `${recupExName(id)} ${recupKg(best.s.w)}`; } } });
   S.impItems = null; I.done = { id: lot, n: ids.length, rec, recEx }; I.step = 4;
   return I.done;
 }
@@ -373,6 +405,13 @@ function recupUndoGo(id) {
   if (typeof svnSuppr === "function") gone.forEach(k => svnSuppr(k)); // leurs photos et leur mot partent aussi de l'appareil (svnPurge vérifie que la séance n'est pas revenue)
   S.impItems = null; return gone.length;
 }
+
+// double toucher : le 2e toucher (80 à 350 ms après) tombait sur ce qui vient d'apparaître au même endroit et choisissait un exercice. On l'ignore.
+// Un toucher rapide à un autre endroit, lui, passe.
+let recupT = -1e4, recupXY = [0, 0]; const recupGarde = () => { recupT = performance.now(); };
+document.addEventListener("click", ev => { if (!ev.isTrusted || S.tab !== "recup") return;
+  if (performance.now() - recupT < 400 && Math.hypot(ev.clientX - recupXY[0], ev.clientY - recupXY[1]) < 40) { ev.stopPropagation(); ev.preventDefault(); return; }
+  recupXY = [ev.clientX, ev.clientY]; }, true);
 
 Object.assign(ACT, {
   recupGo: el => { S.imp = { step: 1, from: (el && el.dataset && el.dataset.v) || "profile" }; S.impItems = null; S.sheet = null; S.tab = "recup"; window.scrollTo(0, 0); render(); },
@@ -394,13 +433,13 @@ Object.assign(ACT, {
   recupColsBack: () => { const I = S.imp; I.dr = null; if (!I.plan) { ACT.recupHome(); return; } I.step = 2; window.scrollTo(0, 0); render(); }, // ‹ : rien n'est changé
   recupColsOk: () => { const I = S.imp, d = I.dr; if (!d || !IMP.colsOk(d.cols)) return; I.fix = recupChanged(d) ? d : null; I.dr = null; I.R = I.fix ? IMP.reread(I.R0, I.fix) : I.R0; I.step = 2; recupPlan(); window.scrollTo(0, 0); render(); },
   recupNext: () => { S.imp.step = 3; window.scrollTo(0, 0); render(); },
-  recupEx: el => { const I = S.imp; I.exAt = +el.dataset.v; I.need = !!el.dataset.need; I.q = ""; I.exCreate = false; openSheet(recupExSheet); setTimeout(() => { const q = document.getElementById("impq"); if (q && !("ontouchstart" in window)) q.focus(); }, 50); },
-  recupExPick: el => { const I = S.imp, n = I.plan.names[I.exAt]; I.map[n] = { id: el.dataset.v, sure: true }; closeSheet(); render(); },
-  recupExNew: () => { S.imp.exCreate = true; openSheet(recupExSheet); },
-  recupExBack: () => { S.imp.exCreate = false; openSheet(recupExSheet); },
+  recupEx: el => { const I = S.imp; I.exAt = +el.dataset.v; I.need = !!el.dataset.need; I.q = ""; I.exCreate = false; recupGarde(); openSheet(recupExSheet); setTimeout(() => { const q = document.getElementById("impq"); if (q && !("ontouchstart" in window)) q.focus(); }, 50); },
+  recupExPick: el => { const I = S.imp, n = I.plan.names[I.exAt]; I.map[n] = { id: el.dataset.v, sure: true }; recupGarde(); closeSheet(); render(); },
+  recupExNew: () => { S.imp.exCreate = true; recupGarde(); openSheet(recupExSheet); },
+  recupExBack: () => { S.imp.exCreate = false; recupGarde(); openSheet(recupExSheet); },
   recupCreate: el => { const I = S.imp, n = I.plan.names[I.exAt], m = I.map[n], v = el.dataset.v;
     const like = v === "like" ? (m.id && !m.create ? m.id : recupMatch(n).id) : null;
-    I.map[n] = { id: null, sure: true, create: like ? { like } : { grp: v } }; I.exCreate = false; closeSheet(); render(); },
+    I.map[n] = { id: null, sure: true, create: like ? { like } : { grp: v } }; I.exCreate = false; recupGarde(); closeSheet(); render(); },
   recupAdd: () => { const I = S.imp, at = I.plan.names.findIndex(n => !I.map[n].id && !I.map[n].create); // pas de proposition : la personne choisit (rien d'inventé)
     if (at >= 0) { ACT.recupEx({ dataset: { v: String(at), need: "1" } }); return; } // la feuille dit ce qui manque (avant : un message passager qui cachait ses boutons)
     recupCommit(); window.scrollTo(0, 0); render(); },
