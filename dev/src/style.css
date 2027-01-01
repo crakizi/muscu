@@ -846,3 +846,14 @@ html.dark .pfd.on,html.dark .pfc.ses b,html.dark .pfl.ses{background:var(--u-acc
 .rgfb.secret{--rgc:#000;opacity:.25}
 /* « Muscu » seule : accès discret à « Mon profil nutrition » en bas du Journal et de la Cuisine (29/12) */
 .pfpnut{display:block;margin:14px auto 4px;min-height:44px;color:var(--mut)}
+/* Scanner plein écran (01/01/2027) : deux sorties toujours visibles, même clavier ouvert */
+.scanov{position:fixed;left:0;top:0;width:100%;height:100%;box-sizing:border-box;background:#000;z-index:80;display:flex;flex-direction:column;overflow:hidden;font:14px -apple-system,system-ui}
+.scanov .scantop{flex:none;color:#fff;padding:calc(10px + max(env(safe-area-inset-top),var(--sc-haut,0px))) 16px 10px 10px;display:flex;gap:12px;align-items:center;font-size:16px;font-weight:600}
+.scanov .scantop span{flex:1;min-width:0;line-height:1.25}
+.scanov #scanClose,.scanov #scanClose2{background:#fff;color:#111;border:0;box-shadow:none;border-radius:14px;min-height:48px;font-size:16px;font-weight:700}
+.scanov #scanClose{flex:none;width:auto;padding:0 16px}
+.scanov #scanClose2{display:block;width:100%;max-width:420px;margin:12px auto 0}
+.scanov .scancam{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+.scanov .scanbas{flex:none;color:#cbd5e1;text-align:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+.scanov #scanManual{font-size:16px}.scanov.court .scanmodes{display:none}
+html.in-phone .scanov .scantop{padding-top:56px}html.in-phone .scanov .scanbas{padding-bottom:30px}
