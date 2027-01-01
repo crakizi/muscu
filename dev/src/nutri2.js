@@ -157,7 +157,7 @@ function nutEntryRow(e) {
   return nutEntryRow0(e) + kids.map(oilRowHTML).join("");
 }
 function nutEntryRow0(e) {
-  return `<div class="entry" data-act="editEntry" data-v="${esc(e.id)}">${e.src === "plan" || e.src === "recette" ? dishImg(e.name, { size: "mini" }) : ""}<div class="grow"><div>${esc(e.name)}${e.brand ? ` <span class="mut xs">${esc(e.brand)}</span>` : ""}</div><div class="mut xs">${e.src === "estim" ? "estimation" : e.src === "rapide" ? "ajout rapide" : esc(e.g) + " g"} · P ${nq(e.n.p)} · G ${nq(e.n.c)} · L ${nq(e.n.f)}${e.meal ? " · " + esc(e.meal) : ""}</div></div><div class="b">${nq(e.n.kcal)}</div></div>`;
+  return `<div class="entry" data-act="editEntry" data-v="${esc(e.id)}">${e.src === "plan" || e.src === "recette" ? dishImg(e.name, { size: "mini" }) : ""}<div class="grow"><div>${esc(platVu(e))}${e.brand ? ` <span class="mut xs">${esc(e.brand)}</span>` : ""}</div><div class="mut xs">${e.src === "estim" ? "estimation" : e.src === "rapide" ? "ajout rapide" : esc(e.g) + " g"} · P ${nq(e.n.p)} · G ${nq(e.n.c)} · L ${nq(e.n.f)}${e.meal ? " · " + esc(e.meal) : ""}</div></div><div class="b">${nq(e.n.kcal)}</div></div>`;
 }
 // suivi du jour : pastilles remplies seulement, les vides regroupées en une seule
 function dailyStripN(d, k) {

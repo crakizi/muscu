@@ -315,6 +315,48 @@ for(const c of ["À consommer jusqu'au",'De préférence avant','📅 Date exact
 return Z.concat([...L].map(x=>{I18N.miss.clear();return [x,i18nTr0(x,I18N.chain,I18N.lang,0),[...I18N.miss.keys()].filter(k=>!['{0}','{0}/{1}','? kcal','thon'].includes(k))]}).filter(r=>r[1]===null||r[2].length))}"""
 REFAIT = [t for t in FEN if t.startswith(("fen:fg ", "fen:matos"))] + list(GESTES); VUES = {}; FEN.update(GESTES)
 ouvre = lambda t: FEN[t] if t in FEN else "S.rgO='';S.rgMo=true;rgGo('" + t[3:] + "')" if t.startswith("rg:") else "S.tab=" + json.dumps(t) + ";render()"  # code qui ouvre l'écran t
+# Les noms de recettes, de préparations et de repas favoris restent comme tapés ; ce que l'app écrit (« Favori », aliments proposés, repas de Ma semaine) reste traduit
+PLATS = """async()=>{const K=[],V=[],W=ms=>new Promise(r=>setTimeout(r,ms)),net=x=>x.replace(/\\u200c/g,'').replace(/\\s+/g,' ');
+  const lu=async(n,oui,sel)=>{await W(60);const e=document.querySelector(sel||'#app'),x=e?net(e.innerText+' | '+[...e.querySelectorAll('[aria-label]')].map(a=>a.getAttribute('aria-label')).join(' | ')+' | '+[...e.querySelectorAll('option')].map(o=>o.textContent).join(' | ')):'';V.push(n);for(const m of oui)if(!x.includes(m))K.push(n+' : « '+m+' » absent de '+x.slice(0,260))};
+  const ecran=async(n,f,oui)=>{closeSheet();f();render();await lu(n,oui)},feuille=async(n,f,oui)=>{closeSheet();f();await lu(n,oui,'.sheet')},trad=x=>i18nTr(x,I18N.chain,I18N.lang);
+  const poulet=FOODS_BASE.find(f=>/^Blanc de poulet/.test(f.name))||FOODS_BASE[0],riz=FOODS_BASE.find(f=>/^Riz/.test(f.name)),ing=f=>({name:f.name,g:200,per100:f.per100}),t0=todayKey();
+  for(const m of ['Force','Repos','Jambes','Favori',poulet.name])if(trad(m)===m)K.push('mot témoin sans traduction : '+m);
+  const R={id:'rforce',name:'Force',portions:2,cookedG:null,ings:[ing(poulet),ing(riz)]},per={kcal:400,p:30,c:40,f:8};
+  Store.set('recipes',{items:[R]});Store.set('batch',{items:[{id:'b1',name:'Repos',portions:4,left:3,portionG:300,per,date:t0,recipeId:null,used:false}]});
+  Store.set('favs',{items:[{id:'f1',name:'Jambes',entries:[makeEntry(poulet,100,'')]},{id:'f2',name:'Favori',entries:[makeEntry(riz,100,'')]},{id:'f3',name:poulet.name+', Force',entries:[makeEntry(poulet,100,''),makeEntry({name:'Force',per100:per},100,'')]},{id:'f4',name:riz.name+', Repos',entries:[makeEntry(riz,100,'')]}]});
+  S.day=t0;updDay(d=>{d.entries=[makeEntry(recipeAsFood(R),200,'Déjeuner'),makeEntry({name:'Force',per100:per},100,'Dîner'),makeEntry(poulet,100,'Dîner')]});
+  S.add={tab:'recipes',meal:'',q:'',g:100};await feuille('recettes, feuille',()=>openSheet(addSheet),['Force']);
+  S.add={tab:'fav',meal:'',q:'',g:100};await feuille('favoris',()=>openSheet(addSheet),['Jambes',trad('Favori'),trad(poulet.name)+', Force',trad(riz.name)+', Repos']);
+  S.add={tab:'search',meal:'',q:'',g:100};await feuille('récents',()=>openSheet(addSheet),['Force',trad(poulet.name)]);
+  await feuille('portion',()=>openSheet(recipePortionSheet('rforce')),['Force']);
+  await feuille('copier un jour',()=>{S.copyFrom=t0;S.copySel=null;openSheet(copyDaySheet)},['Force',trad(poulet.name)]);
+  await feuille('ligne du journal',()=>openSheet(editEntrySheet(day(t0).entries[0].id)),['Force']);
+  await ecran('journal',()=>{S.tab='today'},['Force',trad(poulet.name)]);
+  await ecran('recettes',()=>{S.tab='recettes';S.rcV='toutes'},['Force']);
+  await ecran('fiche',()=>{S.tab='recette';S.fi={src:'rec',id:'rforce',from:'recettes',day:t0}},['Force',trad(poulet.name)]);
+  await feuille('cuisiner',()=>ACT.fiCookGo(),['Force']);
+  await ecran('explorer',()=>{S.tab='explore';S.xq=''},['Force']);
+  await ecran('explorer, cherché',()=>{S.tab='explore';S.xq='force'},['Force']);S.xq='';
+  const sp=smPlat;window.smPlat=()=>({name:'Force',rid:'rforce'});await ecran('accueil, prochain repas',()=>{S.tab='home'},['Force']);window.smPlat=sp;
+  const h=document.createElement('div');document.body.append(h);const bout=async(n,x,oui)=>{h.id='bout';h.innerHTML=x;await lu(n,oui,'#bout')};
+  await bout('préparations',batchHTML()+batchFormHTML({},(a,l,v)=>''),['Repos','Force']);
+  await bout('frigo, reste',fgLeftRow(batchItems()[0])+fgPageLeft({id:'b1'}),['Repos']);
+  await bout('avec ce que j’ai',recipesAvailHTML(),['Force']);
+  await bout('courses',esc(shopWhy({name:riz.name,srcs:{'rec:rforce':{label:'Force'}}},{})),['Force']);
+  const jour=(name,x)=>Object.assign({meal:'Déjeuner',name,kcal:400,p:30,c:40,f:8,ingredients:[{name:poulet.name,g:100}]},x);
+  await bout('ma semaine',['Force'].map(n=>esc(platVu(jour(n,{rid:'rforce'})))).join(),['Force']);
+  for(const [n,x,oui] of [['idée gardée',{name:'Force',kind:'idee'},false],['repas écrit par une idée',jour('Force',{rid:'n1:0'}),false],['préparation de Ma semaine',{name:'Jambes',portions:2,left:1,used:true,pm:'1:2:3'},false],['aliment du catalogue',{name:poulet.name},false],['récent',{name:'Force',src:'récent',osrc:'recette'},true]])if(platSien(x)!==oui)K.push(n+' : '+platSien(x));
+  toast('');ACT.czBatchEat({dataset:{v:'b1'}});await W(60);if(!net(document.body.innerText).includes('Repos'))K.push('message « Mangé »');
+  ACT.recEdit({dataset:{v:'rforce'}});await W(60);if(document.querySelector('#recName').value!=='Force')K.push('champ du nom : '+JSON.stringify(document.querySelector('#recName').value));await ACT.recSave();
+  for(const k of ['recipes','batch','favs','d-'+t0,'fridgelog','shoplist'])if(JSON.stringify(Store.get(k,null)||'').includes('\\u200c'))K.push('signe invisible enregistré dans '+k);
+  h.remove();closeSheet();return [V.length,K]}"""
+async def part_plats(b):
+  sys.path.insert(0, f"{D}/tools"); from i18n_page import open_app
+  for lang in ready_langs() + ["fr-FR"]:
+    cx, pg = await open_app(b, lang, 375, 667, page="dist/index.html"); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+    n, K = await pg.evaluate(PLATS); await cx.close()
+    if lang == "fr-FR": K = [k for k in K if not k.startswith("mot témoin")]
+    check(f"{lang} : noms de recettes, préparations et favoris comme tapés sur {n} écrans, ceux de l'app traduits", n >= 15 and not K and not errs, (K + errs)[:6])
 async def part23():
   from playwright.async_api import async_playwright
   CHROME = next((c for c in [os.environ.get("CHROME") or "", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"] if os.path.exists(c)), None)
@@ -350,10 +392,11 @@ async def part23():
         m = await pg.evaluate("(()=>{const o={};I18N.miss.forEach((v,k)=>o[k]=v);return o})()"); await cx.close()
         if set(tabs) & set(REFAIT): n = len([t for t in tabs if t.startswith("fen:fg ") or t in GESTES]); VUES[(lang, tabs[0])] = (len(titres), n)
         return cuts, m, errs
+    if "--plats" in sys.argv: await part_plats(b); await b.close(); return
     if "--frigo" not in sys.argv: await part_amis(b, CUT)
     if "--amis" in sys.argv: await b.close(); return
     await part_signes(b); await part_formes(b) if "--frigo" in sys.argv else await asyncio.sleep(0)
-    if "--frigo" not in sys.argv: await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b)
+    if "--frigo" not in sys.argv: await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b); await part_plats(b)
     for i, lang in enumerate([] if "--frigo" in sys.argv else ["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
       cx, pg = await open_app(b, lang, 375, 667); faux = []
       for c in DATES:

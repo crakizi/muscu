@@ -3,6 +3,14 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Langues : les noms de recettes et de repas favoris restent comme tapés (branche `claude/langues-noms`)
+- **Une recette, une préparation ou un repas favori nommé par la personne n'est plus jamais traduit** (« Force » restait « Strength » en anglais) : journal, recettes, fiche, Ma semaine, frigo, courses, Explorer, Accueil, messages.
+- Ce que l'app écrit reste traduit : « Favori », les aliments proposés comme nom d'un favori, les repas de Ma semaine, les idées gardées.
+- Affichage seulement : rien ne change dans les données, et aucun texte français ne change.
+- **Test** : `tools/i18n_test.py --plats` ouvre ces écrans dans chaque langue.
+- **Limite** : un nom tapé identique à un aliment de l'app reste traduit quand rien ne dit qui l'a écrit (repas favori, aliment récent).
+- **Reste** : les noms de séances et de programmes.
+
 ## 01/01/2027 — Langues : Amis réuni avec les corrections du frigo (branche `claude/langues-amis-2`, **en ligne**, version `1798836980`)
 - `claude/langues-amis` (e1771dc) réunie avec `claude/langues-6` (3974957), mot par mot dans les dictionnaires. Une fusion ordinaire aurait remis des mots seuls retirés exprès (« Viande », les mois, « pot »), qui traduisaient des noms tapés par la personne.
 - **Contrôlé par programme** : aucun mot retiré n'est revenu ; aucun texte d'Amis n'est perdu ; environ 900 textes affichés sur les écrans d'Amis, dans chaque langue, sont traduits exactement comme avant la réunion.

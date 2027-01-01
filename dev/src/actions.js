@@ -41,7 +41,7 @@ const ACT = {
   gStep: el => { S.add.g = Math.max(0, (+S.add.g || 0) + +el.dataset.v); renderSheet(); },
   gSet: el => { S.add.g = +el.dataset.v; S.add.baseG = +el.dataset.v; renderSheet(); },
   gMul: el => { S.add.g = Math.round((S.add.baseG || +S.add.g || 100) * +el.dataset.v); renderSheet(); },
-  selAdd: () => { const g = +($("#gIn")?.value || S.add.g); if (!g) return; const f = S.add.sel; if (f.src === "off" && !myFoods()["bc" + f.barcode]) saveMyFood(f); updDay(d => d.entries.push(makeEntry(f, g, S.add.meal))); const fx = fridgeConsume(f.name, g); toast(`${f.name} ajouté${fx ? " · retiré du frigo" : ""}`); S.add.sel = null; S.add.q = ""; closeSheet(); },
+  selAdd: () => { const g = +($("#gIn")?.value || S.add.g); if (!g) return; const f = S.add.sel; if (f.src === "off" && !myFoods()["bc" + f.barcode]) saveMyFood(f); updDay(d => d.entries.push(makeEntry(f, g, S.add.meal))); const fx = fridgeConsume(f.name, g); toast(`${platVu(f)} ajouté${fx ? " · retiré du frigo" : ""}`); S.add.sel = null; S.add.q = ""; closeSheet(); },
   aiText: async () => {
     const txt = $("#iaTxt").value.trim(); if (!txt) return; S.add.note = txt; S.add.busy = true; S.add.err = ""; renderSheet();
     try { const res = await aiMealText(txt); S.add.items = itemsFromAI(res); S.add.aiNote = res?.note || ""; if (!S.add.items.length) S.add.err = "Rien de reconnu, reformule."; }
