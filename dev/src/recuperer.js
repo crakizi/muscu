@@ -657,7 +657,7 @@ var IMP = (() => {
     ["rosca simultanea|curl simultaneo", { "": "f_cat_curl_halteres_simultane" }],
     ["rosca 21|curl 21", { "": "?f_cat_curl_21_barre" }],
     ["spidercurl|spidercurls|spider curls|curl arana|rosca aranha|rosca spider", { "": "f_Spider_Curl" }],
-    ["martillo|martillos|martelo|martello", { "": "?v_hammer_rope_curl_marteau_halteres", halteres: "v_hammer_rope_curl_marteau_halteres", poulie: "hammer_rope" }],
+    ["martillo|martillos|martelo|martello|hammer|hammers", { "": "?v_hammer_rope_curl_marteau_halteres", halteres: "v_hammer_rope_curl_marteau_halteres", poulie: "hammer_rope" }],
     ["curl martillo cruzado|martillo cruzado|rosca martelo cruzada", { "": "v_hammer_rope_marteau_croise" }],
     ["rosca scott unilateral|curl predicador una mano", { "": "?v_preacher_curl_unilateral_haltere", halteres: "v_preacher_curl_unilateral_haltere" }],
     ["handgelenkcurl|handgelenkcurls|handgelenkscurls|unterarmcurl|unterarmcurls|flexion muneca|flexiones muneca|curl muneca|curl munecas|rosca punho|flexao punho|curl polsi|curl antebrazo", { "": "?f_cat_curl_poignets_barre", barre: "f_cat_curl_poignets_barre", halteres: "f_cat_curl_poignets_halteres", poulie: "f_Cable_Wrist_Curl" }],

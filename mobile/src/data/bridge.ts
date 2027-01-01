@@ -512,7 +512,7 @@ export const INJECT = `(function(){
       // Profil › Mes données (décision 3, 18/12) : texte du fichier choisi dans le sélecteur de l'iPhone → même résumé que sur le web
       restoreText: function(t){ return typeof donRestoreText === 'function' ? donRestoreText(String(t || '')) : false; },
       // « Récupérer mon historique » (23/12) : texte du fichier choisi dans le sélecteur de l'iPhone (décodé par data/import-file.ts) → même assistant que sur le web
-      importText: function(t, n){ return typeof recupText === 'function' ? recupText(String(t || ''), String(n || '')) : false; },
+      importText: function(t, n){ return typeof recupLire === 'function' ? recupLire(function(){ return String(t || ''); }, String(n || '')) : false; },
       // « Terminer la séance ? » (livraison 5) : durée, séries, kcal et ce qui a changé ; puis terminer (garder ou non)
       endInfo: function(){ var w = liveWorkout(); if (!w) return null; var r = liveChanges(), n = 0;
         (w.ex || []).forEach(function(e){ (e.sets || []).forEach(function(s){ if (!s.wu) n++; }); });

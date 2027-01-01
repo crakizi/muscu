@@ -152,6 +152,33 @@ async def main():
             if not await J(f"(() => {{ const e = document.querySelector(\"[data-act=svCell][data-i='{i}'][data-r='0'][data-f=r]\"), r = e.getBoundingClientRect(); return [.1, .5, .9].every(k => {{ const x = document.elementFromPoint((r.left + r.right) / 2, r.top + r.height * k); return e === x || e.contains(x); }}); }})()"): mal.append([w, h, i, y])
       check("superset, reps en réserve, clavier et repos sur écran court : la case touchée reste entièrement visible", mal == [], mal)
       await pg.evaluate("svClose(); restStop(); updW(w => { w.rirOn = false; delete w.ex[0].ss; delete w.ex[1].ss; }); render()")
+      # séries enchaînées au clavier sur un petit écran : la ligne reste du même côté de la barre (elle passait tantôt dessous, tantôt dessus, et l'écran sautait)
+      await pg.set_viewport_size({"width": 320, "height": 568}); await start(); await tap("[data-act=svCell][data-i='0'][data-r='0'][data-f='w']", 800); cotes = []
+      for _ in range(7):
+        await tap(".svpad [data-act=svNext]", 900)
+        cotes.append(await J("(() => { const f = svSt().focus, B = document.querySelector('#restBar'); if (!f || !B) return null; const r = document.querySelector(`.svrw[data-i='${f.i}'][data-r='${f.row}']`).getBoundingClientRect(), b = B.getBoundingClientRect(), p = document.querySelector('.svpad').getBoundingClientRect().top; return r.top >= b.bottom && r.bottom <= p ? 'dessous' : r.bottom <= b.top ? 'dessus' : 'cachée'; })()"))
+      check("320×568, séries au clavier : la ligne reste toujours entre la barre et le clavier", len([c for c in cotes if c]) >= 5 and {c for c in cotes if c} == {"dessous"}, cotes)
+      # écran tourné avec le clavier ouvert : la ligne revient à sa place
+      await pg.set_viewport_size({"width": 375, "height": 667}); await start(); await J("(restStart(150), svOpenCell(1, 1, 'w'), 1)"); await pg.wait_for_timeout(900)
+      for w, h in ((667, 375), (375, 667)): await pg.set_viewport_size({"width": w, "height": h}); await pg.wait_for_timeout(1000)
+      v = await J("(() => { const r = document.querySelector(\".svrw[data-i='1'][data-r='1']\").getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), Math.round(document.querySelector('.svhdr').getBoundingClientRect().bottom), Math.round(document.querySelector('#restBar').getBoundingClientRect().top)]; })()"); check("écran tourné puis remis droit, clavier ouvert : la ligne reste visible", v[0] >= v[2] and v[1] <= v[3], v)
+      # reps en réserve dans le clavier : 44 points de haut
+      v = await J("(updW(w => { w.rirOn = true; }), render(), [...document.querySelectorAll('.svpad .svrir button')].map(b => Math.round(b.getBoundingClientRect().height)))"); check("boutons des reps en réserve : 44 points de haut", len(v) == 5 and min(v) >= 44, v)
+      # repos de 10 minutes et plus : le temps ne touche pas le premier bouton
+      mal = []
+      for w, h in ((320, 568), (340, 640), (360, 640), (375, 667), (390, 844), (400, 844), (430, 932)):
+        await pg.set_viewport_size({"width": w, "height": h})
+        for lg, mot in (("fr", "Passer"), ("de", "Überspringen")):
+          for sec in (150, 754):
+            await pg.evaluate("([l, m, s]) => { if (svSt().focus) svClose(); restStart(150); clearInterval(REST.iv); REST.total = s; REST.end = Date.now() + s * 1000; restTick(); document.documentElement.lang = l; document.querySelector('#restBar button.main').textContent = m; }", [lg, mot, sec]); await pg.wait_for_timeout(200)
+            d = await J("(() => { const g = document.createRange(); g.selectNodeContents(document.querySelector('#restBar .svrl b')); return Math.round(document.querySelector('#restBar button').getBoundingClientRect().left - g.getBoundingClientRect().right); })()")
+            if d < -1: mal.append((w, lg, sec, d))
+            if sec > 600 and not (await pg.inner_text('#restBar .svrl b')).startswith('12:3'): mal.append((w, lg, 'pas 12:34'))
+      await J("(document.documentElement.lang = 'fr', restStop(), 1)"); check("repos de 2:30 et de 12:34 : le temps ne touche pas les boutons (français, allemand, 320 à 430)", mal == [], mal)
+      # tout coché à la main : « Cocher » part tout de suite
+      await pg.set_viewport_size({"width": 390, "height": 844}); await start(); await tap("[data-act=svOk][data-i='0'][data-r='0']"); await tap("[data-act=svOk][data-i='1'][data-r='0']", 900); a = await J("!!document.querySelector('.koubli')")
+      await tap("[data-act=svOk][data-i='0'][data-r='1']", 400); m = await J("!!document.querySelector('.koubli')"); await tap("[data-act=svOk][data-i='0'][data-r='2']", 400); v = await J("!!document.querySelector('.koubli')")
+      check("« Cocher » reste tant qu'il manque une série, et part dès que tout est coché à la main", [a, m, v] == [True, True, False], [a, m, v])
       # « Cocher » revient après « Annuler » : « Faire plus tard » (clavier ouvert ou non, tout de suite ou après ses 8 secondes) et « Terminer »
       KI = "(() => { const k = document.querySelector('.koubli'); return k && k.offsetHeight ? KO.cur.id : null; })()"
       for w, h in ((390, 844), (320, 568)):

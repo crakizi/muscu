@@ -1183,3 +1183,19 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Test** : `dev/testimport.py`, 193 contrôles. Une partie passe en allemand et en espagnol (368 noms). Le contraste est mesuré une fois les animations finies.
 - **Piège** : deux conversations sur le même port de test = des échecs sans rapport (« todayKey is not defined »). Vérifier qui tient le port, puis en changer.
 - **Ouvert** : pas essayé sur un vrai téléphone. Aucun message pendant la lecture du fichier (`recupReadFile`) : avec 300 noms difficiles sur un téléphone lent simulé, l'écran reste figé 95 s en allemand, contre 57 s en ligne. Afficher « Lecture du fichier… » avant le calcul (prochain lot).
+
+## 65. Petit lot : lecture du fichier, séance au clavier, « sans disques » (01/01/2027, branche `claude/seance-import-7`, **prêt à relire**)
+- **Demande** (Coordination) : trois sujets, restes des § 63 et 64.
+- **« Lecture du fichier… »** s'affiche avant la lecture d'un import (`recupLire`, `recupLitHTML`) ; le calcul part une fois le message dessiné. L'app iPhone passe par le même chemin (`importText`). Si la lecture plante : retour au choix du fichier, avec « Fichier illisible ». Le calcul lui-même n'est pas plus rapide.
+- **Séance** :
+  - 320×568, séries enchaînées au clavier : la ligne reste toujours entre la barre et le clavier. Cause : une ligne cochée est moins haute (46 points contre 54), elle seule tenait au-dessus. `svSee` mesure maintenant la plus haute des lignes.
+  - Écran tourné avec le clavier ouvert : la ligne revient dans la place libre. Seule la largeur compte (la barre d'adresse change la hauteur en défilant).
+  - Repos de 10 minutes et plus : temps un peu moins gros (classe `long`, `restTick`). Le défaut touchait aussi le français à 320 et 390 points, et l'allemand à 400 points même avec un repos court : corrigés aussi.
+  - Boutons des reps en réserve : 44 points de haut, web et iPhone.
+  - « Cocher » part dès que tout est coché à la main (`koVide` ; iPhone : `rappelVide`).
+- **Import** :
+  - « sans disques » (sans, sin, ohne, senza, sem, without) mène à la machine guidée, toujours à vérifier (`RECUP_SANS_DISQUES`).
+  - « Hammer Strength » est une marque (`RECUP_MARQUE`) : seule, à vérifier ; suivie d'un mouvement, on cherche ce mouvement à la machine à disques, à vérifier.
+  - « Plate Loaded » sans parenthèses se lit comme avec : « Leg Press Plate Loaded » est reconnu.
+  - « Hammer » tout seul propose le curl marteau.
+- **Ouvert** : pas essayé sur un vrai téléphone. Sur l'iPhone, rien à changer pour la ligne qui saute ni pour la rotation (app en portrait).

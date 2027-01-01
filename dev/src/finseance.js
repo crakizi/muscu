@@ -172,6 +172,8 @@ const koNums = (a, n) => { const L = Array.from({ length: n }, (_, k) => a + k +
 // « Cocher ». Il remplace l'ancienne fenêtre « N séries pas faites » (01/12) : plus de fenêtre, il part tout seul.
 // ce qu'il a vu dans l'exercice j : des séries prévues, avec leurs valeurs, pas cochées
 function koSee(j) { const w = liveWorkout(), U = w && w.ex[j] ? uncheckedInfo() : null, x = U && U.items.find(z => z.i === j), n = x ? x.vals.filter(q => q.ok).length : 0; return n ? { w, x, n } : null; }
+// tout a été coché à la main : « Cocher » n'a plus rien à cocher, il part tout de suite
+const koVide = () => { const j = koFind(KO.cur); return j >= 0 && !koSee(j); };
 function koShow(j) {
   if (inExpo() || S.tab !== "workout") return; const see = koSee(j); if (!see) return; const { w, x, n } = see;
   koHide(); KO.cur = { i: j, id: x.id, T: koT(w.ex[j]) };
@@ -304,5 +306,5 @@ const FSX = {
   // le bilan garde l'habillage de la séance ; « Annuler » se réarme à chaque dessin ; l'image à partager est préparée d'avance
   const r0 = render; render = function () {
     const r = r0.apply(this, arguments); if (S.tab === "fin") { document.body.classList.add("svlook"); fsUndoArm(); if (S.pt && S.pt.from === "fin") setTimeout(() => { if (S.tab === "fin" && S.pt) ptImage().catch(() => {}); }, 350); }
-    if (S.tab !== "workout" && KO.cur) koHide(); return r; };
+    if (KO.cur && (S.tab !== "workout" || koVide())) koHide(); return r; };
 })();

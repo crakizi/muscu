@@ -310,9 +310,16 @@ function svSee(i, row, ms) {
     const haut = (box(".svhdr") || { bottom: 82 }).bottom + 4, pad = (box(".svpad") || { top: window.innerHeight }).top, barre = box("#restBar") || box("#chronoBar"); // la place vraiment libre, mesurée
     let h0 = haut, bas = Math.min(pad, barre ? barre.top : pad) - 4; const f = svSt().focus, c = f && f.i === i && f.row === row && box(`.svrw[data-i="${i}"][data-r="${row}"] [data-act=svCell][data-f="${f.field}"]`);
     if (c && r.height > bas - h0 && (!barre || r.height + 8 > pad - barre.bottom)) r = c; // ligne trop haute pour la place (superset, reps en réserve) : au moins la case touchée
-    if (barre && bas - h0 < r.height && pad - barre.bottom >= r.height + 8) { h0 = barre.bottom + 4; bas = pad - 4; } // écran court : pas de place au-dessus de la barre, la ligne se met entre elle et le clavier
+    // écran court : pas de place au-dessus de la barre pour la plus haute des lignes, elles se mettent toutes entre elle et le clavier. Même côté d'une série à l'autre :
+    // une ligne cochée est moins haute, seule elle tenait au-dessus, et l'écran sautait à chaque série
+    const haute = Math.max(r.height, ...[...document.querySelectorAll(".svrw")].map(x => x.offsetHeight));
+    if (barre && bas - h0 < haute && pad - barre.bottom >= r.height + 8) { h0 = barre.bottom + 4; bas = pad - 4; }
     if (r.bottom > bas || r.top < h0) window.scrollBy({ top: r.top - Math.max(h0, Math.min(140, bas - r.height)), behavior: "smooth" }); } }, ms || 30);
 }
+// écran tourné avec le clavier ouvert : la ligne qu'on remplit revient dans la place libre (la largeur seulement : la barre d'adresse change la hauteur en défilant)
+let svLarg = window.innerWidth;
+addEventListener("resize", () => { if (window.innerWidth === svLarg) return; svLarg = window.innerWidth;
+  setTimeout(() => { const f = S.tab === "workout" && svSt().focus; if (f) svSee(f.i, f.row); }, 220); }); // relu après l'attente : une autre case a pu être ouverte
 function svClose() { const res = svCommit(); const st = svSt(); st.focus = null; st.pad = null; render(); return res; }
 
 let svGoAt = -1e9; const SV_GO_MS = 400;

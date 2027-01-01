@@ -22,7 +22,7 @@ import { cellTxt, cellVal, type Field, nextCell, padAct, PadGoAt, padKey, padNum
 import { dayLabel } from '@/data/past-day';
 import { setPlateMin } from '@/data/plates';
 import { isLb, LB, setUnits, STEP_LB, wIn, wNum, wShow, wSnap, wTxt, wVol } from '@/data/unites';
-import { RappelParti } from '@/data/rappel';
+import { RappelParti, rappelVide } from '@/data/rappel';
 import { capCrossed, RECORD_CAPS } from '@/data/record-caps';
 import { Feel, Haptics } from '@/data/feel'; // vibration des boutons : Profil › Sons et vibrations (19/12)
 import { recordFx } from '@/data/record-fx';
@@ -676,6 +676,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
     if (koWait.current) { koWait.current = false; call<typeof ko>('fsAgain', ko).then(m => { if (!m) RappelParti.garde(ko); setKo(m || null); }).catch(() => setKo(null)); return; }
     // 8 secondes passées : gardé pour « Annuler » s'il était caché par une fenêtre, ou si son exercice vient d'être repoussé
     const to = setTimeout(() => { setKo(null); if (pdwR.current) RappelParti.garde(ko); else call<typeof ko>('fsAgain', ko).then(m => { if (!m) RappelParti.garde(ko); }).catch(() => {}); }, 8000); return () => clearTimeout(to); }, [ko, koAtt]);
+  if (ko && rappelVide(exsAll, ko, k => missing(R(k)) > 0)) setKo(null); // tout coché à la main
   // « Annuler » rend aussi le rappel que le geste avait fait partir ; relu par le moteur, une fois le geste défait
   const koRevient = () => { const c = RappelParti.reprend(); if (c) setTimeout(() => { call<typeof ko>('fsAgain', c).then(m => { if (m) setKo(x => x || m); }).catch(() => {}); }, 400); };
   useEffect(() => { koRevient(); }, [live.id]); // eslint-disable-line react-hooks/exhaustive-deps -- « Terminer » puis « Annuler » : l'écran se rouvre

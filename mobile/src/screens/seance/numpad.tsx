@@ -106,7 +106,7 @@ const s = StyleSheet.create({
   bubbleTxt: { fontSize: font.xs, fontWeight: '600' },
   rirRow: { flexDirection: 'row', alignItems: 'center', gap: space[1] },
   rirLab: { fontSize: font.xs, fontWeight: '700', width: 34, textAlign: 'center' },
-  rir: { flex: 1, borderRadius: radius.sm, paddingVertical: 6, alignItems: 'center' },
+  rir: { flex: 1, borderRadius: radius.sm, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   rirTxt: { fontSize: font.sm, fontWeight: '700' },
   grid: { flexDirection: 'row', gap: space[2] },
   col3: { flex: 3, gap: space[2] }, col1: { flex: 1, gap: space[2] },

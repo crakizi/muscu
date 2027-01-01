@@ -8,3 +8,9 @@ export const RappelParti = {
   // rendu une seule fois
   reprend(now = Date.now()): Rappel | null { const p = parti; parti = null; return p && now - p.at < DUREE ? p.c : null; },
 };
+// Tout a été coché à la main : « Cocher » n'a plus rien à cocher, il part tout de suite. Même règle que le web (koVide). L'exercice est retrouvé
+// par ses séries déjà cochées (T), jamais par sa place ; introuvable : on ne décide rien ici
+export function rappelVide(exs: { id: string; sets: { t?: number }[] }[], c: Rappel, reste: (i: number) => boolean): boolean {
+  const k = exs.findIndex((e, i) => e.id === c.id && (c.T.length ? e.sets.some(x => x.t != null && c.T.includes(x.t)) : i === c.i));
+  return k >= 0 && !reste(k);
+}
