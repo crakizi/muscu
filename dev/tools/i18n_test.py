@@ -48,15 +48,16 @@ def part1():
 FEN = {"fen:filtres": "ACT.addEx();S.exFiltOpen=true;renderSheet()",  # les fenêtres, ouvertes en dernier : Ajouter un exercice › Filtres, et Remplacer (pendant une séance)
   "fen:remplacer": "S.tab='workout';if(!liveWorkout())ACT.startW({dataset:{v:'Bras'}});render();rpOpen(0)"}
 # « Récupérer mon historique », étape par étape : deux séances, une charge bizarre, une ligne vide, un exercice inconnu
-CSV = json.dumps("Date;Exercice;Poids (kg);Reps\n05/05/2022;Zorglub;22,5;8\n06/06/2022;Développé couché;900;5\n06/06/2022;Développé couché;80;8\n;Squat;;\n")
+CSV = json.dumps("Date;Exercice;Poids (kg);Reps\n25/05/2022;Zorglub;22,5;8\n26/06/2022;Développé couché;900;5\n26/06/2022;Développé couché;80;8\n;Squat;;\n")
 IMPORT = f"S.imp=null;recupText({CSV},'x.csv');"; CREE = "S.imp.plan.names.forEach(n=>{if(!S.imp.map[n].id)S.imp.map[n]={id:null,sure:true,create:{grp:'jambes'}}});ACT.recupAdd();"
 FEN.update({"fen:import2": IMPORT, "fen:importcol": IMPORT + "ACT.recupFix()", "fen:import3": IMPORT + "ACT.recupNext()", "fen:importex": IMPORT + "ACT.recupNext();ACT.recupEx({dataset:{v:'0'}})",
   "fen:importrefait": IMPORT + "S.imp.map['Zorglub']={id:'tri_push_uni',sure:false,avant:true,neuf:'f_cat_extension_poulie_haute_barre_droite'};ACT.recupNext()",  # ligne redemandée d'un import refait
-  "fen:importfin": IMPORT + "ACT.recupNext();" + CREE, "fen:importannule": IMPORT + "ACT.recupNext();if(S.imp.plan.add.length){" + CREE + "}ACT.recupUndo({dataset:{v:recupDoc().lots.slice(-1)[0].id}})",
+  "fen:importfin": IMPORT + "ACT.recupNext();" + CREE, "fen:importannule": IMPORT + "ACT.recupNext();if(S.imp.plan.add.length){" + CREE + "}const L=recupDoc();L.lots[L.lots.length-1].at=+new Date(2021,2,26);Store.set('imports',L);ACT.recupUndo({dataset:{v:recupDoc().lots.slice(-1)[0].id}})",
   "fen:importdeja": IMPORT, "fen:importcompte": "S.imp=null;S.rgO='';rgGo('compte')"})
 # « Restaurer » et « Remplacer » : les dates écrites dans ces deux fenêtres, avec trois éléments (le dernier texte finit par « … »)
 DON4 = "S.don={docs:{},date:'2021-03-06T12:00:00',add:['w-1'],same:[],diff:['d-2021-03-07','d-2021-03-08','profile','d-2021-03-09']};"
-FEN.update({"fen:restaurer": DON4 + "openSheet(donPlanSheet)", "fen:remplacerdon": DON4 + "ACT.donAll()", "fen:restaurer2": DON4 + "S.don.diff=['profile','program','settings'];openSheet(donPlanSheet)", "fen:restaurer3": DON4 + "S.don.diff=['program','settings','profile'];openSheet(donPlanSheet)"})
+FEN.update({"fen:restaurer": DON4 + "openSheet(donPlanSheet)", "fen:remplacerdon": DON4 + "ACT.donAll()", "fen:restaurer2": DON4 + "S.don.diff=['profile','program','settings'];openSheet(donPlanSheet)", "fen:restaurer3": DON4 + "S.don.diff=['program','settings','profile'];openSheet(donPlanSheet)",
+  "fen:restaurer4": DON4.replace("['w-1']", "['w-1','w-2','d-2021-03-27','card-1']") + "S.don.date='2021-03-26T12:00:00';S.don.diff=['d-2021-03-27'];openSheet(donPlanSheet)", "fen:restaurer5": DON4.replace("['w-1']", "['w-1','d-2021-03-27','d-2021-03-28']") + "S.don.diff=['d-2021-03-27'];ACT.donAll()", "fen:restaurer6": DON4.replace("['w-1']", "['w-1','d-2021-03-27']") + "openSheet(donPlanSheet)"})
 # Dates en chiffres (01/01/2027) : (texte, ce qui doit s'afficher en en-US, en de-DE). Celles de l'appli suivent le pays, celles tapées par la personne ne changent jamais.
 DATES = [(x, x, x) for x in ["Leg day, 03/06/2021", "Leg day, 06/03/2021", "✎ Seat 4, 03/06/2021", "Leg day · 03/06/2021", "03/06/2021, Leg day", "Leg day 03/06/2021", "Leg day (03/06/2021)", "Leg day : 03/06/2021", "03/06/2021 : Leg day", "03/06/2021"]] + [
   ("Import du 06/03/2021 : 2 séances.", "Import from 03/06/2021: 2 workouts.", "Import vom 06.03.2021: 2 Trainings."),
@@ -66,7 +67,28 @@ DATES = [(x, x, x) for x in ["Leg day, 03/06/2021", "Leg day, 06/03/2021", "✎ 
   ("journal du 07/03/2021…", "food log from 03/07/2021…", "Tagebuch vom 07.03.2021…"),
   ("séance « Leg day, 03/06/2021 » du 06/03/2021", "“Leg day, 03/06/2021” workout from 03/06/2021", "„Leg day, 03/06/2021“-Training vom 06.03.2021"),
   ("séance « Leg day » du 06/03/2021…", "“Leg day” workout from 03/06/2021…", "„Leg day“-Training vom 06.03.2021…"),
-  ("séance « Leg day », datée du 06/03/2021", "workout “Leg day”, dated 03/06/2021", None)]
+  ("séance « Leg day », datée du 06/03/2021", "workout “Leg day”, dated 03/06/2021", None),
+  ("Développé couché (barre), 9000 kg le 06/04/2021", "Bench Press (Barbell), 9000 kg on 04/06/2021", None),
+  ("La séance importée le 06/04/2021 sera retirée de ton historique, avec ses records.", "The workout imported on 04/06/2021 will be removed from your history, along with its records.", None),
+  ("2 séances et 1 jour du journal", "2 workouts and 1 food log day", "2 Trainings und 1 Tagebuchtag"),
+  ("1 jour du journal", "1 food log day", "1 Tagebuchtag"), ("2 autres éléments", "2 other items", "2 weitere Elemente"), ("2 séances, 1 jour du journal et 1 autre élément", "2 workouts, 1 food log day and 1 other item", "2 Trainings, 1 Tagebuchtag und 1 weiteres Element"),
+  ("de préférence avant le 4/26/2020", "best by 4/26/2020", None), ("De préférence avant le 26/04", None, "Mindestens haltbar bis 26/04"), ("À consommer jusqu'au 26/04", "Use by 26/04", "Zu verbrauchen bis 26/04"),
+  ("Remplacer ces 3 éléments ?", "Replace these 3 items?", "Diese 3 Elemente ersetzen?"), ("Remplacer cet élément ?", "Replace this item?", "Dieses Element ersetzen?")]
+# Chaque endroit du code qui écrit une date en chiffres doit la mettre juste après « du » ou « le » : c'est à cela que le moteur reconnaît une date de l'appli (i18nTokVal).
+CHIFFRES = r"""\$\{(?:recupDate\(|[^{}]*toLocaleDateString\("fr-FR"\)|k\.slice\(10, 12\)\}/)"""
+SANS = ["const date = `${k.slice(10, 12)}"]  # le tableau pour Excel, jamais affiché
+def part_dates():
+  n, faux = 0, []
+  for f in sorted(os.listdir(f"{D}/src")):
+    if not f.endswith(".js") or f == "i18n.js": continue
+    for i, l in enumerate(open(f"{D}/src/{f}", encoding="utf-8"), 1):
+      for m in re.finditer(CHIFFRES, l):
+        if any(x in l for x in SANS): continue
+        n += 1
+        if not re.search(r"(^|[ `])(du|le) $", l[:m.start()]): faux.append(f"{f}:{i} …{l[max(0, m.start() - 40):m.end()]}")
+      for m in re.finditer(r'toLocaleDateString\("fr-FR"\)|toLocaleDateString\(\)', l):  # une date en chiffres gardée à part (sauf recupDate, suivie ci-dessus)
+        if "const recupDate =" not in l and not re.search(r"\$\{[^{}]*$", l[:m.start()]): faux.append(f"{f}:{i} {l.strip()[:80]}")
+  check(f"code : chaque date en chiffres suit « du » ou « le » ({n} endroits)", n >= 7 and not faux, faux or n)
 ouvre = lambda t: FEN[t] if t in FEN else "S.rgO='';S.rgMo=true;rgGo('" + t[3:] + "')" if t.startswith("rg:") else "S.tab=" + json.dumps(t) + ";render()"  # code qui ouvre l'écran t
 async def part23():
   from playwright.async_api import async_playwright
@@ -76,6 +98,8 @@ async def part23():
     const t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue.trim()).join(' ').trim(); if(!t)return; const cs=getComputedStyle(e);
     const clip=(cs.overflow!=='visible'||cs.textOverflow==='ellipsis'); if(clip&&e.scrollWidth>e.clientWidth+1) out.push(e.tagName+'.'+(e.className||'').toString().split(' ')[0]+' : '+t.slice(0,60));
     const r=e.getBoundingClientRect(); if(r.width>0&&r.right>innerWidth+1&&cs.position!=='fixed') out.push('dépasse l\\'écran '+e.tagName+'.'+(e.className||'').toString().split(' ')[0]+' : '+t.slice(0,60));});return out})()"""
+  # textes affichés avec une date jour/mois/année (jour après le 12), sauf ce qui vient du fichier de la personne
+  JM = """(()=>{const o=[],w=document.createTreeWalker(document.body,4);while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(e&&e.offsetParent&&!e.closest('[translate=no],script,style,textarea')&&/\\b(1[3-9]|2\\d|3[01])\\/\\d\\d\\/\\d{4}/.test(n.nodeValue))o.push(n.nodeValue.trim().slice(0,90))}return o})()"""
   sys.path.insert(0, f"{D}/tools"); from i18n_page import open_app
   demo = open(f"{D}/demo_seed.js", encoding="utf-8").read(); W = int(os.environ.get("PAGES", "8")); N = 4  # chaque langue est coupée en 4 pages, 8 pages à la fois
   async with async_playwright() as p:
@@ -86,6 +110,7 @@ async def part23():
         for t in tabs:
           await pg.evaluate(f"(()=>{{closeSheet&&closeSheet();{ouvre(t)};window.scrollTo(0,0)}})()"); await pg.wait_for_timeout(200)
           cuts[t] = set(await pg.evaluate(CUT))
+          if lang == "en-US" and t in FEN: errs += [f"{t}, date restée jour/mois : {x}" for x in await pg.evaluate(JM)]
         m = await pg.evaluate("(()=>{const o={};I18N.miss.forEach((v,k)=>o[k]=v);return o})()"); await cx.close(); return cuts, m, errs
     for i, lang in enumerate(["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
       cx, pg = await open_app(b, lang, 375, 667); faux = []
@@ -93,6 +118,9 @@ async def part23():
         got = await pg.evaluate("x=>i18nTr(x,I18N.chain,I18N.lang,0)", c[0])
         if c[i + 1] is not None and got != c[i + 1]: faux.append((c[0], got))
       check(f"{lang} : dates en chiffres, celles de l'appli à la façon du pays, celles de la personne jamais touchées", not faux, faux)
+      fr = await pg.evaluate("()=>{const a=window.fgUS;const o=[];for(const us of [false,true]){fgUS=()=>us;for(const k of ['2020-04-26',todayKey().slice(0,4)+'-04-26'])o.push(i18nTr('congelé le '+fgShortDate(k),I18N.chain,I18N.lang,0))}fgUS=a;return o}")
+      att = ["frozen on 4/26/2020", "frozen on 04/26", "frozen on 4/26/2020", "frozen on 04/26"] if lang == "en-US" else ["eingefroren am 26/04/2020", "eingefroren am 26/04", "eingefroren am 4/26/2020", "eingefroren am 04/26"]
+      check(f"{lang} : frigo, « congelé le » dans le bon ordre, pays France puis États-Unis", fr == att, fr)
       noms2 = ["Leg day, 03/06/2021", "Leg day, 06/03/2021"]; await pg.evaluate("L=>{workouts().filter(w=>!w.live).slice(0,2).map(w=>w._id).forEach((id,i)=>Store.set(id,Object.assign({},Store.get(id),{name:L[i]})));S.tab='progress';S.progSub=null;S.progTab='seances';render()}", noms2); await pg.wait_for_timeout(300)
       t = await pg.inner_text("#app"); check(f"{lang} : Progrès › Séances, deux noms avec une date restent comme tapés", all(n in t for n in noms2), re.findall(r"Leg day.*", t)[:3] or t[:200]); await cx.close()
     langs = ["fr-FR"] + ready_langs(); jobs = [(l, TABS[i::N]) for l in langs for i in range(N)] + [(l, list(FEN)) for l in langs]
@@ -113,6 +141,6 @@ async def part23():
     check(f"{lang} : aucun texte resté en français sur les écrans", not real, f"{len(real)} : {real[:12]}")
     new = sorted({f"{t} › {c}" for t in cuts for c in cuts[t] if norm(c) not in {norm(x) for x in fr_cuts.get(t, set())}})
     check(f"{lang} : aucun texte coupé sur 375 × 667 (en plus du français)", not new, f"{len(new)} : {new[:10]}")
-part1()
+part1(); part_dates()
 if "--dico" not in sys.argv: asyncio.run(part23())
 print(f"\n{RES['ok']} OK, {len(RES['bad'])} échecs"); sys.exit(1 if RES["bad"] else 0)

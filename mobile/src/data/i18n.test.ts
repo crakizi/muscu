@@ -47,6 +47,7 @@ test('date en chiffres écrite par l\'appli : liste, « … », sauvegarde ; dat
   assert.equal(tr('journal du 07/03/2021, journal du 08/03/2021…'), 'food log from 03/07/2021, food log from 03/08/2021…');
   assert.equal(tr('Restaurer la sauvegarde du 06/03/2021'), 'Restore backup from 03/06/2021');
   assert.equal(tr('Restaurer la sauvegarde du 06/03/2021', 'es-MX'), 'Restaurar respaldo del 06/03/2021');
+  assert.equal(tr('La séance importée le 06/04/2021 sera retirée de ton historique, avec ses records.'), 'The workout imported on 04/06/2021 will be removed from your history, along with its records.');
   assert.equal(tr('Import du 31/02/2021 : 2 séances.'), 'Import from 31/02/2021: 2 workouts.');
 });
 test('français : rien ne change', () => {

@@ -6897,5 +6897,19 @@
 "ton profil…": "il tuo profilo…",
 "ton programme…": "la tua scheda…",
 "tes réglages…": "le tue impostazioni…",
-"une carte de séance…": "una scheda da condividere…"
+"une carte de séance…": "una scheda da condividere…",
+"{s} et {0} jour du journal": "{s} e {0} {0|one:giorno di diario|other:giorni di diario}",
+"{s} et {0} jours du journal": "{s} e {0} {0|one:giorno di diario|other:giorni di diario}",
+"{s} et {0} autre élément": "{s} e {0} {0|one:altro elemento|other:altri elementi}",
+"{s} et {0} autres éléments": "{s} e {0} {0|one:altro elemento|other:altri elementi}",
+"Remplacer ces {0} éléments ?": "Sostituire questi {0} elementi?",
+"Remplacer cet élément ?": "Sostituire questo elemento?",
+"{0} jour du journal": "{0} {0|one:giorno di diario|other:giorni di diario}",
+"{0} jours du journal": "{0} {0|one:giorno di diario|other:giorni di diario}",
+"{0} autre élément": "{0} {0|one:altro elemento|other:altri elementi}",
+"{0} autres éléments": "{0} {0|one:altro elemento|other:altri elementi}",
+"à consommer jusqu'au {s}": "da consumare entro il {s}",
+"À consommer jusqu'au {s}": "Da consumare entro il {s}",
+"de préférence avant le {s}": "da consumare preferibilmente entro il {s}",
+"De préférence avant le {s}": "Da consumare preferibilmente entro il {s}"
 }

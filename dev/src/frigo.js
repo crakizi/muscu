@@ -76,7 +76,7 @@ function fgDur(d) { // 5 j · 4 sem. · 8 mois · 2 ans
 }
 function fgDurL(d) { return d === 1 ? "1 jour" : d < 14 ? `${d} jours` : d < 60 ? `${r0(d / 7)} semaines` : d < 700 ? `${r0(d / 30.4)} mois` : `${r0(d / 365)} ans`; }
 function fgDay(k) { const d = parseKey(k), far = expDays({ exp: k }) > 60 || expDays({ exp: k }) < -300; return `${JOURS_LONG[d.getDay()]} ${d.getDate()}${far ? ` ${d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}` : d.getMonth() !== parseKey(todayKey()).getMonth() ? ` ${d.toLocaleDateString("fr-FR", { month: "long" })}` : ""}`; }
-function fgShortDate(k) { const [y, m, d] = k.split("-"); return fgUS() ? `${m}/${d}` : `${d}/${m}${y !== todayKey().slice(0, 4) ? "/" + y : ""}`; }
+function fgShortDate(k) { const [y, m, d] = k.split("-"); const an = y !== todayKey().slice(0, 4); return fgUS() || I18N.lang === "en-US" ? (an ? `${+m}/${+d}/${y}` : `${m}/${d}`) : `${d}/${m}${an ? "/" + y : ""}`; } // mois d'abord aux États-Unis et pour qui lit l'appli en anglais des États-Unis ; la traduction n'y touche plus
 // pastille : rouge aujourd'hui ou dépassé, orange demain, jaune 2-3 j, vert après ; bleu au congélo ; gris sans date.
 // « De préférence avant » : jamais rouge, jamais « périmé ».
 function fgPill(it) {

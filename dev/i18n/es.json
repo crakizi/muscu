@@ -6897,5 +6897,19 @@
 "ton profil…": "tu perfil…",
 "ton programme…": "tu programa…",
 "tes réglages…": "tus ajustes…",
-"une carte de séance…": "una tarjeta de entreno…"
+"une carte de séance…": "una tarjeta de entreno…",
+"{s} et {0} jour du journal": "{s} y {0} {0|one:día del diario|other:días del diario}",
+"{s} et {0} jours du journal": "{s} y {0} {0|one:día del diario|other:días del diario}",
+"{s} et {0} autre élément": "{s} y {0} {0|one:elemento más|other:elementos más}",
+"{s} et {0} autres éléments": "{s} y {0} {0|one:elemento más|other:elementos más}",
+"Remplacer ces {0} éléments ?": "¿Reemplazar estos {0} elementos?",
+"Remplacer cet élément ?": "¿Reemplazar este elemento?",
+"{0} jour du journal": "{0} {0|one:día del diario|other:días del diario}",
+"{0} jours du journal": "{0} {0|one:día del diario|other:días del diario}",
+"{0} autre élément": "{0} {0|one:elemento más|other:elementos más}",
+"{0} autres éléments": "{0} {0|one:elemento más|other:elementos más}",
+"à consommer jusqu'au {s}": "consumir hasta el {s}",
+"À consommer jusqu'au {s}": "Consumir hasta el {s}",
+"de préférence avant le {s}": "consumir preferentemente antes del {s}",
+"De préférence avant le {s}": "Consumir preferentemente antes del {s}"
 }
