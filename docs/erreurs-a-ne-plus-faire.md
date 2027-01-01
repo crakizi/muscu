@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_74 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_75 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -64,7 +64,7 @@ _74 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : 
 | 19/12 | Un test doit sortir avec un code d'erreur quand un contrôle échoue, sinon une série de tests lancée d'un coup peut le croire vert | `testdisques.py` et `testcharge.py` finissaient sans code d'erreur même en échec ; corrigé le 19/12, le jour où le testeur a trouvé deux fonctions perdues de la séance web qu'ils vérifient |
 | 28/12 | Ouvrir chaque écran changé sur le téléphone virtuel, et le mettre à côté de sa maquette, avant de dire « fini » | L'écran de séance ne s'ouvrait pas sur Android alors que les tests étaient verts ; Vuthy a trouvé le lot 1 trop loin des maquettes |
 
-## 5. Code, données et publication (34)
+## 5. Code, données et publication (35)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -102,3 +102,4 @@ _74 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : 
 | 01/01 | Un bouton qui note des séries à la place de la personne doit noter exactement ce qui est affiché ; le tester avec une valeur changée | « Cocher » et le bilan notaient d'autres kilos que ceux de l'écran ; les reps étaient déjà fausses en ligne |
 | 01/01 | Un message gardé pour plus tard retrouve son exercice par son identifiant, jamais par sa place dans la liste | Le rappel « Cocher » pouvait s'appliquer au mauvais exercice après un changement d'ordre ; vu par le relecteur, jamais en ligne |
 | 01/01 | Tester un calcul de charge avec un programme jamais fait, deux séances du même nom, une séance renommée et une séance importée | Une charge trop lourde était proposée avec un programme jamais fait ; vue par le relecteur, jamais en ligne |
+| 01/01 | Un résultat ne se dit « certain » que si le matériel concorde, et le nombre de bras ou de jambes aussi ; sinon « à vérifier » | À l'import, « Lunge (Barbell) » partait, sûr, dans les fentes aux haltères, et « Triceps Pushdown » dans l'extension à un bras ; c'était déjà en ligne |

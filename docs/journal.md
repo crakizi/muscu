@@ -4,7 +4,8 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 
 
 ## 01/01/2027 — Muscu : l'import respecte le matériel du fichier (branche `claude/noms-paires`, **pas publié**)
-- « Lunge (Barbell) » d'un fichier partait, sans vérification, dans les fentes aux haltères. Le matériel est maintenant comparé ; au doute, l'exercice passe dans « à vérifier ». Les imports déjà faits ne changent pas.
+- « Lunge (Barbell) » d'un fichier partait, sans vérification, dans les fentes aux haltères. Le matériel est maintenant comparé ; au doute, l'exercice passe dans « à vérifier ». Les séances déjà importées ne changent pas.
+- Le nombre de bras compte aussi : « Triceps Pushdown » va à l'extension poulie haute à deux mains, plus à celle à un bras. Un ancien choix fait par l'appli toute seule, et contredit par ces règles, est redemandé au prochain import ; ceux de la personne restent.
 - Six noms corrigés : deux kettlebells ou deux haltères au lieu d'un. Détails : `docs/domaines/muscu.md` § 57.
 
 ## 01/01/2027 — Langues : corrections du lot 3 et textes oubliés (branche `claude/noms-paires`, **pas publié**)
