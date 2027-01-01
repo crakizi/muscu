@@ -110,6 +110,8 @@ function i18nChain(code, dicts) {
 }
 // Lignes à trous : « {s} : ouvrir la fiche » → « {s}: open details » ; {s}, {t}, {u}… jusqu'à {z} = n'importe quel texte, traduit à son tour.
 const I18N_WILD = new WeakMap();
+// signes du bord d'un texte : ‹ ›, flèches, ≈, symboles, icônes (écrits en intervalles : l'app iPhone ne connaît pas \p{…})
+const I18N_BORD = /^([\u2039\u203A\u2190-\u21FF\u2300-\u23FF\u25A0-\u27BF\u2B00-\u2BFF\uFE0E\uFE0F\u200D\uFF0B+\u2248\uD83C-\uD83E\uDC00-\uDFFF\s]*)([\s\S]*?)([\u2039\u203A\u2190-\u21FF\u2300-\u23FF\u25A0-\u27BF\u2B00-\u2BFF\uFE0E\uFE0F\u200D\uFF0B+\u2248\uD83C-\uD83E\uDC00-\uDFFF\s]*)$/; // une seule classe répétée : jamais lent, même sur des milliers d'emojis
 function i18nWild(d) {
   let w = I18N_WILD.get(d); if (w) return w;
   w = Object.keys(d).filter(k => /\{[s-z]\}/.test(k)).map(k => {
@@ -179,6 +181,8 @@ function i18nTr0(core, chain, lang, depth) {
     w.names.forEach((n, i) => { sub[n] = /\d/.test(n) ? i18nTokVal(nums[+hit[i + 1].slice(1, -1)], lang, w.key, n) : hit[i + 1] === "s" && colle(n) ? "" : i18nTr(back(hit[i + 1]), chain, lang, depth + 1); });
     return w.val.replace(/\{([s-z]|\d+)(\|[^{}]*)?\}/g, (a, n, f) => f && /\d/.test(n) ? i18nPlural(i18nNumOf(nums[+hit[w.names.indexOf(n) + 1].slice(1, -1)]), f.slice(1), lang) : (sub[n] !== undefined ? sub[n] : a));
   }
+  // « 🗄️ Placard », « ‹ Ajouter », « Journal › » : l'icône, la flèche ou le signe du bord ne fait pas partie du texte (01/01/2027)
+  const bord = core.match(I18N_BORD); if (bord && bord[2] && (bord[1] || bord[3])) { const r = i18nTr0(bord[2], chain, lang, depth); return r === null ? null : bord[1] + r + bord[3]; }
   { const l = list(true); if (l !== null) return l; }
   if (!I18N.quiet && !/^[A-ZÀ-Ý]?\{\d+\}$|^[A-ZÀ-Ý]$|^[A-Z]{2}( · [A-Z]{2})*$|^https?:\S+$/.test(key)) I18N.miss.set(key, (I18N.miss.get(key) || 0) + 1); // une initiale seule (L, M…) : voir i18nWeek ; codes de pays et adresses : rien à traduire
   return null;
@@ -196,4 +200,4 @@ function t(s, ...vals) {
 }
 
 
-export { LANGS, LANGS_READY, I18N, i18nMatch, langPref, langDetected, curLang, langInfo, FR_MO, FR_MO_S, FR_WD, I18N_MO, I18N_WD, I18N_TOK, i18nMoIdx, i18nWdIdx, i18nKey, i18nDate, i18nNum, i18nTokVal, i18nPlural, i18nNumOf, i18nFill, i18nChain, I18N_WILD, i18nWild, i18nCurs, i18nPrix, i18nCurOut, i18nTr, i18nTr0, t, I18N_DICTS };
+export { LANGS, LANGS_READY, I18N, i18nMatch, langPref, langDetected, curLang, langInfo, FR_MO, FR_MO_S, FR_WD, I18N_MO, I18N_WD, I18N_TOK, i18nMoIdx, i18nWdIdx, i18nKey, i18nDate, i18nNum, i18nTokVal, i18nPlural, i18nNumOf, i18nFill, i18nChain, I18N_WILD, I18N_BORD, i18nWild, i18nCurs, i18nPrix, i18nCurOut, i18nTr, i18nTr0, t, I18N_DICTS };

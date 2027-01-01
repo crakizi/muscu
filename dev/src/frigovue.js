@@ -23,7 +23,7 @@ function fgSub(i) {
 }
 function fgRow(i, o = {}) {
   const st = fgStaple(i), id = esc(i.id), op = S.fgOpen && S.fgOpen.id === i.id ? (S.fgOpen.dir < 0 ? " openl" : " openr") : "", sub = o.look ? `${fgWords().ddm} ${/avant$/.test(fgWords().ddm) ? "le " : ""}${fgShortDate(i.exp)}` : st ? (i.lvl ? (i.lvl === "presque" && fgShopHas(i.name) ? "✓ ajouté à ta liste de courses" : "") : `avant : ${fgQty(i)}`) : fgSub(i) + (o.zone && (i.zone || "frigo") !== o.zone ? ` · ${FG_AT[i.zone || "frigo"]}` : "");
-  const pill = st && !fgLook(i) ? "" : fgPillHTML(i), lab = `${capFr(i.name)}, ${sub ? sub + ", " : ""}${pill ? fgPill(i)[0] : ""}`;
+  const pill = st && !fgLook(i) ? "" : fgPillHTML(i), lab = [capFr(i.name), sub, pill ? fgPill(i)[0] : ""].filter(Boolean).join(", ");
   return `<div class="fgrow${op}" data-fgid="${id}"${st || i.zone === "congel" ? ' data-nofreeze=""' : ""}>
     <div class="fgside fgl" aria-hidden="true"><button tabindex="-1" data-act="fgFreeze" data-v="${id}"><i>❄️</i>Congeler</button></div>
     <div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgAte" data-v="${id}"><i>✓</i>${st ? "Fini" : "Mangé"}</button><button tabindex="-1" class="bin" data-act="fgTrash" data-v="${id}"><i>🗑</i>Jeté</button></div>

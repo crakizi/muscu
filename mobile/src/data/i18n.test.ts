@@ -59,3 +59,12 @@ test('bouton « Produits de marque » : traduit, le mot tapé reste comme tapé'
     assert.ok(!r.includes('Produits') && r.includes('\u200cForce\u200c'), `${l} : ${r}`);
   }
 });
+test('icône, flèche ou signe collé au texte : gardé, le reste est traduit', () => {
+  for (const [fr, en] of [['🗄️ Zone', null], ['‹ Ajouter', '‹ Add'], ['📅 Date exacte', null], ['≈ 3 mois', '≈ 3 months'], ['✓', '✓'], ['＋', '＋'], ['🧊', '🧊'], ['+ 2,5 kg', null]] as const) {
+    const r = tr(fr); if (en) assert.equal(r, en); else assert.ok(r.length > 0 && [...r][0] === [...fr][0], r);
+  }
+});
+test('des milliers d’emojis dans un texte : jamais de blocage', () => {
+  const a = Date.now(); for (const s of [`a ${'⭐'.repeat(3000)} b`, `a ${'😀'.repeat(3000)} b`]) assert.equal(tr(s), s);
+  assert.ok(Date.now() - a < 1000);
+});

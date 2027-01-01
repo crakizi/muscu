@@ -127,7 +127,12 @@ def part_noms():
   check(f"traductions : chaque chemin « Réglages › … » cite le vrai nom des écrans ({n})", n > 80 and not faux, f"{len(faux)} : {faux[:6]}")
   mx = [f"{k[:40]} → {v[:60]}" for k, v in chaine("es-MX").items() if re.search(r"(?<!azúcar )(?<!azúcares )(?<!sal )(?<!grasa )\b[Aa]ñ[aá]d|en [Aa]justes\b|[Aa]justes ›|tus ajustes", v)]
   check("Mexique : « Configuración » et « Agregar », jamais « Ajustes › » ni « Añadir »", not mx, f"{len(mx)} : {mx[:5]}")
-CHERCHE = {"produits de marque": "S.add.tab='search';S.add.q='Force';openSheet(addSheet)", "ajout au frigo": "S.tab='fridge';S.fgq=null;S.fq='Force';fgGo('add')", "frigo, sa fiche": "S.tab='fridge';S.fq='Force';ACT.fridgePick({dataset:{i:'-1'}})", "matériel": "S.msa=msaNouveau({nom:'Force'});openSheet(msaSheet)", "explorer": "S.tab='explore';S.xq='Kilos';render()", "frigo": "S.tab='fridge';S.fgq='Force';render()", "mes progrès": "S.tab='progress';S.progSub=null;S.ppSec='force';S.ppQ='Kilos';render()"}
+CHERCHE = {"matériel à soi": "salleMatSave({nom:'Force'},lieuHabituel());ACT.msOpen();S.ms.onglet='materiel';render();toast('« '+salleNomVu(salleToutes().find(l=>l.perso))+' » est dans ta liste')", "matériel déjà là": "S.msa=msaNouveau({nom:'Force',err:salleMatSave({nom:'Force'},lieuHabituel()).error,pas:'form'});openSheet(msaSheet)", "matériel cherché": "S.msa=msaNouveau({nom:'Force'});openSheet(msaSheet)", "produits de marque": "S.add.tab='search';S.add.q='Force';openSheet(addSheet)", "ajout au frigo": "S.tab='fridge';S.fgq=null;S.fq='Force';fgGo('add')", "frigo, sa fiche": "S.tab='fridge';S.fq='Force';ACT.fridgePick({dataset:{i:'-1'}})", "matériel": "S.msa=msaNouveau({nom:'Force'});openSheet(msaSheet)", "explorer": "S.tab='explore';S.xq='Kilos';render()", "frigo": "S.tab='fridge';S.fgq='Force';render()", "mes progrès": "S.tab='progress';S.progSub=null;S.ppSec='force';S.ppQ='Kilos';render()"}
+async def part_formes(b):
+  from i18n_page import open_app
+  for lang in ready_langs():
+    cx, pg = await open_app(b, lang, 375, 667, demo=False, page="dist/index.html"); R = await pg.evaluate(FORMES); await cx.close()
+    check(f"{lang} : toutes les formes du frigo traduites (durées, quantités, dates, mois)", not R, R[:6])
 async def part_service(b):  # réponses du service remplacées par des fausses : jamais un message technique en anglais
   from i18n_page import open_app
   cx, pg = await open_app(b, "es-MX", 375, 667, demo=False, page="dist/index.html")
@@ -161,6 +166,24 @@ async def part_echecs(b):  # « Ça n'a pas marché : … » : la fin aussi est 
     R = await pg.evaluate("L=>L.map(m=>{I18N.miss.clear();const t=aiErr({message:m});return [t,i18nTr(t,I18N.chain,I18N.lang,0),i18nTr(m,I18N.chain,I18N.lang,0),m]})", fins); await cx.close()
     faux = [r for r in R if not r[0].startswith("Ça n'a pas marché : ") or r[1] in (None, r[0]) or r[2] in (None, r[3]) or r[3] in r[1]]
     check(f"{lang} : « Ça n'a pas marché : … » traduit jusqu'au bout ({len(fins)} messages)", len(fins) >= 9 and not faux, faux[:4])
+# les pages du frigo, sur les données d'exemple
+def FRIGO(js): return "closeSheet();S.tab='fridge';S.kTab='frigo';S.fg=null;S.fq='';" + js
+FG_I = "(z=>(fridgeDoc().items||[]).find(i=>i.qty>0&&(i.zone||'frigo')===z).id)"
+FEN.update({"fen:fg " + k: FRIGO(v) for k, v in {"ajouter": "fgGo('add')", "fiche": "fgNew({name:'Skyr nature'})", "fiche autre": "fgNew({name:'Skyr nature'});ACT.fgNewQ({dataset:{v:'autre'}})", "fiche congélo": "fgNew({name:'Poulet',zone:'congel'})", "fiche placard": "fgNew({name:'Riz',zone:'placard'})",
+  "mois": "fgGo('mois')", "réglages": "fgGo('regl',{tab:'profile'})", "reste": "fgGo('reste',{id:fgLeft()[0].id,n:1})", "congélo": "S.fgz='congel';render()", "placard": "S.fgz='placard';render()",
+  **{f"{g} {z}": f"fgGo('{g}',{{id:{FG_I}('{z}')}})" for z in ("frigo", "congel", "placard") for g in ("item", "edit")}, "sortir": f"fgGo('sortir',{{id:{FG_I}('congel')}})",
+  "ranger": "Store.set('shoplist',{items:[{id:'a',name:'yaourt grec',qty:4,got:4,unit:'pc',done:true,tor:true},{id:'b',name:'brocoli',qty:300,got:300,unit:'g',done:true,tor:true,aisle:'surgele'}],log:[]});fgGo('ranger')", "ranger fiche": "ACT.fgStoreEdit({dataset:{v:'a'}})",
+  "visite": "S.fgTour=1;render()", "vide": "S.fgTour=null;S.fgz='frigo';Store.set('fridge',{items:[]});render()"}.items()})
+FEN.update({"fen:matos": "closeSheet();S.msa=msaNouveau({nom:'mollets'});openSheet(msaSheet)", "fen:matos pris": "S.msa=msaNouveau({nom:'x',pas:'form',err:salleMatSave({nom:'Haltères'},'salle').error});openSheet(msaSheet)"})
+# toutes les formes que le frigo fabrique (durées, quantités, dates, mois) : chacune doit être traduite
+FORMES = """()=>{const L=new Set(),a=x=>L.add(x);
+for(const d of [1,3,20,75,800])for(const p of ['','≈ ','dure ≈ ','nouvelle date : ≈ '])a(p+fgDur(d));
+for(const n of ['skyr','thon','saumon','brocoli'])for(const q of [0.5,1,2])for(const f of [x=>x,x=>'avant : '+x,x=>x+' · ouvert',x=>'Il restera '+x+', avec la même date.',x=>'Il restera '+x+'.'])a(f(fgAmt(n,q,'pc')));
+for(const i of [-400,-2,3,100])for(const p of ['préparé ','depuis ','prévu la veille de ','à sortir la veille de ','À finir avant '])a(p+fgDay(addDays(todayKey(),i)));
+for(const q of ['1 portion','3 portions','1,5 portions'])a(q+' au frigo · préparé '+fgDay(addDays(todayKey(),-2)));
+for(let m=1;m<13;m++)a('Mon frigo en '+parseKey('2026-'+String(m).padStart(2,'0')+'-01').toLocaleDateString('fr-FR',{month:'long'}));
+for(const c of ["À consommer jusqu'au",'De préférence avant','🗄️ Placard','📅 Date exacte','‹ Ajouter','Une recette pour le finir','« {0} » est déjà dans ta liste.','« {0} » est déjà dans ta liste (onglet Matériel).'])a(c);
+return [...L].map(x=>{I18N.miss.clear();return [x,i18nTr0(x,I18N.chain,I18N.lang,0),[...I18N.miss.keys()].filter(k=>k!=='{0}')]}).filter(r=>r[1]===null||r[2].length)}"""
 ouvre = lambda t: FEN[t] if t in FEN else "S.rgO='';S.rgMo=true;rgGo('" + t[3:] + "')" if t.startswith("rg:") else "S.tab=" + json.dumps(t) + ";render()"  # code qui ouvre l'écran t
 async def part23():
   from playwright.async_api import async_playwright
@@ -191,7 +214,7 @@ async def part23():
           cuts[t] = set(await pg.evaluate(CUT))
           if lang == "en-US" and t in FEN: errs += [f"{t}, date restée jour/mois : {x}" for x in await pg.evaluate(JM)]
         m = await pg.evaluate("(()=>{const o={};I18N.miss.forEach((v,k)=>o[k]=v);return o})()"); await cx.close(); return cuts, m, errs
-    await part_echecs(b); await part_cherche(b); await part_service(b)
+    await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b)
     for i, lang in enumerate(["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
       cx, pg = await open_app(b, lang, 375, 667); faux = []
       for c in DATES:

@@ -40,6 +40,8 @@ const salleDefaut = (lieu, id) => { const l = SALLE.by[id]; if (!l) return false
 // Une ligne comme les autres, rangée dans son document : elle a sa case dans chaque lieu (décochée tant qu'on ne l'a pas cochée : elle est
 // créée cochée dans le lieu affiché seulement, choix 14) et des exercices reliés, qui suivent sa case (règle « faisable » plus bas).
 const SALLE_ONGLET_OK = o => SALLE.onglets.some(x => x[0] === o);
+// un nom choisi par la personne reste comme elle l'a écrit dans toutes les langues ; un matériel connu de l'app (k) se traduit
+const salleNomVu = l => l.perso && !l.connu ? recupTel(l.nom) : l.nom;
 const sallePersoLigne = (id, m) => ({ id, nom: m.nom, onglet: SALLE_ONGLET_OK(m.onglet) ? m.onglet : "materiel", cat: "Ajoutés par toi", perso: true, connu: !!m.k, ex: (m.ex || []).slice(), img: m.img || "", t: +m.t || 0, genre: m.onglet === "materiel" ? "" : "machine" });
 // toutes les lignes ajoutées, la plus récente d'abord
 function sallePerso() { const m = salleDoc().m || {}; return Object.keys(m).filter(id => m[id] && m[id].nom).map(id => sallePersoLigne(id, m[id])).sort((a, b) => b.t - a.t || (a.id < b.id ? -1 : 1)); }
@@ -69,7 +71,7 @@ function salleMatSave(d, lieu) {
   const connu = !old && d.k ? SALLE.connus.find(c => c.id === d.k) : null; if (d.k && !old && !connu) return { error: "Matériel introuvable." };
   const nom = String(d.nom || (connu ? connu.nom : "")).trim().replace(/\s+/g, " ").slice(0, 60); if (!nom) return { error: "Donne un nom à ce matériel." };
   const pris = salleToutes().find(l => l.id !== d.id && salleNomCle(l.nom) === salleNomCle(nom));
-  if (pris) return { error: `« ${pris.nom} » est déjà dans ta liste${pris.perso ? "" : ` (onglet ${(SALLE.onglets.find(o => o[0] === pris.onglet) || ["", ""])[1]})`}.` };
+  if (pris) return { error: `« ${salleNomVu(pris)} » est déjà dans ta liste${pris.perso ? "" : ` (onglet ${(SALLE.onglets.find(o => o[0] === pris.onglet) || ["", ""])[1]})`}.` };
   const id = old ? d.id : connu ? connu.id : "p_" + uid(); if (!old && D.m[id]) return { error: "Ce matériel est déjà dans ta liste." };
   const ex = (Array.isArray(d.ex) ? d.ex : old ? old.ex || [] : connu ? connu.ex : []).filter((x, k, a) => typeof x === "string" && a.indexOf(x) === k);
   const m = Object.assign({}, old || {}, { nom, onglet: SALLE_ONGLET_OK(d.onglet) ? d.onglet : old ? old.onglet : connu ? connu.onglet : "materiel", ex, t: old ? old.t : Date.now() });

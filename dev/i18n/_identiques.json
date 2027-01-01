@@ -2,12 +2,16 @@
  "_note": "Textes qui restent volontairement identiques au français dans une langue (mots de salle internationaux, unités, noms propres). Le test i18n_test.py les accepte ; tout autre texte identique au français fait échouer la livraison.",
  "en-GB": [
   "catalogue",
-  "vibration"
+  "vibration",
+  "1 pot",
+  "pot",
+  "pots"
  ],
  "en-US": [
   "vibration"
  ],
- "*": ["kettlebell", 
+ "*": [
+  "kettlebell",
   "kg",
   "g",
   "kcal",
@@ -343,8 +347,8 @@
   "note",
   "HIIT / circuit",
   "Sports",
-   "machine",
-   "reps",
+  "machine",
+  "reps",
   "Bronze",
   "record",
   "Alternatives",
@@ -533,7 +537,11 @@
   "{0} reps ({1})",
   "{0} min, de {s}"
  ],
- "es-MX": ["Curl (kettlebell)", "Hip thrust (kettlebell)", "Pull-over (kettlebell)", "Turkish get-up (kettlebell)", 
+ "es-MX": [
+  "Curl (kettlebell)",
+  "Hip thrust (kettlebell)",
+  "Pull-over (kettlebell)",
+  "Turkish get-up (kettlebell)",
   "Tortilla española",
   "Windmill (kettlebell)",
   "Thruster (kettlebells)",
@@ -543,7 +551,8 @@
   "§Thruster (kettlebells)",
   "Kettlebells"
  ],
- "de": ["Rang", 
+ "de": [
+  "Rang",
   "Bronze",
   "Diamant",
   "Profil",
@@ -1081,5 +1090,8 @@
   "Chouquette",
   "Canelé",
   "Tempeh"
+ ],
+ "it-IT": [
+  "novembre"
  ]
 }

@@ -3,6 +3,12 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Langues : pages du frigo et « Ma salle » (branche `claude/langues-6`, prêt à relire)
+- **Icône ou flèche collée au texte** (« 🗄️ Placard », « ‹ Ajouter ») : si le texte entier est inconnu, le moteur met le signe de côté, traduit le reste puis le remet. Vaut pour toute l'app, iPhone compris.
+- **Frigo** : 5 textes signalés, et d'autres trouvés en ouvrant chaque page (« dure ≈ 3 sem. », « avant : 2 pièces », « Il restera… », « préparé mercredi 30 », nom du mois, sorte de date). Conserves : « lata », « can », « tin », plus jamais « caja » ou « box ».
+- **Ma salle** : « … est déjà dans ta liste » traduit ; un nom de 60 lettres passe à la ligne ; un matériel créé par la personne n'est jamais traduit, ceux de l'app le restent. Rien ne change dans ce qui est enregistré.
+- **Test des langues** : ouvre 21 pages du frigo et 2 de « Ma salle », et essaie les formes de texte que le frigo fabrique. 79/79 ; parcours complet 83/83, `testsalle` 187/187, frigo 281, règles iPhone 702/702. Pas vu sur un vrai iPhone, pas relu par des natifs.
+
 ## 01/01/2027 — Langues : six derniers petits restes (branche `claude/langues-5`, prêt à relire)
 - **Mot tapé** : il reste tel quel aussi à l'ajout au frigo (liste, fiche, message « Ajouté ») et dans « Créer », « Supprimer » et le message d'ajout d'un matériel. Rien ne change dans ce qui est enregistré. **Reste** : une fois rangé, un produit du frigo nommé comme un mot du dictionnaire (« Force ») est encore traduit dans la liste.
 - **Mot très long** : il passe à la ligne au lieu de dépasser, vérifié à 320 points sur 7 écrans.
