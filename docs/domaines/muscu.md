@@ -1062,7 +1062,7 @@ _Partie 2 (écran verrouillé, île, widgets) : branche `claude/widgets-lot8`._
 - **Choix à montrer à Vuthy** : V604 à V614, dont le seuil de 35 jours : au-delà, si l'exercice a été fait ailleurs depuis, la charge part des séances récentes.
 - **Tests** : `charge.test.ts` (4 de plus), `testcharge7.py` section « 4 ter » (390 et 320 points).
 
-## 55. Noms des exercices, lot 3 : le reste de la base (01/01/2027, branche `claude/noms-exercices`, **pas publié : relecture à faire**)
+## 55. Noms des exercices, lot 3 : le reste de la base (01/01/2027, branche `claude/noms-exercices`, **en ligne**, version `1798787633`)
 _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets-lot8`._
 - **219 noms** : mouvement, détail, puis le matériel entre parenthèses (« Curl haltères » devient « Curl (haltères) »). Table `EX_NOM_BASE`, `dev/src/exnoms.js`. Identifiants, historique et programmes ne changent pas.
 - **Anciens noms** : le tout premier et celui de la fiche restent trouvés par la recherche et l'import (`x.anc`).
@@ -1072,14 +1072,14 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Traductions** : Langues, à partir de la liste rangée avec le cahier privé. Les publier ensemble, sinon ces noms repassent en français dans les autres langues.
 - **Tests** : `dev/testnoms.py`, bloc « lot 3 ». `dev/testsalle.py` suit le Profil refait : la case « Salle » dit seulement le lieu ; « 46 sur 46 » se lit dans Ma salle.
 
-## 56. Exercices en double, petit lot de paires (01/01/2027, branche `claude/noms-paires`, **pas publié**, après le lot 3)
+## 56. Exercices en double, petit lot de paires (01/01/2027, branche `claude/noms-paires`, **en ligne**, version `1798787633`)
 - **6 paires réunies** (`EX_MEME`) : floor press (barre), swing à une main (kettlebell), élévation latérale unilatérale (haltère), rowing penché supination (barre), squat aérien unilatéral (kettlebell), extension couché (haltères). Même mouvement, même matériel, même calcul de charge. Identifiants, historique et programmes intacts ; si on a déjà fait le double, c'est lui qu'on voit.
 - **Ligne gardée** : celle qui a la fiche et tous ses muscles, pour rester trouvée par muscle. Elle n'avait pas de photo : elle prend celle de son double (`EX_PHOTO`).
 - **Recherche** : dans les autres langues aussi, l'ancien nom du double mène à la ligne gardée (`exPickPlus`, `alt`).
 - **Laissées séparées** : rotation externe couché (une fiche demande un banc, l'autre non) ; développé décliné à la machine (disques d'un côté, plaques de l'autre : les kilos ne se comparent pas) ; croix de fer / iron cross ; les deux élévations en Y.
 - **Tests** : `dev/testnoms.py`, « paires réunies », dans les 8 langues.
 
-## 57. Import : le matériel du fichier, et six noms corrigés (01/01/2027, branche `claude/noms-paires`, **pas publié**)
+## 57. Import : le matériel du fichier, et six noms corrigés (01/01/2027, branche `claude/noms-paires`, **en ligne**, version `1798787633`)
 - **Défaut, déjà en ligne avant** : à l'import, le texte entre parenthèses était retiré avant de chercher dans la table des noms courants, et le résultat était dit « certain ». « Lunge (Barbell) » partait donc dans les fentes aux haltères, et « Squat (Cable) » dans le squat à la barre.
 - **Règle** (`recupMatch`, `src/recupvue.js`) : le nom complet d'abord ; puis le même nom avec son matériel devant ou derrière (« barbell lunge ») ; puis le nom sans ses parenthèses, **certain seulement si le matériel concorde** et si rien d'autre ne change l'exercice (assisté, lesté, incliné…). Sinon il passe dans « à vérifier », avec une proposition du même matériel si possible.
 - **Table** (`src/recuperer.js`) : fentes marchées aux haltères, hip thrust à la machine et goblet squat à la kettlebell mènent à leur propre exercice ; 11 exercices courants ajoutés.

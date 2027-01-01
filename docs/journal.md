@@ -3,21 +3,23 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 01/01/2027 — Muscu : l'import respecte le matériel du fichier (branche `claude/noms-paires`, **pas publié**)
+## 01/01/2027 — Muscu : l'import respecte le matériel du fichier (branche `claude/noms-paires`, **en ligne**, version `1798787633`)
 - « Lunge (Barbell) » d'un fichier partait, sans vérification, dans les fentes aux haltères. Le matériel est maintenant comparé ; au doute, l'exercice passe dans « à vérifier ». Les séances déjà importées ne changent pas.
 - Le nombre de bras compte aussi : « Triceps Pushdown » va à l'extension poulie haute à deux mains, plus à celle à un bras. Un ancien choix fait par l'appli toute seule, et contredit par ces règles, est redemandé au prochain import ; ceux de la personne restent.
 - Six noms corrigés : deux kettlebells ou deux haltères au lieu d'un. Détails : `docs/domaines/muscu.md` § 57.
+- **Relu par deux agents** (noms, import), sans défaut bloquant. Tests : langues 49/49, 22 séries web (`testremplacer.py` : 2 contrôles cherchent un ancien texte, à mettre à jour), règles de l'app iPhone.
+- **Reste** : à l'import, quelques mots entre parenthèses sont encore ignorés (« Asistidas », « Lastradas », « Rings »…), comme avant. Pas essayé sur un vrai téléphone.
 
-## 01/01/2027 — Langues : corrections du lot 3 et textes oubliés (branche `claude/noms-paires`, **pas publié**)
+## 01/01/2027 — Langues : corrections du lot 3 et textes oubliés (branche `claude/noms-paires`, **en ligne**, version `1798787633`)
 - **Noms d'exercices** : 11 exercices corrigés après relecture, dont le « Clean » à deux kettlebells, faux dans les 7 versions.
 - **Textes restés en français**, maintenant traduits : « Élastique » (Remplacer), « Haltérophilie », « Sports », « Partout », « Maison », « HIIT / circuit » (Ajouter un exercice › Filtres), « son » (Réglages › Sons).
 - **Six noms français changés par Muscu** (un objet → deux) : traduits dans les 7 versions ; le test échoue maintenant si un nom de `exnoms.js` n'a pas sa traduction.
 - **Test des langues** : il ouvre maintenant ces deux fenêtres, et un mot présent au milieu d'une donnée d'exemple n'est plus ignoré.
 
-## 01/01/2027 — Muscu : 6 exercices en double réunis (branche `claude/noms-paires`, **pas publié**, après le lot 3)
+## 01/01/2027 — Muscu : 6 exercices en double réunis (branche `claude/noms-paires`, **en ligne**, version `1798787633`)
 - Une seule ligne par exercice ; historique, programmes et calculs ne changent pas, les anciens noms restent trouvés dans les 8 langues. Deux paires au matériel douteux restent séparées. Détails : `docs/domaines/muscu.md` § 56.
 
-## 01/01/2027 — Muscu : noms des exercices, lot 3, en français (branche `claude/noms-exercices`, **pas publié**, traductions sur la branche, relecture à faire)
+## 01/01/2027 — Muscu : noms des exercices, lot 3, en français (branche `claude/noms-exercices`, **en ligne**, version `1798787633`)
 - **219 noms** de plus avec le matériel entre parenthèses ; les anciens noms restent trouvés, rien d'enregistré ne change.
 - **Calculs** comparés sur les 1 674 exercices : identiques. Un exercice en double (développé décliné à la Smith) réuni : une ligne, deux identifiants gardés. Détails : `docs/domaines/muscu.md` § 55.
 
