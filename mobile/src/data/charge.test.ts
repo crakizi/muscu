@@ -138,6 +138,14 @@ test('deux programmes avec une séance du même nom : chacun ses kilos', () => {
   cas([[3, s(100, 5, 5, 5), 'A'], [5, s(60, 12, 11, 11), 'A']], '{ rr: [10, 12] }');
   B.run("{ const D = Store.docs; delete D[liveWorkout()._id]; D['w-1'].prog = 'autre'; D['w-2'].prog = 'mine'; ACT.startW({ dataset: { v: 'A' } }); } 1"); assert.match(j('G()'), /^60×/);
 });
+test('programme jamais fait : les séances du même nom, la plus récente d’abord, quel que soit le programme noté', () => {
+  const prog = (L: (string | null)[]) => { B.run(`{ const D = Store.docs; delete D[liveWorkout()._id]; ${L.map((p, i) => (p ? `D['w-${i + 1}'].prog = '${p}';` : '')).join(' ')} ACT.startW({ dataset: { v: 'A' } }); } 1`); return { g: j('G()'), l: j('LI()') }; };
+  cas([[3, s(80, 8, 8, 8)], [30, s(110, 8, 8, 8)]]); assert.deepEqual(prog(['autre', null]), { g: '82.5×6 82.5×6 82.5×6', l: null }, 'une vieille séance sans programme noté ne passe pas devant');
+  cas([[3, s(80, 8, 8, 8)], [400, s(40, 8, 8, 8)]]); assert.deepEqual(prog(['autre', null]), { g: '82.5×6 82.5×6 82.5×6', l: null }, 'ni à la baisse');
+  cas([[2, s(65, 5, 5, 5), 'B'], [5, s(100, 6, 6, 6), 'A']]); const a = prog(['autre', 'autre']); assert.match(a.g, /^100×/, 'pas les kilos d’une séance d’un autre nom');
+  cas([[2, s(90, 10, 10, 10), 'B'], [5, s(60, 11, 11, 11), 'A']], '{ rr: [10, 12] }'); assert.match(prog(['autre', 'autre']).g, /^60×/);
+  cas([[1, s(70, 8, 8, 8)], [4, s(80, 8, 8, 8)], [8, s(77.5, 8, 8, 8)]]); assert.match(prog([null, 'mine', null]).g, /^82.5×/, 'le programme noté gagne, même sur une séance plus récente sans programme');
+});
 test('conseil coupé : la page Coach ne parle plus de stagnation', () => {
   cas([3, 6, 9, 12].map(d => [d, s(80, 7, 6, 6)])); const st = () => j("computeRecos().some(x => x.t === 'Stagnation détectée')"); assert.equal(st(), true); B.run('setProfileKeys({ cdOff: true }); 1'); assert.equal(st(), false);
 });

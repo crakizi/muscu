@@ -1057,10 +1057,10 @@ _Partie 2 (écran verrouillé, île, widgets) : branche `claude/widgets-lot8`._
 - **« Cocher »** : après lui, il reste exactement les lignes pas cochées. Une ligne retirée, une série passée en échauffement ou en drop set ne fait plus revenir de ligne, et le bilan ne demande plus une série de trop (`koOk`, `uncheckedInfo`).
 - **Messages du bas** (`fsStack`, `finseance.js`) : repos ou chrono, « Annuler », « Cocher », puis « Nouveau record », toujours l'un au-dessus de l'autre, dans n'importe quel ordre d'arrivée. Une fenêtre ouverte puis fermée ne pousse plus « Cocher » hors de l'écran. Même règle dans l'app iPhone.
 - **Conseil coupé** (`cdOff`) : la page Coach ne parle plus de stagnation.
-- **Deux programmes, même nom de séance** : chacun garde ses kilos (`cdHist` regarde aussi `w.prog`). Une ancienne séance sans programme noté compte comme avant.
+- **Deux programmes, même nom de séance** : chacun garde ses kilos (`cdHist`) : d'abord la séance de ce programme (`w.prog`) ; s'il n'a jamais été fait, celles du même nom, la plus récente d'abord ; sinon toutes. Une séance sans programme noté complète le passé, sans jamais passer devant.
 - **Reste** : l'ancien nom d'une séance redonné à une autre, ou deux noms échangés, peuvent encore mélanger leurs kilos jusqu'à la séance suivante.
 - **Choix à montrer à Vuthy** : V604 à V614, dont le seuil de 35 jours : au-delà, si l'exercice a été fait ailleurs depuis, la charge part des séances récentes.
-- **Tests** : `charge.test.ts` (3 de plus), `testcharge7.py` section « 4 ter » (390 et 320 points).
+- **Tests** : `charge.test.ts` (4 de plus), `testcharge7.py` section « 4 ter » (390 et 320 points).
 
 ## 54. La séance et les réglages, lot 8, partie 2 : écran verrouillé, île dynamique et widgets (codé le 24/12/2026, remis à jour le 01/01/2027, branche `claude/widgets-lot8`, **jamais vu sur un iPhone**, pas publié)
 
