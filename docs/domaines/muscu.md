@@ -1096,7 +1096,7 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Assisté et lesté** (`RECUP_AIDE`) compris en espagnol, allemand et italien : « Dominadas (Asistidas) » va aux tractions assistées. Une charge d'aide ne devient plus un record.
 - **« Rowing (Machine) »** ne va plus au rameur ; « Rowing Machine », sans parenthèses, y va toujours. « Leg curl allongé » va au leg curl couché. « Dumbell » (faute courante) est compris.
 - **Ligne redemandée** : elle montre l'ancien choix, puis « Choix de ton dernier import » et « Plutôt : … ? ». Quand on la touche, les deux sont en haut de la liste.
-- **Deux appareils** : `imports.moi` garde l'exercice choisi par la personne, plus un simple oui. Il passe avant celui noté par l'appli sur l'autre appareil.
+- **Deux appareils** : `imports.moi` garde l'exercice choisi par la personne, plus un simple oui. Il passe avant celui noté par l'appli sur l'autre appareil. Essayé avec un faux serveur, par le vrai « Oui, elles sont à moi » (`testcomptes.py`, 6 bis).
 - **Noms piégés** : « constructor » ne fait plus échouer l'import, ni la recherche sur iPhone (`synOf`).
 - **Vitesse** : 300 noms et 18 000 séries, « Ajouter » passe de 4,5 à 6,3 s à 2,6 à 2,9 s sur le PC. L'appli cherchait chaque nom une deuxième fois.
 - **Pas fait** : les noms portugais (« Barra fixa », « Supino ») ne sont pas dans la table des noms courants, donc à vérifier ou sans proposition. D'autre part, deux exercices d'une même paire, faits tous les deux, donnent encore deux lignes au même nom (liste et Records) : il faut choisir entre réunir les deux historiques à l'affichage ou les distinguer. Restes de la séance sur très petit écran : pas commencés.
