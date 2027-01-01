@@ -2721,7 +2721,6 @@
 "ton profil": "il tuo profilo",
 "tes réglages": "le tue impostazioni",
 "séance « {s} » du {0}": "allenamento «{s}» del {0}",
-"journal du {0}/{1}/{2}": "diario del {0}/{1}/{2}",
 "séance": "allenamento",
 "jour du journal": "giorno di diario",
 "jours du journal": "giorni di diario",
@@ -6890,6 +6889,13 @@
 "La séance de ce fichier est déjà dans ton historique : rien à ajouter.": "L'allenamento di questo file è già nella tua cronologia: niente da aggiungere.",
 "Les {0} séances de ce fichier sont déjà dans ton historique : rien à ajouter.": "I {0} allenamenti di questo file sono già nella tua cronologia: niente da aggiungere.",
 "Volume du son": "Volume del suono",
-"Choix de ton dernier import": "Dall'ultima importazione",
-"Plutôt : {s} ?": "Meglio {s}?"
+"Comme la dernière fois": "Come l'ultima volta",
+"Plutôt : {s} ?": "Meglio {s}?",
+"Restaurer la sauvegarde du {0}": "Ripristina il backup del {0}",
+"journal du {0}…": "diario del {0}…",
+"séance « {s} » du {0}…": "allenamento «{s}» del {0}…",
+"ton profil…": "il tuo profilo…",
+"ton programme…": "la tua scheda…",
+"tes réglages…": "le tue impostazioni…",
+"une carte de séance…": "una scheda da condividere…"
 }

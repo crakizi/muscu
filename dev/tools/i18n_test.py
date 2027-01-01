@@ -54,6 +54,19 @@ FEN.update({"fen:import2": IMPORT, "fen:importcol": IMPORT + "ACT.recupFix()", "
   "fen:importrefait": IMPORT + "S.imp.map['Zorglub']={id:'tri_push_uni',sure:false,avant:true,neuf:'f_cat_extension_poulie_haute_barre_droite'};ACT.recupNext()",  # ligne redemandée d'un import refait
   "fen:importfin": IMPORT + "ACT.recupNext();" + CREE, "fen:importannule": IMPORT + "ACT.recupNext();if(S.imp.plan.add.length){" + CREE + "}ACT.recupUndo({dataset:{v:recupDoc().lots.slice(-1)[0].id}})",
   "fen:importdeja": IMPORT, "fen:importcompte": "S.imp=null;S.rgO='';rgGo('compte')"})
+# « Restaurer » et « Remplacer » : les dates écrites dans ces deux fenêtres, avec trois éléments (le dernier texte finit par « … »)
+DON4 = "S.don={docs:{},date:'2021-03-06T12:00:00',add:['w-1'],same:[],diff:['d-2021-03-07','d-2021-03-08','profile','d-2021-03-09']};"
+FEN.update({"fen:restaurer": DON4 + "openSheet(donPlanSheet)", "fen:remplacerdon": DON4 + "ACT.donAll()", "fen:restaurer2": DON4 + "S.don.diff=['profile','program','settings'];openSheet(donPlanSheet)", "fen:restaurer3": DON4 + "S.don.diff=['program','settings','profile'];openSheet(donPlanSheet)"})
+# Dates en chiffres (01/01/2027) : (texte, ce qui doit s'afficher en en-US, en de-DE). Celles de l'appli suivent le pays, celles tapées par la personne ne changent jamais.
+DATES = [(x, x, x) for x in ["Leg day, 03/06/2021", "Leg day, 06/03/2021", "✎ Seat 4, 03/06/2021", "Leg day · 03/06/2021", "03/06/2021, Leg day", "Leg day 03/06/2021", "Leg day (03/06/2021)", "Leg day : 03/06/2021", "03/06/2021 : Leg day", "03/06/2021"]] + [
+  ("Import du 06/03/2021 : 2 séances.", "Import from 03/06/2021: 2 workouts.", "Import vom 06.03.2021: 2 Trainings."),
+  ("Import du 31/02/2021 : 2 séances.", "Import from 31/02/2021: 2 workouts.", "Import vom 31/02/2021: 2 Trainings."),  # date impossible : telle quelle
+  ("Restaurer la sauvegarde du 06/03/2021", "Restore backup from 03/06/2021", "Backup vom 06.03.2021 wiederherstellen"),
+  ("journal du 07/03/2021, journal du 08/03/2021", "food log from 03/07/2021, food log from 03/08/2021", "Tagebuch vom 07.03.2021, Tagebuch vom 08.03.2021"),
+  ("journal du 07/03/2021…", "food log from 03/07/2021…", "Tagebuch vom 07.03.2021…"),
+  ("séance « Leg day, 03/06/2021 » du 06/03/2021", "“Leg day, 03/06/2021” workout from 03/06/2021", "„Leg day, 03/06/2021“-Training vom 06.03.2021"),
+  ("séance « Leg day » du 06/03/2021…", "“Leg day” workout from 03/06/2021…", "„Leg day“-Training vom 06.03.2021…"),
+  ("séance « Leg day », datée du 06/03/2021", "workout “Leg day”, dated 03/06/2021", None)]
 ouvre = lambda t: FEN[t] if t in FEN else "S.rgO='';S.rgMo=true;rgGo('" + t[3:] + "')" if t.startswith("rg:") else "S.tab=" + json.dumps(t) + ";render()"  # code qui ouvre l'écran t
 async def part23():
   from playwright.async_api import async_playwright
@@ -74,6 +87,14 @@ async def part23():
           await pg.evaluate(f"(()=>{{closeSheet&&closeSheet();{ouvre(t)};window.scrollTo(0,0)}})()"); await pg.wait_for_timeout(200)
           cuts[t] = set(await pg.evaluate(CUT))
         m = await pg.evaluate("(()=>{const o={};I18N.miss.forEach((v,k)=>o[k]=v);return o})()"); await cx.close(); return cuts, m, errs
+    for i, lang in enumerate(["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
+      cx, pg = await open_app(b, lang, 375, 667); faux = []
+      for c in DATES:
+        got = await pg.evaluate("x=>i18nTr(x,I18N.chain,I18N.lang,0)", c[0])
+        if c[i + 1] is not None and got != c[i + 1]: faux.append((c[0], got))
+      check(f"{lang} : dates en chiffres, celles de l'appli à la façon du pays, celles de la personne jamais touchées", not faux, faux)
+      noms2 = ["Leg day, 03/06/2021", "Leg day, 06/03/2021"]; await pg.evaluate("L=>{workouts().filter(w=>!w.live).slice(0,2).map(w=>w._id).forEach((id,i)=>Store.set(id,Object.assign({},Store.get(id),{name:L[i]})));S.tab='progress';S.progSub=null;S.progTab='seances';render()}", noms2); await pg.wait_for_timeout(300)
+      t = await pg.inner_text("#app"); check(f"{lang} : Progrès › Séances, deux noms avec une date restent comme tapés", all(n in t for n in noms2), re.findall(r"Leg day.*", t)[:3] or t[:200]); await cx.close()
     langs = ["fr-FR"] + ready_langs(); jobs = [(l, TABS[i::N]) for l in langs for i in range(N)] + [(l, list(FEN)) for l in langs]
     res = await asyncio.gather(*[part(*j) for j in jobs]); await b.close()
   R = {l: ({}, {}, []) for l in langs}

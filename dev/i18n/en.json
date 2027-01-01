@@ -2721,7 +2721,6 @@
 "ton profil": "your profile",
 "tes réglages": "your settings",
 "séance « {s} » du {0}": "“{s}” workout from {0}",
-"journal du {0}/{1}/{2}": "food log from {1}/{0}/{2}",
 "séance": "workout",
 "jour du journal": "food log day",
 "jours du journal": "food log days",
@@ -6890,6 +6889,13 @@
 "La séance de ce fichier est déjà dans ton historique : rien à ajouter.": "The workout in this file is already in your history: nothing to add.",
 "Les {0} séances de ce fichier sont déjà dans ton historique : rien à ajouter.": "The {0} workouts in this file are already in your history: nothing to add.",
 "Volume du son": "Sound volume",
-"Choix de ton dernier import": "From your last import",
-"Plutôt : {s} ?": "Better: {s}?"
+"Comme la dernière fois": "Same as last time",
+"Plutôt : {s} ?": "Better match: {s}?",
+"Restaurer la sauvegarde du {0}": "Restore backup from {0}",
+"journal du {0}…": "food log from {0}…",
+"séance « {s} » du {0}…": "“{s}” workout from {0}…",
+"ton profil…": "your profile…",
+"ton programme…": "your program…",
+"tes réglages…": "your settings…",
+"une carte de séance…": "a workout card…"
 }
