@@ -195,5 +195,11 @@ function t(s, ...vals) {
   I18N.done.add(out); return out;
 }
 
+// Un mot qui a deux sens (« Jeté » à la poubelle, ou le mouvement d'haltérophilie) : tSens("Jeté", "frigo") lit la clé « Jeté [frigo] » ; en français, le mot ne change pas.
+function tSens(s, sens) {
+  const k = s + " [" + sens + "]", d = I18N.chain.find(x => Object.prototype.hasOwnProperty.call(x, k));
+  if (!d) return s; I18N.done.add(d[k]); return d[k];
+}
 
-export { LANGS, LANGS_READY, I18N, i18nMatch, langPref, langDetected, curLang, langInfo, FR_MO, FR_MO_S, FR_WD, I18N_MO, I18N_WD, I18N_TOK, i18nMoIdx, i18nWdIdx, i18nKey, i18nDate, i18nNum, i18nTokVal, i18nPlural, i18nNumOf, i18nFill, i18nChain, I18N_WILD, i18nWild, i18nCurs, i18nPrix, i18nCurOut, i18nTr, i18nTr0, t, I18N_DICTS };
+
+export { LANGS, LANGS_READY, I18N, i18nMatch, langPref, langDetected, curLang, langInfo, FR_MO, FR_MO_S, FR_WD, I18N_MO, I18N_WD, I18N_TOK, i18nMoIdx, i18nWdIdx, i18nKey, i18nDate, i18nNum, i18nTokVal, i18nPlural, i18nNumOf, i18nFill, i18nChain, I18N_WILD, i18nWild, i18nCurs, i18nPrix, i18nCurOut, i18nTr, i18nTr0, t, tSens, I18N_DICTS };

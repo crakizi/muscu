@@ -27,7 +27,7 @@ function msaSugHTML(a) {
   if (q.length < 2) return `<p class="xs mut msaaide">Tape le nom de ta machine ou de ton matériel. On te propose d'abord ce que l'app connaît déjà.</p>`;
   const r = salleChercheMateriel(q), pareil = r.liste.some(l => salleNomCle(l.nom) === salleNomCle(q));
   const connus = r.connus.map(c => `<button class="msarow" data-act="msaConnu" data-v="${esc(c.id)}">${msImgHTML(null)}<span class="grow"><b>${esc(c.nom)}</b><span class="msx">${c.n > 1 ? `${c.n} exercices reliés tout seuls` : `${c.n} exercice relié tout seul`}</span></span><span class="mslink">Ajouter</span></button>`).join("");
-  const deja = r.liste.map(l => `<div class="msarow msadeja">${msImgHTML(l)}<span class="grow"><b>${esc(l.nom)}</b><span class="msx">déjà dans ta liste · onglet ${esc(msaOngletNom(l.onglet))}</span></span></div>`).join("");
+  const deja = r.liste.map(l => `<div class="msarow msadeja">${msImgHTML(l)}<span class="grow"><b>${esc(salleNomVu(l))}</b><span class="msx">déjà dans ta liste · onglet ${esc(msaOngletNom(l.onglet))}</span></span></div>`).join("");
   const creer = pareil ? "" : `<div class="mslab">${connus ? "Sinon" : "Créer le tien"}</div><button class="msarow" data-act="msaCreer"><span class="msimg msplus" aria-hidden="true">＋</span><span class="grow"><b>Créer « ${esc(recupTel(q))} »</b><span class="msx">avec ton nom, ta photo, tes exercices</span></span><span class="mslink">Ajouter</span></button>`;
   return `${connus ? `<div class="mslab">On connaît déjà</div>${connus}` : ""}${deja ? `<div class="mslab">Déjà dans ta liste</div>${deja}` : ""}${creer}`;
 }
@@ -117,7 +117,7 @@ Object.assign(ACT, {
   msaCxNew: () => { const a = S.msa; if (!a) return; msaLire(); S.cx = { name: "", add: false, eq: a.onglet === "materiel" ? null : "machine", sec: [], secSet: false, mt: null, note: "", more: false, msa: true }; openSheet(cxSheet); },
   msaSave: () => { const a = S.msa; if (!a) return; msaLire();
     const r = salleMatSave({ id: a.id || undefined, nom: a.nom, onglet: a.onglet, ex: a.ex, img: a.img }, a.lieu); if (r.error) { a.err = r.error; renderSheet(); return; }
-    const l = salleLigne(r.id), modif = !!a.id; if (S.ms) S.ms.onglet = l.onglet; msaFin(modif ? null : r.id); toast(modif ? "Matériel modifié" : `« ${recupTel(l.nom)} » est dans ta liste, coché ${lieuNom(a.lieu, 2)}`); },
+    const l = salleLigne(r.id), modif = !!a.id; if (S.ms) S.ms.onglet = l.onglet; msaFin(modif ? null : r.id); toast(modif ? "Matériel modifié" : `« ${salleNomVu(l)} » est dans ta liste, coché ${lieuNom(a.lieu, 2)}`); },
   msaDelArm: () => { const a = S.msa; if (!a) return; msaLire(); a.del = true; renderSheet(); const sh = $(".sheet"); if (sh) sh.scrollTop = sh.scrollHeight; },
   msaDelNo: () => { const a = S.msa; if (!a) return; a.del = false; renderSheet(); },
   msaDelOk: () => { const a = S.msa; if (!a || !a.id) return; salleMatDel(a.id); msaFin(); toast("Matériel supprimé. Tes exercices et tes séries ne changent pas."); },
@@ -136,7 +136,7 @@ Object.assign(ACT, {
     const h = cx0.apply(this, arguments), c = S.cx; if (!c || c.musOpen || c.msa || !h.includes(A) || !h.includes(B)) return h; // venu de « Ajouter un matériel » : il sera relié à ce matériel-là
     if (c.mats === undefined) c.mats = c.id ? (salleLiens()[c.id] || []).slice() : [];
     const P = sallePerso(), on = id => c.mats.includes(id);
-    const mes = !P.length ? "" : `<div class="xs mut" style="margin:10px 0 4px">Matériel · mes ajouts</div><div class="chips cxmats">${P.map(l => `<button class="chip ${on(l.id) ? "on" : ""}" aria-pressed="${on(l.id)}" data-act="cxMat" data-v="${esc(l.id)}">${esc(l.nom)}</button>`).join("")}</div>`;
+    const mes = !P.length ? "" : `<div class="xs mut" style="margin:10px 0 4px">Matériel · mes ajouts</div><div class="chips cxmats">${P.map(l => `<button class="chip ${on(l.id) ? "on" : ""}" aria-pressed="${on(l.id)}" data-act="cxMat" data-v="${esc(l.id)}">${esc(salleNomVu(l))}</button>`).join("")}</div>`;
     return h.replace(A, mes + `<div class="xs mut" style="margin:10px 0 4px">Matériel${P.length ? " · la liste" : ""}</div>`).replace(B, `<button class="linkbtn mslink cxmatadd" data-act="cxMatAdd">+ Ajouter un matériel</button>` + B);
   };
   const cs0 = ACT.cxSave; ACT.cxSave = function () {

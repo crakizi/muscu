@@ -198,6 +198,12 @@ function t(s, ...vals) {
   I18N.done.add(out); return out;
 }
 
+// Un mot qui a deux sens (« Jeté » à la poubelle, ou le mouvement d'haltérophilie) : tSens("Jeté", "frigo") lit la clé « Jeté [frigo] » ; en français, le mot ne change pas.
+function tSens(s, sens) {
+  const k = s + " [" + sens + "]", d = I18N.chain.find(x => Object.prototype.hasOwnProperty.call(x, k));
+  if (!d) return s; I18N.done.add(d[k]); return d[k];
+}
+
 // ----- fin du noyau -----
 
 // ----- Traduction de ce qui est affiché (web) -----
