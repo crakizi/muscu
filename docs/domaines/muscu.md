@@ -1050,7 +1050,7 @@ _Décidé par Vuthy le 10/12 (cahier et maquettes privés). Web et app iPhone pa
 
 **Tests** : `mobile/src/data/charge.test.ts` (exemples chiffrés du cahier, avec toute l'app web), `dev/testcharge7.py` (écrans, petits formats, huit langues).
 
-## 53. La séance et les réglages, lot 8, partie 1 : les petits défauts (01/01/2027, branche `claude/seance-reglages`, prêt, pas publié)
+## 53. La séance et les réglages, lot 8, partie 1 : les petits défauts (01/01/2027, branche `claude/seance-reglages`, en ligne, version `1798776805`)
 
 _Partie 2 (écran verrouillé, île, widgets) : branche `claude/widgets-lot8`._
 
@@ -1059,6 +1059,7 @@ _Partie 2 (écran verrouillé, île, widgets) : branche `claude/widgets-lot8`._
 - **Conseil coupé** (`cdOff`) : la page Coach ne parle plus de stagnation.
 - **Deux programmes, même nom de séance** : chacun garde ses kilos (`cdHist`) : d'abord la séance de ce programme (`w.prog`) ; s'il n'a jamais été fait, celles du même nom, la plus récente d'abord ; sinon toutes. Une séance sans programme noté (importée, ou ancienne) compte toujours, à sa date.
 - **Reste** : l'ancien nom d'une séance redonné à une autre, ou deux noms échangés, peuvent encore mélanger leurs kilos jusqu'à la séance suivante.
+- **Restes non bloquants, pour un prochain passage** (relecture du 01/01, déjà là avant ce lot) : 1. écran court (375×553, 320×568), « Réorganiser » ouvert pendant un repos : la barre de repos couvre le 1er exercice et sa poignée ; 2. 320×568, un peu 360×640 : la ligne touchée reste cachée par la barre de repos, alors que les 75 points libres entre la barre et le clavier suffiraient (`svSee`) ; 3. « Cocher » ne revient pas après « Faire plus tard » puis « Annuler », ni après « Terminer » puis « Annuler ».
 - **Choix à montrer à Vuthy** : V604 à V614, dont le seuil de 35 jours : au-delà, si l'exercice a été fait ailleurs depuis, la charge part des séances récentes.
 - **Tests** : `charge.test.ts` (4 de plus), `testcharge7.py` section « 4 ter » (390 et 320 points).
 

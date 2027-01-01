@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2zzLJuxIIM8RS6WowxGAkFO79qO5DA1CFa1YS8oi2og='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pcFHqpzci2hOkyvurpEFnsBgR7hKWI6HHuAaCJFV1hI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -2201,7 +2201,7 @@ html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(-
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798760033";
+const BUILD_VERSION = "1798776805";
 const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "0b00a63739", "de": "1647781f9b", "en-GB.contenu": "784d4a71a5", "en-GB": "c77cec890a", "en.contenu": "9369466031", "en": "ea749c77da", "es-MX.contenu": "8dbf547827", "es-MX": "8e937bdb9d", "es.contenu": "9a00d5dcf6", "es": "aefe43b765", "it.contenu": "ff7ee7adc3", "it": "0bfe194511", "pt.contenu": "1a47716940", "pt": "83a28d7dd8"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
@@ -2327,9 +2327,11 @@ function i18nDate(tk, lang) {
     const ref = new Date(2023, 0, 1 + wd); out = ref.toLocaleDateString(lang, { weekday: long(tk.wd) ? "long" : "short" }) + " " + day;
   } else {
     let y = tk.y ? +tk.y : now.getFullYear();
-    if (!tk.y) { const c = [y - 1, y, y + 1].map(yy => new Date(yy, mo, day));
-      const ok = wd >= 0 ? c.filter(x => x.getDay() === wd) : c; const pool = ok.length ? ok : c;
-      y = pool.sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0].getFullYear(); }
+    if (!tk.y) { // vieille date sans année : on remonte jusqu'à l'année où le jour tombe juste (40 ans couvrent aussi le 29 février)
+      const at = yy => new Date(yy, mo, day), fit = yy => at(yy).getMonth() === mo && (wd < 0 || at(yy).getDay() === wd);
+      const c = [y - 1, y, y + 1].filter(fit);
+      for (let yy = y - 2; !c.length && yy > y - 40; yy--) if (fit(yy)) c.push(yy);
+      if (c.length) y = c.sort((a, b) => Math.abs(at(a) - now) - Math.abs(at(b) - now))[0]; }
     const o = {}; if (tk.day) o.day = "numeric"; o.month = long(tk.mo) ? "long" : "short"; if (tk.y) o.year = "numeric"; if (wd >= 0) o.weekday = long(tk.wd) ? "long" : "short";
     out = new Date(y, mo, day).toLocaleDateString(lang, o);
   }
@@ -6963,7 +6965,7 @@ function computeRecos() {
     const legs = vol["Quadriceps"] + vol["Ischios"];
     if (legs < 4) R.push({ l: "warn", t: "Jambes peu travaillées cette semaine", x: "Les autres sports ne remplacent pas les séries lourdes pour l'hypertrophie des jambes." });
   }
-  const stal = [...new Set(workouts().flatMap(w => (w.ex || []).map(e => e.id)))].filter(stalled);
+  const stal = typeof cdOn === "function" && !cdOn() ? [] : [...new Set(workouts().flatMap(w => (w.ex || []).map(e => e.id)))].filter(stalled);
   if (stal.length) R.push({ l: "warn", t: "Stagnation détectée", x: `${stal.map(id => getEx(id).name).join(", ")} : pas de progrès du 1RM estimé sur les 3 dernières séances. Pistes : vérifie le sommeil et les protéines, change de variante, ou fais une semaine allégée (deload, −40 % de volume).` });
   const sl = [...Array(7)].map((_, i) => Store.get("d-" + addDays(todayKey(), -i))?.sleep).filter(Boolean);
   if (sl.length >= 3) { const a = sl.reduce((x, y) => x + y, 0) / sl.length; if (a < 7) R.push({ l: "warn", t: "Sommeil court", x: `Moyenne ${r1(a)} h. En dessous de 7 h, la récupération et la composition corporelle en pâtissent (en déficit, moins de sommeil = plus de muscle perdu, Nedeltcheva 2010).` }); }
@@ -13502,9 +13504,11 @@ const uncheckedSet = (q, t) => Object.assign({ w: q.w, r: q.r, sec: q.sec || und
 function uncheckedInfo() {
   const w = liveWorkout(); if (!w || w.name === "Séance libre") return null;
   const L = sxUnchecked(w.ex, sxPlanOf(w)); if (!L.length) return null;
-  return { n: L.reduce((t, x) => t + x.miss, 0), items: L.map(x => { const mt = mtOf(x.id);
+  // une série faite passée en dégressive laisse toutes ses lignes à faire : on compte ce qui est affiché
+  const RW = L.map(x => uncheckedRows(w, x.i)); L.forEach((x, k) => { x.miss = Math.max(x.miss, RW[k].length); });
+  return { n: L.reduce((t, x) => t + x.miss, 0), items: L.map((x, k) => { const mt = mtOf(x.id);
     const good = q => (mt === "time" ? q.sec > 0 : mt === "dist" ? q.km > 0 : q.r > 0 && (mt !== "wr" || q.w > 0));
-    const vals = uncheckedRows(w, x.i).slice(0, x.miss).map(r => { const q = { w: +r.vals.w || 0, r: +r.vals.r || 0, km: +r.vals.km || 0, sec: +r.vals.sec || 0 };
+    const vals = RW[k].map(r => { const q = { w: +r.vals.w || 0, r: +r.vals.r || 0, km: +r.vals.km || 0, sec: +r.vals.sec || 0 };
       if (r.rir != null) q.rir = r.rir; if (r.kind !== "n") q.k = r.kind; if (r.vals.rp) q.rp = r.vals.rp.slice(); q.ok = good(q); return q; }), L1 = vals.filter(q => q.ok), ok = L1.length > 0, f = vals[0] || {};
     // good : valeurs affichées utilisables (jamais « 0 kg × 8 » inventé pour un exercice sans charge connue)
     return Object.assign({}, x, { w: f.w || 0, r: f.r || 0, km: f.km || 0, sec: f.sec || 0, mt, ok, vals, name: getEx(x.id).name, txt: [...new Set(L1.map(q => fmtSet(Object.assign({ wu: false }, q), mt)))].join(" · ") }); }) };
@@ -15748,7 +15752,10 @@ function svOpenCell(i, row, field) {
 }
 // la ligne reste au-dessus du pavé et de la barre de repos, et sous l'en-tête
 function svSee(i, row, ms) {
-  setTimeout(() => { const el = document.querySelector(`.svrw[data-i="${i}"][data-r="${row}"]`); if (el) { const y = el.getBoundingClientRect().top, low = 330 + (document.getElementById("restBar") || document.getElementById("chronoBar") ? 110 : 0) + 60; if (y > window.innerHeight - low || y < 90) window.scrollBy({ top: y - 140, behavior: "smooth" }); /* la ligne reste au-dessus du pavé et de la barre du bas */ } }, ms || 30);
+  setTimeout(() => { const el = document.querySelector(`.svrw[data-i="${i}"][data-r="${row}"]`); if (el) {
+    const box = q => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.height ? r : null; }, r = el.getBoundingClientRect();
+    const haut = (box(".svhdr") || { bottom: 82 }).bottom + 4, bas = Math.min(...[".svpad", "#restBar", "#chronoBar"].map(q => (box(q) || { top: window.innerHeight }).top)) - 4; // la place vraiment libre, mesurée
+    if (r.bottom > bas || r.top < haut) window.scrollBy({ top: r.top - Math.max(haut, Math.min(140, bas - r.height)), behavior: "smooth" }); } }, ms || 30);
 }
 function svClose() { const res = svCommit(); const st = svSt(); st.focus = null; st.pad = null; render(); return res; }
 
@@ -20081,7 +20088,29 @@ function fsRestHTML() {
 }
 // ---------- pendant la séance : « Tout est fait » et le personnage qui voit l'oubli ----------
 function fsDoneHTML(w) { const d = fsAllDone(w); return d ? `<div class="sdone" role="status"><span class="grow"><b>Tout est fait</b><span>${d.n} séries sur ${d.p}</span></span><button data-act="svFinish">Terminer</button></div>` : ""; }
+// messages du bas empilés, jamais l'un sur l'autre : repos ou chrono, « Annuler », le personnage et « Cocher », puis le petit message (record).
+// Replacés tant qu'il y en a un : « Annuler » peut arriver après le rappel, et la barre de repos bouge quand une fenêtre s'ouvre ou se ferme.
+let fsStT = 0;
+function fsStack() {
+  clearTimeout(fsStT); const ko = document.querySelector(".koubli"), un = document.getElementById("svUndo"), to = document.querySelector(".toast"); if (!ko && !un) { if (to && to.dataset.st) { to.style.bottom = ""; delete to.dataset.st; } return; }
+  fsStT = setTimeout(fsStack, 150); if (S.sheet) return; const H = window.innerHeight, pad = document.querySelector(".svpad"), hd = document.querySelector(".svhdr"); let att = false;
+  const at = L => { const T = L.filter(Boolean).map(x => x.getBoundingClientRect()).filter(r => r.height && r.bottom > 0 && r.top < H).map(r => r.top); return T.length ? Math.round(H - Math.min(...T) + 8) + "px" : ""; }, put = (x, v) => { if (x.style.bottom !== v) x.style.bottom = v; };
+  if (ko) { put(ko, at([document.getElementById("restBar"), document.getElementById("chronoBar"), un, pad]));
+    // clavier ouvert sur un petit écran : pas la place au-dessus, sous l'en-tête (« Terminer » y est). « Cocher » attend que le clavier se ferme ; ses 8 secondes partent là
+    att = !!pad && H - (parseFloat(ko.style.bottom) || 0) - ko.offsetHeight < (hd ? hd.getBoundingClientRect().bottom : 0);
+    if (att) { ko.dataset.wait = 1; ko.style.visibility = "hidden"; clearTimeout(KO.t); } else if (ko.dataset.wait) { const i = koEncore(KO.cur); koHide(); koShow(i); return; } } // relu : des séries ont pu être cochées entre-temps
+  if (to && S.tab === "workout") { const v = at([att ? null : ko, un]); put(to, pad && H - (parseFloat(v) || 0) - to.offsetHeight < 0 ? "" : v); to.dataset.st = 1; }
+}
 const KO = { cur: null, t: 0 };
+// L'exercice du rappel, retrouvé par lui-même et jamais par sa place : il a pu être déplacé, remis à plus tard ou retiré entre-temps.
+// T : l'heure de ses séries cochées, ce qui reconnaît le bon quand le même exercice est deux fois dans la séance. Plus aucune de ces séries : -1, rien à demander
+const koT = e => { const L = (e && e.sets) || [], W = L.filter(s => !s.wu); return (W.length ? W : L).map(s => s.t).filter(Boolean); };
+function koFind(c) {
+  const w = liveWorkout(), ok = (e, k) => e.id === c.id && !e.hidden && !e.put && !e.dropped && !e.swapped && (c.T && c.T.length ? (e.sets || []).some(s => c.T.includes(s.t)) : k === c.i);
+  return w && c ? w.ex.findIndex(ok) : -1;
+}
+// relu après l'attente : seulement s'il est toujours avant un exercice commencé (repoussé après, il n'est plus oublié)
+const koEncore = c => { const j = koFind(c), w = liveWorkout(); return j >= 0 && w.ex.slice(j + 1).some(e => (e.sets || []).length) ? j : -1; };
 function koHide() { clearTimeout(KO.t); KO.cur = null; $$(".koubli").forEach(x => x.remove()); }
 const koNums = (a, n) => { const L = Array.from({ length: n }, (_, k) => a + k + 1); return L.length > 1 ? `Séries ${L.slice(0, -1).join(", ")} et ${L[L.length - 1]} faites\u00a0?` : `Série ${L[0]} faite\u00a0?`; };
 // On passe à l'exercice suivant en laissant des séries vides (repéré par seancetab.js, une fois par exercice) : le personnage le dit, avec
@@ -20090,11 +20119,10 @@ const koNums = (a, n) => { const L = Array.from({ length: n }, (_, k) => a + k +
 function koSee(j) { const w = liveWorkout(), U = w && w.ex[j] ? uncheckedInfo() : null, x = U && U.items.find(z => z.i === j), n = x ? x.vals.filter(q => q.ok).length : 0; return n ? { w, x, n } : null; }
 function koShow(j) {
   if (inExpo() || S.tab !== "workout") return; const see = koSee(j); if (!see) return; const { w, x, n } = see;
-  koHide(); KO.cur = { i: j, id: x.id };
+  koHide(); KO.cur = { i: j, id: x.id, T: koT(w.ex[j]) };
   const el = document.createElement("div"); el.className = "koubli"; el.dataset.i = String(j); el.setAttribute("role", "status");
   el.innerHTML = `${fsImg("content", "kok")}<div class="kob"><span class="grow"><b>${koNums(fsWork(w.ex[j]), n)}</b><span>${esc(getEx(x.id).name)}</span></span><button data-act="koOk">Cocher</button></div>`;
-  const tops = ["restBar", "svUndo"].map(k => document.getElementById(k)).filter(Boolean).map(x => x.getBoundingClientRect()).filter(r => r.height).map(r => r.top); if (tops.length) el.style.bottom = Math.round(window.innerHeight - Math.min(...tops) + 8) + "px"; // au-dessus de la barre de repos, qui vient de partir, et d'« Annuler »
-  document.body.appendChild(el); KO.t = setTimeout(koHide, FS.askMs); // il part tout seul
+  document.body.appendChild(el); KO.t = setTimeout(koHide, FS.askMs); fsStack(); // il part tout seul
 }
 // faute de frappe (décision 7 du 18/12) : un chiffre énorme n'est jamais noté sans « C'est bon ? », même par un raccourci (« Cocher », « Je les ai faites »)
 function fsBig(w, i, vals) {
@@ -20113,10 +20141,11 @@ function fsTogKey(key, okd) {
   fsReplay(); return null;
 }
 function koOk(okd) {
-  const c = KO.cur, w = liveWorkout(), U = c && w && uncheckedInfo(), x = U && U.items.find(z => z.i === c.i && z.id === c.id); koHide(); if (!x) return null;
+  const c = KO.cur, w = liveWorkout(), j = c ? koFind(c) : -1, U = j >= 0 && uncheckedInfo(), x = U && U.items.find(z => z.i === j); koHide(); if (!x) return null;
   const big = okd ? null : fsBig(w, x.i, x.vals.filter(q => q.ok)); if (big) return big;
+  let n = 0; const reste = SVR.pendOf(svL(() => svRowsOf(svEx(w, x.i)))().filter(r => r.logged || r.kind === "w" || !(x.vals[n++] || {}).ok));
   updW(o => { const e = o.ex[x.i]; if (!e) return; x.vals.forEach(q => { if (q.ok) e.sets.push(uncheckedSet(q, Date.now())); });
-    if (Array.isArray(e.pend)) { let n = x.vals.length; e.pend = e.pend.filter(p => !(p && p.k !== "w" && n-- > 0)); if (!e.pend.length) delete e.pend; } }); // les lignes à faire qui viennent d'être cochées ne restent pas en double
+    e.pend = reste; }); // seulement les lignes pas cochées ; une liste vide reste écrite : sinon une ligne retirée, ou une série changée de type, ferait revenir une ligne
   render(); return null;
 }
 
@@ -20205,14 +20234,16 @@ const FSX = {
     if (!(w.ex || []).some(e => (e.sets || []).length) || sxAutoClose(w, Date.now(), FS.forgotH) == null) return null; return { t: foLast(w), name: w.name || "" }; },
   still() { if (!liveWorkout()) return false; updW(o => { o.touch = Date.now(); }); return true; },
   // le personnage : les séries oubliées de l'exercice j (numéros à dire), puis « Cocher »
-  miss(j) { const see = koSee(j); if (!see) return null; const a = fsWork(see.w.ex[j]); return { i: j, id: see.x.id, name: getEx(see.x.id).name, nums: Array.from({ length: see.n }, (_, k) => a + k + 1) }; },
-  tick(j, id, ok) { KO.cur = { i: j, id }; const big = koOk(ok); return big ? { big } : true; },
+  again(c) { return this.miss(koEncore(c)); }, // relu après une attente : le même exercice, où qu'il soit maintenant
+  miss(j) { const see = koSee(j); if (!see) return null; const a = fsWork(see.w.ex[j]); return { i: j, id: see.x.id, T: koT(see.w.ex[j]), name: getEx(see.x.id).name, nums: Array.from({ length: see.n }, (_, k) => a + k + 1) }; },
+  tick(j, id, ok, T) { KO.cur = { i: j, id, T }; const big = koOk(ok); return big ? { big } : true; },
   allDone() { return fsAllDone(liveWorkout()); }
 };
 
 // ---------- branchements ----------
 (function () {
   const lv0 = svLiveHTML; svLiveHTML = function (w) { return lv0.apply(this, arguments) + fsDoneHTML(w); };
+  const su0 = svUndoShow, to0 = toast; svUndoShow = function () { const r = su0.apply(this, arguments); fsStack(); return r; }; toast = function () { const r = to0.apply(this, arguments); fsStack(); return r; };
   svAskMissing = koShow; // séries vides de l'exercice d'avant : le personnage, plus la fenêtre
   const hs0 = homeSeaHTML; homeSeaHTML = function () { return cfHTML() + hs0.apply(this, arguments); };
   // le bilan garde l'habillage de la séance ; « Annuler » se réarme à chaque dessin ; l'image à partager est préparée d'avance
@@ -25379,12 +25410,14 @@ var CHG = (() => {
 const cdOn = () => profile().cdOff !== true, cdFol = () => cdOn() && profile().cdFolOff !== true; // allumés de base
 const cdDay = t => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const cdNom = w => { const n = wSes(w); return typeof progSesName === "function" ? progSesName((progDocR().progs || {})[progActiveId()], n) : n; }; // une séance renommée dans le programme reste la même
-const cdSes = wid => cdNom(Store.get(wid));
 // historique de référence : la même séance du programme, même si l'exercice a été fait depuis dans une autre (jamais les kilos d'une autre séance,
-// souvent à d'autres reps) ; toutes les séances si le réglage le dit, en séance libre, ou si elle n'a jamais été faite dans celle-ci
+// souvent à d'autres reps) ; toutes les séances si le réglage le dit, en séance libre, ou si elle n'a jamais été faite dans celle-ci.
+// Deux programmes peuvent avoir une séance du même nom : celle de CE programme d'abord ; s'il n'a jamais été fait, toutes celles du même nom
 function cdHist(H, w) {
   if (profile().cdRef === "all" || !w) return H; const s = cdNom(w); if (!s || s === "Séance libre") return H;
-  const L = H.filter(h => cdSes(h.wid) === s); return L.length ? L : H;
+  const id = w.prog || progActiveId(), ids = [id].concat(((progDocR().progs || {})[id] || {}).alias || []);
+  const pr = h => Store.get(h.wid).prog, M = H.filter(h => cdNom(Store.get(h.wid)) === s), P = M.some(h => ids.includes(pr(h)));
+  return P ? M.filter(h => !pr(h) || ids.includes(pr(h))) : M.length ? M : H; // sans programme noté (séance importée, ou ancienne) : compte toujours, à sa date
 }
 // la plus longue pause depuis la séance de référence, sans l'exercice ni une de ses variantes (les séances légères comptent : on n'a pas arrêté) ;
 // une pause déjà finie compte aussi : reprise lundi dans la séance A, la séance B de mercredi part de sa charge à elle, baissée pareil ; finie depuis plus de 4 semaines, elle ne compte plus

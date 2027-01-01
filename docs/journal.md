@@ -10,10 +10,14 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Écran iPhone** : dans un superset, l'échauffement pas fait vient d'abord ; app rouverte ou série décochée, il repart de la dernière série notée, comme le web.
 - **Site web** : rien ne change à l'écran. Reste : compiler sur le Mac, puis essayer sur l'iPhone de Vuthy. Détails : `docs/domaines/muscu.md` § 54, choix V410 à V427 et V615.
 
-## 01/01/2027 — Muscu : lot 8, partie 1, petits défauts de la séance (branche `claude/seance-reglages`, prêt, pas publié)
+## 01/01/2027 — Muscu : lot 8, partie 1, petits défauts de la séance (branche `claude/seance-reglages`, **en ligne**, version `1798776805`)
 - **« Cocher »** ne fait plus revenir une ligne retirée ou changée de type ; le bilan ne demande plus une série de trop.
 - **Messages du bas** : ils ne se recouvrent plus, même à 320 points.
 - **Conseil de charge coupé** : il l'est aussi dans la page Coach. Deux programmes avec une séance du même nom gardent chacun leurs kilos.
+- **Petits écrans** : « Cocher » attend la fermeture du clavier au lieu de passer derrière l'en-tête, et suit son exercice si l'ordre change. La ligne touchée reste visible au-dessus de la barre de repos.
+- **Langues** (branche `claude/langues-3`) : une date ancienne sans année garde le bon jour de la semaine.
+- **Coordination, avant la publication** : 23 séries de tests web vertes, langues 48/48. Un autre agent a relu trois fois à l'écran : une charge trop lourde avec un programme jamais fait, puis un rappel sur le mauvais exercice, corrigés avant la mise en ligne. Mise à jour en pleine séance : 14 cas, aucune série perdue. Pas vu sur un vrai iPhone.
+- **Reste, sans gravité** : à 320 points, la ligne touchée reste cachée par la barre de repos ; sur écran court, la barre de repos couvre le premier exercice dans « Réorganiser ».
 - Rien n'est retiré. Détails : `docs/domaines/muscu.md` § 53.
 
 ## 31/12/2026 — Muscu : le conseil de charge, lot 7 (branche `claude/seance-reglages`, **en ligne** le 01/01/2027, version `1798760033`)
