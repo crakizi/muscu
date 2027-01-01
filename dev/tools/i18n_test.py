@@ -24,6 +24,10 @@ PH = re.compile(r"\{(\d+|[s-z])(?:\|[^{}]*)?\}")
 def part1():
   dicts = load(); same = json.load(open(f"{I}/_identiques.json", encoding="utf-8")); keys = set()
   for code, d in dicts.items(): keys |= set(d)
+  # les noms d'exercices écrits dans exnoms.js : un nom français changé sans sa traduction = échec (sinon il resterait en français partout)
+  t = open(f"{D}/src/exnoms.js", encoding="utf-8").read()
+  noms = {json.loads(v) for b in re.findall(r"const EX_NOM(?:_BASE)? = \{(.*?)\n\};", t, re.S) for v in re.findall(r'":\s*("(?:[^"\\]|\\.)*")', b)}
+  check(f"noms d'exercices lus dans exnoms.js ({len(noms)})", len(noms) > 300); keys |= noms
   for lang in ready_langs():
     chain = [dicts[c] for c in [lang, lang.split("-")[0], "en"] if c in dicts]; chain = [d for i, d in enumerate(chain) if d not in chain[:i]]
     ok_same = set(same.get("*", [])) | set(same.get(lang, [])) | set(same.get(lang.split("-")[0], []))
