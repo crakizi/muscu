@@ -13,16 +13,16 @@ const Scanner = {
       <div class="scancam"><video id="scanVid" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>
         <div style="position:absolute;left:10%;right:10%;top:38%;height:24%;border:3px solid var(--fn-ok,#22c55e);border-radius:16px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)"></div>
         <div style="position:absolute;left:12%;right:12%;top:50%;height:2px;background:var(--fn-ok,#22c55e);opacity:.8;animation:blink 1.2s infinite"></div></div>
-      <div class="scanbas">Place le code-barres dans le cadre vert, il se lit tout seul.
+      <div class="scanbas"><div class="scanaide">Place le code-barres dans le cadre vert, il se lit tout seul.</div>
         ${this.hub ? `<div class="scanmodes"><label>📸 Photo du plat<input type="file" accept="image/*" capture="environment" data-file="hubphoto" style="display:none"></label><label>🏷️ Étiquette / produit<input type="file" accept="image/*" multiple data-file="hubprod" style="display:none"></label><button id="scanSearch">🔎 Chercher</button></div>` : ""}
         <div class="row" style="margin-top:10px;justify-content:center"><input id="scanManual" inputmode="numeric" placeholder="ou tape le code" style="max-width:200px;background:#111;color:#fff;border-color:#333"><button class="small" id="scanManualOk">OK</button></div>
         <button id="scanClose2">Fermer</button></div>`;
     document.body.appendChild(el);
     // iPhone : clavier ouvert ou page agrandie, l'écran visible n'est plus la page entière ; le scanner suit ce qu'on voit vraiment
-    const vv = window.visualViewport, place = () => { if (vv) Object.assign(el.style, { left: vv.offsetLeft + "px", top: vv.offsetTop + "px", width: vv.width + "px", height: vv.height + "px" }); el.classList.toggle("court", (vv ? vv.height : innerHeight) < 420); };
+    const vv = window.visualViewport, place = () => { if (vv) Object.assign(el.style, { left: vv.offsetLeft + "px", top: vv.offsetTop + "px", width: vv.width + "px", height: vv.height + "px" }); const W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight; el.classList.toggle("court", H < 420); el.classList.toggle("couche", H < 420 && innerWidth > innerHeight && W > 480); };
     // app de l'iPhone ou raccourci sur l'écran d'accueil : la page passe sous l'heure et la batterie, et la marge donnée par l'iPhone peut valoir 0.
     // « Fermer » y était caché (Vuthy, 01/01/2027) : marge minimale, encoche ou îlot (62) ou petit iPhone (20)
-    if (/iPhone|iPod/.test(navigator.userAgent) && (window.MUSCU_EXPO || navigator.standalone)) el.style.setProperty("--sc-haut", (Math.max(screen.width, screen.height) >= 780 ? 62 : 20) + "px");
+    if (/iPhone|iPod/.test(navigator.userAgent) && (window.MUSCU_EXPO || navigator.standalone)) el.style.setProperty("--sc-haut", (Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) > 1.9 ? 62 : 20) + "px");
     const key = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); this.close(); } };
     place(); vv?.addEventListener("resize", place); vv?.addEventListener("scroll", place); document.addEventListener("keydown", key, true);
     this.off = () => { vv?.removeEventListener("resize", place); vv?.removeEventListener("scroll", place); document.removeEventListener("keydown", key, true); };

@@ -57,7 +57,7 @@ async def main():
         # fermé avant que la caméra soit prête : elle ne reste pas allumée, et rien ne se rouvre
         await pg.evaluate("""()=>{window._tr=[];const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
           navigator.mediaDevices.getUserMedia=async c=>{await new Promise(r=>setTimeout(r,500));const s=await g(c);_tr.push(...s.getTracks());return s}}""")
-        await pg.evaluate(OPEN["frigo"]); await pg.wait_for_selector(".scanov"); await pg.tap("#scanClose"); await pg.wait_for_timeout(1500)
+        await pg.evaluate(OPEN["frigo"]); await pg.wait_for_selector(".scanov"); await pg.tap("#scanClose"); await pg.wait_for_function("()=>_tr.length>0"); await pg.wait_for_timeout(300)
         t(await pg.evaluate("()=>_tr.length>0&&_tr.every(x=>x.readyState==='ended')"), "caméra éteinte après une fermeture rapide"); t(await pg.evaluate(GONE), "rien ne se rouvre")
         # taper le code marche toujours
         await pg.evaluate("()=>{window._c=null;Scanner.open(x=>{_c=x},'Essai')}"); await pg.wait_for_selector(".scanov")
@@ -66,7 +66,7 @@ async def main():
     # iPhone dont la marge du haut vaut 0 (le cas de Vuthy) : app iPhone et raccourci, rien sous l'heure et la batterie ; Safari : pas de trou
     UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
     for nom, js, (w, h), lo, hi in [("app", "window.MUSCU_EXPO=true", (393, 852), 62, 90), ("raccourci", "Object.defineProperty(navigator,'standalone',{get:()=>true})", (402, 874), 62, 90),
-                                    ("petit iPhone", "window.MUSCU_EXPO=true", (375, 667), 20, 45), ("Safari", "0", (393, 852), 0, 20)]:
+                                    ("petit iPhone", "window.MUSCU_EXPO=true", (375, 667), 20, 45), ("affichage agrandi", "window.MUSCU_EXPO=true", (320, 693), 62, 90), ("Safari", "0", (393, 852), 0, 20)]:
       c = await b.new_context(viewport={"width": w, "height": h}, screen={"width": w, "height": h}, is_mobile=True, has_touch=True, locale="fr-FR", user_agent=UA, permissions=["camera"])
       pg = await c.new_page(); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); await pg.add_init_script(js); await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
       for k in OPEN:
@@ -74,6 +74,26 @@ async def main():
         y = await pg.evaluate("()=>document.querySelector('#scanClose').getBoundingClientRect().top"); t(lo <= y <= hi, f"{nom} {k} : haut du bouton à {y}")
         if OUT and k == "frigo": await pg.screenshot(path=f"{OUT}/iphone-{nom.replace(' ', '-')}.png")
         await pg.tap("#scanClose2"); t(await pg.evaluate(GONE), f"{nom} {k} fermé"); await pg.evaluate("()=>closeSheet()")
+      await c.close()
+    # téléphone couché : les deux sorties et les trois choix de l'Accueil restent là ; page agrandie deux fois : les deux sorties aussi
+    for w, h in [(667, 375), (568, 320)]:
+      c = await b.new_context(viewport={"width": w, "height": h}, screen={"width": w, "height": h}, is_mobile=True, has_touch=True, locale="de-DE", permissions=["camera"])
+      pg = await c.new_page(); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
+      for k in OPEN:
+        await pg.evaluate(OPEN[k]); await pg.wait_for_selector(".scanov"); await pg.wait_for_timeout(300); await seen(pg, f"couché {k} {w}")
+        if k == "accueil": t(await pg.evaluate("()=>{const m=[...document.querySelectorAll('.scanmodes>*')];return m.length===3&&m.every(x=>{const r=x.getBoundingClientRect(),q=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return x.contains(q)&&r.bottom<=innerHeight})}"), f"couché {w} : photo, étiquette et chercher")
+        if OUT: await pg.screenshot(path=f"{OUT}/couche-{k}-{w}.png")
+        await pg.tap("#scanClose2"); t(await pg.evaluate(GONE), f"couché {k} fermé"); await pg.evaluate("()=>closeSheet()")
+      await c.close()
+    for w, h in [(320, 568), (390, 844)]:
+      c = await b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True, locale="fr-FR", permissions=["camera"])
+      pg = await c.new_page(); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
+      cd = await c.new_cdp_session(pg); await cd.send("Emulation.setPageScaleFactor", {"pageScaleFactor": 2})
+      for k in OPEN:
+        await pg.evaluate(OPEN[k]); await pg.wait_for_selector(".scanov"); await pg.wait_for_timeout(300)
+        for x in await pg.evaluate(SEEN): t(x and x["vu"] and x["h"] >= 44, f"agrandi {k} {w} : {x}")
+        if OUT: await pg.screenshot(path=f"{OUT}/agrandi-{k}-{w}.png")
+        await pg.evaluate("()=>{document.querySelector('#scanClose').click();closeSheet()}")
       await c.close()
     await b.close(); print(f"{ok} OK, {ko} échec(s)"); sys.exit(1 if ko else 0)
 asyncio.run(main())
