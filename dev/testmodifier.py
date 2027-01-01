@@ -126,7 +126,7 @@ async def screen_part(J, pg, fresh, errs):
   check("les cartes n'ont aucun bouton en plus", await J("document.querySelectorAll('#app .svblk [data-act^=edit], #app .svblk .edith').length") == 0 and await J("document.querySelectorAll('#app .svblk').length") == nvis)
   await J("updW(w => { w.ex[0].sets.push({ w: 10, r: 8, rir: 1, wu: false, t: Date.now() }); w.ex[0].done = true; })")
   ids = await J("liveWorkout().ex.map(e => e.id)")
-  await open_edit(pg); await pg.wait_for_timeout(250)
+  await J("(closeSheet(), 0)"); await open_edit(pg); await pg.wait_for_timeout(250)  # « Choisis ta langue » revient après localStorage.clear() et couvrait le bouton
   rows = await pg.locator(".sheet .editrow").count()
   check("la liste montre tous les exercices", rows == len(ids), rows)
   check("terminé : ✓ sans « − »", await pg.locator(".sheet .editrow").nth(0).locator(".editrm").count() == 0 and "✓" in (await pg.locator(".sheet .editrow").nth(0).inner_text()))
@@ -218,7 +218,7 @@ async def review_engine(J, fresh):
 async def review_screen(J, pg, fresh):
   await fresh(); await J("(S.tab = 'workout', render(), 0)")
   ids = await J("liveWorkout().ex.map(e => e.id)")
-  await open_edit(pg); await pg.wait_for_timeout(250)
+  await J("(closeSheet(), 0)"); await open_edit(pg); await pg.wait_for_timeout(250)  # « Choisis ta langue » revient après localStorage.clear() et couvrait le bouton
   hs = await pg.query_selector_all(".sheet .edith"); rows = await pg.query_selector_all(".sheet .editrow")
   h = await hs[3].bounding_box(); t = await rows[1].bounding_box()
   x, y = h["x"] + h["width"] / 2, h["y"] + h["height"] / 2; ty = t["y"] + t["height"] * 0.3
