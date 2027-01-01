@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4qpkimKee0wmrR4crPuFfsFDZMT5qQshRCpAUMu+RTk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SbQDrIJiwG0MzXX/JDBqlT7WguV07ERsJ3dtbKjIbvE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -33,7 +33,7 @@ nav.tabs button.on{color:var(--acc)}nav.tabs svg{width:24px;height:24px}
 .chip.on{background:var(--acc);color:#fff}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
-.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:12px;z-index:99;font-size:14px;max-width:90%}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:12px;z-index:99;font-size:14px;max-width:90%;overflow-wrap:anywhere}
 .set{display:grid;grid-template-columns:28px 1fr 1fr 1fr 28px;gap:6px;align-items:center;padding:4px 0;font-size:14px}
 .set.wu{opacity:.6}.tag{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--mut)}
 .tag.red{background:#fde2e3;color:#b4232a}.tag.grn{background:#dcfce7;color:#166534}.tag.org{background:#fef3c7;color:#92400e}
@@ -441,14 +441,14 @@ html.dark .msligne .mspast{background:var(--u-action-dk,var(--acc));color:var(--
 /* « Ajoutés par toi » et la feuille « Ajouter un matériel » (src/sallemat.js, cahier § 18) */
 .msp{position:relative;box-shadow:var(--shadow),inset 0 0 0 1.5px color-mix(in srgb,var(--u-hero,var(--acc)) 55%,transparent)}
 .msp-t{position:absolute;inset:0;width:100%;height:100%;padding:0;background:transparent;border-radius:14px;box-shadow:none}
-.msp .msnom{min-width:0}.msp-n{display:block}.msp .msx{margin-top:0}
+.msp .msnom{min-width:0;overflow-wrap:anywhere}.msp-n{display:block}.msp .msx{margin-top:0}
 .msp-mod{position:relative;z-index:1;font-size:12px;color:var(--accent,var(--acc));padding:7px 8px 7px 0;margin:-5px 0}
 .msphoto{background-size:cover}
 .msi-neutre{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%238E3A4F' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M9 17v14M15 12v24M33 12v24M39 17v14M15 24h18'/%3E%3C/svg%3E");background-size:34px 34px}
 .msplus{display:grid;place-items:center;font-size:22px;font-weight:500;color:var(--accent,var(--acc))}html.dark .msplus{color:#6B2737}
 .msa input{width:100%}.msa-haut{min-height:calc(88vh - 40px)}.msah{margin:8px 0 2px;font-size:20px}.msaaide{margin:10px 2px 0}
 .mslab{display:block;margin:14px 2px 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.msarow .grow,.msadelq b{min-width:0;overflow-wrap:anywhere}.msarow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:var(--txt);border-radius:0;border-top:1px solid var(--line);padding:8px 2px;min-height:60px;font-weight:500}
+.msarow .grow,.msadelq b,.cxerr{min-width:0;overflow-wrap:anywhere}.msarow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:var(--txt);border-radius:0;border-top:1px solid var(--line);padding:8px 2px;min-height:60px;font-weight:500}
 .msarow .grow{display:block;min-width:0}.msarow b{font-weight:700}.msadeja{opacity:.7}
 .msaong{margin:0}.msaphoto{display:flex;align-items:center;gap:12px}.msaphoto .msimg{width:90px;height:72px;border-radius:12px}.msaphoto .msi-neutre{background-size:44px 44px}
 .msafile,.msaret{flex:none;padding:10px 2px;cursor:pointer}.msaret{color:var(--mut);font-weight:600;font-size:13px}
@@ -853,6 +853,18 @@ html.dark .pfd.on,html.dark .pfc.ses b,html.dark .pfl.ses{background:var(--u-acc
 .rgfb.secret{--rgc:#000;opacity:.25}
 /* « Muscu » seule : accès discret à « Mon profil nutrition » en bas du Journal et de la Cuisine (29/12) */
 .pfpnut{display:block;margin:14px auto 4px;min-height:44px;color:var(--mut)}
+/* Scanner plein écran (01/01/2027) : deux sorties toujours visibles, même clavier ouvert */
+.scanov{position:fixed;left:0;top:0;width:100%;height:100%;box-sizing:border-box;background:#000;z-index:80;display:flex;flex-direction:column;overflow:hidden;font:14px -apple-system,system-ui}
+.scanov .scantop{flex:none;color:#fff;padding:calc(10px + max(env(safe-area-inset-top),var(--sc-haut,0px))) 16px 10px 10px;display:flex;gap:12px;align-items:center;font-size:16px;font-weight:600}
+.scanov .scantop span{flex:1;min-width:0;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.scanov #scanClose,.scanov #scanClose2{background:#fff;color:#111;border:0;box-shadow:none;border-radius:14px;min-height:48px;font-size:16px;font-weight:700}
+.scanov #scanClose{flex:none;width:auto;padding:0 16px}
+.scanov #scanClose2{display:block;width:100%;max-width:420px;margin:12px auto 0}
+.scanov .scancam{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+.scanov .scanbas{flex:none;color:#cbd5e1;text-align:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+.scanov #scanManual{font-size:16px}.scanov.court .scanaide,.scanov.court:not(.couche) .scanmodes{display:none}
+.scanov.couche .scanbas{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center;padding-top:8px}.scanov.couche .scanbas>*{margin:0!important}.scanov.couche .scanmodes{flex:0 0 100%}.scanov.couche #scanClose2{width:auto;padding:0 28px}
+html.in-phone .scanov .scantop{padding-top:56px}html.in-phone .scanov .scanbas{padding-bottom:30px}
 
 /* =====================================================================
    DESIGN SYSTEM 2 (section Design) — APERÇU, NON PUBLIÉ
@@ -2229,8 +2241,8 @@ html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(-
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798821179";
-const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {"Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Configuración."}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "dcfb302080", "de": "694ac082f3", "en-GB.contenu": "784d4a71a5", "en-GB": "f1a2221054", "en.contenu": "576f8a3118", "en": "84644a78b5", "es-MX.contenu": "9283bcff80", "es-MX": "410e3932af", "es.contenu": "6af8ee9ebf", "es": "a138d760ab", "it.contenu": "64a95fc188", "it": "d1ffc3b4d3", "pt.contenu": "3991108171", "pt": "4941ed9ed3"};
+const BUILD_VERSION = "1798831558";
+const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {"Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Configuración."}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "dcfb302080", "de": "e5874573a1", "en-GB.contenu": "784d4a71a5", "en-GB": "bbc31c26c7", "en.contenu": "576f8a3118", "en": "eb78fdeb52", "es-MX.contenu": "9283bcff80", "es-MX": "d9d5891404", "es.contenu": "6af8ee9ebf", "es": "e26d23a4ac", "it.contenu": "64a95fc188", "it": "1877df8e08", "pt.contenu": "3991108171", "pt": "bffba5654b"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -2479,6 +2491,12 @@ function t(s, ...vals) {
   else if (d) out = d[s];
   else return i18nTr(src, I18N.chain, I18N.lang);
   I18N.done.add(out); return out;
+}
+
+// Un mot qui a deux sens (« Jeté » à la poubelle, ou le mouvement d'haltérophilie) : tSens("Jeté", "frigo") lit la clé « Jeté [frigo] » ; en français, le mot ne change pas.
+function tSens(s, sens) {
+  const k = s + " [" + sens + "]", d = I18N.chain.find(x => Object.prototype.hasOwnProperty.call(x, k));
+  if (!d) return s; I18N.done.add(d[k]); return d[k];
 }
 
 // ----- fin du noyau -----
@@ -6554,33 +6572,43 @@ const Scanner = {
   reader: null, el: null, stream: null,
   hub: false,
   async open(onCode, title, hub) {
-    this.hub = !!hub;
+    this.hub = !!hub; document.activeElement?.blur?.(); // champ « Chercher » encore ouvert : clavier et page décalée
     if (!navigator.mediaDevices?.getUserMedia) { toast("Caméra indisponible ici : prends le code en photo."); return; }
     const Z = await loadZXing(); if (!Z) { toast("Scanner indisponible (connexion ?)"); return; }
     this.close();
-    const el = document.createElement("div"); this.el = el;
-    el.style.cssText = "position:fixed;inset:0;background:#000;z-index:80;display:flex;flex-direction:column";
-    el.innerHTML = `<div style="color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:center;font:600 16px -apple-system,system-ui">
-        <span>${esc(title || "Scanne le code-barres")}</span><button class="sec small" id="scanClose">Fermer</button></div>
-      <div style="position:relative;flex:1;overflow:hidden"><video id="scanVid" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>
+    const el = document.createElement("div"); this.el = el; el.className = "scanov"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", title || "Scanne le code-barres");
+    // deux sorties toujours visibles (01/01/2027) : « ‹ Retour » en haut à gauche et « Fermer » en bas, sous le pouce
+    el.innerHTML = `<div class="scantop"><button id="scanClose">‹ Retour</button><span>${esc(title || "Scanne le code-barres")}</span></div>
+      <div class="scancam"><video id="scanVid" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>
         <div style="position:absolute;left:10%;right:10%;top:38%;height:24%;border:3px solid var(--fn-ok,#22c55e);border-radius:16px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)"></div>
         <div style="position:absolute;left:12%;right:12%;top:50%;height:2px;background:var(--fn-ok,#22c55e);opacity:.8;animation:blink 1.2s infinite"></div></div>
-      <div style="color:#cbd5e1;text-align:center;padding:12px 16px calc(16px + env(safe-area-inset-bottom));font:14px -apple-system,system-ui">Place le code-barres dans le cadre vert, il se lit tout seul.
+      <div class="scanbas"><div class="scanaide">Place le code-barres dans le cadre vert, il se lit tout seul.</div>
         ${this.hub ? `<div class="scanmodes"><label>📸 Photo du plat<input type="file" accept="image/*" capture="environment" data-file="hubphoto" style="display:none"></label><label>🏷️ Étiquette / produit<input type="file" accept="image/*" multiple data-file="hubprod" style="display:none"></label><button id="scanSearch">🔎 Chercher</button></div>` : ""}
-        <div class="row" style="margin-top:10px;justify-content:center"><input id="scanManual" inputmode="numeric" placeholder="ou tape le code" style="max-width:200px;background:#111;color:#fff;border-color:#333"><button class="small" id="scanManualOk">OK</button></div></div>`;
+        <div class="row" style="margin-top:10px;justify-content:center"><input id="scanManual" inputmode="numeric" placeholder="ou tape le code" style="max-width:200px;background:#111;color:#fff;border-color:#333"><button class="small" id="scanManualOk">OK</button></div>
+        <button id="scanClose2">Fermer</button></div>`;
     document.body.appendChild(el);
-    el.querySelector("#scanClose").onclick = () => this.close();
+    // iPhone : clavier ouvert ou page agrandie, l'écran visible n'est plus la page entière ; le scanner suit ce qu'on voit vraiment
+    const vv = window.visualViewport, place = () => { if (vv) Object.assign(el.style, { left: vv.offsetLeft + "px", top: vv.offsetTop + "px", width: vv.width + "px", height: vv.height + "px" }); const W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight; el.classList.toggle("court", H < 420); el.classList.toggle("couche", H < 420 && innerWidth > innerHeight && W > 480); };
+    // app de l'iPhone ou raccourci sur l'écran d'accueil : la page passe sous l'heure et la batterie, et la marge donnée par l'iPhone peut valoir 0.
+    // « Fermer » y était caché (Vuthy, 01/01/2027) : marge minimale, encoche ou îlot (62) ou petit iPhone (20)
+    if (/iPhone|iPod/.test(navigator.userAgent) && (window.MUSCU_EXPO || navigator.standalone)) el.style.setProperty("--sc-haut", (Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) > 1.9 ? 62 : 20) + "px");
+    const key = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); this.close(); } };
+    place(); vv?.addEventListener("resize", place); vv?.addEventListener("scroll", place); document.addEventListener("keydown", key, true);
+    this.off = () => { vv?.removeEventListener("resize", place); vv?.removeEventListener("scroll", place); document.removeEventListener("keydown", key, true); };
+    el.querySelector("#scanClose").onclick = el.querySelector("#scanClose2").onclick = () => this.close();
     const ss = el.querySelector("#scanSearch"); if (ss) ss.onclick = () => { this.close(); resetAdd(defaultMeal()); S.add.tab = "search"; openSheet(addSheet); };
     el.querySelector("#scanManualOk").onclick = () => { const v = el.querySelector("#scanManual").value.replace(/\D/g, ""); if (v) { this.close(); onCode(v); } };
     try {
       const hints = new Map(); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.CODE_128]);
-      this.reader = new Z.BrowserMultiFormatReader(hints, 300);
-      await this.reader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } }, "scanVid", (res) => {
-        if (res) { const code = res.getText(); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} this.close(); onCode(code); }
+      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+      if (this.el !== el) { st.getTracks().forEach(x => x.stop()); return; } // fermé pendant que la caméra s'ouvrait : l'éteindre
+      this.stream = st; this.reader = new Z.BrowserMultiFormatReader(hints, 300);
+      await this.reader.decodeFromStream(st, "scanVid", (res) => {
+        if (res && this.el === el) { const code = res.getText(); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} this.close(); onCode(code); }
       });
-    } catch (e) { this.close(); toast(e?.name === "NotAllowedError" ? "Autorise l'accès à la caméra pour scanner." : "Caméra impossible à ouvrir : prends le code en photo."); }
+    } catch (e) { if (this.el !== el) return; this.close(); toast(e?.name === "NotAllowedError" ? "Autorise l'accès à la caméra pour scanner." : "Caméra impossible à ouvrir : prends le code en photo."); }
   },
-  close() { try { this.reader && this.reader.reset(); } catch (e) {} this.reader = null; if (this.el) { this.el.remove(); this.el = null; } }
+  close() { try { this.reader && this.reader.reset(); } catch (e) {} this.reader = null; this.stream?.getTracks().forEach(x => x.stop()); this.stream = null; this.off?.(); this.off = null; if (this.el) { this.el.remove(); this.el = null; } }
 };
 async function aiProductPhotos(blobs) {
   return aiJSON(`Tu reçois ${blobs.length} photo(s) d'un produit alimentaire acheté en supermarché${iaPays() ? ` (pays : ${iaPays()})` : ""} : l'emballage et/ou le tableau des valeurs nutritionnelles.
@@ -7651,7 +7679,7 @@ Object.assign(window, { pantryList, pantryHas, pantryUse });
 function fridgeShopSheet() {
   const F = S.shop || (S.shop = {});
   if (F.items) return `<div class="row between"><h2>Vérifie tes courses</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    ${F.items.map((x, i) => `<div class="entry"><div class="grow">${esc(x.name)}<div class="xs mut">${FRIDGE_ZONES[x.zone] || "Frigo"} · ${FRIDGE_CATS[x.cat] || ""}</div></div><input type="number" inputmode="decimal" value="${r1(x.qty)}" style="width:70px" data-input="shopQ" data-i="${i}"><span class="xs mut">${x.unit === "pc" ? "pc" : "g"}</span><button class="danger small" data-act="shopDel" data-v="${i}">✕</button></div>`).join("")}
+    ${F.items.map((x, i) => `<div class="entry"><div class="grow">${esc(x.name)}<div class="xs mut">${FRIDGE_ZONES[x.zone] || "Frigo"} · <span>${tSens(FRIDGE_CATS[x.cat] || "", "rayon")}</span></div></div><input type="number" inputmode="decimal" value="${r1(x.qty)}" style="width:70px" data-input="shopQ" data-i="${i}"><span class="xs mut">${x.unit === "pc" ? "pc" : "g"}</span><button class="danger small" data-act="shopDel" data-v="${i}">✕</button></div>`).join("")}
     <div class="row" style="margin-top:10px"><button class="sec grow" data-act="shopReset">Recommencer</button><button class="grow" data-act="shopAdd">Tout ranger</button></div>`;
   return `<div class="row between"><h2>Ranger mes courses</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <label>Décris ce que tu as acheté (ou dicte-le)</label><textarea id="shopTxt" placeholder="ex. 1 kg de blanc de poulet, 12 œufs, 4 skyr, 1 brocoli, 6 bananes, 1 kg de riz">${esc(F.txt || "")}</textarea>
@@ -9553,7 +9581,7 @@ function smWeekHTML() {
 function mpFormHTML() { const T = document.createElement("template"); T.innerHTML = mealPlanHTML(); const f = [...T.content.querySelectorAll(".card")].find(c => c.querySelector("[data-act=mpGo]")); return f ? f.outerHTML : ""; }
 
 // ---------- pages entières : retour ----------
-const smTop = (t, act = "smBack") => `<div class="smtop"><button class="smback" data-act="${act}">‹ ${t}</button></div>`;
+const smTop = (t, act = "smBack") => `<div class="smtop"><button class="smback" data-act="${act}">${tSens("‹ " + t, "retour")}</button></div>`;
 // « ‹ Explorer » si on vient de là, sinon « ‹ Ma semaine »
 const smRet = () => { const n = S.smFrom && S.smFrom !== "fridge" && FI_SRC[S.smFrom]; return smTop(n || "Ma semaine"); };
 function smGoto(tab) { if (!["budget", "diete"].includes(S.tab)) S.smFrom = S.tab; S.tab = tab; S.sheet = null; window.scrollTo(0, 0); render(); }
@@ -11094,6 +11122,8 @@ const salleDefaut = (lieu, id) => { const l = SALLE.by[id]; if (!l) return false
 // Une ligne comme les autres, rangée dans son document : elle a sa case dans chaque lieu (décochée tant qu'on ne l'a pas cochée : elle est
 // créée cochée dans le lieu affiché seulement, choix 14) et des exercices reliés, qui suivent sa case (règle « faisable » plus bas).
 const SALLE_ONGLET_OK = o => SALLE.onglets.some(x => x[0] === o);
+// un nom choisi par la personne reste comme elle l'a écrit dans toutes les langues ; un matériel connu de l'app (k) se traduit
+const salleNomVu = l => l.perso && !l.connu ? recupTel(l.nom) : l.nom;
 const sallePersoLigne = (id, m) => ({ id, nom: m.nom, onglet: SALLE_ONGLET_OK(m.onglet) ? m.onglet : "materiel", cat: "Ajoutés par toi", perso: true, connu: !!m.k, ex: (m.ex || []).slice(), img: m.img || "", t: +m.t || 0, genre: m.onglet === "materiel" ? "" : "machine" });
 // toutes les lignes ajoutées, la plus récente d'abord
 function sallePerso() { const m = salleDoc().m || {}; return Object.keys(m).filter(id => m[id] && m[id].nom).map(id => sallePersoLigne(id, m[id])).sort((a, b) => b.t - a.t || (a.id < b.id ? -1 : 1)); }
@@ -11123,7 +11153,7 @@ function salleMatSave(d, lieu) {
   const connu = !old && d.k ? SALLE.connus.find(c => c.id === d.k) : null; if (d.k && !old && !connu) return { error: "Matériel introuvable." };
   const nom = String(d.nom || (connu ? connu.nom : "")).trim().replace(/\s+/g, " ").slice(0, 60); if (!nom) return { error: "Donne un nom à ce matériel." };
   const pris = salleToutes().find(l => l.id !== d.id && salleNomCle(l.nom) === salleNomCle(nom));
-  if (pris) return { error: `« ${pris.nom} » est déjà dans ta liste${pris.perso ? "" : ` (onglet ${(SALLE.onglets.find(o => o[0] === pris.onglet) || ["", ""])[1]})`}.` };
+  if (pris) return { error: `« ${salleNomVu(pris)} » est déjà dans ta liste${pris.perso ? "" : ` (onglet ${(SALLE.onglets.find(o => o[0] === pris.onglet) || ["", ""])[1]})`}.` };
   const id = old ? d.id : connu ? connu.id : "p_" + uid(); if (!old && D.m[id]) return { error: "Ce matériel est déjà dans ta liste." };
   const ex = (Array.isArray(d.ex) ? d.ex : old ? old.ex || [] : connu ? connu.ex : []).filter((x, k, a) => typeof x === "string" && a.indexOf(x) === k);
   const m = Object.assign({}, old || {}, { nom, onglet: SALLE_ONGLET_OK(d.onglet) ? d.onglet : old ? old.onglet : connu ? connu.onglet : "materiel", ex, t: old ? old.t : Date.now() });
@@ -12611,7 +12641,7 @@ function hstChart(per) {
     const d0 = parseKey(t), M = [...Array(6)].map((_, i) => new Date(d0.getFullYear(), d0.getMonth() - 5 + i, 1));
     const A = M.map(x => { const ks = []; for (const d = new Date(x); d.getMonth() === x.getMonth(); d.setDate(d.getDate() + 1)) { const k = dateKey(d); if (k <= t) ks.push(k); } return hstAvg(ks); });
     return { title: "Pas par jour · mois", sub: hstSub(A[5], "ce mois"),
-      bars: hstBars(M.map((x, i) => ({ l: MOIS[x.getMonth()], say: HST_ML[x.getMonth()], v: A[i].v, on: i === 5 })), "par jour, mois par mois") };
+      bars: hstBars(M.map((x, i) => ({ l: tSens(MOIS[x.getMonth()], "mois court"), say: HST_ML[x.getMonth()], v: A[i].v, on: i === 5 })), "par jour, mois par mois") };
   }
   const ks = [...Array(7)].map((_, i) => addDays(m0, i)), a = hstAvg(ks.filter(k => k <= t));
   return { title: "Pas · cette semaine", sub: hstSub(a, "moyenne"),
@@ -14923,7 +14953,7 @@ function salleListeHTML(lieu, st) {
   const bloc = ([nom, ls]) => `<div class="mscat"><span>${esc(nom)}</span><span class="msct">${ls.filter(l => on(l.id)).length} sur ${ls.length}</span></div>${ls.map(row).join("")}`;
   // « Ajoutés par toi » : en haut de l'onglet (cahier § 18.3). La ligne entière coche ; « Modifier » est un bouton à part, posé dessus.
   const rowP = l => { const o = on(l.id), n = salleExNoms(l.ex).length;
-    return `<div class="msrow msp${o ? "" : " off"}"><button class="msp-t" role="checkbox" aria-checked="${o}" data-act="msToggle" data-v="${esc(l.id)}" aria-label="${esc(l.nom)}"></button>${msImgHTML(l)}<span class="msnom"><span class="msp-n">${esc(l.nom)}</span><span class="msx">ajouté par toi · ${n} exercice${n > 1 ? "s" : ""} · <button class="linkbtn msp-mod" data-act="msEdit" data-v="${esc(l.id)}" aria-label="Modifier ${esc(l.nom)}">Modifier</button></span></span><span class="mschk" aria-hidden="true">${o ? MS_COCHE : ""}</span></div>`; };
+    return `<div class="msrow msp${o ? "" : " off"}"><button class="msp-t" role="checkbox" aria-checked="${o}" data-act="msToggle" data-v="${esc(l.id)}" aria-label="${esc(salleNomVu(l))}"></button>${msImgHTML(l)}<span class="msnom"><span class="msp-n">${esc(salleNomVu(l))}</span><span class="msx">ajouté par toi · ${n} exercice${n > 1 ? "s" : ""} · <button class="linkbtn msp-mod" data-act="msEdit" data-v="${esc(l.id)}" aria-label="Modifier ${esc(salleNomVu(l))}">Modifier</button></span></span><span class="mschk" aria-hidden="true">${o ? MS_COCHE : ""}</span></div>`; };
   const miens = perso.filter(l => l.onglet === tab), blocP = miens.length ? `<div class="mscat"><span>Ajoutés par toi</span><span class="msct">${miens.filter(l => on(l.id)).length} sur ${miens.length}</span></div>${miens.map(rowP).join("")}` : "";
   const cats = []; SALLE.lignes.filter(l => l.onglet === tab && !l.rare).forEach(l => { let c = cats.find(x => x[0] === l.cat); if (!c) cats.push(c = [l.cat, []]); c[1].push(l); });
   // « Plus rare · 4 » : replié en bas de l'onglet Matériel, décoché partout au départ
@@ -15278,7 +15308,7 @@ function msaSugHTML(a) {
   if (q.length < 2) return `<p class="xs mut msaaide">Tape le nom de ta machine ou de ton matériel. On te propose d'abord ce que l'app connaît déjà.</p>`;
   const r = salleChercheMateriel(q), pareil = r.liste.some(l => salleNomCle(l.nom) === salleNomCle(q));
   const connus = r.connus.map(c => `<button class="msarow" data-act="msaConnu" data-v="${esc(c.id)}">${msImgHTML(null)}<span class="grow"><b>${esc(c.nom)}</b><span class="msx">${c.n > 1 ? `${c.n} exercices reliés tout seuls` : `${c.n} exercice relié tout seul`}</span></span><span class="mslink">Ajouter</span></button>`).join("");
-  const deja = r.liste.map(l => `<div class="msarow msadeja">${msImgHTML(l)}<span class="grow"><b>${esc(l.nom)}</b><span class="msx">déjà dans ta liste · onglet ${esc(msaOngletNom(l.onglet))}</span></span></div>`).join("");
+  const deja = r.liste.map(l => `<div class="msarow msadeja">${msImgHTML(l)}<span class="grow"><b>${esc(salleNomVu(l))}</b><span class="msx">déjà dans ta liste · onglet ${esc(msaOngletNom(l.onglet))}</span></span></div>`).join("");
   const creer = pareil ? "" : `<div class="mslab">${connus ? "Sinon" : "Créer le tien"}</div><button class="msarow" data-act="msaCreer"><span class="msimg msplus" aria-hidden="true">＋</span><span class="grow"><b>Créer « ${esc(recupTel(q))} »</b><span class="msx">avec ton nom, ta photo, tes exercices</span></span><span class="mslink">Ajouter</span></button>`;
   return `${connus ? `<div class="mslab">On connaît déjà</div>${connus}` : ""}${deja ? `<div class="mslab">Déjà dans ta liste</div>${deja}` : ""}${creer}`;
 }
@@ -15368,7 +15398,7 @@ Object.assign(ACT, {
   msaCxNew: () => { const a = S.msa; if (!a) return; msaLire(); S.cx = { name: "", add: false, eq: a.onglet === "materiel" ? null : "machine", sec: [], secSet: false, mt: null, note: "", more: false, msa: true }; openSheet(cxSheet); },
   msaSave: () => { const a = S.msa; if (!a) return; msaLire();
     const r = salleMatSave({ id: a.id || undefined, nom: a.nom, onglet: a.onglet, ex: a.ex, img: a.img }, a.lieu); if (r.error) { a.err = r.error; renderSheet(); return; }
-    const l = salleLigne(r.id), modif = !!a.id; if (S.ms) S.ms.onglet = l.onglet; msaFin(modif ? null : r.id); toast(modif ? "Matériel modifié" : `« ${recupTel(l.nom)} » est dans ta liste, coché ${lieuNom(a.lieu, 2)}`); },
+    const l = salleLigne(r.id), modif = !!a.id; if (S.ms) S.ms.onglet = l.onglet; msaFin(modif ? null : r.id); toast(modif ? "Matériel modifié" : `« ${salleNomVu(l)} » est dans ta liste, coché ${lieuNom(a.lieu, 2)}`); },
   msaDelArm: () => { const a = S.msa; if (!a) return; msaLire(); a.del = true; renderSheet(); const sh = $(".sheet"); if (sh) sh.scrollTop = sh.scrollHeight; },
   msaDelNo: () => { const a = S.msa; if (!a) return; a.del = false; renderSheet(); },
   msaDelOk: () => { const a = S.msa; if (!a || !a.id) return; salleMatDel(a.id); msaFin(); toast("Matériel supprimé. Tes exercices et tes séries ne changent pas."); },
@@ -15387,7 +15417,7 @@ Object.assign(ACT, {
     const h = cx0.apply(this, arguments), c = S.cx; if (!c || c.musOpen || c.msa || !h.includes(A) || !h.includes(B)) return h; // venu de « Ajouter un matériel » : il sera relié à ce matériel-là
     if (c.mats === undefined) c.mats = c.id ? (salleLiens()[c.id] || []).slice() : [];
     const P = sallePerso(), on = id => c.mats.includes(id);
-    const mes = !P.length ? "" : `<div class="xs mut" style="margin:10px 0 4px">Matériel · mes ajouts</div><div class="chips cxmats">${P.map(l => `<button class="chip ${on(l.id) ? "on" : ""}" aria-pressed="${on(l.id)}" data-act="cxMat" data-v="${esc(l.id)}">${esc(l.nom)}</button>`).join("")}</div>`;
+    const mes = !P.length ? "" : `<div class="xs mut" style="margin:10px 0 4px">Matériel · mes ajouts</div><div class="chips cxmats">${P.map(l => `<button class="chip ${on(l.id) ? "on" : ""}" aria-pressed="${on(l.id)}" data-act="cxMat" data-v="${esc(l.id)}">${esc(salleNomVu(l))}</button>`).join("")}</div>`;
     return h.replace(A, mes + `<div class="xs mut" style="margin:10px 0 4px">Matériel${P.length ? " · la liste" : ""}</div>`).replace(B, `<button class="linkbtn mslink cxmatadd" data-act="cxMatAdd">+ Ajouter un matériel</button>` + B);
   };
   const cs0 = ACT.cxSave; ACT.cxSave = function () {
@@ -21021,7 +21051,8 @@ const FG_AT = { frigo: "au frigo", congel: "au congélo", placard: "au placard" 
 const FG_PUT = { frigo: "Ajouter au frigo", congel: "Ajouter au congélo", placard: "Ajouter au placard" };
 const fgTile = (n, c) => `<span class="fgtile" aria-hidden="true">${fgIcon(n, c)}</span>`;
 const fgPillHTML = it => { const [t, c] = fgPill(it); return `<span class="fgpill ${c}">${t}</span>`; };
-const fgHead = (back, title, sub) => `<button class="fgback" data-act="fgBack">‹ ${back}</button><h1>${title}</h1>${sub ? `<p class="fglead">${sub}</p>` : ""}`;
+const fgZoneNom = (ic, l) => tSens(`${ic} ${l}`, "frigo"); // « 🗄️ Placard » : l'endroit, pas un nom tapé par la personne
+const fgHead = (back, title, sub) => `<button class="fgback" data-act="fgBack">${tSens("‹ " + back, "retour")}</button><h1>${title}</h1>${sub ? `<p class="fglead">${sub}</p>` : ""}`;
 const fgSeg = (cls, act, list, on, lab) => `<div class="fgsegs ${cls}" role="tablist" aria-label="${lab}">${list.map(([k, l]) => `<button role="tab" aria-selected="${k === on}" class="${k === on ? "on" : ""}" data-act="${act}" data-v="${k}">${l}</button>`).join("")}</div>`;
 const fgChip = (act, v, l, on) => `<button class="fgchip${on ? " on" : ""}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!on}">${l}</button>`;
 
@@ -21034,10 +21065,10 @@ function fgSub(i) {
 }
 function fgRow(i, o = {}) {
   const st = fgStaple(i), id = esc(i.id), op = S.fgOpen && S.fgOpen.id === i.id ? (S.fgOpen.dir < 0 ? " openl" : " openr") : "", sub = o.look ? `${fgWords().ddm} ${/avant$/.test(fgWords().ddm) ? "le " : ""}${fgShortDate(i.exp)}` : st ? (i.lvl ? (i.lvl === "presque" && fgShopHas(i.name) ? "✓ ajouté à ta liste de courses" : "") : `avant : ${fgQty(i)}`) : fgSub(i) + (o.zone && (i.zone || "frigo") !== o.zone ? ` · ${FG_AT[i.zone || "frigo"]}` : "");
-  const pill = st && !fgLook(i) ? "" : fgPillHTML(i), lab = `${capFr(i.name)}, ${sub ? sub + ", " : ""}${pill ? fgPill(i)[0] : ""}`;
+  const pill = st && !fgLook(i) ? "" : fgPillHTML(i), lab = [capFr(i.name), sub, pill ? fgPill(i)[0] : ""].filter(Boolean).join(", ");
   return `<div class="fgrow${op}" data-fgid="${id}"${st || i.zone === "congel" ? ' data-nofreeze=""' : ""}>
     <div class="fgside fgl" aria-hidden="true"><button tabindex="-1" data-act="fgFreeze" data-v="${id}"><i>❄️</i>Congeler</button></div>
-    <div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgAte" data-v="${id}"><i>✓</i>${st ? "Fini" : "Mangé"}</button><button tabindex="-1" class="bin" data-act="fgTrash" data-v="${id}"><i>🗑</i>Jeté</button></div>
+    <div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgAte" data-v="${id}"><i>✓</i>${st ? "Fini" : tSens("Mangé", "frigo")}</button><button tabindex="-1" class="bin" data-act="fgTrash" data-v="${id}"><i>🗑</i>${tSens("Jeté", "frigo")}</button></div>
     <div class="fgfront" role="button" tabindex="0" data-act="fridgeEdit" data-v="${id}" aria-label="${esc(lab)}. Ouvrir la fiche">${fgTile(i.name, i.cat)}<span class="grow"><b class="fgn">${esc(i.name)}</b>${sub ? `<span class="fgsub">${esc(sub)}</span>` : ""}</span>${pill}</div>
     ${st && !o.look ? `<div class="fglvl" role="radiogroup" aria-label="${esc(`Où en est : ${i.name}`)}">${FG_LVLS.map(([k, l]) => `<button role="radio" aria-checked="${fgLvl(i) === k}" class="${fgLvl(i) === k ? "on" : ""}" data-act="fgLvl" data-v="${id}" data-l="${k}">${l}</button>`).join("")}</div>` : ""}</div>`;
 }
@@ -21053,7 +21084,7 @@ function fgFindHTML(q) {
   const n = normN(q), L = n ? fridgeItems().filter(i => normN(i.name).includes(n)).sort(fgByDate) : [];
   if (!n) return `<p class="fglead">Écris le nom d'un produit : on cherche au frigo, au congélo et au placard.</p>`;
   if (!L.length) return `<div class="fgc fgmid"><h3>Pas de « ${esc(recupTel(q))} » chez toi</h3><button class="fggo" data-act="fridgeAddOpen">＋ L'ajouter</button></div>`;
-  return FG_ZONES.map(([z, ic, l]) => { const M = L.filter(i => (i.zone || "frigo") === z); return M.length ? fgCard("", `${ic} ${l}`, M.length, M.map(i => fgRow(i)).join("")) : ""; }).join("");
+  return FG_ZONES.map(([z, ic, l]) => { const M = L.filter(i => (i.zone || "frigo") === z); return M.length ? fgCard("", fgZoneNom(ic, l), M.length, M.map(i => fgRow(i)).join("")) : ""; }).join("");
 }
 function viewFridge() {
   if (!fgOn()) return fgWelcome();
@@ -21072,7 +21103,7 @@ function viewFridge() {
     z === "frigo" && left.length ? fgCard("fgleft", "🍲 Restes et batch", left.length, left.map(fgLeftRow).join(""), `<p class="fglead">Une portion mangée = notée au journal avec les vraies calories de la recette.</p>`) : "",
     bad.length ? fgCard("fgbad", "À regarder", bad.length, bad.map(i => fgRow(i, { look: true })).join(""), `<p class="fglead">Date dépassée mais pas dangereuse : regarde, sens, goûte avant de jeter.</p>`) : "",
     soon.length ? fgCard("czsoon", "⏳ À finir vite", soon.length, soon.map(i => fgRow(i, { zone: z })).join(""), R ? `<button class="fgsoft" data-act="fgRecipe" data-v="${esc(R.r.id)}">${w}</button>` : "") : "",
-    rest.length ? fgCard("fgrest", z === "congel" ? "❄️ Congélo" : z === "placard" ? "🗄️ Placard" : soon.length || bad.length ? "Le reste" : "🧊 Frigo", z === "placard" && rest.some(fgStaple) ? "sans peser" : rest.length, rest.map(i => fgRow(i)).join("")) : "",
+    rest.length ? fgCard("fgrest", z === "congel" ? "❄️ Congélo" : z === "placard" ? fgZoneNom("🗄️", "Placard") : soon.length || bad.length ? "Le reste" : "🧊 Frigo", z === "placard" && rest.some(fgStaple) ? "sans peser" : rest.length, rest.map(i => fgRow(i)).join("")) : "",
     !mine.length && !soon.length && !(z === "frigo" && left.length) ? `<div class="fgc fgmid"><p class="fglead">${z === "congel" ? "Rien au congélo. Glisse un produit vers la droite pour le congeler." : z === "placard" ? "Rien au placard pour l'instant." : "Rien au frigo pour l'instant."}</p></div>` : ""].join("");
   return `<div class="fgv">${top}${store}${look}${S.fgLook ? "" : fgAsk() ? fgAskHTML() : fgTodayCard()}${seg}${S.fgHint && z !== "placard" ? `<p class="fghint">← mangé ou jeté · → congeler</p>` : ""}${cards}<button class="fggo fgadd" data-act="fridgeAddOpen">＋ Ajouter</button></div>`;
 }
@@ -21094,7 +21125,7 @@ function fgAmounts(i) { // Tout · ½ · une portion courante
   return L;
 }
 function fgHowQ(i) { const f = S.fg; return f.other ? fgRead(f.txt, f.u, i) : f.q != null ? f.q : (fgAmounts(i)[0] || [i.qty])[0]; }
-function fgUnits(name, pc) { const u = fgUS() ? (fgLiquid(name) ? [["floz", "fl oz"], ["g", "ml"]] : [["oz", "oz"], ["lb", "lb"], ["g", "g"]]) : fgLiquid(name) ? [["g", "ml"], ["cl", "cl"], ["kg", "L"]] : [["g", "g"], ["kg", "kg"]]; return pc === true ? [["pc", fgWord(name, 2)], ...u] : pc === false ? [...u, ["pc", fgWord(name, 2)]] : u; }
+function fgUnits(name, pc) { const u = fgUS() ? (fgLiquid(name) ? [["floz", "fl oz"], ["g", "ml"]] : [["oz", "oz"], ["lb", "lb"], ["g", "g"]]) : fgLiquid(name) ? [["g", "ml"], ["cl", "cl"], ["kg", "L"]] : [["g", "g"], ["kg", "kg"]]; return pc === true ? [["pc", tSens(fgWord(name, 2), "unité")], ...u] : pc === false ? [...u, ["pc", tSens(fgWord(name, 2), "unité")]] : u; }
 const FG_UK = { g: 1, cl: 10, kg: 1000, oz: 28.3495, lb: 453.592, floz: 29.5735 };
 function fgRead(txt, u, i) { // ce qui est tapé → dans l'unité du produit
   const v = parseFloat(String(txt || "").replace(",", ".")); if (!(v > 0)) return 0; const pc = i.unit === "pc", gp = pcG(i);
@@ -21121,12 +21152,12 @@ function fgPageEdit(f) {
   const it = fgById(f.id); if (!it) return fgHead("Frigo", "Ce produit n'est plus là"); const W = fgWords();
   return `${fgHead("Retour", `Modifier`)}<div class="fgc"><p class="fgn" style="margin:0 0 6px"><b>${esc(it.name)}</b></p>
       <div class="row"><div class="grow"><label for="fiQ">Quantité</label><input id="fiQ" type="number" inputmode="decimal" value="${r1(it.qty)}"></div>
-      <div><label for="fiU">Unité</label><select id="fiU"><option value="g" ${it.unit !== "pc" ? "selected" : ""}>${fgLiquid(it.name) ? "ml" : "g"}</option><option value="pc" ${it.unit === "pc" ? "selected" : ""}>${fgWord(it.name, 2)}</option></select></div>
+      <div><label for="fiU">Unité</label><select id="fiU"><option value="g" ${it.unit !== "pc" ? "selected" : ""}>${fgLiquid(it.name) ? "ml" : "g"}</option><option value="pc" ${it.unit === "pc" ? "selected" : ""}>${tSens(fgWord(it.name, 2), "unité")}</option></select></div>
       <div class="grow"><label for="fiP">g par pièce</label><input id="fiP" type="number" inputmode="decimal" value="${esc(it.gPerPc || "")}"></div></div>
-      <label for="fiZ">Endroit</label><select id="fiZ">${FG_ZONES.map(([k, ic, l]) => `<option value="${k}" ${(it.zone || "frigo") === k ? "selected" : ""}>${ic} ${l}</option>`).join("")}</select>
+      <label for="fiZ">Endroit</label><select id="fiZ">${FG_ZONES.map(([k, ic, l]) => `<option value="${k}" ${(it.zone || "frigo") === k ? "selected" : ""}>${fgZoneNom(ic, l)}</option>`).join("")}</select>
       <label for="fiE">Date (facultatif)</label><input id="fiE" type="date" value="${esc(it.exp || "")}">
       <label for="fiK">Sur le paquet</label><select id="fiK"><option value="dlc" ${fgKind(it) === "dlc" ? "selected" : ""}>${esc(capFr(W.dlc))}</option><option value="ddm" ${fgKind(it) === "ddm" ? "selected" : ""}>${esc(capFr(W.ddm))}</option></select>
-      <label for="fiC">Catégorie</label><select id="fiC">${Object.entries(FRIDGE_CATS).map(([k, v]) => `<option value="${k}" ${(it.cat || guessCat(it.name)) === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <label for="fiC">Catégorie</label><select id="fiC">${Object.entries(FRIDGE_CATS).map(([k, v]) => `<option value="${k}" ${(it.cat || guessCat(it.name)) === k ? "selected" : ""}>${tSens(v, "rayon")}</option>`).join("")}</select></div>
     <button class="fggo" data-act="fridgeSave" data-v="${esc(it.id)}">Enregistrer</button><button class="fglink fgmidb" data-act="fridgeDel" data-v="${esc(it.id)}">Supprimer (ni mangé, ni jeté)</button>`;
 }
 
@@ -21160,8 +21191,8 @@ function fgPageNew(f) {
   const how = d.lvl ? "" : `<h2 class="fglab">Combien ?</h2><div class="fghow">${fgChips(d).map(([q, u]) => fgChip("fgNewQ", q + "|" + u, fgAmt(d.name, q, u), !f.other && d.qty === q && d.unit === u)).join("")}${fgChip("fgNewQ", "autre", "Autre…", f.other)}</div>
     ${f.other ? `<div class="fgother"><input id="fqQ" type="number" inputmode="decimal" min="0" value="${esc(f.txt || "")}" aria-label="Quantité"><select id="fqU" aria-label="Unité">${fgUnits(d.name, false).map(([u, l]) => `<option value="${u}" ${f.u === u ? "selected" : ""}>${l}</option>`).join("")}</select>${f.u === "pc" ? `<input id="fqP" type="number" inputmode="decimal" value="${esc(d.gPerPc || "")}" placeholder="g par pièce" aria-label="Grammes par pièce">` : ""}</div>` : ""}`;
   const pack = !box ? "" : `<h2 class="fglab">Sur le paquet</h2>${fgSeg("fgkind", "fgNewK", [["dlc", capFr(W.dlc)], ["ddm", capFr(W.ddm)]], d.kind, "Sorte de date")}<p class="fglead">${d.kindBy ? "Choisi par toi." : d.kind === "ddm" ? "Déjà choisi pour toi selon l'aliment. Après cette date, c'est souvent encore bon." : "Déjà choisi pour toi selon l'aliment. Après cette date, on ne le mange plus."}</p>`;
-  return `<button class="fgback" data-act="fgBack">‹ ${f.shop ? "Ranger mes courses" : "Ajouter"}</button><div class="fghero"><span class="fgtile xl" aria-hidden="true">${fgIcon(d.name, d.cat)}</span><h1 class="fgn">${esc(fgMot(d))}</h1></div>
-    ${how}<h2 class="fglab">Où ?</h2>${fgSeg("fgwhere", "fgNewZ", FG_ZONES.map(([k, ic, l]) => [k, `${ic} ${l}`]), d.zone, "Où ?")}${d.lvl ? pack : ""}
+  return `<button class="fgback" data-act="fgBack">${tSens(f.shop ? "‹ Ranger mes courses" : "‹ Ajouter", "retour")}</button><div class="fghero"><span class="fgtile xl" aria-hidden="true">${fgIcon(d.name, d.cat)}</span><h1 class="fgn">${esc(fgMot(d))}</h1></div>
+    ${how}<h2 class="fglab">Où ?</h2>${fgSeg("fgwhere", "fgNewZ", FG_ZONES.map(([k, ic, l]) => [k, fgZoneNom(ic, l)]), d.zone, "Où ?")}${d.lvl ? pack : ""}
     <h2 class="fglab">${d.lvl ? "Date" : "À finir avant"}</h2><div class="fgc fgdate"><b>${d.exp ? `${d.expAuto ? "≈ " : ""}${fgDurL(Math.max(0, n)) === "0 jours" ? "aujourd'hui" : fgDurL(Math.max(0, n))} · ${fgDay(d.exp)}` : "Pas de date"}</b><span class="fgsub">${d.expAuto ? "Proposé d'après les repères officiels de conservation" : d.exp ? "Choisi par toi" : d.lvl ? "Pas besoin : tu peux laisser vide." : "Regarde sur le paquet, ou laisse vide."}</span></div>
     <div class="fghow fgwhen">${fgWhenList(d).map(([x, l]) => fgChip("fgNewD", x, l, !d.expAuto && n === x)).join("")}${fgChip("fgNewD", "date", "📅 Date exacte", f.cal)}</div>
     ${f.cal ? `<div class="fgother"><input id="fqE" type="date" min="${addDays(todayKey(), -30)}" value="${esc(d.exp || "")}" aria-label="Date exacte"></div>` : ""}${d.lvl ? "" : pack}
@@ -21173,7 +21204,7 @@ function fgStoreDraft(s) { return (S.fgSt && S.fgSt[s.id]) || fgDraft(s.name, { 
 function fgPageStore(f) {
   const L = fgToStore(); if (!L.length) return `${fgHead(czTab() === "courses" ? "Courses" : "Frigo", "Ranger mes courses")}<div class="fgc fgmid"><h3>Tout est rangé</h3></div>`;
   return `${fgHead(czTab() === "courses" ? "Courses" : "Frigo", "Ranger mes courses", `${L.length > 1 ? `${L.length} produits cochés au magasin.` : "1 produit coché au magasin."} ${L.some(s => fgStoreDraft(s).exp) ? "Les dates sont proposées : touche une ligne pour changer." : "Touche une ligne pour changer l'endroit ou la date."}`)}
-    <div class="fgc">${L.map(s => { const d = fgStoreDraft(s), Z = FG_ZONES.find(z => z[0] === d.zone); return `<button class="fgline" data-act="fgStoreEdit" data-v="${esc(s.id)}">${fgTile(d.name, d.cat)}<span class="grow"><b>${esc(capFr(d.name))} · ${fgAmt(d.name, d.qty, d.unit)}</b><span class="fgsub">${Z[1]} ${Z[2]}</span></span>${d.lvl ? `<span class="fgpill gry">plein</span>` : fgPillHTML(d)}</button>`; }).join("")}</div>
+    <div class="fgc">${L.map(s => { const d = fgStoreDraft(s), Z = FG_ZONES.find(z => z[0] === d.zone); return `<button class="fgline" data-act="fgStoreEdit" data-v="${esc(s.id)}">${fgTile(d.name, d.cat)}<span class="grow"><b>${esc(capFr(d.name))} · ${fgAmt(d.name, d.qty, d.unit)}</b><span class="fgsub">${fgZoneNom(Z[1], Z[2])}</span></span>${d.lvl ? `<span class="fgpill gry">plein</span>` : fgPillHTML(d)}</button>`; }).join("")}</div>
     <button class="fggo fgstick" data-act="fgStoreAll">Tout ranger · ${L.length}</button>`;
 }
 
@@ -21181,7 +21212,7 @@ function fgPageStore(f) {
 function fgLeftRow(b) {
   const n = b.left, lab = `${fgNum(n)} ${n > 1 ? "portions" : "portion"} · ${nq(b.per.kcal)}\u00a0kcal · ${nq(b.per.p)}\u00a0g\u00a0P`, d = b.exp ? expDays(b) : null, id = esc("b:" + b.id);
   const pill = d == null ? "" : d > 1 && d < 7 ? `<span class="fgpill ${d <= FG_SOON ? "yel" : "grn"}">${JOURS_LONG[parseKey(b.exp).getDay()]}</span>` : fgPillHTML(b);
-  return `<div class="fgrow${S.fgOpen && S.fgOpen.id === "b:" + b.id ? " openl" : ""}" data-fgid="${id}" data-nofreeze=""><div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgLeftAte" data-v="${esc(b.id)}"><i>✓</i>1 portion</button><button tabindex="-1" class="bin" data-act="fgLeftBin" data-v="${esc(b.id)}"><i>🗑</i>Jeté</button></div>
+  return `<div class="fgrow${S.fgOpen && S.fgOpen.id === "b:" + b.id ? " openl" : ""}" data-fgid="${id}" data-nofreeze=""><div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgLeftAte" data-v="${esc(b.id)}"><i>✓</i>1 portion</button><button tabindex="-1" class="bin" data-act="fgLeftBin" data-v="${esc(b.id)}"><i>🗑</i>${tSens("Jeté", "frigo")}</button></div>
     <div class="fgfront" role="button" tabindex="0" data-act="fgLeftOpen" data-v="${esc(b.id)}" aria-label="${esc(`${b.name}, ${lab}. Ouvrir la fiche`)}"><span class="fgtile" aria-hidden="true">${/curry|riz/i.test(b.name) ? "🍛" : "🍲"}</span><span class="grow"><b class="fgn">${esc(b.name)}</b><span class="fgsub">${lab}</span></span>${pill}</div></div>`;
 }
 function fgPageLeft(f) {
@@ -21195,11 +21226,11 @@ function fgPageLeft(f) {
 
 // ---------- mon frigo du mois ----------
 function fgPageMonth() {
-  const M = fgMonth(), mn = parseKey(M.m + "-01").toLocaleDateString("fr-FR", { month: "long" }), pn = parseKey(M.pm + "-01").toLocaleDateString("fr-FR", { month: "long" });
+  const M = fgMonth(), mois = k => tSens(parseKey(k + "-01").toLocaleDateString("fr-FR", { month: "long" }), "mois"), mn = mois(M.m), pn = mois(M.pm);
   const title = /^[aeiouâéèêô]/i.test(mn) ? `Mon frigo en ${mn}` : `Mon frigo en ${mn}`, cell = (a, b) => `<div><b>${a}</b><span>${b}</span></div>`;
   if (M.pct == null) return `${fgHead("Frigo", title)}<div class="fgc fgmid"><div class="fgbig" aria-hidden="true">📊</div><h3>Rien à montrer pour l'instant</h3><p class="fglead">Dès que tu finis des produits, ton mois se remplit tout seul.</p></div>`;
   return `${fgHead("Frigo", title)}<div class="fgc fgmonth"><span class="fglead">Mangé à temps</span><strong>${M.pct} %</strong><div class="fgbar2" role="img" aria-label="${M.pct} % mangé à temps"><i style="width:${M.pct}%"></i></div>
-      <div class="fgcells">${cell(M.fin, M.fin > 1 ? "produits finis" : "produit fini")}${cell(M.thrown, `${M.thrown > 1 ? "jetés" : "jeté"}${M.cost.length ? ` · ≈ ${M.cost.map(c => fgMoney(c.v, c.cur)).join(" et ")}` : ""}`)}${M.vs != null ? cell(`${M.vs > 0 ? "+" : M.vs < 0 ? "−" : ""}${Math.abs(M.vs)} %`, `jeté vs ${pn}`) : ""}</div></div>
+      <div class="fgcells">${cell(M.fin, tSens(M.fin > 1 ? "produits finis" : "produit fini", "frigo"))}${cell(M.thrown, `${M.thrown > 1 ? "jetés" : "jeté"}${M.cost.length ? ` · ≈ ${M.cost.map(c => fgMoney(c.v, c.cur)).join(" et ")}` : ""}`)}${M.vs != null ? cell(`${M.vs > 0 ? "+" : M.vs < 0 ? "−" : ""}${Math.abs(M.vs)} %`, `jeté vs ${pn}`) : ""}</div></div>
     ${M.top.length ? `<div class="fgc"><div class="fgh"><h3>Ce qui part le plus souvent</h3></div>${M.top.map(x => `<div class="fgline">${fgTile(x.name)}<span class="grow"><b class="fgn">${esc(x.name)}</b><span class="fgsub">${x.n > 1 ? `${x.n} fois ce mois` : "1 fois"}</span></span></div>`).join("")}<p class="fglead">Idée : en prendre moins à la fois, ou congeler la moitié en rentrant des courses.</p></div>` : `<div class="fgc fgmid"><h3>Rien jeté ce mois-ci</h3><p class="fglead">Bravo, tout a été mangé.</p></div>`}
     ${M.cost.length ? `<p class="fglead c">Prix en « ≈ » : ${typeof ppPrice === "function" ? "les prix que tu as notés, sinon les prix moyens de ton pays." : "les prix que tu as notés dans « Budget et prix »."}</p>` : ""}${M.noPrice ? `<p class="fglead c">${M.noPrice > 1 ? `${M.noPrice} produits sans prix, pas comptés dans le total.` : "1 produit sans prix, pas compté dans le total."}</p>` : ""}`;
 }
@@ -21215,7 +21246,7 @@ const FG_TOUR = [["Glisse vers la gauche", "pour dire « mangé » ou « jeté �
 function fgTourHTML() {
   const n = S.fgTour, [t, s] = FG_TOUR[n - 1];
   return `<div class="fgv"><div class="fgtop"><h1>Mon frigo</h1></div><p class="fglab">Comment ça marche · ${n} sur 3</p>
-    <div class="fgdemo d${n}" aria-hidden="true"><div class="fgside fgl"><span><i>❄️</i>Congeler</span></div><div class="fgside fgr"><span class="ate"><i>✓</i>Mangé</span><span class="bin"><i>🗑</i>Jeté</span></div><div class="fgfront"><span class="fgtile">🥛</span><span class="grow"><b>Yaourt (exemple)</b><span class="fgsub">1 pot</span></span></div><span class="fghand">👆</span></div>
+    <div class="fgdemo d${n}" aria-hidden="true"><div class="fgside fgl"><span><i>❄️</i>Congeler</span></div><div class="fgside fgr"><span class="ate"><i>✓</i>${tSens("Mangé", "frigo")}</span><span class="bin"><i>🗑</i>${tSens("Jeté", "frigo")}</span></div><div class="fgfront"><span class="fgtile">🥛</span><span class="grow"><b>Yaourt (exemple)</b><span class="fgsub">1 pot</span></span></div><span class="fghand">👆</span></div>
     <div class="fgmid" role="status"><h2>${t}</h2><p class="fglead">${s}</p><div class="fgdots" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i === n ? "on" : ""}"></i>`).join("")}</div></div>
     <div class="fgtwo"><button class="fgsoft" data-act="fgTourEnd">Passer</button><button class="fggo" data-act="fgTourNext">${n < 3 ? "Suivant" : "C'est parti"}</button></div></div>`;
 }
@@ -21375,7 +21406,9 @@ function fgDupLater() { const W = fgWatch(), H = S.fgDup; setTimeout(() => { S.f
 // app iPhone (pont : add, favAdd, copyGo) : à la fin de l'ajout, une phrase par aliment en double ; la question est posée par l'iPhone (réponse : fgDup)
 // un autre jour qu'aujourd'hui : pas de question, on retire simplement
 function fgSee(k) { if (k !== todayKey()) { S.fgDup = false; setTimeout(() => { if (S.fgDup === false) S.fgDup = null; }, 0); return () => { S.fgDup = null; return {}; }; } const W = fgWatch(); return () => { const H = window.MUSCU_FGDUP = W.end(false); return H.length ? { dup: H.map(fgDupTxt) } : {}; }; }
-function fgDupTxt(q) { const l = fgLogItems().find(x => x.id === q.log); if (!l) return ""; const t = new Date(l.t), h = `${t.getHours()} h ${String(t.getMinutes()).padStart(2, "0")}`, d = /^[aeiouyhàâéèêëîïôöùûü]/i.test(l.name) ? "d'" : "de "; return `Tu as marqué « Mangé » ${fgAmt(l.name, l.g, "g")} ${d}${l.name} dans ton frigo à ${h}.`; }
+function fgDupTxt(q) { const l = fgLogItems().find(x => x.id === q.log); if (!l) return ""; const dt = new Date(l.t), h = `${dt.getHours()} h ${String(dt.getMinutes()).padStart(2, "0")}`, d = /^[aeiouyhàâéèêëîïôöùûü]/i.test(l.name) ? "d'" : "de ";
+  if (I18N.chain.length) { const tr = x => i18nTr(x, I18N.chain, I18N.lang, 1); return t("Tu as marqué « Mangé » {0} de {1} dans ton frigo à {2}.", tr(fgAmt(l.name, l.g, "g")), tr(l.name), new Date(l.t).toLocaleTimeString(I18N.lang, { hour: "numeric", minute: "2-digit" })); } // la langue a son mot de liaison et sa façon d'écrire l'heure
+  return `Tu as marqué « Mangé » ${fgAmt(l.name, l.g, "g")} ${d}${l.name} dans ton frigo à ${h}.`; }
 function fgDupSheet() {
   const q = (S.fgDupQ || [])[0], txt = q && fgDupTxt(q); if (!txt) return "";
   return `<div class="fgv" data-u="cuisine"><div class="fgbig sm2" aria-hidden="true">🧊</div><h2>Déjà noté depuis le frigo ?</h2><p class="fglead">${esc(txt)}</p><button class="fggo" data-act="fgSame">C'est le même, ne pas recompter</button><button class="fgsoft" data-act="fgOtherMeal">Non, c'est un autre repas</button></div>`;
