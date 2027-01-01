@@ -15,20 +15,22 @@ function recipeAsFood(r) {
 // Une recette a toujours un nom écrit par une personne. Une ligne du journal, un repas de Ma semaine ou une préparation le disent par leur
 // marque ou par l'identifiant de la recette (une idée gardée a un « : » dans le sien) ; sans marque, le nom est comparé à ses recettes et préparations.
 const motVu = x => typeof I18N !== "undefined" && I18N.chain.length ? recupTel(x == null ? "" : x) : String(x == null ? "" : x); // comme frMot (friends.js), qui n'existe pas sans Amis
-function platApp(n) { if (!platApp.n) platApp.n = new Set(FOODS_BASE.map(f => f.name)); return platApp.n.has(n); }
+function platApp(n) { if (!platApp.n) { platApp.n = new Set(FOODS_BASE.map(f => f.name)); platApp.v = Math.max(...FOODS_BASE.map(f => f.name.split(", ").length)); } return platApp.n.has(n); }
 function platSien(x) {
   if (!x || !x.name) return false; if (x.sien != null) return x.sien;
   if (x.kind === "perso" || x.src === "recette" || x.osrc === "recette") return true;
   const id = x.recipeId || x.rid, prep = b => b.recipeId ? !String(b.recipeId).includes(":") : !b.used && !b.pm; if (id) return !String(id).includes(":");
   if (x.left != null && x.portions != null) return prep(x); if (x.kind === "idee") return false;
-  return !platApp(x.name) && (recipes().some(r => r.name === x.name) || (Store.get("batch", { items: [] }).items || []).some(b => b.name === x.name && prep(b)));
+  const bs = Store.get("batch", { items: [] }).items || []; // mangé depuis une préparation : elle peut avoir été supprimée depuis ; « pm » = préparée pour un repas de Ma semaine
+  if (x.src === "batch" || x.osrc === "batch") { const b = bs.filter(b => b.name === x.name); return b.length ? b.some(prep) : !x.pm; }
+  return !platApp(x.name) && (recipes().some(r => r.name === x.name) || bs.some(b => b.name === x.name && prep(b)));
 }
 const platVu = x => platSien(x) ? motVu(x.name) : String((x && x.name) || "");
 // repas favori : « Favori » et la proposition de l'app (« Poulet, Riz ») se traduisent, aliment par aliment ; le reste est écrit par la personne
 function favVu(f) {
-  const nom = String(f.name || ""), es = f.entries || []; if (nom === "Favori") return nom;
+  const nom = String(f.name || ""), es = f.entries || []; if (nom === "Favori" || !I18N.chain.length) return nom;
   for (let n = Math.min(3, es.length); n > 0; n--) if (es.slice(0, n).map(e => e.name).join(", ") === nom) return es.slice(0, n).map(platVu).join(", ");
-  const out = [], P = nom.split(", "); for (let i = 0; i < P.length;) { let j = P.length; while (j > i + 1 && !platApp(P.slice(i, j).join(", "))) j--; const m = P.slice(i, j).join(", "); out.push(platApp(m) ? m : motVu(m)); i = j; }
+  const out = [], P = nom.split(", "); for (let i = 0; i < P.length;) { let j = Math.min(P.length, i + (platApp(""), platApp.v)); while (j > i + 1 && !platApp(P.slice(i, j).join(", "))) j--; const m = P.slice(i, j).join(", "); out.push(platApp(m) ? m : motVu(m)); i = j; }
   return out.join(", ");
 }
 function recipesTabHTML() {

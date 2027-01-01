@@ -921,7 +921,7 @@ function homeDayRows(k, M) {
     if (M !== "muscu") { // le repas déjà prévu : noté d'avance, ou le plat de la semaine de repas
       const j = jOk(k) ? `data-act="homeDayJ" data-v="${k}"` : "";
       if (homeArr(day(k).entries).length) R.push({ k: "n", t: `${nbFr(Math.round(dayTotals(k).kcal || 0))} kcal`, s: "repas déjà prévu", act: j });
-      ["Petit-déj", "Déjeuner", "Dîner", "Collation"].forEach(m => { let p = null; try { p = smPlat(k, m); } catch (e) {} if (p && p.name) R.push({ k: "n", t: p.name, s: m, act: "" }); });
+      ["Petit-déj", "Déjeuner", "Dîner", "Collation"].forEach(m => { let p = null; try { p = smPlat(k, m); } catch (e) {} if (p && p.name) R.push({ k: "n", t: p.name, vu: platVu(p), s: m, act: "" }); });
     }
     if (M !== "muscu") { let T = null; try { T = dayTargets(k); } catch (e) {} if (T && T.kcal) R.push({ k: "o", t: `${nbFr(Math.round(T.kcal))} kcal`, s: "objectif de ce jour-là", act: jOk(k) ? `data-act="homeDayJ" data-v="${k}"` : "" }); }
   }
@@ -944,7 +944,7 @@ function homeDayBubbleHTML(W, M) {
     return `${bg}<div class="hdb" role="dialog" tabindex="-1" aria-label="${esc(t("Déplacer {0}", nm))}" ${arrow}><b class="hdb-t">${esc(t("Déplacer {0}", nm))}</b><p class="hdb-s">${taken ? "Ce jour a déjà une séance : choisis-en un autre." : "Touche le nouveau jour."}</p><div class="hdb-w">${days}</div><div class="hdb-b">${btn("Annuler", 'data-act="homeMoveX"')}${btn("Déplacer", `data-act="homeMoveOk"${mv.to && !taken ? "" : " disabled"}`, true)}</div></div>`;
   }
   const R = homeDayRows(k, M);
-  const rows = R.length ? R.map(r => { const inner = `<span class="hdb-dot" data-k="${r.k}" aria-hidden="true"></span><span class="grow"><b>${esc(r.t)}</b>${r.s ? `<span>${esc(r.s)}</span>` : ""}</span>`;
+  const rows = R.length ? R.map(r => { const inner = `<span class="hdb-dot" data-k="${r.k}" aria-hidden="true"></span><span class="grow"><b>${esc(r.vu || r.t)}</b>${r.s ? `<span>${esc(r.s)}</span>` : ""}</span>`;
     return r.act ? `<button class="hdb-r" ${r.act}>${inner}<span class="hdb-c" aria-hidden="true">›</span></button>` : `<div class="hdb-r">${inner}</div>`; }).join("") : `<p class="hdb-s">${fut ? "Rien de prévu ce jour-là." : "Rien de noté ce jour-là."}</p>`;
   const B = [], ws = R.filter(r => r.k === "w"), noted = R.some(r => r.k !== "p");
   // jour sans repas noté : le Journal de ce jour reste à un toucher (dans l'app iPhone, seulement aujourd'hui)

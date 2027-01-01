@@ -366,7 +366,7 @@ function fgDupLater() { const W = fgWatch(), H = S.fgDup; setTimeout(() => { S.f
 // un autre jour qu'aujourd'hui : pas de question, on retire simplement
 function fgSee(k) { if (k !== todayKey()) { S.fgDup = false; setTimeout(() => { if (S.fgDup === false) S.fgDup = null; }, 0); return () => { S.fgDup = null; return {}; }; } const W = fgWatch(); return () => { const H = window.MUSCU_FGDUP = W.end(false); return H.length ? { dup: H.map(fgDupTxt) } : {}; }; }
 function fgDupTxt(q) { const l = fgLogItems().find(x => x.id === q.log); if (!l) return ""; const dt = new Date(l.t), h = `${dt.getHours()} h ${String(dt.getMinutes()).padStart(2, "0")}`, d = /^[aeiouyhàâéèêëîïôöùûü]/i.test(l.name) ? "d'" : "de ";
-  if (I18N.chain.length) { const tr = x => i18nTr(x, I18N.chain, I18N.lang, 1); return t("Tu as marqué « Mangé » {0} de {1} dans ton frigo à {2}.", tr(fgAmt(l.name, l.g, "g")), tr(l.name), new Date(l.t).toLocaleTimeString(I18N.lang, { hour: "numeric", minute: "2-digit" })); } // la langue a son mot de liaison et sa façon d'écrire l'heure
+  if (I18N.chain.length) { const tr = x => i18nTr(x, I18N.chain, I18N.lang, 1), e = (day(l.day).entries || []).find(x => x.id === l.e); return t("Tu as marqué « Mangé » {0} de {1} dans ton frigo à {2}.", tr(fgAmt(l.name, l.g, "g")), platSien(e || { name: l.name, src: l.part ? "batch" : "" }) ? l.name : tr(l.name), new Date(l.t).toLocaleTimeString(I18N.lang, { hour: "numeric", minute: "2-digit" })); } // la langue a son mot de liaison et sa façon d'écrire l'heure
   return `Tu as marqué « Mangé » ${fgAmt(l.name, l.g, "g")} ${d}${l.name} dans ton frigo à ${h}.`; }
 function fgDupSheet() {
   const q = (S.fgDupQ || [])[0], txt = q && fgDupTxt(q); if (!txt) return "";

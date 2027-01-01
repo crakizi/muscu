@@ -337,7 +337,7 @@ PLATS = """async()=>{const K=[],V=[],W=ms=>new Promise(r=>setTimeout(r,ms)),net=
   await feuille('cuisiner',()=>ACT.fiCookGo(),['Force']);
   await ecran('explorer',()=>{S.tab='explore';S.xq=''},['Force']);
   await ecran('explorer, cherché',()=>{S.tab='explore';S.xq='force'},['Force']);S.xq='';
-  const sp=smPlat;window.smPlat=()=>({name:'Force',rid:'rforce'});await ecran('accueil, prochain repas',()=>{S.tab='home'},['Force']);window.smPlat=sp;
+  const sp=smPlat;window.smPlat=()=>({name:'Force',rid:'rforce'});await ecran('accueil, prochain repas',()=>{S.tab='home'},['Force']);const dm=addDays(t0,1),W0=[{k:dm,l:'M',n:1}];S.homeDayOpen=dm;V.push('bulle');{const e=document.createElement('div');e.innerHTML=homeDayBubbleHTML(W0,'nutri');document.body.append(e);await W(60);if(!net(e.innerText).includes('Force'))K.push('bulle d’un jour à venir : '+net(e.innerText).slice(0,200));e.remove()}S.homeDayOpen=null;window.smPlat=sp;
   const h=document.createElement('div');document.body.append(h);const bout=async(n,x,oui)=>{h.id='bout';h.innerHTML=x;await lu(n,oui,'#bout')};
   await bout('préparations',batchHTML()+batchFormHTML({},(a,l,v)=>''),['Repos','Force']);
   await bout('frigo, reste',fgLeftRow(batchItems()[0])+fgPageLeft({id:'b1'}),['Repos']);
@@ -346,7 +346,12 @@ PLATS = """async()=>{const K=[],V=[],W=ms=>new Promise(r=>setTimeout(r,ms)),net=
   const jour=(name,x)=>Object.assign({meal:'Déjeuner',name,kcal:400,p:30,c:40,f:8,ingredients:[{name:poulet.name,g:100}]},x);
   await bout('ma semaine',['Force'].map(n=>esc(platVu(jour(n,{rid:'rforce'})))).join(),['Force']);
   for(const [n,x,oui] of [['idée gardée',{name:'Force',kind:'idee'},false],['repas écrit par une idée',jour('Force',{rid:'n1:0'}),false],['préparation de Ma semaine',{name:'Jambes',portions:2,left:1,used:true,pm:'1:2:3'},false],['aliment du catalogue',{name:poulet.name},false],['récent',{name:'Force',src:'récent',osrc:'recette'},true]])if(platSien(x)!==oui)K.push(n+' : '+platSien(x));
+  const P9=poulet.name+', ',long=(n,x)=>{const a=performance.now(),r=net(trad(favVu({name:x,entries:[]}))),ms=performance.now()-a;if(ms>3000)K.push(n+' : '+Math.round(ms)+' ms');return r};long('favori, 3 000 virgules','a, '.repeat(3000)+'Force');long('favori, 3 000 aliments',P9.repeat(3000)+'Force');
+  if(long('court',P9+'Force')!==trad(poulet.name)+', Force')K.push('favori court');
   toast('');ACT.czBatchEat({dataset:{v:'b1'}});await W(60);if(!net(document.body.innerText).includes('Repos'))K.push('message « Mangé »');
+  const lg=fgLogItems().find(l=>l.name==='Repos'),dt=lg?net(fgDupTxt({log:lg.id})):'';if(!dt.includes('Repos'))K.push('déjà noté depuis le frigo : '+dt);
+  const gb=Store.get('batch',null),ligne=day(t0).entries.find(e=>e.name==='Repos');ACT.czBatchDel({dataset:{v:'b1'}});await ecran('préparation supprimée, journal',()=>{S.tab='today'},['Repos']);if(!ligne||!platSien(ligne)||!recentFoods().some(f=>f.name==='Repos'&&platSien(f)))K.push('préparation supprimée');Store.set('batch',gb);
+  if(platSien({name:'Jambes',src:'batch',pm:'1:2:3'}))K.push('repas de Ma semaine mangé depuis une préparation');
   ACT.recEdit({dataset:{v:'rforce'}});await W(60);if(document.querySelector('#recName').value!=='Force')K.push('champ du nom : '+JSON.stringify(document.querySelector('#recName').value));await ACT.recSave();
   for(const k of ['recipes','batch','favs','d-'+t0,'fridgelog','shoplist'])if(JSON.stringify(Store.get(k,null)||'').includes('\\u200c'))K.push('signe invisible enregistré dans '+k);
   h.remove();closeSheet();return [V.length,K]}"""

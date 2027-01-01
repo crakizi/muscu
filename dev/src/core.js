@@ -131,7 +131,7 @@ function recentFoods() {
   const ks = Store.ids("d-").sort().reverse().slice(0, 21); const seen = new Map(); const out = [];
   ks.forEach(k => (Store.get(k).entries || []).slice().reverse().forEach(e => {
     if (!e.per100 || e.oilOf || e.suppOf || foodSeen(seen, { name: e.name, fid: e.fid })) return; // oilOf : huile de cuisson liée à un aliment (huile.js) ; suppOf : whey cochée (complements.js)
-    out.push({ id: "r-" + (out.some(x => x.name === e.name) ? e.fid + "-" : "") + e.name, fid: e.fid || "", name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", lastG: e.g, ...foodAl(e) }); // osrc : source de la fiche (« Source : … », aliments.js)
+    out.push({ id: "r-" + (out.some(x => x.name === e.name) ? e.fid + "-" : "") + e.name, fid: e.fid || "", name: e.name, brand: e.brand, per100: e.per100, unit: e.unit, micro100: e.micro100, src: "récent", osrc: e.src || "", pm: e.pm, lastG: e.g, ...foodAl(e) }); // osrc : source de la fiche (« Source : … », aliments.js)
   }));
   return out;
 }
