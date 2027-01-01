@@ -121,6 +121,37 @@ async def main():
         VF = "(() => { const B = document.querySelector('#restBar').getBoundingClientRect(), F = document.querySelector('#sheet .sheet').getBoundingClientRect(), libre = q => { const e = document.querySelector(q), r = e.getBoundingClientRect(), x = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return e === x || e.contains(x); }; return [B.bottom <= F.top, libre('#sheet [data-act=closeSheet]'), libre('.edith'), libre('#restBar button.main'), [...document.querySelectorAll('#restBar button')].filter(b => b.offsetHeight).every(b => b.getBoundingClientRect().height >= 43.5)]; })()"
         v = await J(VF); await pg.evaluate("openSheet(() => '<button data-act=\"closeSheet\">OK</button><span class=\"edith\">x</span>' + '<p>ligne</p>'.repeat(60))"); await pg.wait_for_timeout(400); g = await J(VF)
         check(f"{w}×{h} : « Réorganiser » pendant un repos, rien n'est caché ; fenêtre très haute aussi", v == [True] * 5 and g == [True] * 5, [v, g]); await pg.evaluate("(closeSheet(), restStop())"); await pg.wait_for_timeout(200)
+      # pages entières et menus pendant un repos : la fenêtre va du haut au bas de l'écran (page) ou se centre sous la barre (menu), et le titre commence juste sous la barre (il descendait à 207 points, un grand vide au-dessus)
+      for w, h in ((390, 844), (375, 667), (320, 568), (820, 1180)):
+        await pg.set_viewport_size({"width": w, "height": h}); mal = []
+        for nom, ouvre in (("Autre exercice", "S.pdI = 0; ACT.pdOther({ dataset: { i: '0' } })"), ("Note et réglage", "S.pdI = 0; ACT.pdBookPage({ dataset: { i: '0' } })"), ("Ajouter un échauffement", "ACT.wuOpen(); ACT.wuAddOpen()"), ("30 minutes", "S.pdT = { name: liveWorkout().name, m: 30, add: false }; S.pdT.P = pdPlan(S.pdT.name); S.pdT.L = pdFit(S.pdT.P, 30); openSheet(pdCutSheet)"), ("menu", "ACT.svExMenu({ dataset: { i: '0' } })"), ("menu Ordre", "ACT.svExMenu({ dataset: { i: '0' } }); ACT.pdMore({ dataset: { i: '0' } })")):
+          await pg.evaluate("o => { S.sheet = null; renderSheet(); restStart(150); (0, eval)(o); }", ouvre); await pg.wait_for_timeout(450)
+          v = await J("(() => { const s = document.querySelector('#sheet .sheet'), t = document.querySelector('#sheet h2'); if (!s || !t) return null; s.scrollTop = 0; const B = document.querySelector('#restBar').getBoundingClientRect(), F = s.getBoundingClientRect(), H = t.getBoundingClientRect(); return { page: !!s.querySelector('.pdpage'), barre: Math.round(B.bottom), titre: Math.round(H.top), haut: Math.round(F.top), bas: Math.round(innerHeight - F.bottom) }; })()")
+          if not v or v["titre"] < v["barre"] or (v["page"] and (v["titre"] - v["barre"] > 30 or v["haut"] != 0 or v["bas"] != 0)) or (not v["page"] and v["haut"] < v["barre"]): mal.append([nom, v])
+        check(f"{w}×{h} : pages entières et menus pendant un repos, le titre est juste sous la barre, aucun vide", mal == [], mal)
+      await pg.evaluate("(closeSheet(), restStop())"); await pg.set_viewport_size({"width": 320, "height": 568})
+      # le chrono d'un exercice au nom long : une ligne tant qu'une fenêtre est ouverte ; les boutons ne passent jamais sur le temps, même en allemand
+      v = await J("(() => { const e = document.createElement('div'); e.className = 'restbar svchbar'; e.id = 'essaiChrono'; e.innerHTML = '<div class=\"restin\"><div class=\"grow\"><span class=\"svchl\">Étirement de la grenouille (adducteurs, à quatre pattes)</span><div class=\"svchrow\"><b>0:12</b></div></div><button>■</button><button class=\"main\">Fini</button></div>'; document.body.appendChild(e); ACT.editW(); const r = [Math.round(e.getBoundingClientRect().bottom), Math.round(document.querySelector('#sheet .sheet').getBoundingClientRect().top)]; e.remove(); closeSheet(); return r; })()")
+      check("320 : chrono d'un exercice au nom long, la fenêtre commence sous la barre", v[0] <= v[1], v); await pg.wait_for_timeout(300)
+      LIB = "(() => { const g = document.createRange(); g.selectNodeContents(document.querySelector('#restBar .svrl b')); return Math.round(document.querySelector('#restBar button').getBoundingClientRect().left - g.getBoundingClientRect().right); })()"; mal = []
+      for lg, mot in (("fr", "Passer"), ("de", "Überspringen")):
+        for w in (320, 360, 390):
+          await pg.set_viewport_size({"width": w, "height": 640})
+          for ou, ouvre in (("barre seule", "1"), ("fenêtre", "ACT.editW()"), ("clavier", "svOpenCell(1, 0, 'r')")):
+            await pg.evaluate("([l, m, o]) => { S.sheet = null; renderSheet(); if (svSt().focus) svClose(); restStart(150); clearInterval(REST.iv); document.documentElement.lang = l; (0, eval)(o); document.querySelector('#restBar button.main').textContent = m; }", [lg, mot, ouvre]); await pg.wait_for_timeout(250); d = await J(LIB)
+            if d < 0: mal.append([lg, w, ou, d])
+      check("barre de repos : les boutons ne passent pas sur le temps (français et allemand, 320 à 390, avec fenêtre ou clavier)", mal == [], mal)
+      await pg.evaluate("(document.documentElement.lang = 'fr', S.sheet = null, renderSheet(), svSt().focus && svClose(), restStop())"); await pg.wait_for_timeout(200)
+      # superset et reps en réserve affichées, écran court : la ligne est plus haute que la place, la case touchée reste visible
+      await pg.evaluate("updW(w => { w.rirOn = true; w.ex[0].ss = 'A'; w.ex[1].ss = 'A'; }); render()"); mal = []
+      for w, h in ((375, 667), (375, 553), (320, 568)):
+        await pg.set_viewport_size({"width": w, "height": h})
+        for i in (0, 1):
+          for y in (100, 300, 500):
+            await pg.evaluate("([i, y]) => { if (svSt().focus) svClose(); if (!document.getElementById('restBar')) restStart(150); const e = document.querySelector(`.svrw[data-i='${i}'][data-r='0']`); window.scrollBy(0, e.getBoundingClientRect().top - y); svOpenCell(i, 0, 'r'); }", [i, y]); await pg.wait_for_timeout(900)
+            if not await J(f"(() => {{ const e = document.querySelector(\"[data-act=svCell][data-i='{i}'][data-r='0'][data-f=r]\"), r = e.getBoundingClientRect(); return [.1, .5, .9].every(k => {{ const x = document.elementFromPoint((r.left + r.right) / 2, r.top + r.height * k); return e === x || e.contains(x); }}); }})()"): mal.append([w, h, i, y])
+      check("superset, reps en réserve, clavier et repos sur écran court : la case touchée reste entièrement visible", mal == [], mal)
+      await pg.evaluate("svClose(); restStop(); updW(w => { w.rirOn = false; delete w.ex[0].ss; delete w.ex[1].ss; }); render()")
       # « Cocher » revient après « Annuler » : « Faire plus tard » (clavier ouvert ou non, tout de suite ou après ses 8 secondes) et « Terminer »
       KI = "(() => { const k = document.querySelector('.koubli'); return k && k.offsetHeight ? KO.cur.id : null; })()"
       for w, h in ((390, 844), (320, 568)):

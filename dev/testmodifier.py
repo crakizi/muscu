@@ -38,7 +38,7 @@ async def web_parts(parts):
   try:
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path=CHROME)
-      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
+      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="fr-FR"); errs = []
       pg.on("pageerror", lambda e: errs.append(str(e)))
       async def J(x):
         try: return json.loads(await pg.evaluate(f"JSON.stringify({x})"))

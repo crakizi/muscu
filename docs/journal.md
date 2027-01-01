@@ -6,7 +6,8 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 ## 01/01/2027 — Muscu : trois petits défauts de la séance (branche `claude/seance-restes-53`, prêt à fusionner)
 - Sur un petit écran, la barre de repos ne cache plus « OK » ni le premier exercice de « Réorganiser », ni la ligne qu'on remplit.
 - « Cocher » revient si on annule « Faire plus tard » ou « Terminer », sur le web et dans l'app iPhone.
-- **Change à l'écran** : une fenêtre ouverte pendant un repos, la barre est plus petite (une ligne). Détails : `docs/domaines/muscu.md` § 63.
+- **Corrigé après relecture** : « Autre exercice », « Note et réglage » et les autres pages entières ne descendent plus pendant un repos ; en allemand, « −15 s » ne passe plus sur le temps.
+- **Change à l'écran** : pendant un repos, la barre est plus petite (une ligne) quand une fenêtre est ouverte, et aussi quand le clavier de chiffres est ouvert sur un écran peu haut. Détails : `docs/domaines/muscu.md` § 63.
 
 ## 01/01/2027 — Muscu : import, le matériel écrit est respecté (branche `claude/import-suite-5`, **en ligne**, version `1798810968`)
 - « Incline Press (Smith Machine) » proposait la presse à cuisses : quand le même exercice existe avec le matériel écrit, c'est lui qu'on propose, toujours à vérifier. Sinon, le bon mouvement avec un autre matériel.

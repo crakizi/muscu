@@ -146,7 +146,7 @@ function fsStack() {
   const at = L => { const T = L.filter(Boolean).map(x => x.getBoundingClientRect()).filter(r => r.height && r.bottom > 0 && r.top < H).map(r => r.top); return T.length ? Math.round(H - Math.min(...T) + 8) + "px" : ""; }, put = (x, v) => { if (x.style.bottom !== v) x.style.bottom = v; };
   if (ko) { put(ko, at([document.getElementById("restBar"), document.getElementById("chronoBar"), un, pad]));
     // clavier ouvert sur un petit écran : pas la place au-dessus, sous l'en-tête (« Terminer » y est). « Cocher » attend que le clavier se ferme ; ses 8 secondes partent là
-    att = !!pad && H - (parseFloat(ko.style.bottom) || 0) - ko.offsetHeight < (hd ? hd.getBoundingClientRect().bottom : 0);
+    att = !!pad && ((H <= 700 && !!document.querySelector(".restbar")) || H - (parseFloat(ko.style.bottom) || 0) - ko.offsetHeight < (hd ? hd.getBoundingClientRect().bottom : 0)); // barre de repos sur une ligne (écran de 700 points ou moins, theme.css) : il cacherait la ligne qu'on remplit
     if (att) { ko.dataset.wait = 1; ko.style.visibility = "hidden"; clearTimeout(KO.t); } else if (ko.dataset.wait) { const c = KO.cur, i = koEncore(c); koHide(); if (i < 0) koGarde(c); else koShow(i); return; } } // relu : des séries ont pu être cochées entre-temps
   if (to && S.tab === "workout") { const v = at([att ? null : ko, un]); put(to, pad && H - (parseFloat(v) || 0) - to.offsetHeight < 0 ? "" : v); to.dataset.st = 1; }
 }
