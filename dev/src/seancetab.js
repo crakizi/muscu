@@ -305,7 +305,10 @@ function svOpenCell(i, row, field) {
 }
 // la ligne reste au-dessus du pavé et de la barre de repos, et sous l'en-tête
 function svSee(i, row, ms) {
-  setTimeout(() => { const el = document.querySelector(`.svrw[data-i="${i}"][data-r="${row}"]`); if (el) { const y = el.getBoundingClientRect().top, low = 330 + (document.getElementById("restBar") || document.getElementById("chronoBar") ? 110 : 0) + 60; if (y > window.innerHeight - low || y < 90) window.scrollBy({ top: y - 140, behavior: "smooth" }); /* la ligne reste au-dessus du pavé et de la barre du bas */ } }, ms || 30);
+  setTimeout(() => { const el = document.querySelector(`.svrw[data-i="${i}"][data-r="${row}"]`); if (el) {
+    const box = q => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.height ? r : null; }, r = el.getBoundingClientRect();
+    const haut = (box(".svhdr") || { bottom: 82 }).bottom + 4, bas = Math.min(...[".svpad", "#restBar", "#chronoBar"].map(q => (box(q) || { top: window.innerHeight }).top)) - 4; // la place vraiment libre, mesurée
+    if (r.bottom > bas || r.top < haut) window.scrollBy({ top: r.top - Math.max(haut, Math.min(140, bas - r.height)), behavior: "smooth" }); } }, ms || 30);
 }
 function svClose() { const res = svCommit(); const st = svSt(); st.focus = null; st.pad = null; render(); return res; }
 
