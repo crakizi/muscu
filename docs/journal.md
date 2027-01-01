@@ -3,6 +3,12 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Muscu : import, espagnol du Mexique et noms à double sens (branche `claude/import-suite-4`, prêt à fusionner)
+- Les noms courants du Mexique sont reconnus, et le matériel est mieux lu dans les noms étrangers (« Press de pecho en smith », « Squat multipower »).
+- « Fly » ne propose plus la nage papillon ; « Remo máquina », « Mollets », « French Press » passent à vérifier ; « Haltères » tout seul ne propose plus rien.
+- **Règle changée** : un exercice gardé d'un ancien import, sans preuve que la personne l'a choisi, est redemandé si les règles d'aujourd'hui ne disent pas la même chose. Détails : `docs/domaines/muscu.md` § 61.
+- **Reste** : aucun nom relu par une personne du pays ; pas essayé sur un vrai téléphone.
+
 ## 01/01/2027 — Muscu : import, noms étrangers et propositions jamais touchées (branche `claude/import-suite-3`, **en ligne**, version `1798801605`)
 - Une proposition que la personne n'a jamais touchée reste « à vérifier » au prochain import, au lieu de devenir « reconnue » même fausse. Un vrai choix de la personne reste sûr.
 - Les noms courants en espagnol, allemand, italien et portugais du Brésil sont reconnus avec leur matériel (« Levantamento terra » proposait le VTT). Ceux qui peuvent vouloir dire deux choses restent à vérifier.
