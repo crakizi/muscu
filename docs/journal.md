@@ -3,11 +3,13 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 01/01/2027 — Muscu : import, suite de la relecture (branche `claude/import-suite`, **pas publié**)
+## 01/01/2027 — Muscu : import, suite de la relecture (branche `claude/import-suite-2`, **en ligne**, version `1798795406`)
 - Un mot inconnu entre parenthèses mène toujours à « à vérifier » ; assisté et lesté compris en espagnol, allemand et italien ; une ligne redemandée dit pourquoi et montre le nouvel exercice  ; à l'ajout, l'appli ne cherche plus chaque nom deux fois (gain variable, de presque rien à la moitié du temps : § 58). Détails : `docs/domaines/muscu.md` § 58.
 - **2e relecture** (branche `claude/import-suite-2`) : « Pull Up (Band Assisted) » va à l'élastique et plus à la machine ; « sans lest » et « con peso corporal » donnent la version simple ; une ligne jamais touchée n'est plus notée comme un choix de la personne ; les noms du fichier ne sont plus jamais traduits ; un double toucher ne choisit plus un exercice. Détails : § 59.
+- **Tests** : 21 séries web, langues 56/56, règles de l'app iPhone 699/699. Pas essayé sur un vrai téléphone.
+- **Reste** : « Squat (sans lest) » est rangé à la barre au lieu d'être à vérifier (nouveau). Une proposition à vérifier que la personne ne touche pas devient « reconnue » à l'import suivant, même si elle est fausse (comme avant).
 
-## 01/01/2027 — Langues : récupération de l'historique traduite en entier (branche `claude/langues-3`, **pas publié**, relecture à faire)
+## 01/01/2027 — Langues : récupération de l'historique traduite en entier (branches `claude/langues-3` et `claude/import-suite`, **en ligne**, version `1798795406`)
 - **Écrans d'import** : une soixantaine de phrases restées en français ou traduites à moitié (« 12 Trainings seront hinzugefügtes… »), corrigées dans les 7 versions. Le contenu du fichier de la personne (colonnes, noms d'exercices) n'est plus traduit dans les colonnes et la liste.
 - **Dates en chiffres** (06/03/2021) : écrites à la façon de chaque pays (03/06/2021 aux États-Unis, 06.03.2021 en Allemagne), sur le web et dans le noyau de l'app iPhone.
 - **Espagnol, Sons** : « Ambiente » devient « Modo de sonido ». **Volume du son** : le réglage s'appelle maintenant « Volume du son » (en allemand, « Lautstärke » et non plus « Volumen »).

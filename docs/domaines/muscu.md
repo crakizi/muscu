@@ -1091,7 +1091,7 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Laissés séparés** : extension au-dessus de la tête à la corde (poulie haute ou poulie basse), rowing arrière d'épaule à la corde (assis poulie basse, ou debout poulie à hauteur de poitrine).
 - **Tests** : `dev/testimport.py`, « matériel » (environ 1 500 noms), « un bras ou deux » (table et noms anglais du catalogue) et « choix gardés ».
 
-## 58. Import : suite de la relecture (01/01/2027, branche `claude/import-suite`, **pas publié**)
+## 58. Import : suite de la relecture (01/01/2027, branche `claude/import-suite`, **en ligne**, version `1798795406`)
 - **Mots entre parenthèses** (`RECUP_NEUTRE`) : la règle est retournée. Seuls les mots connus pour ne rien changer (le matériel, « heavy », « flat »…) laissent un exercice « certain ». Tout autre mot, dans n'importe quelle langue, mène à « à vérifier ». Sur les 966 noms de la relecture : 631 certains avant, 604 maintenant, et tous les cas faux qu'elle citait sont corrigés.
 - **Assisté et lesté** (`RECUP_AIDE`) compris en espagnol, allemand et italien : « Dominadas (Asistidas) » va aux tractions assistées. Une charge d'aide ne devient plus un record.
 - **« Rowing (Machine) »** ne va plus au rameur ; « Rowing Machine », sans parenthèses, y va toujours. « Leg curl allongé » va au leg curl couché. « Dumbell » (faute courante) est compris.
@@ -1101,7 +1101,7 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Vitesse** : à l'ajout, chaque nom n'est plus cherché une deuxième fois. Le gain dépend des noms et du PC. Sur 300 noms (dont 150 inventés) et 18 000 séries, avec et sans cette recherche en trop, PC peu chargé : 5,9 à 6,1 s sans la correction, 3,1 à 3,8 s avec. La relecture, sur un PC chargé et un autre fichier, n'a gagné que 0,7 s (11 s, puis 10,3 s).
 - **Pas fait** : les noms portugais (« Barra fixa », « Supino ») ne sont pas dans la table des noms courants, donc à vérifier ou sans proposition. D'autre part, deux exercices d'une même paire, faits tous les deux, donnent encore deux lignes au même nom (liste et Records) : il faut choisir entre réunir les deux historiques à l'affichage ou les distinguer. Restes de la séance sur très petit écran : pas commencés.
 
-## 59. Import : 2e relecture (01/01/2027, branche `claude/import-suite-2`, **pas publié**)
+## 59. Import : 2e relecture (01/01/2027, branche `claude/import-suite-2`, **en ligne**, version `1798795406`)
 - **Assisté ou lesté avec un matériel** : « certain » seulement si l'aide, ou le lest, et le matériel concordent (`recupMemeAide`, `recupMemeMat`). « Pull Up (Band Assisted) » va à l'élastique, « Crunch (Weighted Cable) » à la poulie. Lesté avec machine ou élastique : à vérifier. Une proposition ne dit jamais le contraire du fichier. Essayé sur 3 564 combinaisons (`testimport.py`).
 - **Version simple** : « con peso corporal », « sans lest », « non assistées », « unweighted » (`RECUP_SANS`).
 - **Ligne jamais touchée** : gardée dans `imports.map`, plus dans `imports.moi`. L'ancien exercice reste coché, pour ne pas couper l'historique. La ligne dit « Comme la dernière fois », vrai que la personne ait choisi ou non ; « Plutôt : … ? » seulement si la règle est sûre.
