@@ -93,7 +93,7 @@ async def main():
       # fermée toute seule après 5 h, puis « Annuler »
       await pg.evaluate("n => __mb.act('start', { name: n })", nom); vm = await J("__mb.vm()"); L = vm["live"]; i = next(i for i, x in enumerate(L["ex"]) if x["mt"] == "wr"); H = 36e5
       o = lambda n, t: {"g": f"auto{n}", "s": L["id"], "at": t, "k": "log", "i": i, "e": L["ex"][i]["id"], "n": n, "set": {"w": 50, "r": 8, "t": t}, "pend": None}
-      await pg.evaluate("([id, h]) => { const w = clone(Store.get(id)); w.start -= 7 * h; w.touch = w.start; Store.set(id, w); }", [L["id"], H]); d = await J(f"Store.get('{L['id']}').start"); await envoyer([o(0, int(d + H))])
+      await pg.evaluate("([id, h]) => { const w = clone(Store.get(id)); w.start -= 7 * h; w.touch = Date.now(); /* sinon la fermeture automatique peut retirer la séance encore vide avant la 1re série */ Store.set(id, w); }", [L["id"], H]); d = await J(f"Store.get('{L['id']}').start"); await envoyer([o(0, int(d + H))])
       await pg.evaluate("([id, x]) => { const w = clone(Store.get(id)); w.touch = x; Store.set(id, w); autoCloseCheck(); }", [L["id"], d + H]); check("(la séance s'est bien fermée toute seule)", await J(f"!Store.get('{L['id']}').live"))
       await envoyer([o(1, int(d + 1.2 * H))]); w = await J(f"Store.get('{L['id']}')"); check("série en retard : dans la séance fermée, et la fin avance jusqu'à elle", sum(len(e["sets"]) for e in w["ex"]) == 2 and w["end"] == int(d + 1.2 * H), w.get("end"))
       await pg.evaluate("id => autoReopen(id)", L["id"]); check("« Annuler » la fermeture garde les deux séries", await J("liveWorkout() ? liveWorkout().ex.reduce((t, e) => t + e.sets.length, 0) : -1") == 2)
