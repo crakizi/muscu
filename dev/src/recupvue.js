@@ -132,7 +132,8 @@ const RECUP_MARQUE = /\bhammer(?:[ -]?strength\b|(?= rows?\b))/gi;
 function recupMatchNeuf(name) {
   const t = String(name), sans = t.replace(RECUP_SANS_DISQUES, " "); if (sans !== t) { const m = recupMatchNeuf(sans), s = recupMatDit(t) === "machine" && Object.keys(RECUP_A_DISQUES).find(k => RECUP_A_DISQUES[k] === m.id); return { id: s || m.id, sure: false, doute: m.doute }; }
   const reste = t.replace(RECUP_MARQUE, " "); if (reste !== t) { const a = Object.values(customEx()).find(x => recupSien(x.id) && !x.deleted && IMP.norm(x.name) === IMP.norm(t)); if (a) return { id: a.id, sure: true };
-    const m = IMP.norm(recupMots(IMP.norm(reste))) ? recupMatchNeuf(RECUP_DISQUES.test(IMP.norm(reste)) ? reste : `${reste} (plate loaded)`) : { id: "chest_press" }; return { id: m.id, sure: false, doute: m.doute }; }
+    const mot = IMP.norm(recupMots(IMP.norm(reste))), e = mot && recupMatchVersion(t); if (e && e.sure) return e; // un de nos noms en entier (« Hammer Strength Bench »)
+    const m = mot ? recupMatchNeuf(RECUP_DISQUES.test(IMP.norm(reste)) ? reste : `${reste} (plate loaded)`) : { id: "chest_press" }; return { id: m.id, sure: false, doute: m.doute }; }
   const m = recupMatchVersion(t); if (m.sure || /[()]/.test(t) || !/\bplate[ -]?loaded\b/i.test(t)) return m;
   const p = recupMatchVersion(`${t.replace(/\bplate[ -]?loaded\b/i, " ").trim()} (plate loaded)`); return p.id ? p : m; // « Leg Press Plate Loaded » : lu comme « Leg Press (Plate Loaded) »
 }

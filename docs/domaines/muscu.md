@@ -1195,7 +1195,8 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
   - « Cocher » part dès que tout est coché à la main (`koVide` ; iPhone : `rappelVide`).
 - **Import** :
   - « sans disques » (sans, sin, ohne, senza, sem, without) mène à la machine guidée, toujours à vérifier (`RECUP_SANS_DISQUES`).
-  - « Hammer Strength » est une marque (`RECUP_MARQUE`) : seule, à vérifier ; suivie d'un mouvement, on cherche ce mouvement à la machine à disques, à vérifier.
+  - « Hammer Strength » est une marque (`RECUP_MARQUE`) : seule, à vérifier ; suivie d'un mouvement, on cherche ce mouvement à la machine à disques, à vérifier. Sauf nos propres noms en entier (« Hammer Strength Bench »), toujours reconnus.
   - « Plate Loaded » sans parenthèses se lit comme avec : « Leg Press Plate Loaded » est reconnu.
   - « Hammer » tout seul propose le curl marteau.
+- **Contrôles** : sur 14 686 noms, en trois langues, par rapport à la version en ligne : un seul n'est plus reconnu d'office, « Hammer Strength » seul (voulu) ; aucun nom reconnu ne change d'exercice. Import 197/197, séance 111/111, langues 72/72, règles iPhone 702/702.
 - **Ouvert** : pas essayé sur un vrai téléphone. Sur l'iPhone, rien à changer pour la ligne qui saute ni pour la rotation (app en portrait).
