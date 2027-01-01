@@ -306,9 +306,11 @@ function svOpenCell(i, row, field) {
 // la ligne reste au-dessus du pavé et de la barre de repos, et sous l'en-tête
 function svSee(i, row, ms) {
   setTimeout(() => { const el = document.querySelector(`.svrw[data-i="${i}"][data-r="${row}"]`); if (el) {
-    const box = q => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.height ? r : null; }, r = el.getBoundingClientRect();
+    const box = q => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.height ? r : null; }; let r = el.getBoundingClientRect();
     const haut = (box(".svhdr") || { bottom: 82 }).bottom + 4, pad = (box(".svpad") || { top: window.innerHeight }).top, barre = box("#restBar") || box("#chronoBar"); // la place vraiment libre, mesurée
-    let h0 = haut, bas = Math.min(pad, barre ? barre.top : pad) - 4; if (barre && bas - h0 < r.height && pad - barre.bottom >= r.height + 8) { h0 = barre.bottom + 4; bas = pad - 4; } // écran court : pas de place au-dessus de la barre, la ligne se met entre elle et le clavier
+    let h0 = haut, bas = Math.min(pad, barre ? barre.top : pad) - 4; const f = svSt().focus, c = f && f.i === i && f.row === row && box(`.svrw[data-i="${i}"][data-r="${row}"] [data-act=svCell][data-f="${f.field}"]`);
+    if (c && r.height > bas - h0 && (!barre || r.height + 8 > pad - barre.bottom)) r = c; // ligne trop haute pour la place (superset, reps en réserve) : au moins la case touchée
+    if (barre && bas - h0 < r.height && pad - barre.bottom >= r.height + 8) { h0 = barre.bottom + 4; bas = pad - 4; } // écran court : pas de place au-dessus de la barre, la ligne se met entre elle et le clavier
     if (r.bottom > bas || r.top < h0) window.scrollBy({ top: r.top - Math.max(h0, Math.min(140, bas - r.height)), behavior: "smooth" }); } }, ms || 30);
 }
 function svClose() { const res = svCommit(); const st = svSt(); st.focus = null; st.pad = null; render(); return res; }

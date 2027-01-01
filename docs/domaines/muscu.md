@@ -1154,7 +1154,20 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 
 ## 63. Séance : trois petits restes du § 53 (01/01/2027, branche `claude/seance-restes-53`, prêt à fusionner)
 - **Fenêtre ouverte pendant un repos** : sur écran court, la barre de repos cachait « OK » et la poignée du premier exercice de « Réorganiser ». Elle tient maintenant sur une ligne tant qu'une fenêtre est ouverte (temps, −15 s, +15 s, Passer), et la fenêtre s'arrête sous elle. « Ensuite : … » et « ··· » reviennent à la fermeture. Vaut pour toutes les fenêtres et toutes les tailles d'écran (`theme.css`).
+
+- **Fenêtre ouverte pendant un repos** : sur écran court, la barre de repos cachait « OK » et la poignée du premier exercice de « Réorganiser ». Elle tient maintenant sur une ligne tant qu'une fenêtre est ouverte (temps, −15 s, +15 s, Passer), et la fenêtre s'arrête sous elle. « Ensuite : … » et « ··· » reviennent à la fermeture. Vaut pour toutes les tailles d'écran (`theme.css`).
 - **Ligne touchée, écran court** (320×568, 375×553, 360×640) : sans place au-dessus de la barre de repos, elle se met entre la barre et le clavier de chiffres (`svSee`).
 - **« Cocher » revient après « Annuler »** : « Faire plus tard » ou « Terminer » le faisait partir pour de bon. Gardé 20 secondes, puis relu par `koEncore` : s'il n'y a plus rien à cocher, il ne dit rien (`koGarde`, `koRevient`).
 - **App iPhone** : le troisième point, même règle (`mobile/src/data/rappel.ts`, écran Séance). Les deux premiers n'y existent pas : « Réorganiser » est une page entière. Pas essayé sur un vrai iPhone.
 - **Tests** : `dev/testcharge7.py` (ligne visible à 5 tailles, fenêtres à 4 tailles, rappel à 2 tailles), `rappel.test.ts`.
+
+
+- **Corrigé après relecture (01/01/2027)** :
+  - Les pages entières (« Autre exercice », « Note et réglage », « Ajouter » un échauffement, « 30 minutes ») descendaient de 82 points pendant un repos, avec un grand vide. Elles reprennent tout l'écran et leur titre commence juste sous la barre. Le minuteur d'échauffement n'a pas de barre de repos : inchangé.
+  - Le menu ··· se centre sous la barre : plus rien de son titre n'est caché à 320×568.
+  - Chrono d'un exercice au nom long : une ligne, coupée par « … », tant qu'une fenêtre est ouverte.
+  - « −15 s » ne passe plus sur le temps, même en allemand (« Überspringen ») : boutons plus serrés en allemand sous 400 points, temps un peu plus petit à 340 points et moins.
+  - **Clavier de chiffres ouvert pendant un repos, écran de 700 points de haut ou moins** : la barre tient aussi sur une ligne, juste au-dessus du clavier. « Ensuite : … » et « ··· » reviennent quand il se ferme. « Cocher » y attend la fermeture du clavier, comme avant.
+  - Ligne plus haute que la place (superset, reps en réserve) : au moins la case touchée reste visible (`svSee`).
+- **Limites** : à 320×568 en superset, la case est visible mais le nom de l'exercice passe sous l'en-tête. Un repos de 10 minutes ou plus (cinq chiffres) n'a pas été mesuré.
+- **Tests ajoutés** : « titre juste sous la barre » (6 fenêtres, 4 tailles), boutons et temps (français et allemand, 3 largeurs), case visible en superset (3 tailles). `testmodifier.py` est lancé en français. `testmuscu.py` s'arrête aussi avec la version en ligne (lien disparu de l'écran) : à réparer à part.

@@ -683,6 +683,26 @@ body:has(#sheet .sheet-bg) .restbar .restin .svrl b,body:has(#sheet .sheet-bg) .
 body:has(#sheet .sheet-bg) .restbar .restin .svrl span{font-size:13px;line-height:16px}
 body:has(.restbar) #sheet .sheet{max-height:min(92vh,calc(100vh - 82px - env(safe-area-inset-top)))}
 html.in-phone body:has(.restbar) #sheet .sheet{max-height:calc(100vh - 128px)}
+/* … sauf les pages entières (« Autre exercice », « Note et réglage »…) : elles gardent tout l'écran, leur titre commence juste sous la barre */
+body:has(.restbar) #sheet .sheet:has(.pdpage),html.in-phone body:has(.restbar) #sheet .sheet:has(.pdpage){max-height:100dvh}
+body.svlook:has(.restbar):has(.pdpage) #sheet .pdpage{padding-top:calc(82px + env(safe-area-inset-top))}html.in-phone body.svlook:has(.restbar):has(.pdpage) #sheet .pdpage{padding-top:128px}
+/* … et les menus au milieu de l'écran se centrent sous elle */
+body:has(.restbar) #sheet .sheet-bg:has(.pdmenu){padding-top:calc(82px + env(safe-area-inset-top))}html.in-phone body:has(.restbar) #sheet .sheet-bg:has(.pdmenu){padding-top:128px}
+/* chrono d'un exercice au temps : son nom sur une ligne tant qu'une fenêtre est ouverte */
+body:has(#sheet .sheet-bg) .restbar .restin .svchl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* clavier de chiffres sur un écran peu haut : la barre de repos tient aussi sur une ligne, pour laisser voir la ligne qu'on remplit */
+@media (max-height:700px){
+body.svlook:has(.svpad) .restbar{bottom:345px}body.svlook:has(.svpad):has(.restbar) .svundo{bottom:415px}
+body.svlook:has(.svpad) .restbar .restnx{display:none!important}
+body.svlook:has(.svpad) .restbar .restin{padding:8px 12px 8px 16px}
+body.svlook:has(.svpad) .restbar .restin button{min-height:44px;padding:4px 10px}
+body.svlook:has(.svpad) .restbar .restin .svrl b,body.svlook:has(.svpad) .restbar .restin .svchrow b{font-size:26px!important;line-height:28px!important}
+body.svlook:has(.svpad) .restbar .restin .svrl span{font-size:13px;line-height:16px}
+}
+/* petit écran : les boutons ne passent plus sur le temps ; en allemand « Passer » s'écrit « Überspringen » */
+@media (max-width:340px){body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:40px}html:lang(de) body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:30px}}
+@media (max-width:399px){html:lang(de) body.svlook .restbar .restin{gap:4px}html:lang(de) body.svlook .restbar .restin button{padding-left:6px;padding-right:6px}}
+@media (max-width:379px){html:lang(de) body.svlook .restbar .restin button,html:lang(de) body.svlook:has(.svpad) .restbar .restin button,html:lang(de) body:has(#sheet .sheet-bg) .restbar .restin button{padding-left:5px;padding-right:5px}}
 
 /* Progrès › Cette semaine (bloc 3, livraison D) : séries par grand groupe, barre avec la zone 10-20 en pointillés (maquette corrigée, écran 5) */
 .pgvol{padding-top:6px}.pgvrow{padding:10px 0;border-top:1px solid var(--line)}.pgvrow:first-child{border-top:0}
