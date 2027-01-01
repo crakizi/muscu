@@ -47,11 +47,17 @@ def part1():
     check(f"{lang} : aucun texte identique au français hors liste blanche", not ident, f"{len(ident)} : {ident[:10]}")
 FEN = {"fen:filtres": "ACT.addEx();S.exFiltOpen=true;renderSheet()",  # les fenêtres, ouvertes en dernier : Ajouter un exercice › Filtres, et Remplacer (pendant une séance)
   "fen:remplacer": "S.tab='workout';if(!liveWorkout())ACT.startW({dataset:{v:'Bras'}});render();rpOpen(0)"}
+# « Récupérer mon historique », étape par étape : deux séances, une charge bizarre, une ligne vide, un exercice inconnu
+CSV = json.dumps("Date;Exercice;Poids (kg);Reps\n05/05/2022;Zorglub;22,5;8\n06/06/2022;Développé couché;900;5\n06/06/2022;Développé couché;80;8\n;Squat;;\n")
+IMPORT = f"S.imp=null;recupText({CSV},'x.csv');"; CREE = "S.imp.plan.names.forEach(n=>{if(!S.imp.map[n].id)S.imp.map[n]={id:null,sure:true,create:{grp:'jambes'}}});ACT.recupAdd();"
+FEN.update({"fen:import2": IMPORT, "fen:importcol": IMPORT + "ACT.recupFix()", "fen:import3": IMPORT + "ACT.recupNext()", "fen:importex": IMPORT + "ACT.recupNext();ACT.recupEx({dataset:{v:'0'}})",
+  "fen:importfin": IMPORT + "ACT.recupNext();" + CREE, "fen:importannule": IMPORT + "ACT.recupNext();if(S.imp.plan.add.length){" + CREE + "}ACT.recupUndo({dataset:{v:recupDoc().lots.slice(-1)[0].id}})",
+  "fen:importdeja": IMPORT, "fen:importcompte": "S.imp=null;S.rgO='';rgGo('compte')"})
 ouvre = lambda t: FEN[t] if t in FEN else "S.rgO='';S.rgMo=true;rgGo('" + t[3:] + "')" if t.startswith("rg:") else "S.tab=" + json.dumps(t) + ";render()"  # code qui ouvre l'écran t
 async def part23():
   from playwright.async_api import async_playwright
   CHROME = next((c for c in [os.environ.get("CHROME") or "", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"] if os.path.exists(c)), None)
-  TABS = ["home", "nutrition", "today", "fridge", "workout", "progress", "explore", "coach", "profile", "progs", "rmuscu", "douleurs", "masalle", "amis", "profilnut", "sons", "notifs", "rappel", "unites", "histw", "modif", "budget", "diete", "recettes", "recette", "recup"] + ["rg:" + x for x in "main seance ecartes repos nutrition semaine sons notifs apparence langue compte aide faq news objectif infos entrainement".split()] + list(FEN)  # rg: = une page des Réglages (reglages.js)
+  TABS = ["home", "nutrition", "today", "fridge", "workout", "progress", "explore", "coach", "profile", "progs", "rmuscu", "douleurs", "masalle", "amis", "profilnut", "sons", "notifs", "rappel", "unites", "histw", "modif", "budget", "diete", "recettes", "recette", "recup"] + ["rg:" + x for x in "main seance ecartes repos nutrition semaine sons notifs apparence langue compte aide faq news objectif infos entrainement".split()]  # rg: = une page des Réglages (reglages.js)
   CUT = """(()=>{const out=[];document.querySelectorAll('#app *, nav *').forEach(e=>{if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')return;
     const t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue.trim()).join(' ').trim(); if(!t)return; const cs=getComputedStyle(e);
     const clip=(cs.overflow!=='visible'||cs.textOverflow==='ellipsis'); if(clip&&e.scrollWidth>e.clientWidth+1) out.push(e.tagName+'.'+(e.className||'').toString().split(' ')[0]+' : '+t.slice(0,60));
@@ -67,7 +73,7 @@ async def part23():
           await pg.evaluate(f"(()=>{{closeSheet&&closeSheet();{ouvre(t)};window.scrollTo(0,0)}})()"); await pg.wait_for_timeout(200)
           cuts[t] = set(await pg.evaluate(CUT))
         m = await pg.evaluate("(()=>{const o={};I18N.miss.forEach((v,k)=>o[k]=v);return o})()"); await cx.close(); return cuts, m, errs
-    langs = ["fr-FR"] + ready_langs(); jobs = [(l, TABS[i::N]) for l in langs for i in range(N)]
+    langs = ["fr-FR"] + ready_langs(); jobs = [(l, TABS[i::N]) for l in langs for i in range(N)] + [(l, list(FEN)) for l in langs]
     res = await asyncio.gather(*[part(*j) for j in jobs]); await b.close()
   R = {l: ({}, {}, []) for l in langs}
   for (l, _), (c, m, e) in zip(jobs, res): R[l][0].update(c); R[l][1].update(m); R[l][2].extend(e)
@@ -79,9 +85,9 @@ async def part23():
   for lang in langs[1:]:
     cuts, miss, errs = R[lang]
     check(f"{lang} : aucune erreur", not errs, errs[:3])
-    # « i » = l'icône d'information
+    # « i » = l'icône d'information ; Zorglub et x.csv : le fichier de la personne
     noms = r"(English|Español|Deutsch|Italiano|Français|Português)( \(.+\))?"  # chaque langue s'écrit dans sa langue (Réglages › Langue et unités)
-    real = [k for k in miss if k != "i" and not user_data(k) and not re.fullmatch(noms, k)]
+    real = [k for k in miss if k not in ("i", "Zorglub", "x.csv") and not user_data(k) and not re.fullmatch(noms, k)]
     check(f"{lang} : aucun texte resté en français sur les écrans", not real, f"{len(real)} : {real[:12]}")
     new = sorted({f"{t} › {c}" for t in cuts for c in cuts[t] if norm(c) not in {norm(x) for x in fr_cuts.get(t, set())}})
     check(f"{lang} : aucun texte coupé sur 375 × 667 (en plus du français)", not new, f"{len(new)} : {new[:10]}")
