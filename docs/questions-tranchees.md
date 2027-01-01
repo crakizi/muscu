@@ -108,8 +108,9 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 29/12 — Modes Nutrition seule et Muscu seule : rien de l'autre partie, ni carte, ni onglet, ni message ; Explorer et Profil pour tous (remplace la règle du 05/12 qui gardait les 5 onglets)
 - 29/12 — Le tout premier jour : deux choses à faire, pas une page vide
 
-## Nutrition (26)
+## Nutrition (27)
 
+- 01/01/2027 — Ordre d'importance : 1) le suivi (ajouter un aliment, le Journal) « doit être parfait » ; 2) « Ma semaine », les diètes et les recettes ; 3) frigo et courses, un bonus. Rien n'est retiré, tout reste relié ; pas de gros travail sur le frigo ou les courses sans sa demande
 - 19/12 — Lisser un écart : proposé le lendemain matin, une seule fois, dès +300 kcal, sur 3 jours (4 au-delà de 1 000 kcal), au plus −300 kcal par jour, protéines intactes, jamais obligé (Q53 B, Q54, Q55 B)
 - 19/12 — Huile de cuisson : ligne déjà remplie sous un aliment cuit nature, départ Moyen et « Rien » pour le cuit à l'eau (Q50 C), habitude retenue par famille d'aliments (Q51 B), ligne à part dans le journal (Q52 A), une seule information par cran du curseur ; pas de ligne quand le gras est déjà compté
 - 19/12 — Calories cachées après la photo IA (Pro) : une seule pastille « Huile et sauce cachées ? », jamais en silence ; avec l'étape 5 (Q63 A)

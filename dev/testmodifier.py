@@ -38,7 +38,7 @@ async def web_parts(parts):
   try:
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path=CHROME)
-      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2); errs = []
+      pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="fr-FR"); errs = []
       pg.on("pageerror", lambda e: errs.append(str(e)))
       async def J(x):
         try: return json.loads(await pg.evaluate(f"JSON.stringify({x})"))
@@ -106,6 +106,7 @@ async def engine_part(J, fresh):
 CARDS = "[...document.querySelectorAll('#app .svblk')].map(c => (c.querySelector('.svname') || c.querySelector('b')).textContent.replace(/^✓\\s*/, '').trim())"
 async def open_edit(pg):
   await pg.locator("#app .svdots").first.click(); await pg.wait_for_timeout(200)
+  await pg.click("#sheet [data-act=pdMore]"); await pg.wait_for_timeout(200)  # lot 4 : dans « Ordre, repos, superset »
   await pg.click("#sheet [data-act=editW]")
 NAMES = "liveWorkout().ex.filter(e => !e.hidden).map(e => getEx(e.id).name)"
 
@@ -120,12 +121,12 @@ async def drag(pg, frm, to):
 async def screen_part(J, pg, fresh, errs):
   await fresh(); await J("(S.tab = 'workout', render(), 0)"); await pg.wait_for_timeout(200)
   nvis = await J("liveWorkout().ex.filter(e => !e.hidden).length")
-  check("« Modifier » (devenu « Réorganiser ») dans le menu ⋯ de chaque exercice en séance", await pg.locator("#app .svdots").count() == nvis and nvis >= 4 and await J("(ACT.svExMenu({ dataset: { i: '0' } }), [...document.querySelectorAll('#sheet [data-act=editW]')].map(b => b.textContent.trim()))") == ["Réorganiser"], nvis)
+  check("« Modifier » (devenu « Réorganiser ») dans le menu ⋯ de chaque exercice en séance", await pg.locator("#app .svdots").count() == nvis and nvis >= 4 and await J("(ACT.svExMenu({ dataset: { i: '0' } }), ACT.pdMore({ dataset: { i: '0' } }), [...document.querySelectorAll('#sheet [data-act=editW]')].map(b => b.textContent.trim()))") == ["Réorganiser"], nvis)
   await J("(closeSheet(), 0)")
   check("les cartes n'ont aucun bouton en plus", await J("document.querySelectorAll('#app .svblk [data-act^=edit], #app .svblk .edith').length") == 0 and await J("document.querySelectorAll('#app .svblk').length") == nvis)
   await J("updW(w => { w.ex[0].sets.push({ w: 10, r: 8, rir: 1, wu: false, t: Date.now() }); w.ex[0].done = true; })")
   ids = await J("liveWorkout().ex.map(e => e.id)")
-  await open_edit(pg); await pg.wait_for_timeout(250)
+  await J("(closeSheet(), 0)"); await open_edit(pg); await pg.wait_for_timeout(250)  # « Choisis ta langue » revient après localStorage.clear() et couvrait le bouton
   rows = await pg.locator(".sheet .editrow").count()
   check("la liste montre tous les exercices", rows == len(ids), rows)
   check("terminé : ✓ sans « − »", await pg.locator(".sheet .editrow").nth(0).locator(".editrm").count() == 0 and "✓" in (await pg.locator(".sheet .editrow").nth(0).inner_text()))
@@ -217,7 +218,7 @@ async def review_engine(J, fresh):
 async def review_screen(J, pg, fresh):
   await fresh(); await J("(S.tab = 'workout', render(), 0)")
   ids = await J("liveWorkout().ex.map(e => e.id)")
-  await open_edit(pg); await pg.wait_for_timeout(250)
+  await J("(closeSheet(), 0)"); await open_edit(pg); await pg.wait_for_timeout(250)  # « Choisis ta langue » revient après localStorage.clear() et couvrait le bouton
   hs = await pg.query_selector_all(".sheet .edith"); rows = await pg.query_selector_all(".sheet .editrow")
   h = await hs[3].bounding_box(); t = await rows[1].bounding_box()
   x, y = h["x"] + h["width"] / 2, h["y"] + h["height"] / 2; ty = t["y"] + t["height"] * 0.3

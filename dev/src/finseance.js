@@ -54,7 +54,7 @@ function fsLines(w, U, r) {
 // at : l'heure de fin choisie (séance oubliée). Rien n'est gardé ni compté sans qu'on le demande : le programme ne change pas.
 function fsGo(at) {
   const w = liveWorkout(); if (!w) return false; const id = w._id, J = { before: {}, draft: clone(S.draft || {}), id, repos: fsRepos() }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);
-  S.sheet = null; renderSheet(); koHide(); fsJ = J;
+  S.sheet = null; renderSheet(); koGarde(KO.cur || koGarde.c()); koHide(); fsJ = J;
   try { finishLive(false, "rm"); if (at) fsEndAt(id, at); } finally { fsJ = null; }
   const o = Store.get(id); if (!o || o.live) return false; fsMark(J);
   if (S.fin && S.fin.id === id && S.tab === "fin") { // le bilan (finvue.js) : la carte déjà ouverte, « Annuler » 10 secondes, « Ce qu'il restait » fermé
@@ -146,11 +146,11 @@ function fsStack() {
   const at = L => { const T = L.filter(Boolean).map(x => x.getBoundingClientRect()).filter(r => r.height && r.bottom > 0 && r.top < H).map(r => r.top); return T.length ? Math.round(H - Math.min(...T) + 8) + "px" : ""; }, put = (x, v) => { if (x.style.bottom !== v) x.style.bottom = v; };
   if (ko) { put(ko, at([document.getElementById("restBar"), document.getElementById("chronoBar"), un, pad]));
     // clavier ouvert sur un petit écran : pas la place au-dessus, sous l'en-tête (« Terminer » y est). « Cocher » attend que le clavier se ferme ; ses 8 secondes partent là
-    att = !!pad && H - (parseFloat(ko.style.bottom) || 0) - ko.offsetHeight < (hd ? hd.getBoundingClientRect().bottom : 0);
-    if (att) { ko.dataset.wait = 1; ko.style.visibility = "hidden"; clearTimeout(KO.t); } else if (ko.dataset.wait) { const i = koEncore(KO.cur); koHide(); koShow(i); return; } } // relu : des séries ont pu être cochées entre-temps
+    att = !!pad && ((H <= 700 && !!document.querySelector(".restbar")) || H - (parseFloat(ko.style.bottom) || 0) - ko.offsetHeight < (hd ? hd.getBoundingClientRect().bottom : 0)); // barre de repos sur une ligne (écran de 700 points ou moins, theme.css) : il cacherait la ligne qu'on remplit
+    if (att) { ko.dataset.wait = 1; ko.style.visibility = "hidden"; clearTimeout(KO.t); } else if (ko.dataset.wait) { const c = KO.cur, i = koEncore(c); koHide(); if (i < 0) koGarde(c); else koShow(i); return; } } // relu : des séries ont pu être cochées entre-temps
   if (to && S.tab === "workout") { const v = at([att ? null : ko, un]); put(to, pad && H - (parseFloat(v) || 0) - to.offsetHeight < 0 ? "" : v); to.dataset.st = 1; }
 }
-const KO = { cur: null, t: 0 };
+const KO = { cur: null, t: 0, parti: null };
 // L'exercice du rappel, retrouvé par lui-même et jamais par sa place : il a pu être déplacé, remis à plus tard ou retiré entre-temps.
 // T : l'heure de ses séries cochées, ce qui reconnaît le bon quand le même exercice est deux fois dans la séance. Plus aucune de ces séries : -1, rien à demander
 const koT = e => { const L = (e && e.sets) || [], W = L.filter(s => !s.wu); return (W.length ? W : L).map(s => s.t).filter(Boolean); };
@@ -160,6 +160,12 @@ function koFind(c) {
 }
 // relu après l'attente : seulement s'il est toujours avant un exercice commencé (repoussé après, il n'est plus oublié)
 const koEncore = c => { const j = koFind(c), w = liveWorkout(); return j >= 0 && w.ex.slice(j + 1).some(e => (e.sets || []).length) ? j : -1; };
+// « Annuler » (« Faire plus tard », « Terminer »…) rend aussi le rappel que ce geste avait fait partir, pendant 20 secondes. Relu : rien à cocher, rien à dire
+function koGarde(c) { if (c) KO.parti = { c, at: Date.now() }; }
+koGarde.c = () => (KO.parti && Date.now() - KO.parti.at < 20000 ? KO.parti.c : null);
+function koRevient() { const c = koGarde.c(); KO.parti = null; if (!c || KO.cur) return; const j = koEncore(c); if (j >= 0) koShow(j); }
+// ses 8 secondes sont passées : gardé pour « Annuler » s'il était caché par une fenêtre, ou si son exercice vient d'être repoussé
+function koFin() { if (KO.cur && (S.sheet || koEncore(KO.cur) < 0)) koGarde(KO.cur); koHide(); }
 function koHide() { clearTimeout(KO.t); KO.cur = null; $$(".koubli").forEach(x => x.remove()); }
 const koNums = (a, n) => { const L = Array.from({ length: n }, (_, k) => a + k + 1); return L.length > 1 ? `Séries ${L.slice(0, -1).join(", ")} et ${L[L.length - 1]} faites\u00a0?` : `Série ${L[0]} faite\u00a0?`; };
 // On passe à l'exercice suivant en laissant des séries vides (repéré par seancetab.js, une fois par exercice) : le personnage le dit, avec
@@ -171,7 +177,7 @@ function koShow(j) {
   koHide(); KO.cur = { i: j, id: x.id, T: koT(w.ex[j]) };
   const el = document.createElement("div"); el.className = "koubli"; el.dataset.i = String(j); el.setAttribute("role", "status");
   el.innerHTML = `${fsImg("content", "kok")}<div class="kob"><span class="grow"><b>${koNums(fsWork(w.ex[j]), n)}</b><span>${esc(getEx(x.id).name)}</span></span><button data-act="koOk">Cocher</button></div>`;
-  document.body.appendChild(el); KO.t = setTimeout(koHide, FS.askMs); fsStack(); // il part tout seul
+  document.body.appendChild(el); KO.t = setTimeout(koFin, FS.askMs); fsStack(); // il part tout seul
 }
 // faute de frappe (décision 7 du 18/12) : un chiffre énorme n'est jamais noté sans « C'est bon ? », même par un raccourci (« Cocher », « Je les ai faites »)
 function fsBig(w, i, vals) {
@@ -234,7 +240,7 @@ Object.assign(ACT, {
   fsBack: () => { $$(".htoast").forEach(x => x.remove()); if (!fsBack0()) return; S.tab = "workout"; render(); },
   finUndo: () => { // la séance reprend où elle était ; tout ce que la fin avait changé revient en arrière, sans doublon
     const f = S.fin; if (!f || !f.J || !fsUndoOn() || liveWorkout()) return; clearTimeout(fsUndoT); svnClavier(); fsRestore(f.J);
-    S.draft = f.J.draft; S.fin = null; S.pt = null; S.sheet = null; S.tab = "workout"; render(); window.scrollTo(0, 0); fsReposBack(f.J.repos); toast("La séance continue"); },
+    S.draft = f.J.draft; S.fin = null; S.pt = null; S.sheet = null; S.tab = "workout"; render(); window.scrollTo(0, 0); fsReposBack(f.J.repos); koRevient(); toast("La séance continue"); },
   frOpen: () => { if (!S.fin) return; S.fin.open = !S.fin.open; render(); },
   fsRetry: () => { if (!Store.persist()) return toast("Toujours pas de place sur l'appareil."); render(); toast("Séance enregistrée"); },
   frTog: el => { const f = S.fin; if (!f || !f.J) return; const k = el.dataset.v, b = fsTogKey(k); if (b) { S.fsBig = Object.assign(b, { key: k }); openSheet(fsBigSheet); } },

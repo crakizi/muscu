@@ -1136,3 +1136,50 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Émojis** : un choix fait avant que chaque nom n'ait sa case est proposé, à vérifier, au lieu d'être perdu.
 - **Mesure** sur les 1 574 noms : 1 116 certains, contre 1 090 en ligne. Quatre noms certains repassent exprès à vérifier (« Lat Pulldown (Machine) », « French press », « Remo máquina », « Kickback triceps ») ; « Squat (Band) » et « Squat (Elastico) » vont au squat à l'élastique seul, plus au squat à la barre avec élastiques.
 - **Reste** : une ligne laissée telle quelle revient à chaque import (idée envoyée à la Coordination, pas codée).
+
+## 62. Import : le matériel écrit est respecté (01/01/2027, branche `claude/import-suite-5`, **en ligne**, version `1798810968`)
+- **Demande** (Coordination) : une proposition, même à vérifier, doit respecter le matériel écrit dans le nom.
+- **Proposition à vérifier** (`recupFrere`, `dev/src/recupvue.js`) : si elle n'a pas le matériel écrit, on prend notre exercice de même nom (sans les parenthèses) qui l'a, avec un muscle principal en commun. Jamais une machine faite pour un autre muscle (« Shrug (machine à mollets) »). On part du nom sans son matériel ; s'il est reconnu mais n'existe pas avec ce matériel, on garde ce mouvement avec un autre matériel (« Push Press (Smith) » proposait des pompes). Assisté et lesté : inchangés.
+- **Certain** : jamais avec un autre matériel que celui écrit, sauf si le nom entier est un des nôtres (« Muscle-up barre ») ou un nom courant où ce mot n'est pas le matériel (« Lat machine »).
+- **Remis à vérifier** : curl pupitre et barre au front dits « Barbell » (barre droite proposée, plus la barre EZ), « Leverage Shrug », « Extension triceps barre ». « Preacher Curl (EZ Bar) » et le nom seul restent sûrs.
+- **Aussi** : « Barre guidée » et « Barra guiada » se lisent Smith machine ; « Máquina Overhead Press » propose le développé épaules à la machine ; « Chest Press (Dumbbell) » le développé couché aux haltères.
+- **Choix déjà gardés** : un exercice choisi par la personne reste sûr. Un curl pupitre ou une barre au front « Barbell » noté par l'appli seule repasse à vérifier, avec l'ancien exercice gardé, jusqu'à ce que la personne choisisse.
+- **Nom à double sens déjà gardé** (« Fly » sur la natation papillon, « Mollets » sur la presse, « Rowing (Machine) » sur le rameur) : toujours redemandé, avec « Plutôt : … ? » qui montre le bon exercice (`doute` dans `recupMatchNom`, `neuf` dans `recupMatch`).
+- **Corrigé après relecture** : « Remada unilateral com halter » redevient sûr ; « Trap bar », « Hex bar », « Barre hexagonale » proposent le soulevé de terre trap bar ; « French press » va au-dessus de la tête (EZ ou droite) ; « Press francés con mancuernas », « Dos », « Étirements », « Leg curl » et « Rematore » seuls sont à vérifier ; « Smith Squat » = squat à la Smith machine ; « Pont fessier » = au sol.
+- **Laissés exprès** : « Curl poulie » = poulie basse ; « Rowing machine » = rameur.
+- **Document « imports » abîmé** (un texte ou un nombre à la place d'une liste, une case vide) : `recupDoc()` rend toujours un document utilisable ; ce qui est illisible est gardé dans `illisible`, jamais effacé. Avant, ajouter ou annuler plantait.
+- **Nom très long d'un seul mot** : il passe à la ligne (liste, choix de l'exercice, « Créer »).
+- **Test** : `dev/testimport.py`, 7 contrôles de plus (environ 10 500 noms, document abîmé, nom très long).
+- **Ouvert** : sans équivalent chez nous (« Hammer Curl (Kettlebell) »), on propose encore le même mouvement avec un autre matériel, à vérifier. Proposer plutôt « Créer le mien » change l'écran : à Vuthy de choisir.
+
+## 63. Séance : trois petits restes du § 53 (01/01/2027, branche `claude/seance-restes-53`, **en ligne**, version `1798821179`)
+- **Fenêtre ouverte pendant un repos** : sur écran court, la barre de repos cachait « OK » et la poignée du premier exercice de « Réorganiser ». Elle tient maintenant sur une ligne tant qu'une fenêtre est ouverte (temps, −15 s, +15 s, Passer), et la fenêtre s'arrête sous elle. « Ensuite : … » et « ··· » reviennent à la fermeture. Vaut pour toutes les tailles d'écran (`theme.css`).
+- **Ligne touchée, écran court** (320×568, 375×553, 360×640) : sans place au-dessus de la barre de repos, elle se met entre la barre et le clavier de chiffres (`svSee`).
+- **« Cocher » revient après « Annuler »** : « Faire plus tard » ou « Terminer » le faisait partir pour de bon. Gardé 20 secondes, puis relu par `koEncore` : s'il n'y a plus rien à cocher, il ne dit rien (`koGarde`, `koRevient`).
+- **App iPhone** : le troisième point, même règle (`mobile/src/data/rappel.ts`, écran Séance). Les deux premiers n'y existent pas : « Réorganiser » est une page entière. Pas essayé sur un vrai iPhone.
+- **Tests** : `dev/testcharge7.py` (ligne visible à 5 tailles, fenêtres à 4 tailles, rappel à 2 tailles), `rappel.test.ts`.
+- **Corrigé après relecture (01/01/2027)** :
+  - Les pages entières (« Autre exercice », « Note et réglage », « Ajouter » un échauffement, « 30 minutes ») descendaient de 82 points pendant un repos, avec un grand vide. Elles reprennent tout l'écran et leur titre commence juste sous la barre. Le minuteur d'échauffement n'a pas de barre de repos : inchangé.
+  - Le menu ··· se centre sous la barre : plus rien de son titre n'est caché à 320×568.
+  - Chrono d'un exercice au nom long : une ligne, coupée par « … », tant qu'une fenêtre est ouverte.
+  - « −15 s » ne passe plus sur le temps, même en allemand (« Überspringen ») : boutons plus serrés en allemand sous 400 points, temps un peu plus petit à 340 points et moins.
+  - **Clavier de chiffres ouvert pendant un repos, écran de 700 points de haut ou moins** : la barre tient aussi sur une ligne, juste au-dessus du clavier. « Ensuite : … » et « ··· » reviennent quand il se ferme. « Cocher » y attend la fermeture du clavier, comme avant.
+  - Ligne plus haute que la place (superset, reps en réserve) : au moins la case touchée reste visible (`svSee`).
+- **Limites** : à 320×568 en superset, la case est visible mais le nom de l'exercice passe sous l'en-tête.
+- **Prochain petit lot** (2e relecture, pas codé) : à 320×568, en enchaînant les séries au clavier, la ligne passe tantôt sous la barre, tantôt au-dessus (garder le même côté tant que le clavier est ouvert) ; téléphone tourné puis remis droit avec le clavier ouvert, la ligne finit au-dessus de l'écran (rappeler `svSee`) ; repos de 10 minutes ou plus en allemand, 2 à 10 points de chevauchement ; boutons des reps en réserve hauts de 32 points au lieu de 44 ; « Cocher » reste quelques secondes quand tout est déjà coché.
+- **Tests ajoutés** : « titre juste sous la barre » (6 fenêtres, 4 tailles), boutons et temps (français et allemand, 3 largeurs), case visible en superset (3 tailles). `testmodifier.py` ferme d'abord « Choisis ta langue », qui revenait et couvrait un bouton. `testmuscu.py` s'arrête aussi avec la version en ligne (lien disparu de l'écran) : à réparer à part.
+
+## 64. Import : 6e lot, même résultat dans toutes les langues (01/01/2027, branche `claude/import-suite-6`, **en ligne**, version `1798821179`)
+- **Demande** (Coordination, après relecture du 5e lot) : 7 points.
+- **Annuler un import quand la liste des choix est abîmée** (`recupUndoGo`) : on ne retire que les noms menant à un exercice retiré par cette annulation. Avant, tous les choix de la personne (`moi`) et les notes (`nt`) partaient.
+- **App dans une autre langue** : la recherche de secours lisait aussi nos noms traduits. En allemand, « Incline Press (Smith Machine) » donnait une élévation des épaules. Elle cherche maintenant d'abord sans les noms traduits (`recupNu`), puis avec, et garde le meilleur. Sur 14 686 noms, les propositions différentes du français passent de 676 à 297 en allemand et de 715 à 315 en espagnol, toutes « à vérifier ». Les noms « reconnus » sont les mêmes dans les trois langues. L'allemand reste environ 3 fois plus lent à chercher que le français (c'était déjà le double avant).
+- **Noms ajoutés à `IMP.MOUV`** : « Incline Press », « Incline Bench Press », « Barre fixe », « Développé militaire », « Curl (Leg) », « Hamstring Curl », avec leurs matériels. « Tríceps coice barra guiada » propose un kickback (plus un muscle-up). Sur 14 686 noms, 158 de plus sont reconnus que dans la version en ligne, aucun n'est perdu (chiffres après relecture).
+- **Variante déjà utilisée** (`v_…`, `f_…`) : elle n'est plus prise pour un exercice créé, son nom est traduit (`recupSien`). Un exercice créé garde le sien.
+- **« Plutôt : … ? »** s'affiche aussi pour « Trap bar » tout seul et pour un exercice trouvé par son matériel (`recupFrere`).
+- **Corrigé après relecture** :
+  - « Plate Loaded » (machine à disques) était lu comme une machine guidée. Pour les développés couché, incliné et épaules et le tirage assis, on prend notre version à disques (`RECUP_A_DISQUES`). Sur notre liste, seul exercice « reconnu » qui change par rapport à la version en ligne : « Chest Press (Plate Loaded) ».
+  - « Incline Press » avec son matériel est reconnu, et « Plutôt : … ? » s'affiche si un ancien import l'avait mis ailleurs.
+  - « Front Raises », « Ham Curl », « Prone leg curl », « Bent Over Row » (barre : « BB ») et « Barras (dominadas) » proposent le bon exercice, dans toutes les langues.
+- **Test** : `dev/testimport.py`, 193 contrôles. Une partie passe en allemand et en espagnol (368 noms). Le contraste est mesuré une fois les animations finies.
+- **Piège** : deux conversations sur le même port de test = des échecs sans rapport (« todayKey is not defined »). Vérifier qui tient le port, puis en changer.
+- **Ouvert** : pas essayé sur un vrai téléphone. Aucun message pendant la lecture du fichier (`recupReadFile`) : avec 300 noms difficiles sur un téléphone lent simulé, l'écran reste figé 95 s en allemand, contre 57 s en ligne. Afficher « Lecture du fichier… » avant le calcul (prochain lot).

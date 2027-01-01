@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_75 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_76 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -27,7 +27,7 @@ _75 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : 
 | 27/11 | Demander avant de créer un écran à part, pas changer la navigation de soi-même | Nutrition s'ouvrait sur une page séparée sur iPhone ; Vuthy : « jamais demandé un écran à part pour Nutrition » |
 | 17/12 | Avant d'ajouter une question, chercher aussi dans les notes privées (idées, mémoire du centre de contrôle), pas seulement dans `docs/` | La question du compte au début ou à la fin a été posée alors que Vuthy avait répondu le 02/12 |
 
-## 3. Design et écrans (8)
+## 3. Design et écrans (9)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -39,6 +39,7 @@ _75 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : 
 | 03/12 | Quand un message devient plus fréquent, vérifier qu'il n'en efface pas un autre | Le message de record remplaçait celui du superset ; les deux sont maintenant réunis |
 | 29/11 | Vérifier que la photo montre le bon mouvement et le bon matériel, sinon mettre la silhouette | Une variante sans photo montrait celle d'un autre matériel ; une autre photo montrait le mauvais mouvement |
 | 27/11 | Vérifier l'affichage sur Mac avec le moteur de Safari, pas seulement avec Chrome | Bande blanche et barre d'onglets mal placée dans Safari et l'app Mac, signalées par Vuthy après la publication |
+| 01/01 | Un écran posé par-dessus tout a une sortie en haut avec une marge minimale (l'iPhone peut annoncer 0) et une autre en bas ; le tester avec une marge à 0 | Le « Fermer » du scanner était caché sous l'heure et la batterie : Vuthy s'est retrouvé bloqué |
 
 ## 4. Tests et captures (19)
 

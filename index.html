@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WYZ5fa7lEtxzwjOg9HHRG4EmQio+7wvBqyuCW2Ht6j0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SbQDrIJiwG0MzXX/JDBqlT7WguV07ERsJ3dtbKjIbvE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -33,7 +33,7 @@ nav.tabs button.on{color:var(--acc)}nav.tabs svg{width:24px;height:24px}
 .chip.on{background:var(--acc);color:#fff}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
-.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:12px;z-index:99;font-size:14px;max-width:90%}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:12px;z-index:99;font-size:14px;max-width:90%;overflow-wrap:anywhere}
 .set{display:grid;grid-template-columns:28px 1fr 1fr 1fr 28px;gap:6px;align-items:center;padding:4px 0;font-size:14px}
 .set.wu{opacity:.6}.tag{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--mut)}
 .tag.red{background:#fde2e3;color:#b4232a}.tag.grn{background:#dcfce7;color:#166534}.tag.org{background:#fef3c7;color:#92400e}
@@ -441,14 +441,14 @@ html.dark .msligne .mspast{background:var(--u-action-dk,var(--acc));color:var(--
 /* « Ajoutés par toi » et la feuille « Ajouter un matériel » (src/sallemat.js, cahier § 18) */
 .msp{position:relative;box-shadow:var(--shadow),inset 0 0 0 1.5px color-mix(in srgb,var(--u-hero,var(--acc)) 55%,transparent)}
 .msp-t{position:absolute;inset:0;width:100%;height:100%;padding:0;background:transparent;border-radius:14px;box-shadow:none}
-.msp .msnom{min-width:0}.msp-n{display:block}.msp .msx{margin-top:0}
+.msp .msnom{min-width:0;overflow-wrap:anywhere}.msp-n{display:block}.msp .msx{margin-top:0}
 .msp-mod{position:relative;z-index:1;font-size:12px;color:var(--accent,var(--acc));padding:7px 8px 7px 0;margin:-5px 0}
 .msphoto{background-size:cover}
 .msi-neutre{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%238E3A4F' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M9 17v14M15 12v24M33 12v24M39 17v14M15 24h18'/%3E%3C/svg%3E");background-size:34px 34px}
 .msplus{display:grid;place-items:center;font-size:22px;font-weight:500;color:var(--accent,var(--acc))}html.dark .msplus{color:#6B2737}
 .msa input{width:100%}.msa-haut{min-height:calc(88vh - 40px)}.msah{margin:8px 0 2px;font-size:20px}.msaaide{margin:10px 2px 0}
 .mslab{display:block;margin:14px 2px 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.msarow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:var(--txt);border-radius:0;border-top:1px solid var(--line);padding:8px 2px;min-height:60px;font-weight:500}
+.msarow .grow,.msadelq b,.cxerr{min-width:0;overflow-wrap:anywhere}.msarow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:var(--txt);border-radius:0;border-top:1px solid var(--line);padding:8px 2px;min-height:60px;font-weight:500}
 .msarow .grow{display:block;min-width:0}.msarow b{font-weight:700}.msadeja{opacity:.7}
 .msaong{margin:0}.msaphoto{display:flex;align-items:center;gap:12px}.msaphoto .msimg{width:90px;height:72px;border-radius:12px}.msaphoto .msi-neutre{background-size:44px 44px}
 .msafile,.msaret{flex:none;padding:10px 2px;cursor:pointer}.msaret{color:var(--mut);font-weight:600;font-size:13px}
@@ -633,7 +633,7 @@ html.dark .sucreat{background:color-mix(in srgb,var(--nut-accent-dk,#6EB2B7) 14%
 .imptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.imptiles div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px}.imptiles b{display:block;font-size:18px}.imptiles span{font-size:11px;opacity:.85}
 .impline{display:flex;gap:10px;align-items:flex-start}.impic2{flex:none;width:22px;text-align:center;font-weight:800;color:var(--mus-deep,#6B2737)}.impweird .impic2{color:var(--red)}
 .impseg{margin:8px 0 0}.impseg button{font-size:12px}
-.impavant{display:block;margin-top:2px}.improw.impex{gap:8px}.impfrom{flex:1 1 40%;min-width:0;overflow-wrap:anywhere}.impto{flex:1 1 50%;min-width:0}.impnew{color:var(--mus-deep,#6B2737);font-weight:700;font-size:13px}
+.impavant{display:block;margin-top:2px}.improw.impex{gap:8px}.impfrom{flex:1 1 40%;min-width:0;overflow-wrap:anywhere}.impto{flex:1 1 50%;min-width:0;overflow-wrap:anywhere}.implong,.implong button{overflow-wrap:anywhere;min-width:0}.impline p,.impline li,.impdone .improw .xs{overflow-wrap:anywhere}.impline p{min-width:0}.impnew{color:var(--mus-deep,#6B2737);font-weight:700;font-size:13px}
 .impok2{margin-top:12px}.impok2 summary{margin-bottom:6px}.impres{max-height:46vh;overflow:auto}.impres button.on{color:var(--mus-deep,#6B2737)}
 .impcols .impcol{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}.impcols select{width:68%;flex:none}.impcols details{margin-top:8px}
 .impcol.need select{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.impcolseg{width:68%;margin:0 0 4px auto}.impcolex{text-align:right;margin:0 0 8px}.impfix{display:block;margin:6px auto 0;padding:10px 8px;font-size:13px;font-weight:500;color:var(--txt)}
@@ -715,7 +715,7 @@ html.dark .fgv{--fg-red:#4A1F1C;--fg-redt:#FFB9B2;--fg-org:#4A2C14;--fg-orgt:#FF
 .fglead{margin:0;color:var(--mut);font-size:14px;line-height:1.4}.fglead.c,.fgtot{text-align:center}.fgtot{margin:0;font-weight:800}.fglab{font-size:15px!important;font-weight:800;margin:4px 0 -4px!important;color:var(--txt)}html:not(.dark) .fgv .fglead,html:not(.dark) .fgv .fgsub,html:not(.dark) .fghint{color:color-mix(in srgb,var(--txt) 74%,var(--card))}
 .fghint{margin:0;text-align:center;font-size:13px;color:var(--mut)}
 .fgc{background:var(--card);color:var(--txt);border-radius:20px;padding:14px;box-shadow:var(--shadow);border:1px solid var(--line)}.fgh{display:flex;align-items:center;gap:8px;min-height:24px;margin-bottom:4px}.fgh h3{flex:1}.fgcount{font-size:13px;font-weight:700;color:var(--mut)}
-.fgc>.fglead{margin-top:8px}.fgmid{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}.fgbig{font-size:56px;line-height:1.1;text-align:center}.fgbig.sm2{font-size:36px}
+.fgc>.fglead{margin-top:8px}.fgmid h3{max-width:100%;overflow-wrap:anywhere}.fgmid{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}.fgbig{font-size:56px;line-height:1.1;text-align:center}.fgbig.sm2{font-size:36px}
 .fgtile{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:var(--acc2);font-size:22px;padding:0}.fgtile.xl{width:72px;height:72px;border-radius:22px;font-size:38px}
 .fghero{display:flex;align-items:center;gap:14px}.fghero>div{flex:1;min-width:0}.fghero h1{overflow-wrap:anywhere}.fghero .fglead{margin-top:4px}
 .fgpill{flex:none;display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap;background:var(--chip);color:var(--txt)}.fgpill.red{background:var(--fg-red);color:var(--fg-redt)}.fgpill.org{background:var(--fg-org);color:var(--fg-orgt)}.fgpill.yel{background:var(--fg-yel);color:var(--fg-yelt)}.fgpill.grn{background:var(--fg-grn);color:var(--fg-grnt)}.fgpill.blu{background:var(--fg-blu);color:var(--fg-blut)}
@@ -853,6 +853,18 @@ html.dark .pfd.on,html.dark .pfc.ses b,html.dark .pfl.ses{background:var(--u-acc
 .rgfb.secret{--rgc:#000;opacity:.25}
 /* « Muscu » seule : accès discret à « Mon profil nutrition » en bas du Journal et de la Cuisine (29/12) */
 .pfpnut{display:block;margin:14px auto 4px;min-height:44px;color:var(--mut)}
+/* Scanner plein écran (01/01/2027) : deux sorties toujours visibles, même clavier ouvert */
+.scanov{position:fixed;left:0;top:0;width:100%;height:100%;box-sizing:border-box;background:#000;z-index:80;display:flex;flex-direction:column;overflow:hidden;font:14px -apple-system,system-ui}
+.scanov .scantop{flex:none;color:#fff;padding:calc(10px + max(env(safe-area-inset-top),var(--sc-haut,0px))) 16px 10px 10px;display:flex;gap:12px;align-items:center;font-size:16px;font-weight:600}
+.scanov .scantop span{flex:1;min-width:0;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.scanov #scanClose,.scanov #scanClose2{background:#fff;color:#111;border:0;box-shadow:none;border-radius:14px;min-height:48px;font-size:16px;font-weight:700}
+.scanov #scanClose{flex:none;width:auto;padding:0 16px}
+.scanov #scanClose2{display:block;width:100%;max-width:420px;margin:12px auto 0}
+.scanov .scancam{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+.scanov .scanbas{flex:none;color:#cbd5e1;text-align:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+.scanov #scanManual{font-size:16px}.scanov.court .scanaide,.scanov.court:not(.couche) .scanmodes{display:none}
+.scanov.couche .scanbas{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center;padding-top:8px}.scanov.couche .scanbas>*{margin:0!important}.scanov.couche .scanmodes{flex:0 0 100%}.scanov.couche #scanClose2{width:auto;padding:0 28px}
+html.in-phone .scanov .scantop{padding-top:56px}html.in-phone .scanov .scanbas{padding-bottom:30px}
 
 /* =====================================================================
    DESIGN SYSTEM 2 (section Design) — APERÇU, NON PUBLIÉ
@@ -1531,6 +1543,34 @@ html.dark .ds-hero .pglink{color:color-mix(in srgb,var(--u-accent-dk) 80%,#fff)}
 /* une fenêtre ouverte : la pilule de repos passe en haut (elle ne cache plus les boutons du bas, « Terminer et garder » compris) */
 body:has(#sheet .sheet-bg) .restbar{top:calc(10px + env(safe-area-inset-top));bottom:auto}
 html.in-phone body:has(#sheet .sheet-bg) .restbar{top:56px;bottom:auto}
+/* … et sur une seule ligne, la fenêtre s'arrête sous elle : sinon elle cachait « OK » et le premier exercice de « Réorganiser » */
+body:has(#sheet .sheet-bg) .restbar .restnx{display:none!important}
+body:has(#sheet .sheet-bg) .restbar .restin{padding:8px 12px 8px 16px}
+body:has(#sheet .sheet-bg) .restbar button{min-height:44px;padding:4px 10px}
+body:has(#sheet .sheet-bg) .restbar .restin .svrl b,body:has(#sheet .sheet-bg) .restbar .restin .svchrow b{font-size:26px!important;line-height:28px!important}
+body:has(#sheet .sheet-bg) .restbar .restin .svrl span{font-size:13px;line-height:16px}
+body:has(.restbar) #sheet .sheet{max-height:min(92vh,calc(100vh - 82px - env(safe-area-inset-top)))}
+html.in-phone body:has(.restbar) #sheet .sheet{max-height:calc(100vh - 128px)}
+/* … sauf les pages entières (« Autre exercice », « Note et réglage »…) : elles gardent tout l'écran, leur titre commence juste sous la barre */
+body:has(.restbar) #sheet .sheet:has(.pdpage),html.in-phone body:has(.restbar) #sheet .sheet:has(.pdpage){max-height:100dvh}
+body.svlook:has(.restbar):has(.pdpage) #sheet .pdpage{padding-top:calc(82px + env(safe-area-inset-top))}html.in-phone body.svlook:has(.restbar):has(.pdpage) #sheet .pdpage{padding-top:128px}
+/* … et les menus au milieu de l'écran se centrent sous elle */
+body:has(.restbar) #sheet .sheet-bg:has(.pdmenu){padding-top:calc(82px + env(safe-area-inset-top))}html.in-phone body:has(.restbar) #sheet .sheet-bg:has(.pdmenu){padding-top:128px}
+/* chrono d'un exercice au temps : son nom sur une ligne tant qu'une fenêtre est ouverte */
+body:has(#sheet .sheet-bg) .restbar .restin .svchl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* clavier de chiffres sur un écran peu haut : la barre de repos tient aussi sur une ligne, pour laisser voir la ligne qu'on remplit */
+@media (max-height:700px){
+body.svlook:has(.svpad) .restbar{bottom:345px}body.svlook:has(.svpad):has(.restbar) .svundo{bottom:415px}
+body.svlook:has(.svpad) .restbar .restnx{display:none!important}
+body.svlook:has(.svpad) .restbar .restin{padding:8px 12px 8px 16px}
+body.svlook:has(.svpad) .restbar .restin button{min-height:44px;padding:4px 10px}
+body.svlook:has(.svpad) .restbar .restin .svrl b,body.svlook:has(.svpad) .restbar .restin .svchrow b{font-size:26px!important;line-height:28px!important}
+body.svlook:has(.svpad) .restbar .restin .svrl span{font-size:13px;line-height:16px}
+}
+/* petit écran : les boutons ne passent plus sur le temps ; en allemand « Passer » s'écrit « Überspringen » */
+@media (max-width:340px){body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:40px}html:lang(de) body.svlook .restbar:not(.svchbar) .restin .svrl b{font-size:30px}}
+@media (max-width:399px){html:lang(de) body.svlook .restbar .restin{gap:4px}html:lang(de) body.svlook .restbar .restin button{padding-left:6px;padding-right:6px}}
+@media (max-width:379px){html:lang(de) body.svlook .restbar .restin button,html:lang(de) body.svlook:has(.svpad) .restbar .restin button,html:lang(de) body:has(#sheet .sheet-bg) .restbar .restin button{padding-left:5px;padding-right:5px}}
 
 /* Progrès › Cette semaine (bloc 3, livraison D) : séries par grand groupe, barre avec la zone 10-20 en pointillés (maquette corrigée, écran 5) */
 .pgvol{padding-top:6px}.pgvrow{padding:10px 0;border-top:1px solid var(--line)}.pgvrow:first-child{border-top:0}
@@ -2157,7 +2197,7 @@ div.ppdet{cursor:default}
 .ppbars rect{fill:var(--chart-3,var(--chip))}.ppbars rect.on{fill:var(--pp-curve)}
 .ppchev{flex:none;font-size:20px}
 .ppmore{width:100%;min-height:44px}
-.ppempty{margin:8px 4px}
+.ppempty{margin:8px 4px;overflow-wrap:anywhere}
 .ppnoted{margin:-4px 4px 0}
 .ppmonth{text-align:center;margin-bottom:6px}
 .ppsem h2{margin:0}
@@ -2201,8 +2241,8 @@ html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(-
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798809577";
-const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {"Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Configuración."}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "dcfb302080", "de": "480271a75e", "en-GB.contenu": "784d4a71a5", "en-GB": "f1a2221054", "en.contenu": "576f8a3118", "en": "c81120af62", "es-MX.contenu": "9283bcff80", "es-MX": "df3730f40e", "es.contenu": "6af8ee9ebf", "es": "f6ae1355ee", "it.contenu": "64a95fc188", "it": "f2adef7028", "pt.contenu": "3991108171", "pt": "e35f75ffd2"};
+const BUILD_VERSION = "1798831558";
+const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {"Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Configuración."}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "dcfb302080", "de": "e5874573a1", "en-GB.contenu": "784d4a71a5", "en-GB": "bbc31c26c7", "en.contenu": "576f8a3118", "en": "eb78fdeb52", "es-MX.contenu": "9283bcff80", "es-MX": "d9d5891404", "es.contenu": "6af8ee9ebf", "es": "e26d23a4ac", "it.contenu": "64a95fc188", "it": "1877df8e08", "pt.contenu": "3991108171", "pt": "bffba5654b"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -2451,6 +2491,12 @@ function t(s, ...vals) {
   else if (d) out = d[s];
   else return i18nTr(src, I18N.chain, I18N.lang);
   I18N.done.add(out); return out;
+}
+
+// Un mot qui a deux sens (« Jeté » à la poubelle, ou le mouvement d'haltérophilie) : tSens("Jeté", "frigo") lit la clé « Jeté [frigo] » ; en français, le mot ne change pas.
+function tSens(s, sens) {
+  const k = s + " [" + sens + "]", d = I18N.chain.find(x => Object.prototype.hasOwnProperty.call(x, k));
+  if (!d) return s; I18N.done.add(d[k]); return d[k];
 }
 
 // ----- fin du noyau -----
@@ -5352,7 +5398,9 @@ async function gemini(parts, json) {
     if ([404, 500, 503].includes(r.status)) { last = r.status === 503 ? "service surchargé, réessaie" : "modèle indisponible"; continue; }
     if (r.status === 429) throw { code: "rate_limited", message: "quota gratuit atteint, réessaie dans une minute" };
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw { code: "error", message: j.error?.message || "erreur " + r.status };
+    // clé refusée par le service : une phrase claire, jamais son message technique en anglais
+    if (!r.ok && (r.status === 401 || /API[ _]key/i.test(JSON.stringify(j.error || "")))) throw { code: "no_key", message: "Ta clé Gemini est refusée : vérifie-la dans Réglages › Compte et données." };
+    if (!r.ok) throw { code: "error", message: "erreur " + r.status };
     window._gemOK = m;
     return (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
   }
@@ -5366,7 +5414,7 @@ async function aiJSON(prompt, images) {
   const parts = [{ text: prompt + iaLangue() }];
   for (const b of images || []) parts.push({ inline_data: { mime_type: b.type || "image/jpeg", data: await blobToB64(b) } });
   const txt = await gemini(parts, true);
-  try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch (e) { const m = txt.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); throw { code: "error", message: "réponse illisible" }; }
+  try { return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim()); } catch (e) { const m = txt.match(/\{[\s\S]*\}/); if (m) try { return JSON.parse(m[0]); } catch (e2) {} throw { code: "error", message: "réponse illisible" }; }
 }
 async function aiText(prompt, onText) { const t = await gemini([{ text: prompt + iaLangue() }], false); onText && onText(t); return t; }
 
@@ -6524,33 +6572,43 @@ const Scanner = {
   reader: null, el: null, stream: null,
   hub: false,
   async open(onCode, title, hub) {
-    this.hub = !!hub;
+    this.hub = !!hub; document.activeElement?.blur?.(); // champ « Chercher » encore ouvert : clavier et page décalée
     if (!navigator.mediaDevices?.getUserMedia) { toast("Caméra indisponible ici : prends le code en photo."); return; }
     const Z = await loadZXing(); if (!Z) { toast("Scanner indisponible (connexion ?)"); return; }
     this.close();
-    const el = document.createElement("div"); this.el = el;
-    el.style.cssText = "position:fixed;inset:0;background:#000;z-index:80;display:flex;flex-direction:column";
-    el.innerHTML = `<div style="color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:center;font:600 16px -apple-system,system-ui">
-        <span>${esc(title || "Scanne le code-barres")}</span><button class="sec small" id="scanClose">Fermer</button></div>
-      <div style="position:relative;flex:1;overflow:hidden"><video id="scanVid" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>
+    const el = document.createElement("div"); this.el = el; el.className = "scanov"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", title || "Scanne le code-barres");
+    // deux sorties toujours visibles (01/01/2027) : « ‹ Retour » en haut à gauche et « Fermer » en bas, sous le pouce
+    el.innerHTML = `<div class="scantop"><button id="scanClose">‹ Retour</button><span>${esc(title || "Scanne le code-barres")}</span></div>
+      <div class="scancam"><video id="scanVid" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>
         <div style="position:absolute;left:10%;right:10%;top:38%;height:24%;border:3px solid var(--fn-ok,#22c55e);border-radius:16px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)"></div>
         <div style="position:absolute;left:12%;right:12%;top:50%;height:2px;background:var(--fn-ok,#22c55e);opacity:.8;animation:blink 1.2s infinite"></div></div>
-      <div style="color:#cbd5e1;text-align:center;padding:12px 16px calc(16px + env(safe-area-inset-bottom));font:14px -apple-system,system-ui">Place le code-barres dans le cadre vert, il se lit tout seul.
+      <div class="scanbas"><div class="scanaide">Place le code-barres dans le cadre vert, il se lit tout seul.</div>
         ${this.hub ? `<div class="scanmodes"><label>📸 Photo du plat<input type="file" accept="image/*" capture="environment" data-file="hubphoto" style="display:none"></label><label>🏷️ Étiquette / produit<input type="file" accept="image/*" multiple data-file="hubprod" style="display:none"></label><button id="scanSearch">🔎 Chercher</button></div>` : ""}
-        <div class="row" style="margin-top:10px;justify-content:center"><input id="scanManual" inputmode="numeric" placeholder="ou tape le code" style="max-width:200px;background:#111;color:#fff;border-color:#333"><button class="small" id="scanManualOk">OK</button></div></div>`;
+        <div class="row" style="margin-top:10px;justify-content:center"><input id="scanManual" inputmode="numeric" placeholder="ou tape le code" style="max-width:200px;background:#111;color:#fff;border-color:#333"><button class="small" id="scanManualOk">OK</button></div>
+        <button id="scanClose2">Fermer</button></div>`;
     document.body.appendChild(el);
-    el.querySelector("#scanClose").onclick = () => this.close();
+    // iPhone : clavier ouvert ou page agrandie, l'écran visible n'est plus la page entière ; le scanner suit ce qu'on voit vraiment
+    const vv = window.visualViewport, place = () => { if (vv) Object.assign(el.style, { left: vv.offsetLeft + "px", top: vv.offsetTop + "px", width: vv.width + "px", height: vv.height + "px" }); const W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight; el.classList.toggle("court", H < 420); el.classList.toggle("couche", H < 420 && innerWidth > innerHeight && W > 480); };
+    // app de l'iPhone ou raccourci sur l'écran d'accueil : la page passe sous l'heure et la batterie, et la marge donnée par l'iPhone peut valoir 0.
+    // « Fermer » y était caché (Vuthy, 01/01/2027) : marge minimale, encoche ou îlot (62) ou petit iPhone (20)
+    if (/iPhone|iPod/.test(navigator.userAgent) && (window.MUSCU_EXPO || navigator.standalone)) el.style.setProperty("--sc-haut", (Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) > 1.9 ? 62 : 20) + "px");
+    const key = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); this.close(); } };
+    place(); vv?.addEventListener("resize", place); vv?.addEventListener("scroll", place); document.addEventListener("keydown", key, true);
+    this.off = () => { vv?.removeEventListener("resize", place); vv?.removeEventListener("scroll", place); document.removeEventListener("keydown", key, true); };
+    el.querySelector("#scanClose").onclick = el.querySelector("#scanClose2").onclick = () => this.close();
     const ss = el.querySelector("#scanSearch"); if (ss) ss.onclick = () => { this.close(); resetAdd(defaultMeal()); S.add.tab = "search"; openSheet(addSheet); };
     el.querySelector("#scanManualOk").onclick = () => { const v = el.querySelector("#scanManual").value.replace(/\D/g, ""); if (v) { this.close(); onCode(v); } };
     try {
       const hints = new Map(); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.CODE_128]);
-      this.reader = new Z.BrowserMultiFormatReader(hints, 300);
-      await this.reader.decodeFromConstraints({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } }, "scanVid", (res) => {
-        if (res) { const code = res.getText(); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} this.close(); onCode(code); }
+      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+      if (this.el !== el) { st.getTracks().forEach(x => x.stop()); return; } // fermé pendant que la caméra s'ouvrait : l'éteindre
+      this.stream = st; this.reader = new Z.BrowserMultiFormatReader(hints, 300);
+      await this.reader.decodeFromStream(st, "scanVid", (res) => {
+        if (res && this.el === el) { const code = res.getText(); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} this.close(); onCode(code); }
       });
-    } catch (e) { this.close(); toast(e?.name === "NotAllowedError" ? "Autorise l'accès à la caméra pour scanner." : "Caméra impossible à ouvrir : prends le code en photo."); }
+    } catch (e) { if (this.el !== el) return; this.close(); toast(e?.name === "NotAllowedError" ? "Autorise l'accès à la caméra pour scanner." : "Caméra impossible à ouvrir : prends le code en photo."); }
   },
-  close() { try { this.reader && this.reader.reset(); } catch (e) {} this.reader = null; if (this.el) { this.el.remove(); this.el = null; } }
+  close() { try { this.reader && this.reader.reset(); } catch (e) {} this.reader = null; this.stream?.getTracks().forEach(x => x.stop()); this.stream = null; this.off?.(); this.off = null; if (this.el) { this.el.remove(); this.el = null; } }
 };
 async function aiProductPhotos(blobs) {
   return aiJSON(`Tu reçois ${blobs.length} photo(s) d'un produit alimentaire acheté en supermarché${iaPays() ? ` (pays : ${iaPays()})` : ""} : l'emballage et/ou le tableau des valeurs nutritionnelles.
@@ -6780,7 +6838,7 @@ function addSheet() {
     body = `<input id="q" placeholder="ex. poulet, riz, skyr…" value="${esc(A.q)}" autocomplete="off" data-input="q">
       <div class="mut xs" style="margin:6px 0" id="qcount">${A.q ? res.length + " résultat(s)" : "Récents"}</div>
       <div id="qres">${foodList(res)}</div>
-      ${HAS_OFF && A.q ? `<button class="sec small" style="margin-top:8px;width:100%" data-act="offSearch" ${A.offBusy ? "disabled" : ""}>${A.offBusy ? '<span class="spin"></span>' : "🔎 Produits de marque (en ligne) : « " + esc(recupTel(A.q)) + " »"}</button>` : ""}
+      ${HAS_OFF && A.q.trim() ? `<button class="sec small" style="margin-top:8px;width:100%;overflow-wrap:anywhere" data-act="offSearch" ${A.offBusy ? "disabled" : ""}>${A.offBusy ? '<span class="spin"></span>' : "🔎 Produits de marque (en ligne) : « " + esc(recupTel(A.q.trim())) + " »"}</button>` : ""}
       <div class="mut xs" style="margin-top:8px">Pas trouvé ? Utilise « Décrire » ou « Scanner » : l'aliment sera ensuite enregistré dans tes aliments.</div>`;
   } else if (A.tab === "ia") {
     body = `<label>Décris ce que tu as mangé (utilise le micro du clavier pour dicter)</label><textarea id="iaTxt" placeholder="ex. 200 g de riz, un blanc de poulet, une cuillère d'huile d'olive et un skyr">${esc(A.note)}</textarea>
@@ -7621,7 +7679,7 @@ Object.assign(window, { pantryList, pantryHas, pantryUse });
 function fridgeShopSheet() {
   const F = S.shop || (S.shop = {});
   if (F.items) return `<div class="row between"><h2>Vérifie tes courses</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    ${F.items.map((x, i) => `<div class="entry"><div class="grow">${esc(x.name)}<div class="xs mut">${FRIDGE_ZONES[x.zone] || "Frigo"} · ${FRIDGE_CATS[x.cat] || ""}</div></div><input type="number" inputmode="decimal" value="${r1(x.qty)}" style="width:70px" data-input="shopQ" data-i="${i}"><span class="xs mut">${x.unit === "pc" ? "pc" : "g"}</span><button class="danger small" data-act="shopDel" data-v="${i}">✕</button></div>`).join("")}
+    ${F.items.map((x, i) => `<div class="entry"><div class="grow">${esc(x.name)}<div class="xs mut">${FRIDGE_ZONES[x.zone] || "Frigo"} · <span>${tSens(FRIDGE_CATS[x.cat] || "", "rayon")}</span></div></div><input type="number" inputmode="decimal" value="${r1(x.qty)}" style="width:70px" data-input="shopQ" data-i="${i}"><span class="xs mut">${x.unit === "pc" ? "pc" : "g"}</span><button class="danger small" data-act="shopDel" data-v="${i}">✕</button></div>`).join("")}
     <div class="row" style="margin-top:10px"><button class="sec grow" data-act="shopReset">Recommencer</button><button class="grow" data-act="shopAdd">Tout ranger</button></div>`;
   return `<div class="row between"><h2>Ranger mes courses</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <label>Décris ce que tu as acheté (ou dicte-le)</label><textarea id="shopTxt" placeholder="ex. 1 kg de blanc de poulet, 12 œufs, 4 skyr, 1 brocoli, 6 bananes, 1 kg de riz">${esc(F.txt || "")}</textarea>
@@ -9523,7 +9581,7 @@ function smWeekHTML() {
 function mpFormHTML() { const T = document.createElement("template"); T.innerHTML = mealPlanHTML(); const f = [...T.content.querySelectorAll(".card")].find(c => c.querySelector("[data-act=mpGo]")); return f ? f.outerHTML : ""; }
 
 // ---------- pages entières : retour ----------
-const smTop = (t, act = "smBack") => `<div class="smtop"><button class="smback" data-act="${act}">‹ ${t}</button></div>`;
+const smTop = (t, act = "smBack") => `<div class="smtop"><button class="smback" data-act="${act}">${tSens("‹ " + t, "retour")}</button></div>`;
 // « ‹ Explorer » si on vient de là, sinon « ‹ Ma semaine »
 const smRet = () => { const n = S.smFrom && S.smFrom !== "fridge" && FI_SRC[S.smFrom]; return smTop(n || "Ma semaine"); };
 function smGoto(tab) { if (!["budget", "diete"].includes(S.tab)) S.smFrom = S.tab; S.tab = tab; S.sheet = null; window.scrollTo(0, 0); render(); }
@@ -11064,6 +11122,8 @@ const salleDefaut = (lieu, id) => { const l = SALLE.by[id]; if (!l) return false
 // Une ligne comme les autres, rangée dans son document : elle a sa case dans chaque lieu (décochée tant qu'on ne l'a pas cochée : elle est
 // créée cochée dans le lieu affiché seulement, choix 14) et des exercices reliés, qui suivent sa case (règle « faisable » plus bas).
 const SALLE_ONGLET_OK = o => SALLE.onglets.some(x => x[0] === o);
+// un nom choisi par la personne reste comme elle l'a écrit dans toutes les langues ; un matériel connu de l'app (k) se traduit
+const salleNomVu = l => l.perso && !l.connu ? recupTel(l.nom) : l.nom;
 const sallePersoLigne = (id, m) => ({ id, nom: m.nom, onglet: SALLE_ONGLET_OK(m.onglet) ? m.onglet : "materiel", cat: "Ajoutés par toi", perso: true, connu: !!m.k, ex: (m.ex || []).slice(), img: m.img || "", t: +m.t || 0, genre: m.onglet === "materiel" ? "" : "machine" });
 // toutes les lignes ajoutées, la plus récente d'abord
 function sallePerso() { const m = salleDoc().m || {}; return Object.keys(m).filter(id => m[id] && m[id].nom).map(id => sallePersoLigne(id, m[id])).sort((a, b) => b.t - a.t || (a.id < b.id ? -1 : 1)); }
@@ -11093,7 +11153,7 @@ function salleMatSave(d, lieu) {
   const connu = !old && d.k ? SALLE.connus.find(c => c.id === d.k) : null; if (d.k && !old && !connu) return { error: "Matériel introuvable." };
   const nom = String(d.nom || (connu ? connu.nom : "")).trim().replace(/\s+/g, " ").slice(0, 60); if (!nom) return { error: "Donne un nom à ce matériel." };
   const pris = salleToutes().find(l => l.id !== d.id && salleNomCle(l.nom) === salleNomCle(nom));
-  if (pris) return { error: `« ${pris.nom} » est déjà dans ta liste${pris.perso ? "" : ` (onglet ${(SALLE.onglets.find(o => o[0] === pris.onglet) || ["", ""])[1]})`}.` };
+  if (pris) return { error: `« ${salleNomVu(pris)} » est déjà dans ta liste${pris.perso ? "" : ` (onglet ${(SALLE.onglets.find(o => o[0] === pris.onglet) || ["", ""])[1]})`}.` };
   const id = old ? d.id : connu ? connu.id : "p_" + uid(); if (!old && D.m[id]) return { error: "Ce matériel est déjà dans ta liste." };
   const ex = (Array.isArray(d.ex) ? d.ex : old ? old.ex || [] : connu ? connu.ex : []).filter((x, k, a) => typeof x === "string" && a.indexOf(x) === k);
   const m = Object.assign({}, old || {}, { nom, onglet: SALLE_ONGLET_OK(d.onglet) ? d.onglet : old ? old.onglet : connu ? connu.onglet : "materiel", ex, t: old ? old.t : Date.now() });
@@ -12581,7 +12641,7 @@ function hstChart(per) {
     const d0 = parseKey(t), M = [...Array(6)].map((_, i) => new Date(d0.getFullYear(), d0.getMonth() - 5 + i, 1));
     const A = M.map(x => { const ks = []; for (const d = new Date(x); d.getMonth() === x.getMonth(); d.setDate(d.getDate() + 1)) { const k = dateKey(d); if (k <= t) ks.push(k); } return hstAvg(ks); });
     return { title: "Pas par jour · mois", sub: hstSub(A[5], "ce mois"),
-      bars: hstBars(M.map((x, i) => ({ l: MOIS[x.getMonth()], say: HST_ML[x.getMonth()], v: A[i].v, on: i === 5 })), "par jour, mois par mois") };
+      bars: hstBars(M.map((x, i) => ({ l: tSens(MOIS[x.getMonth()], "mois court"), say: HST_ML[x.getMonth()], v: A[i].v, on: i === 5 })), "par jour, mois par mois") };
   }
   const ks = [...Array(7)].map((_, i) => addDays(m0, i)), a = hstAvg(ks.filter(k => k <= t));
   return { title: "Pas · cette semaine", sub: hstSub(a, "moyenne"),
@@ -12782,7 +12842,7 @@ function exploreBodyHTML() {
   if (q) {
     const hits = rows.map(([h, l]) => [h, l.filter(c => normN(c.t + " " + (c.q || "")).includes(q)).sort((a, b) => !!a.non - !!b.non)]).filter(([, l]) => l.length);
     return hits.length ? hits.map(([h, l]) => `<div class="xrow"><h3 class="hsec">${h}</h3><div class="xgrid">${l.map(xCard).join("")}</div></div>`).join("")
-      : `<p class="mut sm" style="margin:12px 4px">Rien trouvé pour « ${esc(recupTel(S.xq))} ».</p>`;
+      : `<p class="mut sm" style="margin:12px 4px;overflow-wrap:anywhere">Rien trouvé pour « ${esc(recupTel(S.xq))} ».</p>`;
   }
   const all = { Recettes: ["rcAll", ""], Programmes: ["tab", "progs"] }, n = (rows.find(r => r[0] === "Recettes") || [, []])[1].filter(c => c.act === "fiOpen").length;
   return rows.map(([h, l]) => `<div class="xrow"><div class="xhd"><h3 class="hsec">${h}</h3>${all[h] ? `<button class="xall" data-act="${all[h][0]}"${all[h][1] ? ` data-v="${all[h][1]}"` : ""} aria-label="Tout voir : ${h.toLowerCase()}">Tout voir ›</button>` : ""}</div><div class="xscroll">${l.filter(c => !c.non).slice(0, h === "Recettes" ? 10 : 30).map(xCard).join("")}</div></div>`).join("")
@@ -14208,7 +14268,7 @@ const pgHead = t => `<div class="row amhead pghd"><button class="ghost amback" d
 function progExListHTML() {
   const q = exNorm(S.pgQ || ""), all = myExercises(), list = q ? all.filter(x => exNorm(getEx(x.id).name).includes(q)) : all;
   if (!all.length) return `<p class="mut sm">Enregistre des séances pour voir tes exercices ici.</p>`;
-  return list.map(pgExRowHTML).join("") || `<p class="mut sm">Aucun exercice trouvé pour « ${esc(recupTel(S.pgQ))} ».</p>`;
+  return list.map(pgExRowHTML).join("") || `<p class="mut sm" style="overflow-wrap:anywhere">Aucun exercice trouvé pour « ${esc(recupTel(S.pgQ))} ».</p>`;
 }
 // ---------- écran Records (livraison B, maquette écrans 3 et 4, corrigée le 03/12 au soir) ----------
 // Moi : tous les records groupés (Cette semaine, puis par mois) ; chaque ligne = l'exercice, son type en clair dessous (avec la
@@ -14893,7 +14953,7 @@ function salleListeHTML(lieu, st) {
   const bloc = ([nom, ls]) => `<div class="mscat"><span>${esc(nom)}</span><span class="msct">${ls.filter(l => on(l.id)).length} sur ${ls.length}</span></div>${ls.map(row).join("")}`;
   // « Ajoutés par toi » : en haut de l'onglet (cahier § 18.3). La ligne entière coche ; « Modifier » est un bouton à part, posé dessus.
   const rowP = l => { const o = on(l.id), n = salleExNoms(l.ex).length;
-    return `<div class="msrow msp${o ? "" : " off"}"><button class="msp-t" role="checkbox" aria-checked="${o}" data-act="msToggle" data-v="${esc(l.id)}" aria-label="${esc(l.nom)}"></button>${msImgHTML(l)}<span class="msnom"><span class="msp-n">${esc(l.nom)}</span><span class="msx">ajouté par toi · ${n} exercice${n > 1 ? "s" : ""} · <button class="linkbtn msp-mod" data-act="msEdit" data-v="${esc(l.id)}" aria-label="Modifier ${esc(l.nom)}">Modifier</button></span></span><span class="mschk" aria-hidden="true">${o ? MS_COCHE : ""}</span></div>`; };
+    return `<div class="msrow msp${o ? "" : " off"}"><button class="msp-t" role="checkbox" aria-checked="${o}" data-act="msToggle" data-v="${esc(l.id)}" aria-label="${esc(salleNomVu(l))}"></button>${msImgHTML(l)}<span class="msnom"><span class="msp-n">${esc(salleNomVu(l))}</span><span class="msx">ajouté par toi · ${n} exercice${n > 1 ? "s" : ""} · <button class="linkbtn msp-mod" data-act="msEdit" data-v="${esc(l.id)}" aria-label="Modifier ${esc(salleNomVu(l))}">Modifier</button></span></span><span class="mschk" aria-hidden="true">${o ? MS_COCHE : ""}</span></div>`; };
   const miens = perso.filter(l => l.onglet === tab), blocP = miens.length ? `<div class="mscat"><span>Ajoutés par toi</span><span class="msct">${miens.filter(l => on(l.id)).length} sur ${miens.length}</span></div>${miens.map(rowP).join("")}` : "";
   const cats = []; SALLE.lignes.filter(l => l.onglet === tab && !l.rare).forEach(l => { let c = cats.find(x => x[0] === l.cat); if (!c) cats.push(c = [l.cat, []]); c[1].push(l); });
   // « Plus rare · 4 » : replié en bas de l'onglet Matériel, décoché partout au départ
@@ -15248,8 +15308,8 @@ function msaSugHTML(a) {
   if (q.length < 2) return `<p class="xs mut msaaide">Tape le nom de ta machine ou de ton matériel. On te propose d'abord ce que l'app connaît déjà.</p>`;
   const r = salleChercheMateriel(q), pareil = r.liste.some(l => salleNomCle(l.nom) === salleNomCle(q));
   const connus = r.connus.map(c => `<button class="msarow" data-act="msaConnu" data-v="${esc(c.id)}">${msImgHTML(null)}<span class="grow"><b>${esc(c.nom)}</b><span class="msx">${c.n > 1 ? `${c.n} exercices reliés tout seuls` : `${c.n} exercice relié tout seul`}</span></span><span class="mslink">Ajouter</span></button>`).join("");
-  const deja = r.liste.map(l => `<div class="msarow msadeja">${msImgHTML(l)}<span class="grow"><b>${esc(l.nom)}</b><span class="msx">déjà dans ta liste · onglet ${esc(msaOngletNom(l.onglet))}</span></span></div>`).join("");
-  const creer = pareil ? "" : `<div class="mslab">${connus ? "Sinon" : "Créer le tien"}</div><button class="msarow" data-act="msaCreer"><span class="msimg msplus" aria-hidden="true">＋</span><span class="grow"><b>Créer « ${esc(q)} »</b><span class="msx">avec ton nom, ta photo, tes exercices</span></span><span class="mslink">Ajouter</span></button>`;
+  const deja = r.liste.map(l => `<div class="msarow msadeja">${msImgHTML(l)}<span class="grow"><b>${esc(salleNomVu(l))}</b><span class="msx">déjà dans ta liste · onglet ${esc(msaOngletNom(l.onglet))}</span></span></div>`).join("");
+  const creer = pareil ? "" : `<div class="mslab">${connus ? "Sinon" : "Créer le tien"}</div><button class="msarow" data-act="msaCreer"><span class="msimg msplus" aria-hidden="true">＋</span><span class="grow"><b>Créer « ${esc(recupTel(q))} »</b><span class="msx">avec ton nom, ta photo, tes exercices</span></span><span class="mslink">Ajouter</span></button>`;
   return `${connus ? `<div class="mslab">On connaît déjà</div>${connus}` : ""}${deja ? `<div class="mslab">Déjà dans ta liste</div>${deja}` : ""}${creer}`;
 }
 // 2. créer le sien (ou le modifier)
@@ -15265,7 +15325,7 @@ function msaFormHTML(a) {
     <div class="msaliens"><button class="linkbtn mslink" data-act="msaExos">+ Choisir des exercices</button><span class="mut" aria-hidden="true">·</span><button class="linkbtn mslink" data-act="msaCxNew">+ Créer un exercice</button></div>
     <p class="cxerr sm" role="alert">${esc(a.err || "")}</p>
     <button class="msok msasave" data-act="msaSave">${a.id ? "Enregistrer" : "Ajouter à ma salle"}</button>
-    ${!a.id ? "" : a.del ? `<div class="msadelq" role="alertdialog" aria-label="Supprimer ce matériel"><p class="sm" style="margin:0 0 8px"><b>Supprimer « ${esc(a.nom)} » ?</b> Tes exercices et tes séries ne changent pas.</p><div class="row"><button class="sec grow" data-act="msaDelNo">Non</button><button class="grow" style="background:var(--red)" data-act="msaDelOk">Oui, supprimer</button></div></div>`
+    ${!a.id ? "" : a.del ? `<div class="msadelq" role="alertdialog" aria-label="Supprimer ce matériel"><p class="sm" style="margin:0 0 8px"><b>Supprimer « ${esc(/^p_/.test(a.id) ? recupTel(a.nom) : a.nom)} » ?</b> Tes exercices et tes séries ne changent pas.</p><div class="row"><button class="sec grow" data-act="msaDelNo">Non</button><button class="grow" style="background:var(--red)" data-act="msaDelOk">Oui, supprimer</button></div></div>`
       : `<button class="linkbtn msadel" data-act="msaDelArm">Supprimer ce matériel</button>`}</div>`;
 }
 // 2 bis. choisir des exercices de l'app (la même recherche que « Ajouter un exercice »)
@@ -15338,7 +15398,7 @@ Object.assign(ACT, {
   msaCxNew: () => { const a = S.msa; if (!a) return; msaLire(); S.cx = { name: "", add: false, eq: a.onglet === "materiel" ? null : "machine", sec: [], secSet: false, mt: null, note: "", more: false, msa: true }; openSheet(cxSheet); },
   msaSave: () => { const a = S.msa; if (!a) return; msaLire();
     const r = salleMatSave({ id: a.id || undefined, nom: a.nom, onglet: a.onglet, ex: a.ex, img: a.img }, a.lieu); if (r.error) { a.err = r.error; renderSheet(); return; }
-    const l = salleLigne(r.id), modif = !!a.id; if (S.ms) S.ms.onglet = l.onglet; msaFin(modif ? null : r.id); toast(modif ? "Matériel modifié" : `« ${l.nom} » est dans ta liste, coché ${lieuNom(a.lieu, 2)}`); },
+    const l = salleLigne(r.id), modif = !!a.id; if (S.ms) S.ms.onglet = l.onglet; msaFin(modif ? null : r.id); toast(modif ? "Matériel modifié" : `« ${salleNomVu(l)} » est dans ta liste, coché ${lieuNom(a.lieu, 2)}`); },
   msaDelArm: () => { const a = S.msa; if (!a) return; msaLire(); a.del = true; renderSheet(); const sh = $(".sheet"); if (sh) sh.scrollTop = sh.scrollHeight; },
   msaDelNo: () => { const a = S.msa; if (!a) return; a.del = false; renderSheet(); },
   msaDelOk: () => { const a = S.msa; if (!a || !a.id) return; salleMatDel(a.id); msaFin(); toast("Matériel supprimé. Tes exercices et tes séries ne changent pas."); },
@@ -15357,7 +15417,7 @@ Object.assign(ACT, {
     const h = cx0.apply(this, arguments), c = S.cx; if (!c || c.musOpen || c.msa || !h.includes(A) || !h.includes(B)) return h; // venu de « Ajouter un matériel » : il sera relié à ce matériel-là
     if (c.mats === undefined) c.mats = c.id ? (salleLiens()[c.id] || []).slice() : [];
     const P = sallePerso(), on = id => c.mats.includes(id);
-    const mes = !P.length ? "" : `<div class="xs mut" style="margin:10px 0 4px">Matériel · mes ajouts</div><div class="chips cxmats">${P.map(l => `<button class="chip ${on(l.id) ? "on" : ""}" aria-pressed="${on(l.id)}" data-act="cxMat" data-v="${esc(l.id)}">${esc(l.nom)}</button>`).join("")}</div>`;
+    const mes = !P.length ? "" : `<div class="xs mut" style="margin:10px 0 4px">Matériel · mes ajouts</div><div class="chips cxmats">${P.map(l => `<button class="chip ${on(l.id) ? "on" : ""}" aria-pressed="${on(l.id)}" data-act="cxMat" data-v="${esc(l.id)}">${esc(salleNomVu(l))}</button>`).join("")}</div>`;
     return h.replace(A, mes + `<div class="xs mut" style="margin:10px 0 4px">Matériel${P.length ? " · la liste" : ""}</div>`).replace(B, `<button class="linkbtn mslink cxmatadd" data-act="cxMatAdd">+ Ajouter un matériel</button>` + B);
   };
   const cs0 = ACT.cxSave; ACT.cxSave = function () {
@@ -16000,9 +16060,12 @@ function svOpenCell(i, row, field) {
 // la ligne reste au-dessus du pavé et de la barre de repos, et sous l'en-tête
 function svSee(i, row, ms) {
   setTimeout(() => { const el = document.querySelector(`.svrw[data-i="${i}"][data-r="${row}"]`); if (el) {
-    const box = q => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.height ? r : null; }, r = el.getBoundingClientRect();
-    const haut = (box(".svhdr") || { bottom: 82 }).bottom + 4, bas = Math.min(...[".svpad", "#restBar", "#chronoBar"].map(q => (box(q) || { top: window.innerHeight }).top)) - 4; // la place vraiment libre, mesurée
-    if (r.bottom > bas || r.top < haut) window.scrollBy({ top: r.top - Math.max(haut, Math.min(140, bas - r.height)), behavior: "smooth" }); } }, ms || 30);
+    const box = q => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.height ? r : null; }; let r = el.getBoundingClientRect();
+    const haut = (box(".svhdr") || { bottom: 82 }).bottom + 4, pad = (box(".svpad") || { top: window.innerHeight }).top, barre = box("#restBar") || box("#chronoBar"); // la place vraiment libre, mesurée
+    let h0 = haut, bas = Math.min(pad, barre ? barre.top : pad) - 4; const f = svSt().focus, c = f && f.i === i && f.row === row && box(`.svrw[data-i="${i}"][data-r="${row}"] [data-act=svCell][data-f="${f.field}"]`);
+    if (c && r.height > bas - h0 && (!barre || r.height + 8 > pad - barre.bottom)) r = c; // ligne trop haute pour la place (superset, reps en réserve) : au moins la case touchée
+    if (barre && bas - h0 < r.height && pad - barre.bottom >= r.height + 8) { h0 = barre.bottom + 4; bas = pad - 4; } // écran court : pas de place au-dessus de la barre, la ligne se met entre elle et le clavier
+    if (r.bottom > bas || r.top < h0) window.scrollBy({ top: r.top - Math.max(h0, Math.min(140, bas - r.height)), behavior: "smooth" }); } }, ms || 30);
 }
 function svClose() { const res = svCommit(); const st = svSt(); st.focus = null; st.pad = null; render(); return res; }
 
@@ -16228,7 +16291,7 @@ Object.assign(ACT, {
   svAddRow: el => svAddRow(+el.dataset.i),
   svBigFix: () => { const b = S.svBig; S.svBig = null; if (S.mf) S.mf.then = null; closeSheet(); if (b) svOpenCell(b.i, b.at, b.a.f); },
   svBigOk: () => { const b = S.svBig; S.svBig = null; closeSheet(); if (b && svEdit()) { mfBigOk(b); return; } if (b) { S.svBigOk = { i: b.i, at: b.at }; svLog(b.i, b.at, b.pad); } },
-  svUndo: () => { const u = S.svUndo; S.svUndo = null; if (u) u.run(); render(); },
+  svUndo: () => { const u = S.svUndo; S.svUndo = null; if (u) u.run(); render(); koRevient(); },
   svKey: el => { svGoAt = -1e9; const st = svSt(); if (!st.focus || !st.pad) return; st.pad = SVR.padKey(st.pad, el.dataset.v, svPf(st.focus.i, st.focus.row, st.focus.field)); render(); },
   svStep: el => { const st = svSt(), f = st.focus; if (!f) return; const w = svW(), X = svEx(w, f.i), rows = svRowsOf(X), r = rows[f.row], c = svCol(f.i, f.field), pf = svPfOf(r, c);
     if (pf === "rp") { const p = SVR.parseReps(st.pad && !st.pad.fresh ? st.pad.text : SVR.cellShow(r, "r")), L = p ? (p.rp || [p.r]) : [0]; // − / + : la dernière mini-série
@@ -18257,7 +18320,8 @@ var IMP = (() => {
     v_squat_front_squat: ["front squat barbell", "front squat", "sentadilla frontal"],
     v_squat_goblet_squat: ["goblet squat", "goblet squat dumbbell"],
     f_cat_squat_goblet_kettlebell: ["goblet squat kettlebell"],
-    v_squat_smith: ["squat smith machine", "smith machine squat"],
+    "f_Butt_Lift_Bridge": ["pont fessier"],
+    v_squat_smith: ["squat smith machine", "smith machine squat", "smith squat"],
     hack_squat: ["hack squat", "hack squat machine"],
     leg_press: ["leg press 45 degrees", "leg press 45", "leg press", "leg press machine", "presse a cuisses", "presse", "prensa", "prensa de piernas"],
     leg_ext: ["leg extension machine", "leg extension", "leg extensions", "extension de jambes", "extension de piernas"],
@@ -18307,7 +18371,7 @@ var IMP = (() => {
     f_Dumbbell_Bicep_Curl: ["bicep curl dumbbell", "dumbbell curl", "biceps curl dumbbell", "dumbbell bicep curl", "curl halteres", "curl biceps", "curl de biceps", "curl con mancuernas"],
     v_hammer_rope_curl_marteau_halteres: ["hammer curl dumbbell", "hammer curl", "hammer curls", "curl marteau", "curl martillo"],
     hammer_rope: ["hammer curl cable", "rope hammer curl"],
-    preacher_curl: ["preacher curl barbell", "preacher curl ez bar", "preacher curl", "curl pupitre"],
+    preacher_curl: ["preacher curl ez bar", "preacher curl", "curl pupitre"],
     v_preacher_curl_machine_pupitre: ["preacher curl machine"],
     incline_db_curl: ["incline curl dumbbell", "incline dumbbell curl"],
     f_Concentration_Curls: ["concentration curl dumbbell", "concentration curl"],
@@ -18318,7 +18382,7 @@ var IMP = (() => {
     tri_push_rope: ["triceps rope pushdown", "triceps pushdown cable rope", "rope pushdown", "tricep rope pushdown", "pushdown corde"],
     tri_oh_cable: ["extension nuque poulie", "triceps extension cable", "overhead triceps extension cable", "overhead tricep extension cable"],
     v_tri_oh_cable_haltere_a_deux_mains: ["extension nuque haltere", "extension nuque halteres", "triceps extension dumbbell", "overhead triceps extension dumbbell", "overhead tricep extension dumbbell"],
-    v_tri_oh_cable_barre_ez_couche_skull_crusher: ["skullcrusher barbell", "skullcrusher ez bar", "skull crusher barbell", "skull crusher", "skullcrusher", "barre au front", "press frances"],
+    v_tri_oh_cable_barre_ez_couche_skull_crusher: ["skullcrusher ez bar", "skull crusher", "skullcrusher", "barre au front", "press frances"],
     dips: ["triceps dip", "dip", "dips", "fondos"],
     v_dips_buste_penche: ["chest dip"],
     v_dips_lestes: ["triceps dip weighted", "weighted dip", "dips lestes"],
@@ -18362,6 +18426,13 @@ var IMP = (() => {
     ["supino maquina|supino sentado maquina|supino reto maquina|press pecho maquina|brustpresse|brustpresse maschine|press banca maquina sentado|brustpresse sitzend|supino sentado|pressa pettorale", { "": "chest_press" }],
     ["press pecho", { "": "?bench_press", barre: "bench_press", halteres: "v_bench_press_halteres", machine: "chest_press", smith: "v_bench_press_smith", poulie: "?f_cat_developpe_couche_poulie" }], // en Amérique latine, souvent le développé couché
     ["press inclinado|press banca inclinado|press pecho inclinado|banca inclinada|schragbankdrucken|panca inclinata|distensioni panca inclinata|supino inclinado|schragbank|spinte panca inclinata|press banca inclinada|supino inclinado articulado|press pecho inclinado banco", { "": "?v_incline_press_machine_barre_inclinee", barre: "v_incline_press_machine_barre_inclinee", halteres: "db_incline_press", smith: "v_incline_press_machine_smith_incline", machine: "incline_press_machine", poulie: "v_incline_press_machine_developpe_incline_poulie" }],
+    ["barre fixe|a la barre fixe", { "": "!pull_up" }],
+    ["incline press", { "": "?db_incline_press", barre: "v_incline_press_machine_barre_inclinee", halteres: "db_incline_press", smith: "v_incline_press_machine_smith_incline", machine: "incline_press_machine", poulie: "v_incline_press_machine_developpe_incline_poulie", elastique: "f_cat_developpe_incline_elastique" }],
+    ["incline bench press", { barre: "v_incline_press_machine_barre_inclinee", halteres: "db_incline_press", smith: "v_incline_press_machine_smith_incline", machine: "incline_press_machine", poulie: "v_incline_press_machine_developpe_incline_poulie", elastique: "f_cat_developpe_incline_elastique" }],
+    ["front raise|front raises", { "": "?f_Front_Dumbbell_Raise", halteres: "f_Front_Dumbbell_Raise", barre: "f_cat_elevations_frontales_barre", poulie: "f_Front_Cable_Raise", elastique: "f_cat_elevations_frontales_elastique", kettlebell: "f_cat_elevations_frontales_kettlebell" }],
+    ["bent over row|bent over rows", { "": "?v_row_neutral_close_rowing_barre_penche", barre: "v_row_neutral_close_rowing_barre_penche", halteres: "?f_Bent_Over_Two-Dumbbell_Row", smith: "f_Smith_Machine_Bent_Over_Row", poulie: "f_cat_rowing_penche_poulie", elastique: "f_cat_rowing_penche_elastique", ez: "f_cat_rowing_penche_barre_ez", trap: "f_cat_rowing_penche_trap_bar", kettlebell: "?f_Two-Arm_Kettlebell_Row" }],
+    ["prone leg curl|prone leg curls|prone hamstring curl|prone hamstring curls|lying ham curl|lying ham curls", { "": "?lying_leg_curl", machine: "lying_leg_curl" }],
+    ["barras dominadas", { "": "?pull_up" }],
     ["developpe incline", { smith: "v_incline_press_machine_smith_incline" }],
     ["press declinado|press banca declinado|negativbankdrucken|negativ bankdrucken|panca declinata|supino declinado", { "": "?f_Decline_Barbell_Bench_Press", barre: "f_Decline_Barbell_Bench_Press", halteres: "f_Decline_Dumbbell_Bench_Press", smith: "f_Smith_Machine_Decline_Press", machine: "f_cat_developpe_decline_machine_guidee" }],
     ["press banca agarre cerrado|enges bankdrucken|bankdrucken eng|bankdrucken enger griff|panca presa stretta|panca piana presa stretta|supino fechado|supino pegada fechada|supino reto pegada fechada|developpe couche prise serree", { "": "v_bench_press_prise_serree", barre: "v_bench_press_prise_serree", halteres: "f_Close-Grip_Dumbbell_Press", smith: "f_Smith_Machine_Close-Grip_Bench_Press" }],
@@ -18403,10 +18474,10 @@ var IMP = (() => {
     ["extension lumbar|extensiones lumbares|hiperextension|hiperextensiones|hyperextensions|ruckenstrecker|iperestensioni|iperestensione|extensao lombar|hiperextensao|hiperextensao lombar|lumbares|lombari|lombaires", { "": "back_ext", machine: "f_cat_extension_lombaire_machine_guidee" }],
     ["agachamento overhead", { "": "f_Overhead_Squat" }],
     ["buenos dias|guten morgen|buongiorno|bom dia", { "": "f_Good_Morning", barre: "f_Good_Morning", halteres: "f_cat_good_morning_haltere", smith: "f_cat_good_morning_smith_machine" }],
-    ["press militar|press militar pie|uberkopfdrucken|militarpresse|schulterdrucken stehend|desenvolvimento militar|military press|militardrucken", { "": "v_shoulder_press_barre_debout_militaire", barre: "v_shoulder_press_barre_debout_militaire", halteres: "?v_shoulder_press_halteres_assis", machine: "shoulder_press", smith: "f_cat_developpe_epaules_smith_machine" }],
+    ["developpe militaire|press militar|press militar pie|uberkopfdrucken|militarpresse|schulterdrucken stehend|desenvolvimento militar|military press|militardrucken", { "": "v_shoulder_press_barre_debout_militaire", barre: "v_shoulder_press_barre_debout_militaire", halteres: "?v_shoulder_press_halteres_assis", machine: "shoulder_press", smith: "f_cat_developpe_epaules_smith_machine", poulie: "?f_Cable_Shoulder_Press", elastique: "?f_cat_developpe_epaules_elastique", kettlebell: "?f_cat_developpe_epaules_kettlebell" }],
     ["press hombros|press hombro|schulterdrucken|schulterpresse|desenvolvimento|desenvolvimento ombros|desenvolvimento ombro|press hombros pie", { "": "?v_shoulder_press_halteres_assis", halteres: "v_shoulder_press_halteres_assis", barre: "v_shoulder_press_barre_debout_militaire", machine: "shoulder_press", smith: "f_cat_developpe_epaules_smith_machine", poulie: "f_Cable_Shoulder_Press", kettlebell: "f_cat_developpe_epaules_kettlebell", elastique: "f_cat_developpe_epaules_elastique" }],
     ["lento avanti", { "": "?v_shoulder_press_barre_debout_militaire", barre: "?v_shoulder_press_barre_debout_militaire", halteres: "?v_shoulder_press_halteres_assis", machine: "shoulder_press", smith: "f_cat_developpe_epaules_smith_machine" }],
-    ["shoulder press", { halteres: "v_shoulder_press_halteres_assis", barre: "v_shoulder_press_barre_debout_militaire", smith: "f_cat_developpe_epaules_smith_machine", poulie: "f_Cable_Shoulder_Press" }],
+    ["shoulder press", { halteres: "v_shoulder_press_halteres_assis", barre: "v_shoulder_press_barre_debout_militaire", smith: "f_cat_developpe_epaules_smith_machine", poulie: "f_Cable_Shoulder_Press", machine: "?shoulder_press", elastique: "?f_cat_developpe_epaules_elastique", kettlebell: "?f_cat_developpe_epaules_kettlebell" }],
     ["press militar sentado|press hombros sentado|schulterdrucken sitzend|lento avanti seduto|desenvolvimento sentado|press hombro sentado|militarpresse sitzend", { "": "?f_Seated_Barbell_Military_Press", barre: "f_Seated_Barbell_Military_Press", halteres: "v_shoulder_press_halteres_assis" }],
     ["press arnold|arnold presse|arnold drucken|desenvolvimento arnold|arnold press", { "": "f_Arnold_Dumbbell_Press", halteres: "f_Arnold_Dumbbell_Press" }],
     ["elevaciones laterales|elevacion lateral|seitheben|alzate laterali|alzata laterale|elevacao lateral|elevacoes laterais|elevaciones lateral|vuelos laterales|vuelo lateral|seitheben stehend", { "": "lat_raise_db", halteres: "lat_raise_db", poulie: "lat_raise_cable", machine: "v_lat_raise_cable_machine_elevations_laterales", kettlebell: "f_cat_elevations_laterales_kettlebells", elastique: "?lat_raise_db" }],
@@ -18425,10 +18496,11 @@ var IMP = (() => {
     ["dominadas lastradas|dominadas lastre|dominadas peso|klimmzuge gewicht|klimmzuge zusatzgewicht|trazioni zavorrate|trazioni zavorra|barra fixa peso|barra fixa lastreada|barra fixa carga", { "": "v_pull_up_lestees" }],
     ["dominadas supinas|dominadas supinadas|dominadas supinacion|klimmzuge untergriff|klimmzuge im untergriff|trazioni supine|trazioni presa supina|barra fixa supinada|barra fixa pegada supinada|trazioni presa inversa|trazioni inverse", { "": "v_pull_up_chin_up_supination" }],
     ["dominadas agarre ancho|klimmzuge breit|klimmzuge breiter griff|trazioni presa larga|barra fixa pegada aberta|klimmzuge weiter griff|barra fixa aberta", { "": "f_cat_tractions_prise_large" }],
-    ["rematore|rematore busto flesso|remo inclinado|vorgebeugtes rudern|rudern vorgebeugt|langhantelrudern|remada curvada", { "": "v_row_neutral_close_rowing_barre_penche", barre: "v_row_neutral_close_rowing_barre_penche", halteres: "?f_Bent_Over_Two-Dumbbell_Row", smith: "f_Smith_Machine_Bent_Over_Row", ez: "f_cat_rowing_penche_barre_ez", machine: "?v_row_neutral_close_machine_appui_poitrine", poulie: "?row_neutral_close" }],
+    ["rematore", { "": "?v_row_neutral_close_rowing_barre_penche", barre: "v_row_neutral_close_rowing_barre_penche", halteres: "?f_Bent_Over_Two-Dumbbell_Row", smith: "f_Smith_Machine_Bent_Over_Row", ez: "f_cat_rowing_penche_barre_ez", machine: "?v_row_neutral_close_machine_appui_poitrine", poulie: "?row_neutral_close" }],
+    ["rematore busto flesso|remo inclinado|vorgebeugtes rudern|rudern vorgebeugt|langhantelrudern|remada curvada", { "": "v_row_neutral_close_rowing_barre_penche", barre: "v_row_neutral_close_rowing_barre_penche", halteres: "?f_Bent_Over_Two-Dumbbell_Row", smith: "f_Smith_Machine_Bent_Over_Row", ez: "f_cat_rowing_penche_barre_ez", machine: "?v_row_neutral_close_machine_appui_poitrine", poulie: "?row_neutral_close" }],
     ["remo|rudern|remada", { "": "?row_neutral_close", barre: "v_row_neutral_close_rowing_barre_penche", halteres: "?db_row", poulie: "row_neutral_close", smith: "f_Smith_Machine_Bent_Over_Row", machine: "!v_row_neutral_close_machine_appui_poitrine", elastique: "?f_cat_rowing_assis_elastique" }],
     ["remo sentado|remo gironda|kabelrudern|kabelrudern sitzend|sitzendes kabelrudern|rudern sitzend|pulley basso|pulley bassa|remada baixa|remada baixa triangulo|remada sentado|remada sentada|remo polea baja|rematore seduto|sitzendes rudern|pulley presa stretta|pulley triangolo|low row cable", { "": "row_neutral_close", poulie: "row_neutral_close", machine: "?v_row_neutral_close_machine_appui_poitrine" }],
-    ["remo una mano|remo un brazo|remo unilateral|einarmiges rudern|rudern einarmig|rematore un braccio|remada unilateral|rematore unilaterale|remada unilateral halter", { "": "?db_row", halteres: "db_row", poulie: "v_row_neutral_close_unilateral" }],
+    ["remo una mano|remo un brazo|remo unilateral|einarmiges rudern|rudern einarmig|rematore un braccio|remada unilateral|rematore unilaterale", { "": "?db_row", halteres: "db_row", poulie: "v_row_neutral_close_unilateral" }],
     ["einarmiges kurzhantelrudern|kurzhantelrudern einarmig|remada serrote|serrote|remo serrucho|serrucho", { "": "db_row", halteres: "db_row" }],
     ["remo t|remo barra t|t bar rudern|rematore t bar|remada cavalinho|remada cavalinho barra t|t hantel rudern|t rudern|remo barra t maquina", { "": "f_T-Bar_Row_with_Handle" }],
     ["rosca direta|curl biceps recta|langhantelcurl|langhantelcurls|curl bicep recta|curl biceps barra recta", { "": "f_Barbell_Curl", barre: "f_Barbell_Curl", halteres: "f_Dumbbell_Bicep_Curl", poulie: "v_bayesian_curl_curl_face_a_la_poulie", ez: "f_EZ-Bar_Curl" }],
@@ -18443,9 +18515,16 @@ var IMP = (() => {
     ["extension triceps|extensiones triceps|trizepsstrecken|estensioni tricipiti|extension tricep|extensiones tricep", { "": "?f_cat_extension_poulie_haute_barre_droite", poulie: "?f_cat_extension_poulie_haute_barre_droite", halteres: "?v_tri_oh_cable_haltere_a_deux_mains", machine: "v_tri_oh_cable_machine_triceps" }],
     ["triceps corda|triceps polia corda|triceps cuerda|extension triceps cuerda|extension triceps polea cuerda|jalon triceps cuerda|trizepsdrucken seil|push down corda|extension triceps corde|extension triceps poulie corde|tricep cuerda|extension tricep cuerda|tricipiti corda|push down cuerda|pushdown cuerda|pushdown corda", { "": "tri_push_rope", poulie: "tri_push_rope" }],
     ["rompecraneos|stirnbrecher|triceps testa|stirndrucken|skull crushers|skullcrushers|rompe craneos", { "": "v_tri_oh_cable_barre_ez_couche_skull_crusher", barre: "?f_cat_barre_au_front_barre_droite", ez: "v_tri_oh_cable_barre_ez_couche_skull_crusher", halteres: "f_cat_extension_couche_halteres" }],
-    ["french press", { "": "!v_tri_oh_cable_barre_ez_couche_skull_crusher", ez: "!v_tri_oh_cable_barre_ez_couche_skull_crusher", barre: "!f_cat_barre_au_front_barre_droite", halteres: "!v_tri_oh_cable_haltere_a_deux_mains", poulie: "!tri_oh_cable" }],
+    // « Barbell » : la barre droite, que nous avons à part de la barre EZ ; beaucoup de gens disent pourtant « barre » pour la EZ : toujours à vérifier
+    ["skull crusher|skullcrusher", { barre: "!f_cat_barre_au_front_barre_droite" }],
+    ["preacher curl", { barre: "!f_cat_curl_pupitre_barre_droite" }],
+    ["extension triceps barre", { "": "!f_cat_barre_au_front_barre_droite" }],
+    ["leverage shrug", { "": "!shrug" }],
+    ["overhead press", { machine: "?shoulder_press", poulie: "?f_Cable_Shoulder_Press", elastique: "?f_cat_developpe_epaules_elastique", kettlebell: "?f_cat_developpe_epaules_kettlebell" }],
+    ["chest press", { barre: "?bench_press", halteres: "?v_bench_press_halteres", smith: "?v_bench_press_smith", poulie: "?f_cat_developpe_couche_poulie" }],
+    ["french press", { "": "!f_cat_extension_au_dessus_de_la_tete_barre_ez", ez: "!f_cat_extension_au_dessus_de_la_tete_barre_ez", barre: "!f_cat_extension_au_dessus_de_la_tete_barre", halteres: "!v_tri_oh_cable_haltere_a_deux_mains", poulie: "!tri_oh_cable" }],
     ["triceps frances|extension triceps sobre cabeza|extension triceps encima cabeza|trizepsstrecken uber kopf|estensioni tricipiti sopra testa|copa|copa triceps|copa tricep|copa dos manos|extension triceps copa|extension tricep copa|trizeps uberkopf|trizepsdrucken uberkopf|trizepsdrucken uber kopf|estensione tricipiti sopra testa|trizepsstrecken uberkopf|extension triceps encima de cabeza", { "": "?v_tri_oh_cable_haltere_a_deux_mains", halteres: "v_tri_oh_cable_haltere_a_deux_mains", poulie: "tri_oh_cable" }],
-    ["patada triceps|patadas triceps|trizeps kickback|trizeps kickbacks|triceps coice|coice triceps|patada tricep|patadas tricep", { "": "?v_tri_push_uni_kickback_haltere", halteres: "v_tri_push_uni_kickback_haltere", poulie: "f_cat_kickback_poulie" }],
+    ["patada triceps|patadas triceps|trizeps kickback|trizeps kickbacks|triceps coice|coice triceps|patada tricep|patadas tricep", { "": "?v_tri_push_uni_kickback_haltere", halteres: "v_tri_push_uni_kickback_haltere", poulie: "f_cat_kickback_poulie", elastique: "?f_cat_kickback_elastique" }],
     ["fondos|fondos paralelas|barrenstutz|parallele|dips parallele|dip parallele|paralelas|mergulho paralelas|paralela|dip|dips|parallele dip", { "": "dips", corps: "dips", machine: "v_dips_dips_machine", elastique: "f_cat_dips_avec_elastique" }],
     ["mergulho", { "": "?dips", machine: "v_dips_dips_machine" }],
     ["fondos lastrados|fondos lastre|dips zavorrati|parallele zavorrate|paralelas peso|paralelas lastreadas|mergulho peso|dip zavorrati|dips gewicht|dips zusatzgewicht|dips lastrados", { "": "v_dips_lestes" }],
@@ -18568,7 +18647,9 @@ var IMP = (() => {
     ["trizepsmaschine|maquina triceps", { "": "v_tri_oh_cable_machine_triceps" }],
     ["trizepsdrucken einarmig|einarmiges trizepsdrucken|extension triceps una mano polea|triceps polea una mano|triceps unilateral polia", { "": "tri_push_uni" }],
     ["triceps polea agarre inverso|triceps agarre inverso|trizepsdrucken untergriff|triceps inverso|triceps polia inverso", { "": "?v_tri_push_uni_prise_inversee" }],
-    ["press frances", { barre: "f_cat_barre_au_front_barre_droite", ez: "v_tri_oh_cable_barre_ez_couche_skull_crusher", halteres: "f_cat_extension_couche_halteres" }],
+    ["leg curl|curl leg|leg curls|hamstring curl|hamstring curls|ham curl|ham curls", { "": "!seated_leg_curl", machine: "!seated_leg_curl", elastique: "?f_cat_leg_curl_elastique", halteres: "?f_cat_leg_curl_haltere_entre_les_pieds", poulie: "?f_cat_leg_curl_poulie_cheville" }], // assis ou couché : le nom ne le dit pas
+    ["etirements|etirement", { "": "!f_cat_etirement_des_pectoraux_contre_un_mur" }],
+    ["press frances", { barre: "f_cat_barre_au_front_barre_droite", ez: "v_tri_oh_cable_barre_ez_couche_skull_crusher", halteres: "?f_cat_extension_couche_halteres" }],
     ["trizepsdrucken liegend|extension triceps tumbado|extension triceps acostado|extension tricep acostado|extensiones triceps tumbado|extension triceps acostada", { "": "?v_tri_oh_cable_barre_ez_couche_skull_crusher", ez: "v_tri_oh_cable_barre_ez_couche_skull_crusher", barre: "f_cat_barre_au_front_barre_droite", halteres: "f_cat_extension_couche_halteres", poulie: "f_Cable_Lying_Triceps_Extension" }],
     ["triceps testa polia", { "": "f_Cable_Lying_Triceps_Extension" }],
     ["kickback triceps|triceps kickback|tricep kickback|kickback tricipiti", { "": "!v_tri_push_uni_kickback_haltere", halteres: "v_tri_push_uni_kickback_haltere", poulie: "f_cat_kickback_poulie", elastique: "f_cat_kickback_elastique" }],
@@ -18939,7 +19020,15 @@ const RECUP_SRC = [
   { k: "t", t: "Un tableau", sub: "Excel, Numbers, Google Sheets", how: ["Une ligne par série (ou par exercice avec un nombre de séries).", "Enregistre-le en CSV : Fichier › Exporter (ou Télécharger) › CSV.", "Choisis-le ici : on devine les colonnes, tu corriges si besoin."] },
   { k: "p", t: "Captures, PDF, notes, carnet", sub: "on lit tes séances pour toi", pro: true },
 ];
-const recupDoc = () => Store.get("imports", {}) || {};
+// toujours un document utilisable, même si celui de l'appareil est abîmé (un texte à la place d'une liste, une case vide…) : sinon ajouter ou annuler plantait. Ce qui est illisible est mis de côté, jamais effacé
+function recupDoc() {
+  const objet = x => !!x && typeof x === "object" && !Array.isArray(x), plein = x => x != null && x !== "" && !(Array.isArray(x) && !x.length), D = Store.get("imports", {}), d = objet(D) ? Object.assign({}, D) : {}, mal = {};
+  if (!objet(D) && plein(D)) mal.doc = D;
+  ["map", "moi", "nt"].forEach(k => { if (objet(d[k])) return; if (plein(d[k])) mal[k] = d[k]; d[k] = {}; });
+  const lots = Array.isArray(d.lots) ? d.lots.filter(objet) : []; if (plein(d.lots) && lots.length !== d.lots.length) mal.lots = d.lots; d.lots = lots;
+  if (Object.keys(mal).length) d.illisible = (Array.isArray(d.illisible) ? d.illisible : plein(d.illisible) ? [d.illisible] : []).concat(mal);
+  return d;
+}
 const recupInApp = () => !!(window.MUSCU_IMPORT && window.ReactNativeWebView);
 const RECUP_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const recupMois = t => { const d = new Date(t); return `${RECUP_MOIS[d.getMonth()]} ${d.getFullYear()}`; };
@@ -18957,10 +19046,12 @@ function recupItems() {
   const st = exUseStats(); Object.keys(idx).forEach(k => { idx[k] = exJumeauFait(idx[k], st); }); // même exercice sous deux identifiants : celui déjà fait
   return (S.impItems = { items, idx, parMat: Object.create(null), aide: Object.create(null), byId: Object.fromEntries(items.map(x => [x.id, x])) });
 }
+// un exercice créé par la personne (c_…) ; une de nos variantes déjà utilisée (v_…, f_…) est aussi dans ses exercices, mais garde son nom traduit
+const recupSien = id => !!customEx()[id] && !/^[vf]_/.test(id);
 const recupExists = id => !!(id && (EX[id] || customEx()[id] || recupItems().byId[id]));
 // le matériel écrit dans un nom du fichier : [comment le reconnaître, mots à essayer devant ou derrière le nom]. Le plus précis d'abord.
 const RECUP_MAT = {
-  smith: [/\b(smith|multipower|multipresse)\b/, ["smith machine", "smith"]],
+  smith: [/\b(smith|multipower|multipresse|barres? guidees?|barras? guiadas?)\b/, ["smith machine", "smith"]],
   ez: [/\b(ez|sz|(?:barra|bar|barre|stange) [wz])\b/, ["ez bar", "barre ez"]],
   trap: [/\b(trap bar|hex(agonal)? bar|barra hexagonal|barre hexagonale)\b/, ["trap bar", "hex bar"]],
   landmine: [/\blandmine\b/, ["landmine"]],
@@ -19010,7 +19101,7 @@ const RECUP_COTE = /\b(single|one|1) ?(arm|leg|hand|side)|\bsingle dumbbell|\bun
 const RECUP_COTE_DIT = /\b(dumbbell row|rowing haltere|remo con mancuerna|meadows row|pistol|standing leg curl|dumbbell snatch|shotgun row)\b/, RECUP_COTE_SEUL = /\b(fentes?|montees? sur|sur le cote|pistol)\b/;
 // le fichier et notre exercice disent-ils le même nombre de bras ou de jambes ? « Triceps Pushdown » ne va pas, sûr, dans un exercice à un bras
 function recupMemeCote(n, id) {
-  const x = recupItems().byId[id] || getEx(id); if (!x || customEx()[id] || [x.name, ...(x.anc || [])].some(y => IMP.norm(y) === n)) return true;
+  const x = recupItems().byId[id] || getEx(id); if (!x || recupSien(id) || [x.name, ...(x.anc || [])].some(y => IMP.norm(y) === n)) return true;
   const k = IMP.norm(`${x.name} ${exNomCalc(x)}`), a = RECUP_COTE.test(n), b = RECUP_COTE.test(k);
   return a === b || (b ? RECUP_COTE_DIT.test(n) : RECUP_COTE_SEUL.test(k));
 }
@@ -19021,16 +19112,40 @@ function recupMatch(name) {
   // moi : choisi ou confirmé par la personne, avant ce que l'appli a noté (deux appareils réunis). « 1 » (premières versions) était écrit même sur une ligne jamais touchée : il ne prouve rien
   if (typeof moi === "string") return { id: mem, sure: true };
   const f = recupMatchNeuf(name);
-  // le reste, l'appli l'a peut-être proposé seule : certain si la règle d'aujourd'hui dit pareil ; sinon à vérifier, l'ancien exercice gardé, le nouveau montré s'il est sûr
-  return f.sure && exJumeaux(f.id).includes(mem) ? { id: mem, sure: true } : { id: mem, sure: false, avant: true, neuf: f.sure ? f.id : null };
+  // le reste, l'appli l'a peut-être proposé seule : certain si la règle d'aujourd'hui dit pareil ; sinon à vérifier, l'ancien exercice gardé, le nouveau montré s'il est sûr ou si le nom est à double sens (« Fly » gardé sur la natation papillon)
+  return f.sure && exJumeaux(f.id).includes(mem) ? { id: mem, sure: true } : { id: mem, sure: false, avant: true, neuf: f.id && (f.sure || f.doute) && !exJumeaux(f.id).includes(mem) ? f.id : null };
 }
 // sans les choix gardés
-function recupMatchNeuf(name) { const m = recupMatchNom(name); return m.sure && !recupMemeCote(IMP.norm(name), m.id) ? { id: m.id, sure: false } : m; }
-// des noms qui veulent souvent dire autre chose que ce que dit notre liste : toujours à vérifier. « Extension nuque » : les triceps, pas le cou ; « Rowing (Machine) », « Remo (Máquina) » : le tirage, pas le rameur ; « Rowing » tout seul : l'un ou l'autre
+// une machine qu'on charge avec des disques : si nous avons cette version, c'est elle (« Chest Press (Plate Loaded) » allait, certain, sur la machine guidée)
+const RECUP_DISQUES = /\b(plate loaded|(a|de|con|com|mit) (disques|discos|scheiben)|scheiben|dischi)\b/, RECUP_A_DISQUES = { chest_press: "f_cat_developpe_couche_machine_a_disques", f_Machine_Bench_Press: "f_cat_developpe_couche_machine_a_disques", incline_press_machine: "f_cat_developpe_incline_machine_a_disques", shoulder_press: "f_cat_developpe_epaules_convergent_machine_a_disques", v_row_neutral_close_machine_appui_poitrine: "f_cat_rowing_assis_convergent_machine_a_disques", f_cat_rowing_assis_machine_guidee_poitrine_appuyee: "f_cat_rowing_assis_convergent_machine_a_disques" };
+function recupMatchNeuf(name) { const m = recupMatchBase(name), d = m.id && RECUP_A_DISQUES[m.id]; return d && RECUP_DISQUES.test(IMP.norm(name)) && recupMatDit(name) === "machine" && recupExists(d) ? Object.assign({}, m, { id: d }) : m; }
+function recupMatchBase(name) {
+  const m = recupMatchNom(name), n = IMP.norm(name), e = recupMatDit(name);
+  if (m.sure) return recupMemeCote(n, m.id) && (!e || e === "corps" || recupMemeMat(m.id, e) || recupItems().idx[n] === m.id || (IMP.mouvId(n, "") || {}).sure) ? m : { id: m.id, sure: false }; // un autre matériel que celui écrit : certain seulement si c'est un de nos noms en entier (« Lat machine », « Muscle-up barre »)
+  return !e || e === "corps" || (m.id && recupMemeMat(m.id, e)) || recupAides(n).length ? m : (f => ({ id: f || m.id, sure: false, doute: !!f || m.doute }))(recupFrere(n, m.id, e));
+}
+// notre exercice sans ses noms traduits : en allemand, « Incline Press (Smith Machine) » trouvait une élévation des épaules (« Schulterheben auf der Schrägbank »)
+const RECUP_NU = new WeakMap(), recupNu = x => { if (!x || !(x.tr || (x.alt || []).length)) return x; let y = RECUP_NU.get(x); if (!y) { y = Object.assign({}, x, { tr: "", alt: [] }); RECUP_NU.set(x, y); } return y; };
+// le matériel écrit : celui des parenthèses d'abord
+const recupMatDit = name => recupMat(IMP.norm((String(name).match(/\([^)]*\)/g) || []).join(" "))) || recupMat(IMP.norm(name));
+// « Incline Press (Smith) » : notre proposition est aux haltères, mais le même exercice existe à la Smith machine. Même nom sans les parenthèses, un muscle principal en commun, et pas une machine faite pour un autre muscle (« Shrug (machine à mollets) »)
+function recupFrere(n, id, e) {
+  const I = recupItems(), base = x => IMP.norm(x.name.replace(/\([^)]*\)/g, " ")), noms = I.parNom || (I.parNom = I.items.reduce((o, x) => { (o[base(x)] = o[base(x)] || []).push(x); return o; }, Object.create(null))), disques = /\b(plate loaded|disques|discos|scheiben)\b/, nu = recupMots(n).replace(/\b(bar|stange)\b/g, " ").replace(/ +/g, " ").trim(), a = nu ? recupMatchNom(nu) : {};
+  const dit = y => y && nu.split(" ").every(w => !w || EX_STOP.has(w) || exWordScore(w, exTokens(recupNu(y))) > 0); // trouvé sans certitude : il doit reprendre tous les mots du mouvement
+  const bon = a.sure || a.liste; // « Leg curl » : assis ou couché, mais bien un leg curl
+  for (const src of bon ? [a.id] : [dit(I.byId[a.id]) ? a.id : null, id]) {
+    const s = I.byId[src]; if (!s) continue;
+    const l = (noms[base(s)] || []).filter(x => recupMemeMat(x.id, e) && !recupAideDe(x.id).length && (x.prim || []).some(p => (s.prim || []).includes(p)) && !/\((?:[^)]*\b)?mollets\b/i.test(x.name));
+    const note = x => (disques.test(n) && disques.test(IMP.norm(x.name)) ? 0 : 1000) + x.name.length;
+    if (l.length) return exJumeauFait(l.sort((x, y) => note(x) - note(y))[0].id, typeof exUseStats === "function" ? exUseStats() : {});
+  }
+  return bon ? a.id : null; // sinon le bon mouvement avec un autre matériel (« Barbell Leg Curl » proposait un curl des bras)
+}
+// des noms qui veulent souvent dire autre chose que ce que dit notre liste : toujours à vérifier. « Extension nuque » : les triceps, pas le cou ; « Rowing (Machine) », « Remo (Máquina) » : le tirage, pas le rameur ; « Rowing » tout seul : l'un ou l'autre ; « Dos » : la natation ou le groupe de muscles
 const RECUP_RAME = /^(rowing|rows?|remo|remada|rudern|rematore)$/;
 function recupDoute(b, q0) {
   const id = /^extensions? nuque$/.test(b) ? (RECUP_MAT.elastique[0].test(q0) ? "f_cat_extension_au_dessus_de_la_tete_elastique" : /\b(corde|poulie)\b/.test(q0) ? "tri_oh_cable" : "v_tri_oh_cable_haltere_a_deux_mains")
-    : b === "rowing" && !q0 ? "f_Rowing_Stationary" : /^machine rows?$/.test(b) || (q0 && RECUP_RAME.test(b) && recupMat(q0) === "machine") ? "v_row_neutral_close_machine_appui_poitrine" : null;
+    : b === "dos" && !q0 ? "f_cat_natation_dos_crawle" : b === "rowing" && !q0 ? "f_Rowing_Stationary" : /^machine rows?$/.test(b) || (q0 && RECUP_RAME.test(b) && recupMat(q0) === "machine") ? "v_row_neutral_close_machine_appui_poitrine" : null;
   return id && recupExists(id) ? id : null;
 }
 // un nom courant en espagnol, allemand, italien ou portugais, avec son matériel n'importe où dans le nom : « Remo con barra », « Barra fixa » (entier d'abord)
@@ -19045,11 +19160,11 @@ function recupMatchNom(name) {
   const q0 = IMP.norm((String(name).match(/\([^)]*\)/g) || []).join(" ")), bb = IMP.norm(String(name).replace(/\([^)]*\)/g, " ")), t0 = IMP.tableId(n, true), doute = !(t0 && /nuque/.test(n)) && recupDoute(bb, q0);
   const mv = recupMouv(n), seul = n && !recupMots(n); // « Barra », « Haltères » : un matériel, pas un exercice
   if (doute || seul || (mv && mv.doute)) { const a = Object.values(customEx()).find(x => x && !x.deleted && !/^[vf]_/.test(x.id) && IMP.norm(x.name) === n); // sauf si la personne a créé un exercice de ce nom
-    return a ? { id: a.id, sure: true } : { id: doute || (seul ? null : mv.id), sure: false }; }
+    return a ? { id: a.id, sure: true } : seul ? { id: recupMat(n) === "trap" && recupExists("f_Trap_Bar_Deadlift") ? "f_Trap_Bar_Deadlift" : null, sure: false, doute: recupMat(n) === "trap" } : { id: doute || mv.id, sure: false, doute: true, liste: !doute }; } // « Trap bar » tout seul : presque toujours le soulevé de terre
   const x = exact(n); if (x) return { id: x, sure: true };
   const dit = recupAides(n), sans = !dit.length && (n.replace(RECUP_SANS, " ") !== n || RECUP_MAT.corps[0].test(n)), net = k => k.replace(RECUP_SANS, " ").replace(/ +/g, " ").trim();
   const b = net(bb), q = net(q0), e = recupMat(q || (q0 ? "" : n)) || (RECUP_SANS_POIDS.test(q0 || n) ? "corps" : null);
-  const st = typeof exUseStats === "function" ? exUseStats() : {}, sug = l => (typeof exSuggest === "function" ? exSuggest(l, sans ? `${b} ${q}` : name, st) : null);
+  const st = typeof exUseStats === "function" ? exUseStats() : {}, sug = l => (typeof exSuggest === "function" ? exSuggest(l, sans ? `${b} ${q}` : name, st) : null), deux = l => ((I.tr ??= I.items.some(x => x.tr)) ? [l.nu || (l.nu = l.map(recupNu)), l] : [l]); // les noms français et anglais d'abord, comme dans l'appli en français ; les noms traduits seulement s'ils donnent mieux
   const cle = dit.join("+") || (sans ? "sans" : ""), contre = id => !!cle && recupAideDe(id).some(d => !dit.includes(d)); // assisté pour du lesté, lesté pour « sans lest » : jamais proposé
   let autre = null; // la bonne version, mais avec un autre matériel
   const ok = (id, sure) => ({ id, sure: sure && recupMemeAide(dit, sans, id, e) });
@@ -19060,28 +19175,29 @@ function recupMatchNom(name) {
       const c = exact(k); if (!c) continue; if (!e || recupMemeMat(c, e)) return ok(c, recupSansReste(reste, e) && !(aide[1] === "weighted" && !e && ["barre", "halteres", "kettlebell"].includes(exEqOf(I.byId[b0] || getEx(b0))))); autre = autre || c; }
     // « Lunge (Barbell) » : le même nom avec son matériel devant ou derrière (« barbell lunge »)
     for (const w of (q ? [q] : []).concat(e ? RECUP_MAT[e][1] : [])) for (const k of [`${w} ${b}`, `${b} ${w}`]) { const c = exact(k); if (c && (!e || recupMemeMat(c, e)) && !contre(c)) return ok(c, w === q || recupSansReste(reste, e)); }
-    if (mv && !contre(mv.id)) return { id: mv.id, sure: false };
+    if (mv && !contre(mv.id)) return { id: mv.id, sure: false, liste: true };
     // sinon le nom sans ses parenthèses : certain seulement si rien entre parenthèses ne dit un autre exercice
     const t = IMP.tableId(b, true), c = exact(b); if (c && (!e || recupMemeMat(c, e)) && (!dit.length || recupMemeAide(dit, sans, c, e))) return ok(c, c === (t || (recupMouv(b) || {}).id) && recupSansReste(reste, e));
   }
-  if (mv && !contre(mv.id)) return { id: mv.id, sure: false }; // proposé par la liste des noms courants
+  if (mv && !contre(mv.id)) return { id: mv.id, sure: false, liste: true }; // proposé par la liste des noms courants
   // à vérifier : d'abord parmi ceux du même matériel (et de la même aide, du même lest), si la proposition reprend presque tous les mots du mouvement ; sinon le même mouvement avec un autre matériel
   const ws = (q0 ? b : e ? n.replace(RECUP_MAT[e][0], " ") : n).split(" ").filter(w => w && !EX_STOP.has(w) && !(dit.length && RECUP_AIDE.some(a => a[0].test(w)))), proche = y => !!y && ws.filter(w => exWordScore(w, exTokens(y)) > 0).length >= Math.ceil(ws.length * 0.75);
   const liste = (k, f) => I.parMat[k] || (I.parMat[k] = I.items.filter(f)), aideOk = y => dit.length ? dit.some(d => recupAideDe(y.id).includes(d)) : !recupAideDe(y.id).length, essais = [];
   if (e && cle) essais.push(() => liste(`${e} ${cle}`, y => recupMemeMat(y.id, e) && aideOk(y)));
   if (e) essais.push(() => liste(cle ? `${e} ~${cle}` : e, y => recupMemeMat(y.id, e) && !contre(y.id)));
   if (cle) essais.push(() => liste(` ${cle}`, aideOk));
-  for (const l of essais) { const s = sug(l()); if (proche(s)) return { id: s.id, sure: false }; }
+  for (const l of essais) for (const k of deux(l())) { const s = sug(k); if (proche(s)) return { id: s.id, sure: false }; }
   const mb = q0 ? recupMouv(b) : null, der = autre || (q0 && exact(b)) || (mb && mb.id); if (der) return { id: der, sure: false };
   // en dernier : la recherche. Il faut plus de la moitié des mots du mouvement, ou la moitié tout juste en mots entiers (« Levantamento terra » donnait VTT, pour « terrain ») ; sinon rien, la personne choisit
-  const s = sug(I.items), note = w => Math.max(exWordScore(w, exTokens(s)), (EX_SYN[w] || []).some(ph => ph.split(" ").every(p => exTokens(s).some(t => t.startsWith(p)))) ? 2 : 0);
-  const bon = s && (ws.filter(w => note(w) > 0).length * 2 > ws.length || (ws.length > 0 && ws.filter(w => note(w) >= 2).length * 2 >= ws.length));
-  return { id: bon ? s.id : null, sure: false };
+  let mieux = null, pts = 0;
+  for (const l of deux(I.items)) { const s = sug(l); if (!s) continue; const toks = exTokens(s), N = ws.map(w => Math.max(exWordScore(w, toks), (EX_SYN[w] || []).some(ph => ph.split(" ").every(p => toks.some(t => t.startsWith(p)))) ? 2 : 0)), tot = N.reduce((a, x) => a + x, 0);
+    if (tot > pts && (N.filter(x => x > 0).length * 2 > ws.length || (ws.length > 0 && N.filter(x => x >= 2).length * 2 >= ws.length))) { mieux = s.id; pts = tot; } }
+  return { id: mieux, sure: false };
 }
 // un nom écrit par la personne (fichier, exercice à elle) dans une phrase traduite : chaque mot est entouré d'un signe invisible, aucun dictionnaire ne le reconnaît (« Dos » reste « Dos »)
 // un mot écrit par la personne (nom de son fichier, mot cherché) : entouré d'un signe invisible, il n'est jamais traduit
 const recupTel = s => String(s).replace(/\S+/g, w => `\u200c${w}\u200c`);
-const recupExName = id => { const n = (recupItems().byId[id] || getEx(id)).name; return customEx()[id] ? recupTel(n) : n; };
+const recupExName = id => { const n = (recupItems().byId[id] || getEx(id)).name; return recupSien(id) ? recupTel(n) : n; };
 // les séances du fichier, avec l'unité choisie ; doublons et valeurs bizarres
 function recupPlan() {
   const I = S.imp, ws = IMP.group(I.R.sets, { unit: I.fix && I.fix.unit }), starts = workouts().filter(w => !w.live && w.start).flatMap(w => (w.start0 ? [w.start, w.start0] : [w.start])); // start0 : date d'origine d'une séance importée dont on a changé la date (modifseance.js)
@@ -19209,12 +19325,12 @@ function recupExSheet() {
   const I = S.imp, name = I.plan.names[I.exAt], m = I.map[name];
   if (I.exCreate) {
     const sug = m.id && !m.create ? m.id : (recupMatch(name).id || null);
-    return `<div><h2 style="margin:0 0 4px">Créer « ${esc(recupTel(name))} »</h2><p class="xs mut" style="margin:0 0 12px">Il sera dans tes exercices, avec son historique. Il travaille surtout :</p>
+    return `<div class="implong"><h2 style="margin:0 0 4px">Créer « ${esc(recupTel(name))} »</h2><p class="xs mut" style="margin:0 0 12px">Il sera dans tes exercices, avec son historique. Il travaille surtout :</p>
       ${sug ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="recupCreate" data-v="like">Comme ${esc(recupExName(sug))}</button>` : ""}
       <div class="chips">${EX_GROUPS.map(g => `<button class="chip" data-act="recupCreate" data-v="${g.key}">${esc(g.label)}</button>`).join("")}</div>
       <button class="ghost" style="width:100%;margin-top:12px" data-act="recupExBack">Retour</button></div>`;
   }
-  return `<div><h2 style="margin:0 0 2px" translate="no">${esc(name)}</h2><p class="xs mut" style="margin:0 0 10px">C'est lequel chez nous ?</p>${I.need ? `<p class="sm impneed" role="alert">Il manque celui-là : choisis un exercice, ou crée le tien.</p>` : ""}
+  return `<div class="implong"><h2 style="margin:0 0 2px" translate="no">${esc(name)}</h2><p class="xs mut" style="margin:0 0 10px">C'est lequel chez nous ?</p>${I.need ? `<p class="sm impneed" role="alert">Il manque celui-là : choisis un exercice, ou crée le tien.</p>` : ""}
     <input id="impq" placeholder="Cherche un exercice" autocomplete="off" data-recup="q" value="${esc(I.q || "")}">
     <div class="wmenu impres" id="impres" style="margin-top:6px">${recupResHTML()}</div>
     <button class="sec" style="width:100%;margin-top:10px" data-act="recupExNew">＋ Créer « ${esc(recupTel(name))} »</button>
@@ -19226,7 +19342,7 @@ function recupResHTML() {
   const cur = I.map[name] && I.map[name].id, m = I.map[name], by = recupItems().byId;
   // une ligne redemandée : l'ancien choix et celui qu'on propose maintenant, en haut de la liste
   if (m && m.avant && !(I.q || "").trim()) { const top = [m.neuf, m.id].map(id => id && by[id]).filter(Boolean); list.unshift(...top); for (let i = list.length - 1; i >= top.length; i--) if (top.includes(list[i])) list.splice(i, 1); }
-  return list.length ? list.map(x => `<button data-act="recupExPick" data-v="${esc(x.id)}" class="${x.id === cur ? "on" : ""}">${esc(customEx()[x.id] ? recupTel(x.name) : x.name)}${x.id === cur ? " ✓" : ""}</button>`).join("")
+  return list.length ? list.map(x => `<button data-act="recupExPick" data-v="${esc(x.id)}" class="${x.id === cur ? "on" : ""}">${esc(recupSien(x.id) ? recupTel(x.name) : x.name)}${x.id === cur ? " ✓" : ""}</button>`).join("")
     : `<p class="xs mut">Rien trouvé : essaie un autre mot, ou crée le tien.</p>`;
 }
 function recupDoneHTML() {
@@ -19319,16 +19435,16 @@ function recupCommit() {
 }
 function recupUndoGo(id) {
   const doc = clone(recupDoc()) || {}, L = (doc.lots || []).find(l => l.id === id); if (!L) return 0;
-  const now = Date.now(), gone = Object.keys(Store.docs).filter(k => k.startsWith("w-") && Store.docs[k] && Store.docs[k].imp === id && !Store.docs[k].fix), out = {}; // corrigées à la main (« Modifier », 23/12) : gardées
+  const cx = Array.isArray(L.cx) ? L.cx : [], now = Date.now(), gone = Object.keys(Store.docs).filter(k => k.startsWith("w-") && Store.docs[k] && Store.docs[k].imp === id && !Store.docs[k].fix), out = {}; // corrigées à la main (« Modifier », 23/12) : gardées
   gone.forEach(k => { out[k] = null; });
   // exercices créés par cet import : retirés s'ils ne servent plus nulle part (leurs séances viennent de partir)
   const used = new Set(); Object.keys(Store.docs).forEach(k => { const w = Store.docs[k]; if (k.startsWith("w-") && w && !(k in out)) (w.ex || []).forEach(e => used.add(e.id)); });
   const prog = clone(Store.get("program", {})); let pc = false;
   // … ni ajoutés depuis à une séance du programme, à un autre programme ou à des réglages
   const ailleurs = JSON.stringify(Object.keys(Store.docs).filter(k => !k.startsWith("w-") && k !== "imports").map(k => k === "program" ? Object.assign({}, prog, { customEx: null }) : Store.docs[k]));
-  (L.cx || []).forEach(c => { if (!used.has(c) && !ailleurs.includes(`"${c}"`) && prog.customEx && prog.customEx[c]) { prog.customEx[c] = Object.assign({}, prog.customEx[c], { deleted: true }); pc = true; } });
+  cx.forEach(c => { if (!used.has(c) && !ailleurs.includes(`"${c}"`) && prog.customEx && prog.customEx[c]) { prog.customEx[c] = Object.assign({}, prog.customEx[c], { deleted: true }); pc = true; } });
   if (pc) out.program = prog;
-  [doc.map, doc.moi, doc.nt].forEach(o => Object.keys(o || {}).forEach(k => { if ((L.cx || []).includes(o[k]) || (o !== doc.map && !recupOwn(doc.map, k))) delete o[k]; }));
+  const partis = Object.keys(doc.map).filter(k => cx.includes(doc.map[k])); [doc.map, doc.moi, doc.nt].forEach(o => Object.keys(o).forEach(k => { if (cx.includes(o[k]) || partis.includes(k)) delete o[k]; })); // seulement les noms menant à un exercice retiré : les autres choix restent, même si « map » était abîmé
   L.undone = now; out.imports = doc; recupPut(out);
   if (typeof svnSuppr === "function") gone.forEach(k => svnSuppr(k)); // leurs photos et leur mot partent aussi de l'appareil (svnPurge vérifie que la séance n'est pas revenue)
   S.impItems = null; return gone.length;
@@ -20670,7 +20786,7 @@ function fsLines(w, U, r) {
 // at : l'heure de fin choisie (séance oubliée). Rien n'est gardé ni compté sans qu'on le demande : le programme ne change pas.
 function fsGo(at) {
   const w = liveWorkout(); if (!w) return false; const id = w._id, J = { before: {}, draft: clone(S.draft || {}), id, repos: fsRepos() }, U = uncheckedInfo(), r = liveChanges(), lines = fsLines(w, U, r);
-  S.sheet = null; renderSheet(); koHide(); fsJ = J;
+  S.sheet = null; renderSheet(); koGarde(KO.cur || koGarde.c()); koHide(); fsJ = J;
   try { finishLive(false, "rm"); if (at) fsEndAt(id, at); } finally { fsJ = null; }
   const o = Store.get(id); if (!o || o.live) return false; fsMark(J);
   if (S.fin && S.fin.id === id && S.tab === "fin") { // le bilan (finvue.js) : la carte déjà ouverte, « Annuler » 10 secondes, « Ce qu'il restait » fermé
@@ -20762,11 +20878,11 @@ function fsStack() {
   const at = L => { const T = L.filter(Boolean).map(x => x.getBoundingClientRect()).filter(r => r.height && r.bottom > 0 && r.top < H).map(r => r.top); return T.length ? Math.round(H - Math.min(...T) + 8) + "px" : ""; }, put = (x, v) => { if (x.style.bottom !== v) x.style.bottom = v; };
   if (ko) { put(ko, at([document.getElementById("restBar"), document.getElementById("chronoBar"), un, pad]));
     // clavier ouvert sur un petit écran : pas la place au-dessus, sous l'en-tête (« Terminer » y est). « Cocher » attend que le clavier se ferme ; ses 8 secondes partent là
-    att = !!pad && H - (parseFloat(ko.style.bottom) || 0) - ko.offsetHeight < (hd ? hd.getBoundingClientRect().bottom : 0);
-    if (att) { ko.dataset.wait = 1; ko.style.visibility = "hidden"; clearTimeout(KO.t); } else if (ko.dataset.wait) { const i = koEncore(KO.cur); koHide(); koShow(i); return; } } // relu : des séries ont pu être cochées entre-temps
+    att = !!pad && ((H <= 700 && !!document.querySelector(".restbar")) || H - (parseFloat(ko.style.bottom) || 0) - ko.offsetHeight < (hd ? hd.getBoundingClientRect().bottom : 0)); // barre de repos sur une ligne (écran de 700 points ou moins, theme.css) : il cacherait la ligne qu'on remplit
+    if (att) { ko.dataset.wait = 1; ko.style.visibility = "hidden"; clearTimeout(KO.t); } else if (ko.dataset.wait) { const c = KO.cur, i = koEncore(c); koHide(); if (i < 0) koGarde(c); else koShow(i); return; } } // relu : des séries ont pu être cochées entre-temps
   if (to && S.tab === "workout") { const v = at([att ? null : ko, un]); put(to, pad && H - (parseFloat(v) || 0) - to.offsetHeight < 0 ? "" : v); to.dataset.st = 1; }
 }
-const KO = { cur: null, t: 0 };
+const KO = { cur: null, t: 0, parti: null };
 // L'exercice du rappel, retrouvé par lui-même et jamais par sa place : il a pu être déplacé, remis à plus tard ou retiré entre-temps.
 // T : l'heure de ses séries cochées, ce qui reconnaît le bon quand le même exercice est deux fois dans la séance. Plus aucune de ces séries : -1, rien à demander
 const koT = e => { const L = (e && e.sets) || [], W = L.filter(s => !s.wu); return (W.length ? W : L).map(s => s.t).filter(Boolean); };
@@ -20776,6 +20892,12 @@ function koFind(c) {
 }
 // relu après l'attente : seulement s'il est toujours avant un exercice commencé (repoussé après, il n'est plus oublié)
 const koEncore = c => { const j = koFind(c), w = liveWorkout(); return j >= 0 && w.ex.slice(j + 1).some(e => (e.sets || []).length) ? j : -1; };
+// « Annuler » (« Faire plus tard », « Terminer »…) rend aussi le rappel que ce geste avait fait partir, pendant 20 secondes. Relu : rien à cocher, rien à dire
+function koGarde(c) { if (c) KO.parti = { c, at: Date.now() }; }
+koGarde.c = () => (KO.parti && Date.now() - KO.parti.at < 20000 ? KO.parti.c : null);
+function koRevient() { const c = koGarde.c(); KO.parti = null; if (!c || KO.cur) return; const j = koEncore(c); if (j >= 0) koShow(j); }
+// ses 8 secondes sont passées : gardé pour « Annuler » s'il était caché par une fenêtre, ou si son exercice vient d'être repoussé
+function koFin() { if (KO.cur && (S.sheet || koEncore(KO.cur) < 0)) koGarde(KO.cur); koHide(); }
 function koHide() { clearTimeout(KO.t); KO.cur = null; $$(".koubli").forEach(x => x.remove()); }
 const koNums = (a, n) => { const L = Array.from({ length: n }, (_, k) => a + k + 1); return L.length > 1 ? `Séries ${L.slice(0, -1).join(", ")} et ${L[L.length - 1]} faites\u00a0?` : `Série ${L[0]} faite\u00a0?`; };
 // On passe à l'exercice suivant en laissant des séries vides (repéré par seancetab.js, une fois par exercice) : le personnage le dit, avec
@@ -20787,7 +20909,7 @@ function koShow(j) {
   koHide(); KO.cur = { i: j, id: x.id, T: koT(w.ex[j]) };
   const el = document.createElement("div"); el.className = "koubli"; el.dataset.i = String(j); el.setAttribute("role", "status");
   el.innerHTML = `${fsImg("content", "kok")}<div class="kob"><span class="grow"><b>${koNums(fsWork(w.ex[j]), n)}</b><span>${esc(getEx(x.id).name)}</span></span><button data-act="koOk">Cocher</button></div>`;
-  document.body.appendChild(el); KO.t = setTimeout(koHide, FS.askMs); fsStack(); // il part tout seul
+  document.body.appendChild(el); KO.t = setTimeout(koFin, FS.askMs); fsStack(); // il part tout seul
 }
 // faute de frappe (décision 7 du 18/12) : un chiffre énorme n'est jamais noté sans « C'est bon ? », même par un raccourci (« Cocher », « Je les ai faites »)
 function fsBig(w, i, vals) {
@@ -20850,7 +20972,7 @@ Object.assign(ACT, {
   fsBack: () => { $$(".htoast").forEach(x => x.remove()); if (!fsBack0()) return; S.tab = "workout"; render(); },
   finUndo: () => { // la séance reprend où elle était ; tout ce que la fin avait changé revient en arrière, sans doublon
     const f = S.fin; if (!f || !f.J || !fsUndoOn() || liveWorkout()) return; clearTimeout(fsUndoT); svnClavier(); fsRestore(f.J);
-    S.draft = f.J.draft; S.fin = null; S.pt = null; S.sheet = null; S.tab = "workout"; render(); window.scrollTo(0, 0); fsReposBack(f.J.repos); toast("La séance continue"); },
+    S.draft = f.J.draft; S.fin = null; S.pt = null; S.sheet = null; S.tab = "workout"; render(); window.scrollTo(0, 0); fsReposBack(f.J.repos); koRevient(); toast("La séance continue"); },
   frOpen: () => { if (!S.fin) return; S.fin.open = !S.fin.open; render(); },
   fsRetry: () => { if (!Store.persist()) return toast("Toujours pas de place sur l'appareil."); render(); toast("Séance enregistrée"); },
   frTog: el => { const f = S.fin; if (!f || !f.J) return; const k = el.dataset.v, b = fsTogKey(k); if (b) { S.fsBig = Object.assign(b, { key: k }); openSheet(fsBigSheet); } },
@@ -20929,7 +21051,8 @@ const FG_AT = { frigo: "au frigo", congel: "au congélo", placard: "au placard" 
 const FG_PUT = { frigo: "Ajouter au frigo", congel: "Ajouter au congélo", placard: "Ajouter au placard" };
 const fgTile = (n, c) => `<span class="fgtile" aria-hidden="true">${fgIcon(n, c)}</span>`;
 const fgPillHTML = it => { const [t, c] = fgPill(it); return `<span class="fgpill ${c}">${t}</span>`; };
-const fgHead = (back, title, sub) => `<button class="fgback" data-act="fgBack">‹ ${back}</button><h1>${title}</h1>${sub ? `<p class="fglead">${sub}</p>` : ""}`;
+const fgZoneNom = (ic, l) => tSens(`${ic} ${l}`, "frigo"); // « 🗄️ Placard » : l'endroit, pas un nom tapé par la personne
+const fgHead = (back, title, sub) => `<button class="fgback" data-act="fgBack">${tSens("‹ " + back, "retour")}</button><h1>${title}</h1>${sub ? `<p class="fglead">${sub}</p>` : ""}`;
 const fgSeg = (cls, act, list, on, lab) => `<div class="fgsegs ${cls}" role="tablist" aria-label="${lab}">${list.map(([k, l]) => `<button role="tab" aria-selected="${k === on}" class="${k === on ? "on" : ""}" data-act="${act}" data-v="${k}">${l}</button>`).join("")}</div>`;
 const fgChip = (act, v, l, on) => `<button class="fgchip${on ? " on" : ""}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${!!on}">${l}</button>`;
 
@@ -20942,10 +21065,10 @@ function fgSub(i) {
 }
 function fgRow(i, o = {}) {
   const st = fgStaple(i), id = esc(i.id), op = S.fgOpen && S.fgOpen.id === i.id ? (S.fgOpen.dir < 0 ? " openl" : " openr") : "", sub = o.look ? `${fgWords().ddm} ${/avant$/.test(fgWords().ddm) ? "le " : ""}${fgShortDate(i.exp)}` : st ? (i.lvl ? (i.lvl === "presque" && fgShopHas(i.name) ? "✓ ajouté à ta liste de courses" : "") : `avant : ${fgQty(i)}`) : fgSub(i) + (o.zone && (i.zone || "frigo") !== o.zone ? ` · ${FG_AT[i.zone || "frigo"]}` : "");
-  const pill = st && !fgLook(i) ? "" : fgPillHTML(i), lab = `${capFr(i.name)}, ${sub ? sub + ", " : ""}${pill ? fgPill(i)[0] : ""}`;
+  const pill = st && !fgLook(i) ? "" : fgPillHTML(i), lab = [capFr(i.name), sub, pill ? fgPill(i)[0] : ""].filter(Boolean).join(", ");
   return `<div class="fgrow${op}" data-fgid="${id}"${st || i.zone === "congel" ? ' data-nofreeze=""' : ""}>
     <div class="fgside fgl" aria-hidden="true"><button tabindex="-1" data-act="fgFreeze" data-v="${id}"><i>❄️</i>Congeler</button></div>
-    <div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgAte" data-v="${id}"><i>✓</i>${st ? "Fini" : "Mangé"}</button><button tabindex="-1" class="bin" data-act="fgTrash" data-v="${id}"><i>🗑</i>Jeté</button></div>
+    <div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgAte" data-v="${id}"><i>✓</i>${st ? "Fini" : tSens("Mangé", "frigo")}</button><button tabindex="-1" class="bin" data-act="fgTrash" data-v="${id}"><i>🗑</i>${tSens("Jeté", "frigo")}</button></div>
     <div class="fgfront" role="button" tabindex="0" data-act="fridgeEdit" data-v="${id}" aria-label="${esc(lab)}. Ouvrir la fiche">${fgTile(i.name, i.cat)}<span class="grow"><b class="fgn">${esc(i.name)}</b>${sub ? `<span class="fgsub">${esc(sub)}</span>` : ""}</span>${pill}</div>
     ${st && !o.look ? `<div class="fglvl" role="radiogroup" aria-label="${esc(`Où en est : ${i.name}`)}">${FG_LVLS.map(([k, l]) => `<button role="radio" aria-checked="${fgLvl(i) === k}" class="${fgLvl(i) === k ? "on" : ""}" data-act="fgLvl" data-v="${id}" data-l="${k}">${l}</button>`).join("")}</div>` : ""}</div>`;
 }
@@ -20961,7 +21084,7 @@ function fgFindHTML(q) {
   const n = normN(q), L = n ? fridgeItems().filter(i => normN(i.name).includes(n)).sort(fgByDate) : [];
   if (!n) return `<p class="fglead">Écris le nom d'un produit : on cherche au frigo, au congélo et au placard.</p>`;
   if (!L.length) return `<div class="fgc fgmid"><h3>Pas de « ${esc(recupTel(q))} » chez toi</h3><button class="fggo" data-act="fridgeAddOpen">＋ L'ajouter</button></div>`;
-  return FG_ZONES.map(([z, ic, l]) => { const M = L.filter(i => (i.zone || "frigo") === z); return M.length ? fgCard("", `${ic} ${l}`, M.length, M.map(i => fgRow(i)).join("")) : ""; }).join("");
+  return FG_ZONES.map(([z, ic, l]) => { const M = L.filter(i => (i.zone || "frigo") === z); return M.length ? fgCard("", fgZoneNom(ic, l), M.length, M.map(i => fgRow(i)).join("")) : ""; }).join("");
 }
 function viewFridge() {
   if (!fgOn()) return fgWelcome();
@@ -20980,7 +21103,7 @@ function viewFridge() {
     z === "frigo" && left.length ? fgCard("fgleft", "🍲 Restes et batch", left.length, left.map(fgLeftRow).join(""), `<p class="fglead">Une portion mangée = notée au journal avec les vraies calories de la recette.</p>`) : "",
     bad.length ? fgCard("fgbad", "À regarder", bad.length, bad.map(i => fgRow(i, { look: true })).join(""), `<p class="fglead">Date dépassée mais pas dangereuse : regarde, sens, goûte avant de jeter.</p>`) : "",
     soon.length ? fgCard("czsoon", "⏳ À finir vite", soon.length, soon.map(i => fgRow(i, { zone: z })).join(""), R ? `<button class="fgsoft" data-act="fgRecipe" data-v="${esc(R.r.id)}">${w}</button>` : "") : "",
-    rest.length ? fgCard("fgrest", z === "congel" ? "❄️ Congélo" : z === "placard" ? "🗄️ Placard" : soon.length || bad.length ? "Le reste" : "🧊 Frigo", z === "placard" && rest.some(fgStaple) ? "sans peser" : rest.length, rest.map(i => fgRow(i)).join("")) : "",
+    rest.length ? fgCard("fgrest", z === "congel" ? "❄️ Congélo" : z === "placard" ? fgZoneNom("🗄️", "Placard") : soon.length || bad.length ? "Le reste" : "🧊 Frigo", z === "placard" && rest.some(fgStaple) ? "sans peser" : rest.length, rest.map(i => fgRow(i)).join("")) : "",
     !mine.length && !soon.length && !(z === "frigo" && left.length) ? `<div class="fgc fgmid"><p class="fglead">${z === "congel" ? "Rien au congélo. Glisse un produit vers la droite pour le congeler." : z === "placard" ? "Rien au placard pour l'instant." : "Rien au frigo pour l'instant."}</p></div>` : ""].join("");
   return `<div class="fgv">${top}${store}${look}${S.fgLook ? "" : fgAsk() ? fgAskHTML() : fgTodayCard()}${seg}${S.fgHint && z !== "placard" ? `<p class="fghint">← mangé ou jeté · → congeler</p>` : ""}${cards}<button class="fggo fgadd" data-act="fridgeAddOpen">＋ Ajouter</button></div>`;
 }
@@ -21002,7 +21125,7 @@ function fgAmounts(i) { // Tout · ½ · une portion courante
   return L;
 }
 function fgHowQ(i) { const f = S.fg; return f.other ? fgRead(f.txt, f.u, i) : f.q != null ? f.q : (fgAmounts(i)[0] || [i.qty])[0]; }
-function fgUnits(name, pc) { const u = fgUS() ? (fgLiquid(name) ? [["floz", "fl oz"], ["g", "ml"]] : [["oz", "oz"], ["lb", "lb"], ["g", "g"]]) : fgLiquid(name) ? [["g", "ml"], ["cl", "cl"], ["kg", "L"]] : [["g", "g"], ["kg", "kg"]]; return pc === true ? [["pc", fgWord(name, 2)], ...u] : pc === false ? [...u, ["pc", fgWord(name, 2)]] : u; }
+function fgUnits(name, pc) { const u = fgUS() ? (fgLiquid(name) ? [["floz", "fl oz"], ["g", "ml"]] : [["oz", "oz"], ["lb", "lb"], ["g", "g"]]) : fgLiquid(name) ? [["g", "ml"], ["cl", "cl"], ["kg", "L"]] : [["g", "g"], ["kg", "kg"]]; return pc === true ? [["pc", tSens(fgWord(name, 2), "unité")], ...u] : pc === false ? [...u, ["pc", tSens(fgWord(name, 2), "unité")]] : u; }
 const FG_UK = { g: 1, cl: 10, kg: 1000, oz: 28.3495, lb: 453.592, floz: 29.5735 };
 function fgRead(txt, u, i) { // ce qui est tapé → dans l'unité du produit
   const v = parseFloat(String(txt || "").replace(",", ".")); if (!(v > 0)) return 0; const pc = i.unit === "pc", gp = pcG(i);
@@ -21029,12 +21152,12 @@ function fgPageEdit(f) {
   const it = fgById(f.id); if (!it) return fgHead("Frigo", "Ce produit n'est plus là"); const W = fgWords();
   return `${fgHead("Retour", `Modifier`)}<div class="fgc"><p class="fgn" style="margin:0 0 6px"><b>${esc(it.name)}</b></p>
       <div class="row"><div class="grow"><label for="fiQ">Quantité</label><input id="fiQ" type="number" inputmode="decimal" value="${r1(it.qty)}"></div>
-      <div><label for="fiU">Unité</label><select id="fiU"><option value="g" ${it.unit !== "pc" ? "selected" : ""}>${fgLiquid(it.name) ? "ml" : "g"}</option><option value="pc" ${it.unit === "pc" ? "selected" : ""}>${fgWord(it.name, 2)}</option></select></div>
+      <div><label for="fiU">Unité</label><select id="fiU"><option value="g" ${it.unit !== "pc" ? "selected" : ""}>${fgLiquid(it.name) ? "ml" : "g"}</option><option value="pc" ${it.unit === "pc" ? "selected" : ""}>${tSens(fgWord(it.name, 2), "unité")}</option></select></div>
       <div class="grow"><label for="fiP">g par pièce</label><input id="fiP" type="number" inputmode="decimal" value="${esc(it.gPerPc || "")}"></div></div>
-      <label for="fiZ">Endroit</label><select id="fiZ">${FG_ZONES.map(([k, ic, l]) => `<option value="${k}" ${(it.zone || "frigo") === k ? "selected" : ""}>${ic} ${l}</option>`).join("")}</select>
+      <label for="fiZ">Endroit</label><select id="fiZ">${FG_ZONES.map(([k, ic, l]) => `<option value="${k}" ${(it.zone || "frigo") === k ? "selected" : ""}>${fgZoneNom(ic, l)}</option>`).join("")}</select>
       <label for="fiE">Date (facultatif)</label><input id="fiE" type="date" value="${esc(it.exp || "")}">
       <label for="fiK">Sur le paquet</label><select id="fiK"><option value="dlc" ${fgKind(it) === "dlc" ? "selected" : ""}>${esc(capFr(W.dlc))}</option><option value="ddm" ${fgKind(it) === "ddm" ? "selected" : ""}>${esc(capFr(W.ddm))}</option></select>
-      <label for="fiC">Catégorie</label><select id="fiC">${Object.entries(FRIDGE_CATS).map(([k, v]) => `<option value="${k}" ${(it.cat || guessCat(it.name)) === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      <label for="fiC">Catégorie</label><select id="fiC">${Object.entries(FRIDGE_CATS).map(([k, v]) => `<option value="${k}" ${(it.cat || guessCat(it.name)) === k ? "selected" : ""}>${tSens(v, "rayon")}</option>`).join("")}</select></div>
     <button class="fggo" data-act="fridgeSave" data-v="${esc(it.id)}">Enregistrer</button><button class="fglink fgmidb" data-act="fridgeDel" data-v="${esc(it.id)}">Supprimer (ni mangé, ni jeté)</button>`;
 }
 
@@ -21052,8 +21175,8 @@ function fgOftenRow(h) { const d = fgDraft(h.name, { qty: h.q, unit: h.u, gPerPc
   return `<div class="fgline"><button class="fgpickl" data-act="fgPickOften" data-n="${esc(h.name)}" aria-label="${esc(`${h.name}, choisir la quantité et la date`)}">${fgTile(h.name, d.cat)}<span class="grow"><b class="fgn">${esc(h.name)}</b><span class="fgsub">${s}</span></span></button><button class="fgplus" data-act="fgPlus" data-n="${esc(h.name)}" aria-label="${esc(`Ajouter ${h.name}`)}">＋</button></div>`; }
 function fridgeResHTML(res, q) { // résultats sous le champ (mis à jour à chaque lettre sans fermer le clavier)
   const o = document.getElementById("fgoft"); if (o) o.hidden = !!q; if (!q) return "";
-  const row = (i, n, s, c) => `<button class="fgline" data-act="fridgePick" data-i="${i}">${fgTile(n, c)}<span class="grow"><b class="fgn">${esc(n)}</b>${s ? `<span class="fgsub">${esc(s)}</span>` : ""}</span><span class="fgplus" aria-hidden="true">＋</span></button>`;
-  return `<div class="fgc">${row(-1, q, "ajouter tel quel")}${res.map((f, i) => row(i, f.name, f.brand || "")).join("")}</div>`;
+  const row = (i, n, s, c, mot = n) => `<button class="fgline" data-act="fridgePick" data-i="${i}">${fgTile(n, c)}<span class="grow"><b class="fgn">${esc(mot)}</b>${s ? `<span class="fgsub">${esc(s)}</span>` : ""}</span><span class="fgplus" aria-hidden="true">＋</span></button>`;
+  return `<div class="fgc">${row(-1, q, "ajouter tel quel", undefined, recupTel(q))}${res.map((f, i) => row(i, f.name, f.brand || "")).join("")}</div>`;
 }
 
 // ---------- la fiche à ajouter (aussi : changer une ligne de « Ranger mes courses ») ----------
@@ -21062,13 +21185,14 @@ function fgChips(d) { // quantités : habituelle, 1 pièce, 500 g
   if (gp || d.unit === "pc") add(1, "pc"); add(d.cat === "fromage" ? 200 : fgLiquid(d.name) ? 1000 : 500, "g"); return L.slice(0, 3);
 }
 function fgWhenList(d) { return d.zone === "congel" ? [[30, "1 mois"], [91, "3 mois"], [182, "6 mois"]] : d.lvl ? [[91, "3 mois"], [365, "1 an"]] : [[3, "3 j"], [7, "1 sem."], [30, "1 mois"]]; }
+const fgMot = d => d.tape ? recupTel(d.name) : d.name; // un nom tapé par la personne n'est jamais traduit
 function fgPageNew(f) {
   const d = f.n, n = d.exp ? expDays(d) : null, W = fgWords(), box = d.cat !== "legume" && d.cat !== "fruit" && d.zone !== "congel";
   const how = d.lvl ? "" : `<h2 class="fglab">Combien ?</h2><div class="fghow">${fgChips(d).map(([q, u]) => fgChip("fgNewQ", q + "|" + u, fgAmt(d.name, q, u), !f.other && d.qty === q && d.unit === u)).join("")}${fgChip("fgNewQ", "autre", "Autre…", f.other)}</div>
     ${f.other ? `<div class="fgother"><input id="fqQ" type="number" inputmode="decimal" min="0" value="${esc(f.txt || "")}" aria-label="Quantité"><select id="fqU" aria-label="Unité">${fgUnits(d.name, false).map(([u, l]) => `<option value="${u}" ${f.u === u ? "selected" : ""}>${l}</option>`).join("")}</select>${f.u === "pc" ? `<input id="fqP" type="number" inputmode="decimal" value="${esc(d.gPerPc || "")}" placeholder="g par pièce" aria-label="Grammes par pièce">` : ""}</div>` : ""}`;
   const pack = !box ? "" : `<h2 class="fglab">Sur le paquet</h2>${fgSeg("fgkind", "fgNewK", [["dlc", capFr(W.dlc)], ["ddm", capFr(W.ddm)]], d.kind, "Sorte de date")}<p class="fglead">${d.kindBy ? "Choisi par toi." : d.kind === "ddm" ? "Déjà choisi pour toi selon l'aliment. Après cette date, c'est souvent encore bon." : "Déjà choisi pour toi selon l'aliment. Après cette date, on ne le mange plus."}</p>`;
-  return `<button class="fgback" data-act="fgBack">‹ ${f.shop ? "Ranger mes courses" : "Ajouter"}</button><div class="fghero"><span class="fgtile xl" aria-hidden="true">${fgIcon(d.name, d.cat)}</span><h1 class="fgn">${esc(d.name)}</h1></div>
-    ${how}<h2 class="fglab">Où ?</h2>${fgSeg("fgwhere", "fgNewZ", FG_ZONES.map(([k, ic, l]) => [k, `${ic} ${l}`]), d.zone, "Où ?")}${d.lvl ? pack : ""}
+  return `<button class="fgback" data-act="fgBack">${tSens(f.shop ? "‹ Ranger mes courses" : "‹ Ajouter", "retour")}</button><div class="fghero"><span class="fgtile xl" aria-hidden="true">${fgIcon(d.name, d.cat)}</span><h1 class="fgn">${esc(fgMot(d))}</h1></div>
+    ${how}<h2 class="fglab">Où ?</h2>${fgSeg("fgwhere", "fgNewZ", FG_ZONES.map(([k, ic, l]) => [k, fgZoneNom(ic, l)]), d.zone, "Où ?")}${d.lvl ? pack : ""}
     <h2 class="fglab">${d.lvl ? "Date" : "À finir avant"}</h2><div class="fgc fgdate"><b>${d.exp ? `${d.expAuto ? "≈ " : ""}${fgDurL(Math.max(0, n)) === "0 jours" ? "aujourd'hui" : fgDurL(Math.max(0, n))} · ${fgDay(d.exp)}` : "Pas de date"}</b><span class="fgsub">${d.expAuto ? "Proposé d'après les repères officiels de conservation" : d.exp ? "Choisi par toi" : d.lvl ? "Pas besoin : tu peux laisser vide." : "Regarde sur le paquet, ou laisse vide."}</span></div>
     <div class="fghow fgwhen">${fgWhenList(d).map(([x, l]) => fgChip("fgNewD", x, l, !d.expAuto && n === x)).join("")}${fgChip("fgNewD", "date", "📅 Date exacte", f.cal)}</div>
     ${f.cal ? `<div class="fgother"><input id="fqE" type="date" min="${addDays(todayKey(), -30)}" value="${esc(d.exp || "")}" aria-label="Date exacte"></div>` : ""}${d.lvl ? "" : pack}
@@ -21080,7 +21204,7 @@ function fgStoreDraft(s) { return (S.fgSt && S.fgSt[s.id]) || fgDraft(s.name, { 
 function fgPageStore(f) {
   const L = fgToStore(); if (!L.length) return `${fgHead(czTab() === "courses" ? "Courses" : "Frigo", "Ranger mes courses")}<div class="fgc fgmid"><h3>Tout est rangé</h3></div>`;
   return `${fgHead(czTab() === "courses" ? "Courses" : "Frigo", "Ranger mes courses", `${L.length > 1 ? `${L.length} produits cochés au magasin.` : "1 produit coché au magasin."} ${L.some(s => fgStoreDraft(s).exp) ? "Les dates sont proposées : touche une ligne pour changer." : "Touche une ligne pour changer l'endroit ou la date."}`)}
-    <div class="fgc">${L.map(s => { const d = fgStoreDraft(s), Z = FG_ZONES.find(z => z[0] === d.zone); return `<button class="fgline" data-act="fgStoreEdit" data-v="${esc(s.id)}">${fgTile(d.name, d.cat)}<span class="grow"><b>${esc(capFr(d.name))} · ${fgAmt(d.name, d.qty, d.unit)}</b><span class="fgsub">${Z[1]} ${Z[2]}</span></span>${d.lvl ? `<span class="fgpill gry">plein</span>` : fgPillHTML(d)}</button>`; }).join("")}</div>
+    <div class="fgc">${L.map(s => { const d = fgStoreDraft(s), Z = FG_ZONES.find(z => z[0] === d.zone); return `<button class="fgline" data-act="fgStoreEdit" data-v="${esc(s.id)}">${fgTile(d.name, d.cat)}<span class="grow"><b>${esc(capFr(d.name))} · ${fgAmt(d.name, d.qty, d.unit)}</b><span class="fgsub">${fgZoneNom(Z[1], Z[2])}</span></span>${d.lvl ? `<span class="fgpill gry">plein</span>` : fgPillHTML(d)}</button>`; }).join("")}</div>
     <button class="fggo fgstick" data-act="fgStoreAll">Tout ranger · ${L.length}</button>`;
 }
 
@@ -21088,7 +21212,7 @@ function fgPageStore(f) {
 function fgLeftRow(b) {
   const n = b.left, lab = `${fgNum(n)} ${n > 1 ? "portions" : "portion"} · ${nq(b.per.kcal)}\u00a0kcal · ${nq(b.per.p)}\u00a0g\u00a0P`, d = b.exp ? expDays(b) : null, id = esc("b:" + b.id);
   const pill = d == null ? "" : d > 1 && d < 7 ? `<span class="fgpill ${d <= FG_SOON ? "yel" : "grn"}">${JOURS_LONG[parseKey(b.exp).getDay()]}</span>` : fgPillHTML(b);
-  return `<div class="fgrow${S.fgOpen && S.fgOpen.id === "b:" + b.id ? " openl" : ""}" data-fgid="${id}" data-nofreeze=""><div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgLeftAte" data-v="${esc(b.id)}"><i>✓</i>1 portion</button><button tabindex="-1" class="bin" data-act="fgLeftBin" data-v="${esc(b.id)}"><i>🗑</i>Jeté</button></div>
+  return `<div class="fgrow${S.fgOpen && S.fgOpen.id === "b:" + b.id ? " openl" : ""}" data-fgid="${id}" data-nofreeze=""><div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgLeftAte" data-v="${esc(b.id)}"><i>✓</i>1 portion</button><button tabindex="-1" class="bin" data-act="fgLeftBin" data-v="${esc(b.id)}"><i>🗑</i>${tSens("Jeté", "frigo")}</button></div>
     <div class="fgfront" role="button" tabindex="0" data-act="fgLeftOpen" data-v="${esc(b.id)}" aria-label="${esc(`${b.name}, ${lab}. Ouvrir la fiche`)}"><span class="fgtile" aria-hidden="true">${/curry|riz/i.test(b.name) ? "🍛" : "🍲"}</span><span class="grow"><b class="fgn">${esc(b.name)}</b><span class="fgsub">${lab}</span></span>${pill}</div></div>`;
 }
 function fgPageLeft(f) {
@@ -21102,11 +21226,11 @@ function fgPageLeft(f) {
 
 // ---------- mon frigo du mois ----------
 function fgPageMonth() {
-  const M = fgMonth(), mn = parseKey(M.m + "-01").toLocaleDateString("fr-FR", { month: "long" }), pn = parseKey(M.pm + "-01").toLocaleDateString("fr-FR", { month: "long" });
+  const M = fgMonth(), mois = k => tSens(parseKey(k + "-01").toLocaleDateString("fr-FR", { month: "long" }), "mois"), mn = mois(M.m), pn = mois(M.pm);
   const title = /^[aeiouâéèêô]/i.test(mn) ? `Mon frigo en ${mn}` : `Mon frigo en ${mn}`, cell = (a, b) => `<div><b>${a}</b><span>${b}</span></div>`;
   if (M.pct == null) return `${fgHead("Frigo", title)}<div class="fgc fgmid"><div class="fgbig" aria-hidden="true">📊</div><h3>Rien à montrer pour l'instant</h3><p class="fglead">Dès que tu finis des produits, ton mois se remplit tout seul.</p></div>`;
   return `${fgHead("Frigo", title)}<div class="fgc fgmonth"><span class="fglead">Mangé à temps</span><strong>${M.pct} %</strong><div class="fgbar2" role="img" aria-label="${M.pct} % mangé à temps"><i style="width:${M.pct}%"></i></div>
-      <div class="fgcells">${cell(M.fin, M.fin > 1 ? "produits finis" : "produit fini")}${cell(M.thrown, `${M.thrown > 1 ? "jetés" : "jeté"}${M.cost.length ? ` · ≈ ${M.cost.map(c => fgMoney(c.v, c.cur)).join(" et ")}` : ""}`)}${M.vs != null ? cell(`${M.vs > 0 ? "+" : M.vs < 0 ? "−" : ""}${Math.abs(M.vs)} %`, `jeté vs ${pn}`) : ""}</div></div>
+      <div class="fgcells">${cell(M.fin, tSens(M.fin > 1 ? "produits finis" : "produit fini", "frigo"))}${cell(M.thrown, `${M.thrown > 1 ? "jetés" : "jeté"}${M.cost.length ? ` · ≈ ${M.cost.map(c => fgMoney(c.v, c.cur)).join(" et ")}` : ""}`)}${M.vs != null ? cell(`${M.vs > 0 ? "+" : M.vs < 0 ? "−" : ""}${Math.abs(M.vs)} %`, `jeté vs ${pn}`) : ""}</div></div>
     ${M.top.length ? `<div class="fgc"><div class="fgh"><h3>Ce qui part le plus souvent</h3></div>${M.top.map(x => `<div class="fgline">${fgTile(x.name)}<span class="grow"><b class="fgn">${esc(x.name)}</b><span class="fgsub">${x.n > 1 ? `${x.n} fois ce mois` : "1 fois"}</span></span></div>`).join("")}<p class="fglead">Idée : en prendre moins à la fois, ou congeler la moitié en rentrant des courses.</p></div>` : `<div class="fgc fgmid"><h3>Rien jeté ce mois-ci</h3><p class="fglead">Bravo, tout a été mangé.</p></div>`}
     ${M.cost.length ? `<p class="fglead c">Prix en « ≈ » : ${typeof ppPrice === "function" ? "les prix que tu as notés, sinon les prix moyens de ton pays." : "les prix que tu as notés dans « Budget et prix »."}</p>` : ""}${M.noPrice ? `<p class="fglead c">${M.noPrice > 1 ? `${M.noPrice} produits sans prix, pas comptés dans le total.` : "1 produit sans prix, pas compté dans le total."}</p>` : ""}`;
 }
@@ -21122,7 +21246,7 @@ const FG_TOUR = [["Glisse vers la gauche", "pour dire « mangé » ou « jeté �
 function fgTourHTML() {
   const n = S.fgTour, [t, s] = FG_TOUR[n - 1];
   return `<div class="fgv"><div class="fgtop"><h1>Mon frigo</h1></div><p class="fglab">Comment ça marche · ${n} sur 3</p>
-    <div class="fgdemo d${n}" aria-hidden="true"><div class="fgside fgl"><span><i>❄️</i>Congeler</span></div><div class="fgside fgr"><span class="ate"><i>✓</i>Mangé</span><span class="bin"><i>🗑</i>Jeté</span></div><div class="fgfront"><span class="fgtile">🥛</span><span class="grow"><b>Yaourt (exemple)</b><span class="fgsub">1 pot</span></span></div><span class="fghand">👆</span></div>
+    <div class="fgdemo d${n}" aria-hidden="true"><div class="fgside fgl"><span><i>❄️</i>Congeler</span></div><div class="fgside fgr"><span class="ate"><i>✓</i>${tSens("Mangé", "frigo")}</span><span class="bin"><i>🗑</i>${tSens("Jeté", "frigo")}</span></div><div class="fgfront"><span class="fgtile">🥛</span><span class="grow"><b>Yaourt (exemple)</b><span class="fgsub">1 pot</span></span></div><span class="fghand">👆</span></div>
     <div class="fgmid" role="status"><h2>${t}</h2><p class="fglead">${s}</p><div class="fgdots" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i === n ? "on" : ""}"></i>`).join("")}</div></div>
     <div class="fgtwo"><button class="fgsoft" data-act="fgTourEnd">Passer</button><button class="fggo" data-act="fgTourNext">${n < 3 ? "Suivant" : "C'est parti"}</button></div></div>`;
 }
@@ -21186,7 +21310,7 @@ Object.assign(ACT, {
   // ajouter
   fridgeAddOpen: () => { S.fq = S.fgq || ""; S.fgq = null; closeSheet(); S.tab = "fridge"; fgGo("add"); },
   fgFocus: () => $("#fgAddQ")?.focus(),
-  fridgePick: el => { const i = +el.dataset.i, f = i < 0 ? { name: S.fq.trim() } : S._fres[i]; if (f && f.name) fgNew(f); },
+  fridgePick: el => { const i = +el.dataset.i, f = i < 0 ? { name: S.fq.trim(), tape: true } : S._fres[i]; if (f && f.name) fgNew(f); },
   fgPickOften: el => { const h = fgOften().find(x => x.name === el.dataset.n); if (h) fgNew({ name: h.name, per100: h.per100, qty: h.q, u: h.u, gp: h.gp, cat: h.cat, zone: h.z }); },
   fgPlus: el => { const h = fgOften().find(x => x.name === el.dataset.n); if (!h) return; const d = fgDraft(h.name, { qty: h.q, unit: h.u, gPerPc: h.gp, cat: h.cat, per100: h.per100, zone: h.z }), snap = fgSnap("fridge", "fridgelog"); fridgeAdd([fgDraftItem(d)]); fgBuzz(); render();
     fgBar({ title: d.lvl ? `Ajouté : ${d.name}` : `Ajouté : ${d.name} · ${fgAmt(d.name, d.qty, d.unit)}`, sub: d.exp && !d.lvl ? `À finir avant ${fgDay(d.exp)}` : "", btns: [FG_UNDO], undo: snap }); },
@@ -21195,7 +21319,7 @@ Object.assign(ACT, {
     d.zone = el.dataset.v; const e = d.exp, k = d.kind; fgDraftDate(d); if (by) { d.exp = e; d.expAuto = false; } if (d.kindBy) d.kind = k; render(); },
   fgNewD: el => { const f = S.fg, d = f.n, v = el.dataset.v; if (v === "date") { f.cal = !f.cal; render(); return; } f.cal = false; d.exp = addDays(todayKey(), +v); d.expAuto = false; d.by = true; render(); },
   fgNewK: el => { const d = S.fg.n; d.kind = el.dataset.v; d.kindBy = true; render(); },
-  fridgeQtyGo: () => { const d = fgNewRead(); if (!d) return; const snap = fgSnap("fridge", "fridgelog"); fridgeAdd([fgDraftItem(d)]); S.fg = null; S.fq = ""; S.fgz = d.zone; S.kTab = "frigo"; window.scrollTo(0, 0); render(); fgBar({ title: d.lvl ? `Ajouté : ${d.name}` : `Ajouté : ${d.name} · ${fgAmt(d.name, d.qty, d.unit)}`, btns: [["fridgeAddOpen", "Ajouter un autre"], FG_UNDO], undo: snap }); },
+  fridgeQtyGo: () => { const d = fgNewRead(); if (!d) return; const snap = fgSnap("fridge", "fridgelog"); fridgeAdd([fgDraftItem(d)]); S.fg = null; S.fq = ""; S.fgz = d.zone; S.kTab = "frigo"; window.scrollTo(0, 0); render(); fgBar({ title: d.lvl ? `Ajouté : ${fgMot(d)}` : `Ajouté : ${fgMot(d)} · ${fgAmt(d.name, d.qty, d.unit)}`, btns: [["fridgeAddOpen", "Ajouter un autre"], FG_UNDO], undo: snap }); },
   // ranger mes courses
   fgStoreEdit: el => { const s = fgToStore().find(x => x.id === el.dataset.v); if (!s) return; const d = clone(fgStoreDraft(s)); d.base = d.base || [d.qty, d.unit]; fgGo("new", { n: d, shop: s.id }); },
   fgStoreSet: () => { const d = fgNewRead(); if (!d) return; S.fgSt = S.fgSt || {}; S.fgSt[S.fg.shop] = d; fgLeave(); },
@@ -21219,7 +21343,7 @@ Object.assign(ACT, {
   fgAskOk: () => { const o = S.fgAskO || {}; fgCfgSet({ ask: true, jr: !!o.jr, ac: !!o.ac, notif: o.notif || null }); if (o.notif) fgNotifAsk(); else toast("C'est noté"); S.fgAskO = null; render(); },
 });
 function fgNotifAsk() { if (inExpo()) toNative({ type: "notifAsk" }); toast(notifCfg().off ? "Toutes les notifications sont coupées dans tes réglages : rien ne partira." : inExpo() ? "C'est noté" : "C'est noté. La notification du matin arrive dans l'app iPhone seulement."); }
-function fgNew(f) { const d = fgDraft(f.name, { per100: f.per100, micro100: f.micro100, cat: f.cat, qty: f.qty, unit: f.u, gPerPc: f.gp || f.unit || null, zone: f.zone }); d.base = [d.qty, d.unit]; closeSheet(); S.tab = "fridge"; S.kTab = "frigo"; fgGo("new", { n: d }); }
+function fgNew(f) { const d = fgDraft(f.name, { per100: f.per100, micro100: f.micro100, cat: f.cat, qty: f.qty, unit: f.u, gPerPc: f.gp || f.unit || null, zone: f.zone }); d.base = [d.qty, d.unit]; if (f.tape) d.tape = true; /* nom tapé : affiché tel quel, jamais enregistré */ closeSheet(); S.tab = "fridge"; S.kTab = "frigo"; fgGo("new", { n: d }); }
 function fgNewRead() { const f = S.fg, d = f.n; if (f.other) { f.txt = $("#fqQ")?.value ?? f.txt; f.u = $("#fqU")?.value || f.u; const v = parseFloat(String(f.txt || "").replace(",", ".")); if (!(v > 0)) { toast("Écris une quantité, ou choisis-en une au-dessus."); return null; } const gp = parseFloat($("#fqP")?.value); if (gp > 0) d.gPerPc = gp; d.unit = f.u === "pc" ? "pc" : "g"; d.qty = f.u === "pc" ? v : Math.round(v * (FG_UK[f.u] || 1) * 10) / 10; }
   const e = $("#fqE"); if (f.cal && e && e.value) { d.exp = e.value; d.expAuto = false; } return d; }
 // un geste sur un produit : q = quantité choisie sur la page, sinon tout
@@ -21282,7 +21406,9 @@ function fgDupLater() { const W = fgWatch(), H = S.fgDup; setTimeout(() => { S.f
 // app iPhone (pont : add, favAdd, copyGo) : à la fin de l'ajout, une phrase par aliment en double ; la question est posée par l'iPhone (réponse : fgDup)
 // un autre jour qu'aujourd'hui : pas de question, on retire simplement
 function fgSee(k) { if (k !== todayKey()) { S.fgDup = false; setTimeout(() => { if (S.fgDup === false) S.fgDup = null; }, 0); return () => { S.fgDup = null; return {}; }; } const W = fgWatch(); return () => { const H = window.MUSCU_FGDUP = W.end(false); return H.length ? { dup: H.map(fgDupTxt) } : {}; }; }
-function fgDupTxt(q) { const l = fgLogItems().find(x => x.id === q.log); if (!l) return ""; const t = new Date(l.t), h = `${t.getHours()} h ${String(t.getMinutes()).padStart(2, "0")}`, d = /^[aeiouyhàâéèêëîïôöùûü]/i.test(l.name) ? "d'" : "de "; return `Tu as marqué « Mangé » ${fgAmt(l.name, l.g, "g")} ${d}${l.name} dans ton frigo à ${h}.`; }
+function fgDupTxt(q) { const l = fgLogItems().find(x => x.id === q.log); if (!l) return ""; const dt = new Date(l.t), h = `${dt.getHours()} h ${String(dt.getMinutes()).padStart(2, "0")}`, d = /^[aeiouyhàâéèêëîïôöùûü]/i.test(l.name) ? "d'" : "de ";
+  if (I18N.chain.length) { const tr = x => i18nTr(x, I18N.chain, I18N.lang, 1); return t("Tu as marqué « Mangé » {0} de {1} dans ton frigo à {2}.", tr(fgAmt(l.name, l.g, "g")), tr(l.name), new Date(l.t).toLocaleTimeString(I18N.lang, { hour: "numeric", minute: "2-digit" })); } // la langue a son mot de liaison et sa façon d'écrire l'heure
+  return `Tu as marqué « Mangé » ${fgAmt(l.name, l.g, "g")} ${d}${l.name} dans ton frigo à ${h}.`; }
 function fgDupSheet() {
   const q = (S.fgDupQ || [])[0], txt = q && fgDupTxt(q); if (!txt) return "";
   return `<div class="fgv" data-u="cuisine"><div class="fgbig sm2" aria-hidden="true">🧊</div><h2>Déjà noté depuis le frigo ?</h2><p class="fglead">${esc(txt)}</p><button class="fggo" data-act="fgSame">C'est le même, ne pas recompter</button><button class="fgsoft" data-act="fgOtherMeal">Non, c'est un autre repas</button></div>`;
@@ -25482,9 +25608,9 @@ const pdSay = (t, undo, bar) => { if (bar && REST.end) pdBar(bar, undo); else { 
 
 // ---------- actions ----------
 Object.assign(ACT, {
-  pdUndo: () => { const u = pdUndo; pdUndo = null; $$(".pdtoast").forEach(x => x.remove()); if (u) u(); render(); },
+  pdUndo: () => { const u = pdUndo; pdUndo = null; $$(".pdtoast").forEach(x => x.remove()); if (u) u(); render(); koRevient(); },
   pdBarMenu: () => { const w = liveWorkout(); S._svC = null; const c = w && svCur(w); if (!c) return; S.pdFromBar = true; svExMenuOpen(c.i, true); },
-  pdBarUndo: () => { const u = REST.pd; REST.pd = null; if (u) u.undo(); pdBar("", null); render(); },
+  pdBarUndo: () => { const u = REST.pd; REST.pd = null; if (u) u.undo(); pdBar("", null); render(); koRevient(); },
   pdLater: el => { const bar = S.pdFromBar, st = svSt(); closeSheet(); if (st.focus) svClose(); const r = pdLater(+el.dataset.i); render(); if (r) pdSay(`${r.name} passe après ${r.next}`, r.undo, bar && r.name); },
   pdDb: el => pdTakeAsk(+el.dataset.i, el.dataset.v),
   pdTake: el => pdTakeAsk(+el.dataset.i, el.dataset.v),

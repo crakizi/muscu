@@ -10,7 +10,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Ce que la personne écrit, suite** : un exercice créé, un plat, un ingrédient et un prix écrits par quelqu'un (« Menu 5€ ») restent comme tapés, à l'écran et dans l'image de partage ; les exercices et les aliments de l'app restent traduits.
 - **Traductions ajoutées** : « Diète 7 jours » sur l'Accueil, le moment du repas dans un repas partagé (« Déjeuner : … »), le nombre d'aliments ; un seul mot pour « diète » dans Amis, par langue.
 - **Petits écrans (moins de 375 points), français compris** : les boutons d'une demande d'ami passent sous le nom, « ⋯ » (signaler, bloquer) est toujours à l'écran ; pareil pour « Accepter » et « Refuser » d'un défi ; les longs mots allemands se coupent. Rien ne change à 390 points.
-- Aucun texte français ni aucune fonction ne change.
+- Aucun texte français ne change.
 
 ## 01/01/2027 — Langues : toute la partie Amis (branche `claude/langues-amis`, posée sur `claude/langues-6`, prêt à relire)
 - **Amis, Communauté, groupes, défis, profil et partage** traduits dans les 7 versions, textes partagés et image de partage compris. Aucun texte français ni aucune fonction ne change. Amis reste fermé au public.
@@ -21,7 +21,13 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - Langues 124 contrôles, parcours complet 83/83, Communauté 272, Amis 102, onglet Amis 43, essai 31, filtre d'Amis 33, règles iPhone 703/703. `testamisfiltre.py` se lance maintenant sur la page d'essai (`AMIS_TEST=1 AMIS_TEST_PWA=1`).
 - **Reste** : faire relire les textes de vie privée, d'âge et de signalement ; pas vu sur un vrai iPhone, pas relu par des natifs.
 
-## 01/01/2027 — Langues : frigo et « Ma salle » (branche `claude/langues-6`, corrigée après relecture, prêt à relire)
+## 01/01/2027 — Scanner : toujours pouvoir en sortir (Coordination, **en ligne**, version `1798831558`)
+- **Bug vu par Vuthy sur son iPhone** : « Fermer » était caché sous l'heure et la batterie. L'écran a maintenant une marge minimale en haut (62 points avec encoche ou îlot, 20 sinon) dans l'app iPhone et le raccourci.
+- **Deux sorties** : « ‹ Retour » en haut à gauche, « Fermer » en grand en bas. Même chose depuis le frigo, l'Accueil et l'ajout d'un aliment, clavier ouvert compris. Échap ferme aussi.
+- La caméra s'éteint si on ferme pendant qu'elle s'ouvre. Nouveau test : `testscanner.py`. Reste à voir sur le vrai iPhone.
+- **Priorités de la nutrition données par Vuthy** : le suivi d'abord, « Ma semaine » ensuite, frigo et courses en bonus (`questions-tranchees.md`).
+
+## 01/01/2027 — Langues : frigo et « Ma salle » (branche `claude/langues-6`, **en ligne**, version `1798831558`)
 - **Le test était aveugle** : une page laissait le curseur dans un champ, l'app ne se redessinait plus et le test relisait la même fiche. Il enlève maintenant le curseur et vérifie que chaque écran a été refait. Il ouvre 21 pages du frigo, 2 de « Ma salle », et 36 gestes avec leur barre ou leur message. Il était rouge avant les corrections.
 - **Français oublié** : « Ranger mes courses », « Comment ça marche », « date proposée », « à manger avant mars », « à finir avant… », « produit fini », glucides et lipides. Traduits dans les 7 versions.
 - **« Jeté » et « Mangé » du frigo** ont leur propre traduction (`tSens`) : « Jeté » ne devient plus le mouvement d'haltérophilie, qui garde son nom.
@@ -31,15 +37,39 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - Langues 87/87, parcours complet 83/83, frigo 281, `testsalle` 187/187, règles iPhone 703/703. Pas vu sur un vrai iPhone, pas relu par des natifs.
 - **Deuxième relecture, sept corrections** : « ajouter tel quel », le sous-titre de « Ton matériel », « ‹ Cuisine », et les aliments proposés par l'app (yaourt nature, brocoli, bananes, riz basmati) sont traduits. « Déjà noté depuis le frigo ? » a sa phrase et son heure à la façon de chaque langue. Portugais : « Descartado ». Le test ouvre ces écrans.
 - **Mots seuls** : « pot », « Viande », les mois, « produit fini », « Comment ça marche », « 🗄️ Placard » et « ‹ Ajouter » ne sont plus traduits quand c'est un nom de la personne ; l'app passe par `tSens` pour les siens. Contrôlé dans les 7 versions.
-- **Reste** : un nom identique à un autre texte de l'app (« Force », « 2 boîtes », « ≈ 3 mois ») est encore traduit dans les listes du frigo, des recettes et des séances. Le mois du frigo peut montrer deux monnaies. La pastille « souvent bon après » dépasse à 320 points. Dans le test, l'étape « annulé » n'affiche pas de message, et la tolérance de 3 écrans le cache.
+- **Reste** : un nom identique à un autre texte de l'app (« Force », « 2 boîtes », « ≈ 3 mois ») est encore traduit dans les listes du frigo, des recettes et des séances. Le mois du frigo peut montrer deux monnaies. La pastille « souvent bon après » dépasse à 320 points. La fiche d'un yaourt dit encore « 3 pots » dans une autre langue (prochain lot). Dans le test, l'étape « annulé » n'affiche pas de message, et la tolérance de 3 écrans le cache.
 
-## 01/01/2027 — Langues : six derniers petits restes (branche `claude/langues-5`, prêt à relire)
+## 01/01/2027 — Muscu : import, même résultat dans toutes les langues (branche `claude/import-suite-6`, **en ligne**, version `1798821179`)
+- Avec l'app en allemand ou en espagnol, les noms d'exercices d'un fichier sont cherchés comme en français. « Incline Press (Smith Machine) » ne propose plus une élévation des épaules.
+- Annuler un import ne fait plus oublier les autres choix d'exercices, même si la liste gardée est abîmée.
+- « Plate Loaded » mène à la machine à disques, plus à la machine guidée.
+- Mieux trouvés : « Front Raises », « Ham Curl », « Bent Over Row », « Curl (Leg) », « Barre fixe », « Développé militaire Smith machine », « Hamstring Curl (Barbell) », « Incline Press ».
+- Une variante déjà utilisée a son nom traduit ; « Plutôt : … ? » s'affiche dans deux cas oubliés.
+- **Relu par un autre agent** : environ 12 000 noms en trois langues, aucun nom reconnu ne mène à un mauvais exercice. **Reste** : « sans disques » est encore lu « à disques » (à vérifier, très rare).
+- Détails : `docs/domaines/muscu.md` § 64. Import 193/193, parcours complet 84/84, langues 69/69, règles iPhone 699/699. Pas essayé sur un vrai téléphone.
+
+## 01/01/2027 — Muscu : trois petits défauts de la séance (branche `claude/seance-restes-53`, **en ligne**, version `1798821179`)
+- Sur un petit écran, la barre de repos ne cache plus « OK » ni le premier exercice de « Réorganiser », ni la ligne qu'on remplit.
+- « Cocher » revient si on annule « Faire plus tard » ou « Terminer », sur le web et dans l'app iPhone.
+- **Corrigé après relecture** : « Autre exercice », « Note et réglage » et les autres pages entières ne descendent plus pendant un repos ; en allemand, « −15 s » ne passe plus sur le temps.
+- **Change à l'écran** : pendant un repos, la barre est plus petite (une ligne) quand une fenêtre est ouverte, et aussi quand le clavier de chiffres est ouvert sur un écran peu haut. Détails : `docs/domaines/muscu.md` § 63.
+
+## 01/01/2027 — Langues : six derniers petits restes (branche `claude/langues-5`, **en ligne**, version `1798821179`)
 - **Mot tapé** : il reste tel quel aussi à l'ajout au frigo (liste, fiche, message « Ajouté ») et dans « Créer », « Supprimer » et le message d'ajout d'un matériel. Rien ne change dans ce qui est enregistré. **Reste** : une fois rangé, un produit du frigo nommé comme un mot du dictionnaire (« Force ») est encore traduit dans la liste.
 - **Mot très long** : il passe à la ligne au lieu de dépasser, vérifié à 320 points sur 7 écrans.
 - **Service d'analyse** : clé refusée, erreur ou réponse illisible donnent une phrase claire et traduite, jamais un message technique en anglais.
 - **Recherche faite d'espaces** : plus de bouton vide. **Mexique** : « Configuración de esta sesión ».
 - **iPhone** : le bouton « Produits de marque » passe par le traducteur ; le reste de cet écran est encore en français (étape des écrans iPhone). Pas vu sur un vrai iPhone.
 - Langues 72/72, parcours complet 83/83, règles iPhone 700/700.
+
+## 01/01/2027 — Muscu : import, le matériel écrit est respecté (branche `claude/import-suite-5`, **en ligne**, version `1798810968`)
+- « Incline Press (Smith Machine) » proposait la presse à cuisses : quand le même exercice existe avec le matériel écrit, c'est lui qu'on propose, toujours à vérifier. Sinon, le bon mouvement avec un autre matériel.
+- « Preacher Curl (Barbell) » et « Skullcrusher (Barbell) » étaient « reconnus » avec la barre EZ : maintenant à vérifier, barre droite proposée.
+- **Nouveau contrôle** : sur environ 10 500 noms, aucun nom « reconnu » n'a un autre matériel que celui écrit. Détails : `docs/domaines/muscu.md` § 62.
+- **Noms à double sens** : un ancien mauvais choix (« Fly » sur la natation papillon) est redemandé avec le bon exercice montré. « Dos », « Étirements » et « Leg curl » seuls ne sont plus « reconnus » d'office.
+- **Plantage corrigé** : ajouter ou annuler un import marche même si les choix gardés sont abîmés. Les séances restent ; dans un cas rare (liste abîmée puis import annulé), des choix d'exercices peuvent être redemandés : prochain lot. Un nom très long ne sort plus de l'écran.
+- **Relu par un autre agent** : environ 10 400 noms avec matériel, 0 reconnu avec un mauvais matériel ; 37 documents abîmés essayés, aucun plantage.
+- **Reste** : pas essayé sur un vrai téléphone ; avec l'app en allemand, « Incline Press (Smith Machine) » est encore mal proposé (à vérifier).
 
 ## 01/01/2027 — Langues : petits restes corrigés (branche `claude/langues-4`, **en ligne**, version `1798809577`)
 - **Recherche d'un aliment** : le texte d'aide cite « Scanner », le vrai nom de l'onglet, dans chaque langue. Le bouton « Produits de marque (en ligne) » est traduit.
