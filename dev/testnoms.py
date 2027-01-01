@@ -74,6 +74,14 @@ async def main():
           perdu: ids.flatMap(i => by[i].anc.filter(n => !exSearch(it, { q: n, tab: 'all' }, {}).slice(0, 3).some(y => y.id === i || (by[i].meme && y.meme === by[i].meme)))) }; }""")
       check("lot 3 : le nouveau nom partout, le matériel entre parenthèses, l'ancien nom toujours trouvé", o["n"] > 200 and not o["abs"] and not o["hors"] and not o["sans"] and not o["perdu"], o)
 
+      # le développé décliné à la Smith était deux fois dans la base : une ligne, deux identifiants, l'historique de chacun intact
+      o = await pg.evaluate(r"""() => { const P = 'f_Smith_Machine_Decline_Press', D = 'f_Decline_Smith_Press', t = Date.now() - 864e5, w = { type: 'workout', t, start: t, end: t + 36e5, name: 'Essai', title: 'Essai', session: 'Bras', ex: [{ id: D, sets: [{ w: 60, r: 8, wu: false, t }], done: true }] };
+        S.exItems = null; const it = exPickItems(), un = exUneLigne(it, {}).filter(x => x.id === P || x.id === D).map(x => x.id), avant = JSON.stringify(w);
+        const q = n => { const l = exSearch(it, { q: n, tab: 'all' }, {}); return l.length > 0 && [P, D].includes(l[0].id); };
+        return { un, ids: [P, D].every(i => EX[i]), nom: [getEx(P).name, getEx(D).name], vieux: ['Développé décliné à la Smith', 'Développé décliné à la Smith (machine guidée)', 'Decline Smith Press'].filter(n => !q(n)),
+          imp: recupMatch('Développé décliné à la Smith').id, fiche: !!exFicheMeme(D), besoin: [P, D].map(i => JSON.stringify(SALLE_DATA.ex[i])), pareil: (getEx(D), JSON.stringify(w) === avant) && w.ex[0].id === D }; }""")
+      check("développé décliné à la Smith : une seule ligne, deux identifiants gardés, anciens noms trouvés", o["un"] == ["f_Smith_Machine_Decline_Press"] and o["ids"] and o["nom"] == ["Développé décliné (Smith machine)"] * 2 and not o["vieux"] and o["imp"] in ("f_Decline_Smith_Press", "f_Smith_Machine_Decline_Press") and o["fiche"] and o["besoin"][0] == o["besoin"][1] is not None and o["pareil"], o)
+
       # ===== 4. la ligne de la liste =====
       await cherche(pg, "développé couché")
       rows = await pg.evaluate("() => [...document.querySelectorAll('#sheet .exrow')].slice(0, 12).map(e => [e.dataset.v, e.querySelector('.b').textContent, e.querySelector('.xs').textContent])")

@@ -3,9 +3,9 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 01/01/2027 — Muscu : noms des exercices, lot 3, en français (branche `claude/noms-exercices`, **pas publié**, attend Langues)
-- **218 noms** de plus avec le matériel entre parenthèses ; les anciens noms restent trouvés, rien d'enregistré ne change.
-- **Calculs** comparés sur les 1 674 exercices : identiques. Un exercice en double possible, laissé tel quel et noté. Détails : `docs/domaines/muscu.md` § 55.
+## 01/01/2027 — Muscu : noms des exercices, lot 3, en français (branche `claude/noms-exercices`, **pas publié**, traductions sur la branche, relecture à faire)
+- **219 noms** de plus avec le matériel entre parenthèses ; les anciens noms restent trouvés, rien d'enregistré ne change.
+- **Calculs** comparés sur les 1 674 exercices : identiques. Un exercice en double (développé décliné à la Smith) réuni : une ligne, deux identifiants gardés. Détails : `docs/domaines/muscu.md` § 55.
 
 ## 01/01/2027 — Langues : mots de la salle pour chercher un exercice (branche `claude/langues-3`, **en ligne**, version `1798779682`)
 - **Recherche** en espagnol, espagnol du Mexique, allemand et italien : environ 7 400 mots de plus (« polea al pecho », « chamorro », « Nackenheben »…), jamais affichés. Aucun nom affiché ne change ; français et anglais pareils.

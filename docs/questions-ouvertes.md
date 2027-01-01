@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 01/01/2027 : **51 questions**, **18 choses à faire par Vuthy**, **492 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 01/01/2027 : **51 questions**, **18 choses à faire par Vuthy**, **493 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -542,6 +542,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V614 | 31/12 | Une pause finie depuis plus de 4 semaines ne baisse plus la charge. Une séance pas refaite depuis plus de 5 semaines est limitée par les séances récentes (V611) | `domaines/muscu.md` § 52 |
 | V616 | 01/01 | « Cocher » avec le clavier de chiffres ouvert : au-dessus du clavier ; sur un petit écran, il attend la fermeture du clavier, et ses 8 secondes partent à ce moment-là | `domaines/muscu.md` § 53 |
 | V617 | 01/01 | Conseil de charge, deux programmes avec une séance du même nom : chacun garde ses kilos. Un programme jamais fait part de la séance du même nom la plus récente ; une séance importée, sans programme noté, compte toujours | `domaines/muscu.md` § 53 |
+| V618 | 01/01 | Profil › Mes informations : la case « Salle » dit seulement le lieu (« en salle »). Le nombre de matériels cochés (« 46 sur 46 ») ne s'y voit plus ; il reste dans Ma salle, quand on touche la case | `domaines/muscu.md` § 55 |
 
 ### Sécurité et comptes (20)
 | N° | Date | Choix | Source |

@@ -123,8 +123,9 @@ const EX_NOM = {
 };
 // Lot 3 (01/01/2027) : le reste de la base, où le matériel était écrit hors des parenthèses. Passe avant le nom de la fiche.
 // Gardés tels quels : le matériel qui fait le mouvement (« Dips aux anneaux », « Extension poulie haute », « Développé landmine ») et les charges
-// ajoutées (« Squat avec chaînes »). « f_Decline_Smith_Press » aussi : il porterait le nom d'un autre exercice.
+// ajoutées (« Squat avec chaînes »). « f_Decline_Smith_Press » porte le nom de son double (EX_MEME).
 const EX_NOM_BASE = {
+  "f_Decline_Smith_Press": "Développé décliné (Smith machine)",
   "f_Band_Hip_Adductions": "Adduction de hanche (élastique)",
   "f_Double_Kettlebell_Snatch": "Arraché (deux kettlebells)",
   "f_One-Arm_Kettlebell_Split_Snatch": "Arraché fendu à un bras (kettlebell)",
@@ -353,6 +354,7 @@ const EX_MEME = [
   ["f_cat_elevations_laterales_assis_halteres", "v_lat_raise_db_assis"],
   ["v_lat_raise_cable_allonge_sur_le_cote", "v_lat_raise_db_allonge_sur_le_cote"],
   ["v_lat_raise_cable_machine_elevations_laterales", "v_lat_raise_db_machine_elevations_laterales"],
+  ["f_Smith_Machine_Decline_Press", "f_Decline_Smith_Press"],
   ["f_Seated_Dumbbell_Press", "v_shoulder_press_halteres_assis"],
   ["f_Standing_Military_Press", "v_shoulder_press_barre_debout_militaire"],
   ["rear_delt_fly", "v_rear_delt_fly_unilateral"],
