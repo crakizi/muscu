@@ -926,7 +926,7 @@ _Demande et décisions de Vuthy : `docs/questions-tranchees.md`, bloc Muscu, 31/
 - **Noms** : `dev/src/exnoms.js`. `EX_NOM` = nom complet de nos exercices et des 112 variantes ; les autres prennent le nom de leur fiche. L'identifiant d'une variante vient de son nom court dans `EX_DB` : **ne jamais changer `v[1]`**, changer seulement `EX_NOM`.
 - **Rien d'enregistré ne change** : une variante déjà prise garde son nom court dans le programme ; `exNomme` l'affiche en entier, sauf si la personne l'a renommée. `x.anc` = ancien nom, trouvé par la recherche et par l'import.
 - **Calculs** : charges, disques, repos et type de mesure lisent `exNomCalc` (l'ancien nom), pas le nom affiché. Comparés sur les 1 673 exercices : identiques.
-- **Une seule ligne** : `EX_MEME`, 46 groupes vérifiés un par un. On montre celui déjà fait ; les deux si les deux ont été faits ; sinon celui que la personne a ajouté, puis celui qui a le mannequin et la photo.
+- **Une seule ligne** : `EX_MEME`, 52 groupes vérifiés un par un. On montre celui déjà fait ; les deux si les deux ont été faits ; sinon celui que la personne a ajouté, puis celui qui a le mannequin et la photo.
 - **Ordre** : `exRanger` (`exsearch.js`) et `ranger` (`mobile/src/data/exsearch.ts`), la même règle et les mêmes cas (`exsearch.cases.json`, bloc `ordre`). Une famille = `EX_BASE`, avec ses mots dans chaque langue.
 - **Noms longs** : entiers dans la séance, les supersets, « Ensuite : », la liste, les progrès. Superset : `svNomLong` (web) et `sxNomLong` (app).
 - **Défauts anciens corrigés** : la fiche « Vélo à air » était collée au crunch bicyclette (nouvel exercice `f_cat_velo_a_air_assault_echo_bike`) ; « Élévations latérales assis (haltères) » ne demandait qu'un banc dans Ma salle.
@@ -1071,3 +1071,10 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Un doublon réuni** : « Développé décliné à la Smith » (`f_Decline_Smith_Press`) et `f_Smith_Machine_Decline_Press`, même mouvement, mêmes muscles, même matériel. Une seule ligne, celle qui a la fiche complète ; les deux identifiants et leur historique restent.
 - **Traductions** : Langues, à partir de la liste rangée avec le cahier privé. Les publier ensemble, sinon ces noms repassent en français dans les autres langues.
 - **Tests** : `dev/testnoms.py`, bloc « lot 3 ». `dev/testsalle.py` suit le Profil refait : la case « Salle » dit seulement le lieu ; « 46 sur 46 » se lit dans Ma salle.
+
+## 56. Exercices en double, petit lot de paires (01/01/2027, branche `claude/noms-paires`, **pas publié**, après le lot 3)
+- **6 paires réunies** (`EX_MEME`) : floor press (barre), swing à une main (kettlebell), élévation latérale unilatérale (haltère), rowing penché supination (barre), squat aérien unilatéral (kettlebell), extension couché (haltères). Même mouvement, même matériel, même calcul de charge. Identifiants, historique et programmes intacts ; si on a déjà fait le double, c'est lui qu'on voit.
+- **Ligne gardée** : celle qui a la fiche et tous ses muscles, pour rester trouvée par muscle. Elle n'avait pas de photo : elle prend celle de son double (`EX_PHOTO`).
+- **Recherche** : dans les autres langues aussi, l'ancien nom du double mène à la ligne gardée (`exPickPlus`, `alt`).
+- **Laissées séparées** : rotation externe couché (une fiche demande un banc, l'autre non) ; développé décliné à la machine (disques d'un côté, plaques de l'autre : les kilos ne se comparent pas) ; croix de fer / iron cross ; les deux élévations en Y.
+- **Tests** : `dev/testnoms.py`, « paires réunies », dans les 8 langues.

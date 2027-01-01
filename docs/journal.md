@@ -3,6 +3,9 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Muscu : 6 exercices en double réunis (branche `claude/noms-paires`, **pas publié**, après le lot 3)
+- Une seule ligne par exercice ; historique, programmes et calculs ne changent pas, les anciens noms restent trouvés dans les 8 langues. Deux paires au matériel douteux restent séparées. Détails : `docs/domaines/muscu.md` § 56.
+
 ## 01/01/2027 — Muscu : noms des exercices, lot 3, en français (branche `claude/noms-exercices`, **pas publié**, traductions sur la branche, relecture à faire)
 - **219 noms** de plus avec le matériel entre parenthèses ; les anciens noms restent trouvés, rien d'enregistré ne change.
 - **Calculs** comparés sur les 1 674 exercices : identiques. Un exercice en double (développé décliné à la Smith) réuni : une ligne, deux identifiants gardés. Détails : `docs/domaines/muscu.md` § 55.

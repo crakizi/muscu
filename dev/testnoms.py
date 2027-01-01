@@ -14,6 +14,11 @@ def check(name, cond, info=""):
 # noms coupés : le texte déborde de sa boîte alors qu'elle cache ce qui dépasse, ou sort de l'écran
 COUPE = r"""sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).filter(e => { const s = getComputedStyle(e), r = e.getBoundingClientRect();
   return (s.overflow !== 'visible' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)) || r.right > document.documentElement.clientWidth + 1; }).map(e => e.textContent.trim().slice(0, 80))"""
+# paires réunies (EX_PHOTO) : une ligne, celle de la fiche, avec la photo du double ; l'ancien nom affiché de chacun, dans la langue, y mène (5 premiers)
+PAIRES = r"""() => { S.exItems = null; const it = exPickItems(), by = {}; it.forEach(x => { by[x.id] = x; }); const un = exUneLigne(it, {}), tr = s => (I18N.chain.find(d => d[s]) || {})[s] || s, bad = [];
+  Object.entries(EX_PHOTO).forEach(([k, d]) => { if (un.filter(x => x.id === k || x.id === d).map(x => x.id).join() !== k || by[k].name !== by[d].name || !by[k].img || !exFicheOf(k) || !EX[d]) bad.push(k);
+    [k, d].forEach(i => [by[i].name].concat(by[i].anc || []).forEach(n => { if (!exUneLigne(exSearch(it, { q: tr(n), tab: 'all' }, {}), {}).slice(0, 5).some(x => x.id === k)) bad.push(i + ' : ' + tr(n)); }));
+    if (exUneLigne(it, { [d]: { n: 1 } }).filter(x => x.id === k || x.id === d).map(x => x.id).join() !== d) bad.push('déjà fait : ' + d); }); return bad; }"""
 # du français resté dans une ligne de la liste (mots qui n'existent dans aucune autre de nos langues)
 FR = r"/(^|[\s(·,])(haltères?|poulie|barre|couché|assise?|debout|développé|élévations?|tirage|écarté|soulevé|fentes?|mollets?|épaules?|pectoraux|dos|fait \d+ fois|poids du corps|élastique|unilatérale?)(?=$|[\s),·])/i"
 
@@ -82,6 +87,8 @@ async def main():
           imp: recupMatch('Développé décliné à la Smith').id, fiche: !!exFicheMeme(D), besoin: [P, D].map(i => JSON.stringify(SALLE_DATA.ex[i])), pareil: (getEx(D), JSON.stringify(w) === avant) && w.ex[0].id === D }; }""")
       check("développé décliné à la Smith : une seule ligne, deux identifiants gardés, anciens noms trouvés", o["un"] == ["f_Smith_Machine_Decline_Press"] and o["ids"] and o["nom"] == ["Développé décliné (Smith machine)"] * 2 and not o["vieux"] and o["imp"] in ("f_Decline_Smith_Press", "f_Smith_Machine_Decline_Press") and o["fiche"] and o["besoin"][0] == o["besoin"][1] is not None and o["pareil"], o)
 
+      o = await pg.evaluate(PAIRES); check("paires réunies : une ligne avec fiche et photo, anciens noms trouvés, celui déjà fait reste montré", not o, o)
+
       # ===== 4. la ligne de la liste =====
       await cherche(pg, "développé couché")
       rows = await pg.evaluate("() => [...document.querySelectorAll('#sheet .exrow')].slice(0, 12).map(e => [e.dataset.v, e.querySelector('.b').textContent, e.querySelector('.xs').textContent])")
@@ -124,6 +131,7 @@ async def main():
         lf = await pg.evaluate("([RX, rows]) => rows.filter(r => eval(RX).test(r[1] + ' · ' + r[2]))", [FR, rows]); check(f"{lg} : aucune ligne en français", not lf, lf)
         d = await pg.evaluate("() => { const n = {}; exUneLigne(exPickItems(), {}).filter(x => x.va || x.mine).forEach(x => (n[x.tr] = n[x.tr] || []).push(x.name)); return Object.entries(n).filter(e => e[1].length > 1).map(e => e.join(' ← ')); }")
         check(f"{lg} : deux de nos exercices n'ont jamais le même nom", not d, (len(d), d))
+        o = await pg.evaluate(PAIRES); check(f"{lg} : paires réunies, les anciens noms y mènent", not o, o)
         await shot(pg, f"recherche-{lg}.png"); check(f"aucune erreur ({lg})", not errs, errs); await c.close()
       await b.close()
   finally: srv.terminate()

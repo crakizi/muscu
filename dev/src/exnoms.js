@@ -186,7 +186,7 @@ const EX_NOM_BASE = {
   "f_Kettlebell_Arnold_Press": "Développé Arnold (kettlebell)",
   "f_Alternating_Kettlebell_Press": "Développé alterné (kettlebell)",
   "f_Kettlebell_Seated_Press": "Développé assis (kettlebell)",
-  "f_Floor_Press": "Développé au sol (barre)",
+  "f_Floor_Press": "Floor press (barre)",
   "f_One_Arm_Floor_Press": "Développé au sol à un bras (barre)",
   "f_One-Arm_Kettlebell_Floor_Press": "Développé au sol à un bras (kettlebell)",
   "f_Extended_Range_One-Arm_Kettlebell_Floor_Press": "Développé au sol à un bras, grande amplitude (kettlebell)",
@@ -209,7 +209,7 @@ const EX_NOM_BASE = {
   "f_Chain_Handle_Extension": "Extension triceps (chaînes)",
   "f_Low_Cable_Triceps_Extension": "Extension triceps (poulie basse)",
   "f_Sled_Overhead_Triceps_Extension": "Extension triceps (traîneau)",
-  "f_Lying_Dumbbell_Tricep_Extension": "Extension triceps allongé (haltères)",
+  "f_Lying_Dumbbell_Tricep_Extension": "Extension couché (haltères)",
   "f_Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head": "Extension triceps allongé derrière la tête, prise serrée (barre)",
   "f_Lying_Close-Grip_Barbell_Triceps_Press_To_Chin": "Extension triceps allongé vers le menton, prise serrée (barre)",
   "f_Seated_Triceps_Press": "Extension triceps assis au-dessus de la tête (haltère)",
@@ -284,7 +284,7 @@ const EX_NOM_BASE = {
   "f_Smith_Machine_One-Arm_Upright_Row": "Rowing menton à un bras (Smith machine)",
   "f_Dumbbell_One-Arm_Upright_Row": "Rowing menton à un bras (haltère)",
   "f_Bent_Over_Two-Dumbbell_Row": "Rowing penché (deux haltères)",
-  "f_Reverse_Grip_Bent-Over_Rows": "Rowing penché prise supination (barre)",
+  "f_Reverse_Grip_Bent-Over_Rows": "Rowing penché supination (barre)",
   "f_Bent_Over_Two-Dumbbell_Row_With_Palms_In": "Rowing penché, prise neutre (deux haltères)",
   "f_Straight_Bar_Bench_Mid_Rows": "Rowing sur banc (barre droite)",
   "f_Shotgun_Row": "Rowing unilatéral debout (poulie, shotgun row)",
@@ -306,9 +306,9 @@ const EX_NOM_BASE = {
   "f_Smith_Machine_Pistol_Squat": "Squat pistol (Smith machine)",
   "f_Plie_Dumbbell_Squat": "Squat plié sumo (haltère)",
   "f_One_Leg_Barbell_Squat": "Squat sur une jambe (barre)",
-  "f_One-Arm_Overhead_Kettlebell_Squats": "Squat à un bras au-dessus de la tête (kettlebell)",
+  "f_One-Arm_Overhead_Kettlebell_Squats": "Squat aérien unilatéral (kettlebell)",
   "f_Vertical_Swing": "Swing vertical (haltère)",
-  "f_One-Arm_Kettlebell_Swings": "Swing à un bras (kettlebell)",
+  "f_One-Arm_Kettlebell_Swings": "Swing à une main (kettlebell)",
   "f_Cable_Rope_Rear-Delt_Rows": "Tirage arrière d'épaule (poulie, corde)",
   "f_Elevated_Cable_Rows": "Tirage horizontal surélevé (poulie)",
   "f_Low_Pulley_Row_To_Neck": "Tirage vers le cou (poulie basse)",
@@ -333,7 +333,7 @@ const EX_NOM_BASE = {
   "f_Standing_Front_Barbell_Raise_Over_Head": "Élévation frontale jusqu'au-dessus de la tête (barre)",
   "f_Front_Incline_Dumbbell_Raise": "Élévation frontale sur banc incliné (haltères)",
   "f_Standing_Low-Pulley_Deltoid_Raise": "Élévation latérale debout (poulie basse)",
-  "f_One-Arm_Side_Laterals": "Élévation latérale à un bras (haltère)",
+  "f_One-Arm_Side_Laterals": "Élévation latérale unilatérale (haltère)",
   "f_Kettlebell_Dead_Clean": "Épaulé depuis le sol (kettlebell)",
   "f_Open_Palm_Kettlebell_Clean": "Épaulé main ouverte (kettlebell)",
   "f_One-Arm_Open_Palm_Kettlebell_Clean": "Épaulé main ouverte à un bras (kettlebell)",
@@ -395,7 +395,13 @@ const EX_MEME = [
   ["f_cat_mollets_a_la_presse_a_cuisses", "v_calf_standing_presse_a_cuisses"],
   ["f_Good_Morning", "v_back_ext_good_morning"],
   ["f_Svend_Press", "f_cat_svend_press_disque"],
-  ["f_Air_Bike", "f_cat_crunch_bicyclette"]
+  ["f_Air_Bike", "f_cat_crunch_bicyclette"],
+  ["f_cat_floor_press_barre", "f_Floor_Press"],
+  ["f_cat_swing_a_une_main_kettlebell", "f_One-Arm_Kettlebell_Swings"],
+  ["f_cat_elevation_laterale_unilaterale_haltere", "f_One-Arm_Side_Laterals"],
+  ["f_cat_rowing_penche_supination_barre", "f_Reverse_Grip_Bent-Over_Rows"],
+  ["f_cat_squat_aerien_unilateral_kettlebell", "f_One-Arm_Overhead_Kettlebell_Squats"],
+  ["f_cat_extension_couche_halteres", "f_Lying_Dumbbell_Tricep_Extension"]
 ];
 
 // 3. Le mouvement de base de chaque famille : ce qu'on veut trouver en premier en tapant le nom de la famille, dans toutes les langues
@@ -447,7 +453,15 @@ const EX_BASE = {
 
 // ---------- au chargement : nouveaux noms de nos exercices et du catalogue ----------
 // anc = anciens noms (recherche et import). Sans effet la 2e fois.
+// Ces paires gardent la ligne qui a la fiche et tous ses muscles ; elle n'a pas de photo : on lui prête celle de son double (même mouvement).
+const EX_PHOTO = { "f_cat_floor_press_barre": "f_Floor_Press",
+  "f_cat_swing_a_une_main_kettlebell": "f_One-Arm_Kettlebell_Swings",
+  "f_cat_elevation_laterale_unilaterale_haltere": "f_One-Arm_Side_Laterals",
+  "f_cat_rowing_penche_supination_barre": "f_Reverse_Grip_Bent-Over_Rows",
+  "f_cat_squat_aerien_unilateral_kettlebell": "f_One-Arm_Overhead_Kettlebell_Squats",
+  "f_cat_extension_couche_halteres": "f_Lying_Dumbbell_Tricep_Extension" };
 function exNomsLoad() {
+  Object.entries(EX_PHOTO).forEach(([id, d]) => { if (EX[id] && EX[d] && !EX[id].img) EX[id].img = EX[d].img; });
   Object.values(EX).forEach(x => { if (x.anc) return;
     const b = EX_NOM_BASE[x.id], av = EX_NOM[x.id] || (!EX_NOM_GARDE.has(x.id) && x.fiche && x.fiche.nom) || x.name, n = b || av;
     if (n === x.name) return; if (b) x.av = av; // av : son nom entre le lot 1 et le lot 3
@@ -499,6 +513,8 @@ function exPickPlus(items) {
     const mots = [...new Set(l.flatMap(x => [x.name].concat(x.anc || [], x.en, x.syn)))];
     if (avec) l.forEach(x => { if (typeof x.pop !== "number") { x.pop = avec.pop; x.popNiv = avec.popNiv; x.rub = x.rub || avec.rub; x.lieux = x.lieux || avec.lieux; } });
     const pris = x => (cu[x.id] ? 4 : 0), prem = l.slice().sort((a, b) => pris(b) - pris(a) + (b.anim ? 2 : 0) + (b.img ? 1 : 0) - (a.anim ? 2 : 0) - (a.img ? 1 : 0) || g.indexOf(a.id) - g.indexOf(b.id))[0];
+    if (tr) { const al = [...new Set(l.flatMap(x => [x.tr].concat(x.alt || [], (x.anc || []).flatMap(n => [tr(n)].concat(exAltNames(n))))))]; // dans les autres langues aussi, l'ancien nom du double caché mène à la ligne gardée
+      l.forEach(x => { x.alt = al.filter(n => n !== x.tr); }); }
     l.forEach(x => { x.meme = i + 1; x.prem = x === prem; x.fam = x.fam || fam; if (base) x.base = base; x.mots = mots; });
   });
   items.forEach(x => { if (!x.mots && x.anc) x.mots = x.anc; });
