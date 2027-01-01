@@ -3,6 +3,14 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Langues : toute la partie Amis (branche `claude/langues-amis`, posée sur `claude/langues-6`, prêt à relire)
+- **Amis, Communauté, groupes, défis, profil et partage** traduits dans les 7 versions, textes partagés et image de partage compris. Aucun texte français ni aucune fonction ne change. Amis reste fermé au public.
+- **Ce que la personne écrit n'est jamais traduit** : prénom, pseudo, commentaire, nom de séance, de groupe ou de repas, même quand c'est un mot de l'app (« Force », « Repos »).
+- **Affichage** : en allemand, le bouton « ⋯ » (signaler, bloquer) d'une demande d'ami sortait de l'écran ; les boutons passent à la ligne, en espagnol aussi.
+- **Test des langues** : 101 écrans d'Amis par langue, avec des comptes inventés et un faux serveur dans la page (`tools/amis_exemple.js`) ; `python3 tools/i18n_test.py --amis` pour cette partie seule. Rien ne part vers la vraie base.
+- Langues 116/116, parcours complet 83/83, Communauté 272, Amis 102, onglet Amis 43, essai 31, filtre d'Amis 33, règles iPhone 702/702. `testamisfiltre.py` se lance maintenant sur la page d'essai (`AMIS_TEST=1 AMIS_TEST_PWA=1`).
+- **Reste** : faire relire les textes de vie privée, d'âge et de signalement ; pas vu sur un vrai iPhone, pas relu par des natifs.
+
 ## 01/01/2027 — Langues : pages du frigo et « Ma salle » (branche `claude/langues-6`, prêt à relire)
 - **Icône ou flèche collée au texte** (« 🗄️ Placard », « ‹ Ajouter ») : si le texte entier est inconnu, le moteur met le signe de côté, traduit le reste puis le remet. Vaut pour toute l'app, iPhone compris.
 - **Frigo** : 5 textes signalés, et d'autres trouvés en ouvrant chaque page (« dure ≈ 3 sem. », « avant : 2 pièces », « Il restera… », « préparé mercredi 30 », nom du mois, sorte de date). Conserves : « lata », « can », « tin », plus jamais « caja » ou « box ».

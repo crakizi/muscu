@@ -3,7 +3,7 @@
 #  2) CHAQUE valeur et chaque nom de clé d'une publication, d'un profil, d'un commentaire et d'une notification est remplacé par des pièges
 #     (HTML, « __proto__ », nombres énormes ou négatifs, textes géants, caractères invisibles, mauvais types) : écrans ouverts, tout copié,
 #     puis tous les écrans de l'app : aucun code ne part, aucune balise n'apparaît, rien d'inconnu ni d'irréaliste n'entre dans mes données.
-# Faux serveur dans le test, aucun vrai réseau. Lancer : cd dev && python3 build.py --pwa && PORT=8875 python3 testamisfiltre.py   (DIST=<dossier> : autre version)
+# Faux serveur dans le test, aucun vrai réseau. Lancer : cd dev && AMIS_TEST=1 AMIS_TEST_PWA=1 python3 build.py --pwa && PORT=8875 python3 testamisfiltre.py   (DIST=<dossier> : autre version)
 import asyncio, json, os, re, socket, subprocess, sys, time
 D = os.path.dirname(os.path.abspath(__file__)); PORT = int(os.environ.get("PORT", "8875")); DIST = os.environ.get("DIST", D + "/dist"); CHROME = os.environ.get("CHROME") or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 RES = {"ok": 0, "bad": []}

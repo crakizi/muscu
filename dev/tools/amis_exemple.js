@@ -22,7 +22,7 @@
   const groupe = () => ({ id: id(301), role: S1.role || "admin", group: { name: "Force", color: 1, by: "Alex" }, mute_until: S1.mute || null,
     members: [[ME, S1.role || "admin", 2], [L, S1.role === "member" ? "admin" : "member", 3], [I, "member", 1], [M, "member", 0], [Z, "invited", 0]].map(([u, role, week]) => Object.assign({ user_id: u, role, me: u === ME, week }, who(u))),
     meet: S1.meet === 0 ? null : { id: id(302), day: jour(1), at: "19:00", session: "Force", place: "Salle du centre", weekly: true, answers: [{ user_id: L, answer: "yes" }, { user_id: I, answer: "maybe" }, { user_id: M, answer: "no" }] },
-    defi: S1.defi === 0 ? null : { id: id(303), kind: S1.defi || "ensemble", target: S1.defi === "chacun3" ? 3 : S1.defi === "repas5" ? 5 : 20, days: 14, starts: jour(S1.fin ? -14 : -3), people: [{ user_id: ME, ok: !S1.hors, n: 2 }, { user_id: L, ok: true, n: 3 }, { user_id: I, ok: false, n: 0 }] },
+    defi: S1.defi === 0 ? null : { id: id(303), kind: S1.defi || "ensemble", target: S1.defi === "chacun3" ? 3 : S1.defi === "repas5" ? 5 : 20, days: 14, starts: jour(S1.fin ? -14 : S1.tot ? 3 : -3), people: [{ user_id: ME, ok: !S1.hors, n: 2 }, { user_id: L, ok: true, n: 3 }, { user_id: I, ok: false, n: 0 }] },
     says: [1, 2, 3, 4, 5, 6].map(k => ({ user_id: [L, I, M, ME, L, null][k - 1], k, at: iso(k) })) });
   const R = {
     fr_me: () => Object.assign({ user_id: ME, city: "Lyon", code: "ABCDEF", prefs: S1.prefs || { board: true } }, who(ME)), fr_acces_state: () => ({ ok: true }), fr_age_state: () => S1.age || { ok: true, set: true, age: 26, min: 16 }, fr_age_set: () => ({ ok: true, set: true, age: 26, min: 16 }),
