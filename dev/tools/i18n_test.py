@@ -412,7 +412,8 @@ async def part23():
       att = ["frozen on 4/26/2020", "frozen on 04/26", "frozen on 4/26/2020", "frozen on 04/26"] if lang == "en-US" else ["eingefroren am 26/04/2020", "eingefroren am 26/04", "eingefroren am 4/26/2020", "eingefroren am 04/26"]
       check(f"{lang} : frigo, « congelé le » dans le bon ordre, pays France puis États-Unis", fr == att, fr)
       noms2 = ["Leg day, 03/06/2021", "Leg day, 06/03/2021"]; await pg.evaluate("L=>{workouts().filter(w=>!w.live).slice(0,2).map(w=>w._id).forEach((id,i)=>Store.set(id,Object.assign({},Store.get(id),{name:L[i]})));S.tab='progress';S.progSub=null;S.progTab='seances';render()}", noms2); await pg.wait_for_timeout(300)
-      t = await pg.inner_text("#app"); check(f"{lang} : Progrès › Séances, deux noms avec une date restent comme tapés", all(n in t for n in noms2), re.findall(r"Leg day.*", t)[:3] or t[:200]); await cx.close()
+      t = await pg.inner_text("#app"); check(f"{lang} : Progrès › Séances, deux noms avec une date restent comme tapés", all(n in t for n in noms2), re.findall(r"Leg day.*", t)[:3] or t[:200])
+      ph = await pg.evaluate("[[200,200,200],[200,150,200]].map(cuts=>{const b=ecOfferTxt({ex:600,n:3,cuts,used:cuts.reduce((a,b)=>a+b,0)}).body;return i18nTr(b,I18N.chain,I18N.lang)})"); check(f"{lang} : répartir l'écart d'hier, avec et sans « Jusqu'à », traduit en entier", not any("Tu veux" in x or "protéines ne" in x for x in ph), ph); await cx.close()
     langs = ["fr-FR"] + ready_langs(); jobs = [(l, TABS[i::N]) for l in langs for i in range(N)] + [(l, [t for t in FEN if t not in GESTES]) for l in langs] + [(l, list(GESTES)) for l in langs]
     if "--frigo" in sys.argv: jobs = [(l, [t for t in T if t in REFAIT]) for l, T in jobs if set(T) & set(REFAIT)]  # seulement le frigo et « Ma salle »
     res = await asyncio.gather(*[part(*j) for j in jobs]); await b.close()
