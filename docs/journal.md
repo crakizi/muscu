@@ -3,11 +3,15 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 01/01/2027 — Langues : pages du frigo et « Ma salle » (branche `claude/langues-6`, prêt à relire)
-- **Icône ou flèche collée au texte** (« 🗄️ Placard », « ‹ Ajouter ») : si le texte entier est inconnu, le moteur met le signe de côté, traduit le reste puis le remet. Vaut pour toute l'app, iPhone compris.
-- **Frigo** : 5 textes signalés, et d'autres trouvés en ouvrant chaque page (« dure ≈ 3 sem. », « avant : 2 pièces », « Il restera… », « préparé mercredi 30 », nom du mois, sorte de date). Conserves : « lata », « can », « tin », plus jamais « caja » ou « box ».
+## 01/01/2027 — Langues : frigo et « Ma salle » (branche `claude/langues-6`, corrigée après relecture, prêt à relire)
+- **Le test était aveugle** : une page laissait le curseur dans un champ, l'app ne se redessinait plus et le test relisait la même fiche. Il enlève maintenant le curseur et vérifie que chaque écran a été refait. Il ouvre 21 pages du frigo, 2 de « Ma salle », et 36 gestes avec leur barre ou leur message. Il était rouge avant les corrections.
+- **Français oublié** : « Ranger mes courses », « Comment ça marche », « date proposée », « à manger avant mars », « à finir avant… », « produit fini », glucides et lipides. Traduits dans les 7 versions.
+- **« Jeté » et « Mangé » du frigo** ont leur propre traduction (`tSens`) : « Jeté » ne devient plus le mouvement d'haltérophilie, qui garde son nom.
+- **Icône ou flèche collée au texte** : la règle générale du moteur est retirée. Elle traduisait aussi un nom de la personne avec un emoji (« ⭐ Force ») et pouvait bloquer l'app sur des milliers d'emojis. Les quelques textes de l'app concernés (« 🗄️ Placard », « ‹ Ajouter », « ≈ 3 mois ») sont écrits en entier dans les dictionnaires.
+- **Conserves** : « lata », « can », « tin ». **États-Unis** : « Pantry » partout ; Royaume-Uni : « Cupboard ».
 - **Ma salle** : « … est déjà dans ta liste » traduit ; un nom de 60 lettres passe à la ligne ; un matériel créé par la personne n'est jamais traduit, ceux de l'app le restent. Rien ne change dans ce qui est enregistré.
-- **Test des langues** : ouvre 21 pages du frigo et 2 de « Ma salle », et essaie les formes de texte que le frigo fabrique. 79/79 ; parcours complet 83/83, `testsalle` 187/187, frigo 281, règles iPhone 702/702. Pas vu sur un vrai iPhone, pas relu par des natifs.
+- Langues 87/87, parcours complet 83/83, frigo 281, `testsalle` 187/187, règles iPhone 703/703. Pas vu sur un vrai iPhone, pas relu par des natifs.
+- **Reste** : un nom de la personne identique à un mot de l'app (« Force », sans emoji) est encore traduit dans les listes du frigo, des recettes et des séances, comme en ligne aujourd'hui.
 
 ## 01/01/2027 — Langues : six derniers petits restes (branche `claude/langues-5`, prêt à relire)
 - **Mot tapé** : il reste tel quel aussi à l'ajout au frigo (liste, fiche, message « Ajouté ») et dans « Créer », « Supprimer » et le message d'ajout d'un matériel. Rien ne change dans ce qui est enregistré. **Reste** : une fois rangé, un produit du frigo nommé comme un mot du dictionnaire (« Force ») est encore traduit dans la liste.

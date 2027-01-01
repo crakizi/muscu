@@ -26,7 +26,7 @@ function fgRow(i, o = {}) {
   const pill = st && !fgLook(i) ? "" : fgPillHTML(i), lab = [capFr(i.name), sub, pill ? fgPill(i)[0] : ""].filter(Boolean).join(", ");
   return `<div class="fgrow${op}" data-fgid="${id}"${st || i.zone === "congel" ? ' data-nofreeze=""' : ""}>
     <div class="fgside fgl" aria-hidden="true"><button tabindex="-1" data-act="fgFreeze" data-v="${id}"><i>❄️</i>Congeler</button></div>
-    <div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgAte" data-v="${id}"><i>✓</i>${st ? "Fini" : "Mangé"}</button><button tabindex="-1" class="bin" data-act="fgTrash" data-v="${id}"><i>🗑</i>Jeté</button></div>
+    <div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgAte" data-v="${id}"><i>✓</i>${st ? "Fini" : tSens("Mangé", "frigo")}</button><button tabindex="-1" class="bin" data-act="fgTrash" data-v="${id}"><i>🗑</i>${tSens("Jeté", "frigo")}</button></div>
     <div class="fgfront" role="button" tabindex="0" data-act="fridgeEdit" data-v="${id}" aria-label="${esc(lab)}. Ouvrir la fiche">${fgTile(i.name, i.cat)}<span class="grow"><b class="fgn">${esc(i.name)}</b>${sub ? `<span class="fgsub">${esc(sub)}</span>` : ""}</span>${pill}</div>
     ${st && !o.look ? `<div class="fglvl" role="radiogroup" aria-label="${esc(`Où en est : ${i.name}`)}">${FG_LVLS.map(([k, l]) => `<button role="radio" aria-checked="${fgLvl(i) === k}" class="${fgLvl(i) === k ? "on" : ""}" data-act="fgLvl" data-v="${id}" data-l="${k}">${l}</button>`).join("")}</div>` : ""}</div>`;
 }
@@ -170,7 +170,7 @@ function fgPageStore(f) {
 function fgLeftRow(b) {
   const n = b.left, lab = `${fgNum(n)} ${n > 1 ? "portions" : "portion"} · ${nq(b.per.kcal)}\u00a0kcal · ${nq(b.per.p)}\u00a0g\u00a0P`, d = b.exp ? expDays(b) : null, id = esc("b:" + b.id);
   const pill = d == null ? "" : d > 1 && d < 7 ? `<span class="fgpill ${d <= FG_SOON ? "yel" : "grn"}">${JOURS_LONG[parseKey(b.exp).getDay()]}</span>` : fgPillHTML(b);
-  return `<div class="fgrow${S.fgOpen && S.fgOpen.id === "b:" + b.id ? " openl" : ""}" data-fgid="${id}" data-nofreeze=""><div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgLeftAte" data-v="${esc(b.id)}"><i>✓</i>1 portion</button><button tabindex="-1" class="bin" data-act="fgLeftBin" data-v="${esc(b.id)}"><i>🗑</i>Jeté</button></div>
+  return `<div class="fgrow${S.fgOpen && S.fgOpen.id === "b:" + b.id ? " openl" : ""}" data-fgid="${id}" data-nofreeze=""><div class="fgside fgr" aria-hidden="true"><button tabindex="-1" class="ate" data-act="fgLeftAte" data-v="${esc(b.id)}"><i>✓</i>1 portion</button><button tabindex="-1" class="bin" data-act="fgLeftBin" data-v="${esc(b.id)}"><i>🗑</i>${tSens("Jeté", "frigo")}</button></div>
     <div class="fgfront" role="button" tabindex="0" data-act="fgLeftOpen" data-v="${esc(b.id)}" aria-label="${esc(`${b.name}, ${lab}. Ouvrir la fiche`)}"><span class="fgtile" aria-hidden="true">${/curry|riz/i.test(b.name) ? "🍛" : "🍲"}</span><span class="grow"><b class="fgn">${esc(b.name)}</b><span class="fgsub">${lab}</span></span>${pill}</div></div>`;
 }
 function fgPageLeft(f) {
@@ -204,7 +204,7 @@ const FG_TOUR = [["Glisse vers la gauche", "pour dire « mangé » ou « jeté �
 function fgTourHTML() {
   const n = S.fgTour, [t, s] = FG_TOUR[n - 1];
   return `<div class="fgv"><div class="fgtop"><h1>Mon frigo</h1></div><p class="fglab">Comment ça marche · ${n} sur 3</p>
-    <div class="fgdemo d${n}" aria-hidden="true"><div class="fgside fgl"><span><i>❄️</i>Congeler</span></div><div class="fgside fgr"><span class="ate"><i>✓</i>Mangé</span><span class="bin"><i>🗑</i>Jeté</span></div><div class="fgfront"><span class="fgtile">🥛</span><span class="grow"><b>Yaourt (exemple)</b><span class="fgsub">1 pot</span></span></div><span class="fghand">👆</span></div>
+    <div class="fgdemo d${n}" aria-hidden="true"><div class="fgside fgl"><span><i>❄️</i>Congeler</span></div><div class="fgside fgr"><span class="ate"><i>✓</i>${tSens("Mangé", "frigo")}</span><span class="bin"><i>🗑</i>${tSens("Jeté", "frigo")}</span></div><div class="fgfront"><span class="fgtile">🥛</span><span class="grow"><b>Yaourt (exemple)</b><span class="fgsub">1 pot</span></span></div><span class="fghand">👆</span></div>
     <div class="fgmid" role="status"><h2>${t}</h2><p class="fglead">${s}</p><div class="fgdots" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i === n ? "on" : ""}"></i>`).join("")}</div></div>
     <div class="fgtwo"><button class="fgsoft" data-act="fgTourEnd">Passer</button><button class="fggo" data-act="fgTourNext">${n < 3 ? "Suivant" : "C'est parti"}</button></div></div>`;
 }

@@ -64,7 +64,10 @@ test('icône, flèche ou signe collé au texte : gardé, le reste est traduit', 
     const r = tr(fr); if (en) assert.equal(r, en); else assert.ok(r.length > 0 && [...r][0] === [...fr][0], r);
   }
 });
-test('des milliers d’emojis dans un texte : jamais de blocage', () => {
-  const a = Date.now(); for (const s of [`a ${'⭐'.repeat(3000)} b`, `a ${'😀'.repeat(3000)} b`]) assert.equal(tr(s), s);
-  assert.ok(Date.now() - a < 1000);
+test('des milliers d’emojis, même au milieu d’un texte : jamais de blocage', () => {
+  const a = Date.now(); for (const s of [`a${'😀'.repeat(50000)}b`, `a ${'⭐'.repeat(50000)} b`, '😀'.repeat(50000), `a${'😀 '.repeat(20000)}b`]) assert.equal(tr(s), s);
+  assert.ok(Date.now() - a < 1500);
+});
+test('nom de la personne avec un emoji ou une flèche : jamais traduit', () => {
+  for (const x of ['⭐ Force', 'Force ⭐', 'Dos ➜', '🔥 Repos 🔥', '≈ Force', '🧊 Force']) for (const l of ['en-US', 'es-MX', 'de-DE', 'pt-BR']) assert.equal(tr(x, l), x);
 });
