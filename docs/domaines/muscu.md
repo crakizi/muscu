@@ -1136,3 +1136,18 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Émojis** : un choix fait avant que chaque nom n'ait sa case est proposé, à vérifier, au lieu d'être perdu.
 - **Mesure** sur les 1 574 noms : 1 116 certains, contre 1 090 en ligne. Quatre noms certains repassent exprès à vérifier (« Lat Pulldown (Machine) », « French press », « Remo máquina », « Kickback triceps ») ; « Squat (Band) » et « Squat (Elastico) » vont au squat à l'élastique seul, plus au squat à la barre avec élastiques.
 - **Reste** : une ligne laissée telle quelle revient à chaque import (idée envoyée à la Coordination, pas codée).
+
+## 62. Import : le matériel écrit est respecté (01/01/2027, branche `claude/import-suite-5`, partie de `edbd1f5`, prêt à fusionner)
+- **Demande** (Coordination) : une proposition, même à vérifier, doit respecter le matériel écrit dans le nom.
+- **Proposition à vérifier** (`recupFrere`, `dev/src/recupvue.js`) : si elle n'a pas le matériel écrit, on prend notre exercice de même nom (sans les parenthèses) qui l'a, avec un muscle principal en commun. Jamais une machine faite pour un autre muscle (« Shrug (machine à mollets) »). On part du nom sans son matériel ; s'il est reconnu mais n'existe pas avec ce matériel, on garde ce mouvement avec un autre matériel (« Push Press (Smith) » proposait des pompes). Assisté et lesté : inchangés.
+- **Certain** : jamais avec un autre matériel que celui écrit, sauf si le nom entier est un des nôtres (« Muscle-up barre ») ou un nom courant où ce mot n'est pas le matériel (« Lat machine »).
+- **Remis à vérifier** : curl pupitre et barre au front dits « Barbell » (barre droite proposée, plus la barre EZ), « Leverage Shrug », « Extension triceps barre ». « Preacher Curl (EZ Bar) » et le nom seul restent sûrs.
+- **Aussi** : « Barre guidée » et « Barra guiada » se lisent Smith machine ; « Máquina Overhead Press » propose le développé épaules à la machine ; « Chest Press (Dumbbell) » le développé couché aux haltères.
+- **Choix déjà gardés** : un exercice choisi par la personne reste sûr. Un curl pupitre ou une barre au front « Barbell » noté par l'appli seule repasse à vérifier, avec l'ancien exercice gardé, jusqu'à ce que la personne choisisse.
+- **Nom à double sens déjà gardé** (« Fly » sur la natation papillon, « Mollets » sur la presse, « Rowing (Machine) » sur le rameur) : toujours redemandé, avec « Plutôt : … ? » qui montre le bon exercice (`doute` dans `recupMatchNom`, `neuf` dans `recupMatch`).
+- **Corrigé après relecture** : « Remada unilateral com halter » redevient sûr ; « Trap bar », « Hex bar », « Barre hexagonale » proposent le soulevé de terre trap bar ; « French press » va au-dessus de la tête (EZ ou droite) ; « Press francés con mancuernas », « Dos », « Étirements », « Leg curl » et « Rematore » seuls sont à vérifier ; « Smith Squat » = squat à la Smith machine ; « Pont fessier » = au sol.
+- **Laissés exprès** : « Curl poulie » = poulie basse ; « Rowing machine » = rameur.
+- **Document « imports » abîmé** (un texte ou un nombre à la place d'une liste, une case vide) : `recupDoc()` rend toujours un document utilisable ; ce qui est illisible est gardé dans `illisible`, jamais effacé. Avant, ajouter ou annuler plantait.
+- **Nom très long d'un seul mot** : il passe à la ligne (liste, choix de l'exercice, « Créer »).
+- **Test** : `dev/testimport.py`, 7 contrôles de plus (environ 10 500 noms, document abîmé, nom très long).
+- **Ouvert** : sans équivalent chez nous (« Hammer Curl (Kettlebell) »), on propose encore le même mouvement avec un autre matériel, à vérifier. Proposer plutôt « Créer le mien » change l'écran : à Vuthy de choisir.
