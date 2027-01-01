@@ -54,7 +54,7 @@ function frReactH(s) {
 </div>`;
 }
 function frCardH(s, o) {
-  o = o || {}; const K = FR_KIND[s.kind] || FR_KIND.workout, P = s.payload || {}, who = s.mine ? "Toi" : frName(s);
+  o = o || {}; const K = FR_KIND[s.kind] || FR_KIND.workout, P = s.payload || {}, who = s.mine ? "Toi" : frVu(s);
   const img = s.photo || s.mine ? frPhotoURL(s.photo, s.mine ? s.id : null) : "";
   const head = `<div class="fr-ph"><button class="fr-av" data-act="frUser" data-v="${esc(s.owner)}" aria-label="Profil de ${esc(who)}">${frInit(s)}</button>
     <div class="grow"><div class="sm"><b>${esc(who)}</b>${s.kind === "record" ? " · nouveau record 🏆" : ` · ${esc(K[2].toLowerCase())}`}</div><div class="xs mut">${esc(frAgo(s.created_at))}${s.mine ? ` · ${frStateH(s.state)}` : ""}</div></div>
@@ -63,7 +63,7 @@ function frCardH(s, o) {
   let body = "";
   if (s.kind === "workout") {
     const ex = P.ex || [], open = S.frExOpen === s.id, recIds = new Set((P.recs || []).map(r => r.exId)), shown = open ? ex : ex.slice(0, 3);
-    body = `<div class="fr-tt">${esc(s.title)}</div>
+    body = `<div class="fr-tt">${esc(frTitre(s))}</div>
       <div class="fr-stats"><div><span class="xs mut">Durée</span><b>${esc(fmtDurH((P.dur || 0) * 60000))}</b></div><div><span class="xs mut">${P.vol ? "Volume" : "Séries"}</span><b>${P.vol ? esc((+P.vol || 0).toLocaleString("fr-FR")) + " kg" : +P.sets || 0}</b></div><div><span class="xs mut">Records</span><b>${(P.recs || []).length} 🏆</b></div></div>
       ${img ? `<img class="fr-img" src="${esc(img)}" alt="Photo de la séance">` : ""}
       <div class="fr-best">${shown.map(e => `<div class="fr-bl"><span class="sm grow">${esc(e.name)}</span><span class="sm mut">${esc(frPl(+e.n || 0, "série"))} · ${esc(frSetTxt(e.best, e.mt))}${recIds.has(e.id) ? " 🏆" : ""}</span></div>`).join("")}
@@ -74,7 +74,7 @@ function frCardH(s, o) {
     const v = frRecVal(P);
     body = `<div class="fr-rec"><div class="sm">${esc(P.name || s.title)}</div><div class="fr-val">${esc(v || frRecLabel(P))}</div><div class="xs mut">${esc(frRecLabel(P))}${frPrevTxt(P) ? ` · avant ${esc(frPrevTxt(P))}` : ""}</div></div>`;
   } else {
-    body = `<div class="row fr-food"><span class="fr-ic" aria-hidden="true">${K[0]}</span><div class="grow"><div class="b sm">${esc(s.title)}</div><div class="xs mut">${esc(s.summary || "")}</div></div></div>`;
+    body = `<div class="row fr-food"><span class="fr-ic" aria-hidden="true">${K[0]}</span><div class="grow"><div class="b sm">${esc(frTitre(s))}</div><div class="xs mut">${esc(s.summary || "")}</div></div></div>`;
   }
   return `<div class="card fr-post" data-u="${K[1] === "food" ? (s.kind === "diet" ? "nutrition" : "cuisine") : "muscu"}">${head}${body}${o.noActs ? "" : frReactH(s)}</div>`;
 }
@@ -86,7 +86,7 @@ function frProfileCard() {
   if (!frOn()) return `<div class="card fr-pcard row between"><div><h2 style="margin:0">Amis</h2><div class="xs mut">Désactivé · rien n'est partagé</div></div><button class="sec small" data-act="frEnable">Activer</button></div>`;
   const n = frFriends().length, b = frBadge();
   return `<div class="card fr-pcard entry" data-act="frGo" data-v="" role="button" tabindex="0"><div class="grow"><h2 style="margin:0">Amis${b ? ` <span class="fr-dot">${b}</span>` : ""}</h2>
-    <div class="xs mut">${FR.me ? `${frPl(n, "ami")} · @${esc(FR.me.pseudo)}` : "À configurer"}</div></div><div class="mut">›</div></div>`;
+    <div class="xs mut">${FR.me ? `${frPl(n, "ami")} · @${esc(frMot(FR.me.pseudo))}` : "À configurer"}</div></div><div class="mut">›</div></div>`;
 }
 
 // ---------- Profil › Amis (onglet « friends ») ----------
@@ -111,7 +111,7 @@ function viewFriends() {
 // première fois : prénom, @pseudo (unique), ville (facultative)
 function frSetupH() {
   const e = FR.me || {}, f = S.frSetup || {}, ps = f.ps != null ? f.ps : e.pseudo || "";
-  const chk = S.frPsOk == null || !ps ? "" : S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(ps)} est libre</span>` : frPsTakenH();
+  const chk = S.frPsOk == null || !ps ? "" : S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(frMot(ps))} est libre</span>` : frPsTakenH();
   return frHeadH(frBack(FR.me ? "frGo" : "frHome", FR.me ? "Amis" : "Profil", FR.me ? "set" : ""), FR.me ? "Mon profil Amis" : "Crée ton profil Amis") + frOffH() + (FR.err ? `<div class="banner err">${esc(FR.err)}</div>` : "") +
     `<div class="card fr-setup"><p class="xs mut">Ton identifiant sert à te trouver (jamais ton prénom). Tes séances, ta ville et tes publications : seulement tes amis acceptés. Jamais public.</p>
       <label for="frName">Prénom</label><input id="frName" maxlength="40" autocomplete="given-name" placeholder="ex. Alex" value="${esc(f.name != null ? f.name : e.name || "")}">
@@ -126,7 +126,7 @@ function frSetupH() {
 // pseudo pris (maquette 20 du 3e tour) : « Déjà pris », puis jusqu'à 3 identifiants libres proposés par le serveur ; en toucher un le met dans la case
 function frPsTakenH() {
   const L = S.frPsIdeas || [];
-  return `<span class="xs fr-bad">Déjà pris</span>${L.length ? `<p class="sm b" style="margin:10px 0 4px">Libres en ce moment</p><div class="fr-psideas">${L.map(x => `<button class="fr-rowbtn fr-psidea" data-act="frPsUse" data-v="${esc(x.p)}">@${esc(x.p)}<span class="mut">›</span></button>`).join("")}</div>` : ""}`;
+  return `<span class="xs fr-bad">Déjà pris</span>${L.length ? `<p class="sm b" style="margin:10px 0 4px">Libres en ce moment</p><div class="fr-psideas">${L.map(x => `<button class="fr-rowbtn fr-psidea" data-act="frPsUse" data-v="${esc(x.p)}">@${esc(frMot(x.p))}<span class="mut">›</span></button>`).join("")}</div>` : ""}`;
 }
 const frPsNow = () => ($("#frPs")?.value || "").trim().toLowerCase().replace(/^@/, "");
 async function frPsIdeas(ps) {
@@ -135,21 +135,21 @@ async function frPsIdeas(ps) {
   const c = $("#frPsChk"); if (c && S.frPsOk === false) c.innerHTML = frPsTakenH();
 }
 ACT.frPsUse = el => { const i = $("#frPs"); if (!i) return; i.value = el.dataset.v; S.frSetup = Object.assign(S.frSetup || {}, { ps: el.dataset.v, name: ($("#frName")?.value || "").trim(), city: ($("#frCity")?.value || "").trim() }); /* le prénom tapé reste */ S.frPsOk = true; S.frPsIdeas = [];
-  const c = $("#frPsChk"); if (c) c.innerHTML = `<span class="xs fr-ok">✓ @${esc(el.dataset.v)} est libre</span>`; };
+  const c = $("#frPsChk"); if (c) c.innerHTML = `<span class="xs fr-ok">✓ @${esc(frMot(el.dataset.v))} est libre</span>`; };
 // Mon profil (maquette 2) : mes publications et leur statut
 function frMeH() {
   const me = FR.me, n = frFriends().length, rq = frRequests().length, unread = (FR.inbox || []).filter(x => !x.read && x.kind !== "request").length;
   const posts = frPosts(), last = frLastUnshared();
   const rows = posts.map(p => { const it = frMineItem(p), st = it.state, R = it.reactions || {}, nr = Object.values(R).reduce((a, b) => a + b, 0), K = FR_KIND[p.kind] || FR_KIND.workout;
-    return `<div class="fr-mrow"><span class="fr-ic" aria-hidden="true">${K[0]}</span><button class="grow fr-mmain" data-act="frComments" data-v="${p.id}"><span class="sm b">${esc(p.title)}</span>
+    return `<div class="fr-mrow"><span class="fr-ic" aria-hidden="true">${K[0]}</span><button class="grow fr-mmain" data-act="frComments" data-v="${p.id}"><span class="sm b">${esc(frTitre(p))}</span>
       <span class="xs mut">${esc(frAgo(p.created))} · ${frStateH(st)}${st === "sent" ? ` · 👏 ${nr} · 💬 ${it.comments || 0}` : ""}</span></button>
-      <button class="ghost fr-more" data-act="frMenu" data-v="${p.id}" aria-label="Plus d'options pour ${esc(p.title)}">⋯</button></div>`; }).join("");
+      <button class="ghost fr-more" data-act="frMenu" data-v="${p.id}" aria-label="Plus d'options pour ${esc(frTitre(p))}">⋯</button></div>`; }).join("");
   return frHeadH(frBack("frHome", "Profil"), "", `<button class="ghost fr-gear" data-act="frGo" data-v="set" aria-label="Réglages Amis">⚙️</button>`) + frOffH() + (FR.err ? `<div class="banner err">${esc(FR.err)}</div>` : "") +
-    `<div class="card fr-me"><div class="row" style="gap:12px;align-items:center">${frAvH(me, "fr-big")}<div class="grow"><h1 style="margin:0">${esc(frName(me))}</h1>
-      <div class="sm mut">@${esc(me.pseudo)}${me.city ? ` · ${esc(me.city)}` : ""}</div><button class="ghost fr-nfr" data-act="frGo" data-v="list">${frPl(n, "ami")} ›</button></div></div>
+    `<div class="card fr-me"><div class="row" style="gap:12px;align-items:center">${frAvH(me, "fr-big")}<div class="grow"><h1 style="margin:0">${esc(frVu(me))}</h1>
+      <div class="sm mut">@${esc(frMot(me.pseudo))}${me.city ? ` · ${esc(frMot(me.city))}` : ""}</div><button class="ghost fr-nfr" data-act="frGo" data-v="list">${frPl(n, "ami")} ›</button></div></div>
       <div class="row fr-mebtn"><button class="grow" data-act="frGo" data-v="add">＋ Ajouter des amis</button><button class="sec grow" data-act="frGo" data-v="req">Demandes${rq ? ` <span class="fr-dot">${rq}</span>` : ""}</button></div></div>
     ${unread ? `<button class="card fr-notif" data-act="frGo" data-v="inbox">🔔 ${frPl(unread, "nouvelle notification", "nouvelles notifications")} <span class="mut">›</span></button>` : ""}
-    ${last ? `<div class="card fr-last row between"><div class="grow"><div class="sm b">Partager ta dernière séance ?</div><div class="xs mut">${esc(last.name || "Séance")} · ${esc(frAgo(last.end || last.start))}</div></div>
+    ${last ? `<div class="card fr-last row between"><div class="grow"><div class="sm b">Partager ta dernière séance ?</div><div class="xs mut">${esc(frMot(last.name) || "Séance")} · ${esc(frAgo(last.end || last.start))}</div></div>
       <button class="small" data-act="frBravo" data-v="${esc(last._id)}">Partager</button><button class="ghost small" data-act="frSkipLast" data-v="${esc(last._id)}" aria-label="Ne pas partager">✕</button></div>` : ""}
     <div class="row between fr-sec"><h3 class="hsec">Mes publications</h3><button class="hlink" data-act="frFeedOpen">Communauté ›</button></div>
     <div class="card fr-mine">${rows || `<p class="sm mut">Rien pour l'instant. À la fin d'une séance, tu pourras la partager (avec une photo si tu veux). Tes records partent tout seuls${frSet().frRecAuto === false ? " (désactivé dans les réglages)" : ""}.</p>`}</div>
@@ -184,8 +184,8 @@ function frPersonH(p, why) {
   const st = p.status === "friends" ? `<span class="xs fr-ok">Ami ✓</span>` : p.status === "sent" ? `<button class="sec small" disabled>En attente</button>`
     : p.status === "received" ? `<button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button>`
     : frQueued("req:" + p.user_id) ? `<button class="sec small" disabled>En attente</button>` : `<button class="small" data-act="frRequest" data-v="${p.user_id}">Ajouter</button>`;
-  const sub = [`@${p.pseudo}`, p.city, p.mutual ? frPl(p.mutual, "ami en commun", "amis en commun") : "", why].filter(Boolean).map(esc).join(" · ");
-  return `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">${sub}</div></div>${st}</div>`;
+  const sub = [`@${frMot(p.pseudo)}`, p.city ? frMot(p.city) : "", p.mutual ? frPl(p.mutual, "ami en commun", "amis en commun") : "", why].filter(Boolean).map(esc).join(" · ");
+  return `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frVu(p))}</div><div class="xs mut">${sub}</div></div>${st}</div>`;
 }
 function frResH(res, q) {
   if (!q || q.replace(/^@/, "").trim().length < 3) return `<p class="xs mut" style="margin:8px 2px 0">Au moins 3 lettres.</p>`;
@@ -196,14 +196,14 @@ function frResH(res, q) {
 function frReqH() {
   const rq = frRequests(), sent = frSent();
   return frHeadH(frBack("frGo", "Amis", ""), "Demandes") + frOffH() +
-    `<div class="card">${rq.map(p => `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">@${esc(p.pseudo)}${p.city ? ` · ${esc(p.city)}` : ""}${p.mutual ? ` · ${frPl(p.mutual, "ami en commun", "amis en commun")}` : ""}</div></div>
-      <button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button><button class="sec small" data-act="frAnswer" data-v="${p.user_id}" data-ok="">Refuser</button><button class="ghost small fr-more" data-act="frModOpen" data-k="q${p.user_id}" aria-label="Signaler ou bloquer ${esc(frName(p))}">⋯</button></div>${S.frMod === "q" + p.user_id ? frModH({ k: "q" + p.user_id, u: p.user_id, name: frName(p) }) : ""}`).join("") || `<p class="sm mut">Aucune demande pour l'instant.</p>`}</div>
-    ${sent.length ? `<h3 class="hsec fr-sec">Envoyées</h3><div class="card">${sent.map(p => `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">@${esc(p.pseudo)} · en attente</div></div><button class="ghost small" data-act="frUnfriend" data-v="${p.user_id}">Annuler</button></div>`).join("")}</div>` : ""}`;
+    `<div class="card">${rq.map(p => `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frVu(p))}</div><div class="xs mut">@${esc(frMot(p.pseudo))}${p.city ? ` · ${esc(frMot(p.city))}` : ""}${p.mutual ? ` · ${frPl(p.mutual, "ami en commun", "amis en commun")}` : ""}</div></div>
+      <button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button><button class="sec small" data-act="frAnswer" data-v="${p.user_id}" data-ok="">Refuser</button><button class="ghost small fr-more" data-act="frModOpen" data-k="q${p.user_id}" aria-label="Signaler ou bloquer ${esc(frVu(p))}">⋯</button></div>${S.frMod === "q" + p.user_id ? frModH({ k: "q" + p.user_id, u: p.user_id, name: frName(p) }) : ""}`).join("") || `<p class="sm mut">Aucune demande pour l'instant.</p>`}</div>
+    ${sent.length ? `<h3 class="hsec fr-sec">Envoyées</h3><div class="card">${sent.map(p => `<div class="fr-person2">${frAvH(p)}<div class="grow"><div class="sm b">${esc(frVu(p))}</div><div class="xs mut">@${esc(frMot(p.pseudo))} · en attente</div></div><button class="ghost small" data-act="frUnfriend" data-v="${p.user_id}">Annuler</button></div>`).join("")}</div>` : ""}`;
 }
 // Mes amis
 function frListH() {
   const fr = frFriends().slice().sort((a, b) => frName(a).localeCompare(frName(b), "fr"));
-  return frHeadH(frBack("frGo", "Amis", ""), "Mes amis") + frOffH() + `<div class="card">${fr.map(p => `<button class="fr-person2 fr-rowbtn" data-act="frUser" data-v="${p.user_id}">${frAvH(p)}<span class="grow"><span class="sm b">${esc(frName(p))}</span><span class="xs mut">@${esc(p.pseudo)}${p.last_active ? ` · s'est entraîné ${esc(frAgo(p.last_active))}` : ""}</span></span><span class="mut">›</span></button>`).join("")
+  return frHeadH(frBack("frGo", "Amis", ""), "Mes amis") + frOffH() + `<div class="card">${fr.map(p => `<button class="fr-person2 fr-rowbtn" data-act="frUser" data-v="${p.user_id}">${frAvH(p)}<span class="grow"><span class="sm b">${esc(frVu(p))}</span><span class="xs mut">@${esc(frMot(p.pseudo))}${p.last_active ? ` · s'est entraîné ${esc(frAgo(p.last_active))}` : ""}</span></span><span class="mut">›</span></button>`).join("")
     || `<p class="sm mut">Pas encore d'amis. Ajoute-les avec leur pseudo, ton lien ou ton QR code.</p><button style="width:100%" data-act="frGo" data-v="add">👤＋ Ajouter des amis</button>`}</div>`;
 }
 // Notifications (pastille dans l'app ; notification du téléphone : voir docs/domaines/amis.md)
@@ -217,7 +217,7 @@ function frInboxH() {
   if ((FR.inbox || []).some(n => !n.read)) { FR.inbox.forEach(n => { n.read = true; }); frQueue("fr_read", {}, "read", false); frCacheSave(); }
   const L = frInboxGroup(FR.inbox);
   return frHeadH(frBack("frGo", "Amis", ""), "Notifications") + frOffH() + `<div class="card">${L.map(n => {
-    const t = `<b>${n.nb > 1 ? `${n.nb} amis` : esc(n.name || n.pseudo || "Un ami")}</b> ${esc((n.nb > 1 ? FR_NTXT_N[n.kind] : FR_NTXT[n.kind]) || "")}${n.kind === "reaction" && n.emoji ? ` ${esc(n.emoji)}` : ""}${n.title && /reaction|comment|reply|did|cooked/.test(n.kind) ? ` · « ${esc(n.title)} »` : ""}${/^g_/.test(n.kind) && n.group_name ? ` · « ${esc(n.group_name)} »` : ""}`;
+    const t = `<b>${n.nb > 1 ? `${n.nb} amis` : esc(frMot(n.name || n.pseudo) || "Un ami")}</b> ${esc((n.nb > 1 ? FR_NTXT_N[n.kind] : FR_NTXT[n.kind]) || "")}${n.kind === "reaction" && n.emoji ? ` ${esc(n.emoji)}` : ""}${n.title && /reaction|comment|reply|did|cooked/.test(n.kind) ? ` · « ${esc((typeof EX !== "undefined" && Object.values(EX).some(e => e.name === n.title) ? n.title : frMot(n.title)))} »` : ""}${/^g_/.test(n.kind) && n.group_name ? ` · « ${esc(frMot(n.group_name))} »` : ""}`;
     const act = n.kind === "meal" ? `data-act="mpInbox"` : /^g_/.test(n.kind) ? (n.group_id && n.kind !== "g_inv" ? `data-act="cmGroupGo" data-v="${n.group_id}"` : `data-act="cmGroupsGo"`) : n.share_id ? `data-act="frComments" data-v="${n.share_id}"` : n.kind === "request" ? `data-act="frGo" data-v="req"` : `data-act="frUser" data-v="${n.actor}"`;
     return `<button class="fr-person2 fr-rowbtn" ${act}>${frAvH(n)}<span class="grow"><span class="sm">${t}</span><span class="xs mut">${esc(frAgo(n.created_at))}</span></span></button>`; }).join("") || `<p class="sm mut">Rien de nouveau.</p>`}</div>
     <p class="xs mut fr-never">Pas de pub ni de message marketing, jamais. Ce que tu reçois se règle dans ⚙️.</p>`;
@@ -235,8 +235,8 @@ function frUserH(u) {
   const isFr = p.status === "friends", canN = isFr && frCanNudge(p), done = frNudgedToday(u);
   const sec = S.frSec === "food" ? "food" : "sport", items = all.filter(s => (FR_KIND[s.kind] || [])[1] === sec);
   return frHeadH(frBack("frUserBack", ""), "", `<button class="ghost fr-more" data-act="frUserMenu" data-v="${u}" aria-label="Plus d'options">⋯</button>`) + frOffH() +
-    `<div class="card fr-me"><div class="row" style="gap:12px;align-items:center">${frAvH(p, "fr-big")}<div class="grow"><h1 style="margin:0">${esc(frName(p))}</h1>
-      <div class="sm mut">@${esc(p.pseudo || "")}${p.city ? ` · ${esc(p.city)}` : ""}</div>${p.mutual ? `<div class="xs mut">${frPl(p.mutual, "ami en commun", "amis en commun")}</div>` : ""}</div></div>
+    `<div class="card fr-me"><div class="row" style="gap:12px;align-items:center">${frAvH(p, "fr-big")}<div class="grow"><h1 style="margin:0">${esc(frVu(p))}</h1>
+      <div class="sm mut">@${esc(frMot(p.pseudo || ""))}${p.city ? ` · ${esc(frMot(p.city))}` : ""}</div>${p.mutual ? `<div class="xs mut">${frPl(p.mutual, "ami en commun", "amis en commun")}</div>` : ""}</div></div>
       <div class="fr-stats fr-wk"><div><span class="xs mut">Séances</span><b>${wk.length}</b></div><div><span class="xs mut">Durée</span><b>${dur ? esc(fmtDurH(dur * 60000)) : "—"}</b></div><div><span class="xs mut">${vol ? "Volume" : "Records"}</span><b>${vol ? esc(vol.toLocaleString("fr-FR")) + " kg" : recW + " 🏆"}</b></div></div>
       <div class="xs mut">Cette semaine, d'après ce qu'il a publié${streak >= 2 ? ` · 🔥 ${streak} semaines d'affilée` : ""}</div>
       ${isFr ? `<div class="row fr-mebtn"><button class="grow" data-act="frGo" data-v="vs:${u}">Comparer</button>${canN || done ? `<button class="sec grow" data-act="frNudge" data-v="${u}"${done ? " disabled" : ""}>${done ? "Relancé ✓" : "Relancer 💪"}</button>` : ""}</div>` : ""}</div>
@@ -266,7 +266,7 @@ function frVsH(u) {
   const ids = Object.keys(his).filter(id => mine[id] && !skip(id)).sort((a, b) => String(his[a].name).localeCompare(String(his[b].name), "fr"));
   const pct = (a, b) => { if (!(a > 0 && b > 0)) return ""; const x = Math.round((a - b) / b * 100); return x > 0 ? `<span class="fr-up">+${x} %</span>` : x < 0 ? `<span class="fr-down">−${-x} %</span>` : `<span class="mut">=</span>`; };
   const line = (lab, a, b) => `<div class="fr-vsr"><span class="xs mut">${lab}</span><b>${a ? frKg(a) : "—"}</b><b>${b ? frKg(b) : "—"}</b><span class="xs">${pct(a, b)}</span></div>`;
-  const nm = frName(p);
+  const nm = frVu(p);
   return frHeadH(frBack("frGo", nm, "u:" + u), `Toi <span class="mut">VS</span> ${esc(nm)}`) + frOffH() +
     `<div class="card fr-vs fr-vshead"><div class="fr-vsr"><span></span><b>Toi</b><b>${esc(nm)}</b><span class="xs mut">écart</span></div>
       <p class="xs mut" style="margin:6px 0 0"><b>1RM réel</b> : la charge la plus lourde soulevée en 1 seule rep. <b>1RM estimé</b> : calculé depuis les séries (formule d'Epley). Les machines et les poulies ne sont pas comparées (elles changent d'une salle à l'autre).</p></div>
@@ -279,7 +279,7 @@ function frSetH() {
   const st = frSet(), pr = (FR.me && FR.me.prefs) || {}, on = k => pr[k] !== false;
   if (S.frBl === undefined && navigator.onLine) { S.frBl = null; frCall("fr_blocked").then(r => { S.frBl = r || []; frPaint(); }).catch(() => { S.frBl = []; }); }
   return frHeadH(frBack("frGo", "Amis", ""), "Réglages Amis") + frOffH() +
-    `<button class="card fr-pcard fr-pset" data-act="frGo" data-v="setup"><span class="grow" style="display:flex;flex-direction:column;gap:2px"><span class="sm b">Mon profil</span><span class="xs mut">${esc(frName(FR.me))} · @${esc(FR.me.pseudo)}${FR.me.city ? ` · ${esc(FR.me.city)}` : ""}</span></span><span class="mut">›</span></button>
+    `<button class="card fr-pcard fr-pset" data-act="frGo" data-v="setup"><span class="grow" style="display:flex;flex-direction:column;gap:2px"><span class="sm b">Mon profil</span><span class="xs mut">${esc(frVu(FR.me))} · @${esc(frMot(FR.me.pseudo))}${FR.me.city ? ` · ${esc(frMot(FR.me.city))}` : ""}</span></span><span class="mut">›</span></button>
     <div class="card"><h2>Qui voit quoi</h2>
       <div class="sm" style="margin-bottom:6px">Mes séances, par défaut</div><div class="chips"><button class="chip ${st.frVis !== "me" ? "on" : ""}" data-act="frDefVis" data-v="friends">👥 Amis</button><button class="chip ${st.frVis === "me" ? "on" : ""}" data-act="frDefVis" data-v="me">🔒 Moi seul</button></div>
       ${frSw("frSetSw", st.frLoads !== false, "Montrer mes charges", "Sinon tes amis voient tes exercices et tes reps, sans les kilos.", ' data-k="frLoads"')}
@@ -291,7 +291,7 @@ function frSetH() {
       ${frSw("frPref", on("n_req"), "Demandes d'amis", "", ' data-k="n_req"')}${frSw("frPref", on("n_react"), "Réactions", "", ' data-k="n_react"')}
       ${frSw("frPref", on("n_com"), "Commentaires et réponses", "", ' data-k="n_com"')}${frSw("frPref", on("n_nudge"), "Relances", "", ' data-k="n_nudge"')}${frSw("frPref", on("n_defi"), "Défis", "", ' data-k="n_defi"')}${frSw("frPref", on("n_group"), "Groupes", "", ' data-k="n_group"')}</div>
     ${FR_CONTACTS_OPEN || st.frContacts ? `<div class="card"><h2>Contacts</h2><div class="row between"><span class="sm">${st.frContacts ? "✓ Activés" : "Désactivés"}</span><button class="ghost small" data-act="frGo" data-v="add">${st.frContacts ? "Gérer" : "Activer"}</button></div></div>` : ""}
-    <div class="card"><h2>Personnes bloquées</h2>${S.frBl == null ? `<p class="xs mut">${navigator.onLine ? "Chargement…" : "Avec internet seulement."}</p>` : S.frBl.map(b => `<div class="fr-person2">${frAvH(b)}<div class="grow"><div class="sm b">${esc(frName(b))}</div><div class="xs mut">@${esc(b.pseudo)}</div></div><button class="ghost small" data-act="frUnblock" data-v="${b.user_id}">Débloquer</button></div>`).join("") || `<p class="xs mut">Personne.</p>`}</div>
+    <div class="card"><h2>Personnes bloquées</h2>${S.frBl == null ? `<p class="xs mut">${navigator.onLine ? "Chargement…" : "Avec internet seulement."}</p>` : S.frBl.map(b => `<div class="fr-person2">${frAvH(b)}<div class="grow"><div class="sm b">${esc(frVu(b))}</div><div class="xs mut">@${esc(frMot(b.pseudo))}</div></div><button class="ghost small" data-act="frUnblock" data-v="${b.user_id}">Débloquer</button></div>`).join("") || `<p class="xs mut">Personne.</p>`}</div>
     <button class="danger" style="width:100%;margin-bottom:24px" data-act="frDisable">${S.frConfirm === "off" ? "Confirmer : retirer mon profil et mes publications" : "Désactiver Amis"}</button>`;
 }
 
@@ -324,8 +324,8 @@ viewAmis = frFeedH;
 function frCommunity(n) {
   if (!frOn()) return [];
   return frFeedList().filter(s => s.kind === "workout" || s.kind === "record").slice(0, n || 3).map(s => {
-    const P = s.payload || {}, who = frName(s);
-    const text = s.kind === "workout" ? `<b>${esc(who)}</b> a terminé <b>${esc(s.title)}</b>` : `<b>${esc(who)}</b> : record au ${esc(P.name || s.title)} ${esc(frRecVal(P))}`;
+    const P = s.payload || {}, who = frVu(s);
+    const text = s.kind === "workout" ? `<b>${esc(who)}</b> a terminé <b>${esc(frTitre(s))}</b>` : `<b>${esc(who)}</b> : record au ${esc(P.name || s.title)} <span>${esc(frRecVal(P))}</span>`;
     const sub = s.kind === "workout" ? [fmtDurH((P.dur || 0) * 60000), (P.recs || []).length ? `${(P.recs || []).length} 🏆` : "", frAgo(s.created_at)].filter(Boolean).join(" · ") : frAgo(s.created_at);
     return { id: s.id, owner: s.owner, who, kind: s.kind, text, sub, mine: s.my_reaction || null, item: s };
   });
@@ -345,9 +345,9 @@ function frBravoSheet() {
   const B = S.frB || {}, w = Store.get(B.wid); if (!w) return `<p class="sm mut">Séance introuvable.</p>`;
   const b = frBuild("workout", B.wid); if (!b) return `<p class="sm mut">Rien à partager dans cette séance.</p>`;
   const P = b.payload, auto = frSet().frRecAuto !== false, recs = P.recs || [];
-  return `<div class="fr-bravo"><div class="fr-bh">Bravo ! 💪</div><h2 style="margin:2px 0 8px">${esc(b.title)}</h2>
+  return `<div class="fr-bravo"><div class="fr-bh">Bravo ! 💪</div><h2 style="margin:2px 0 8px">${esc(frMot(b.title))}</h2>
     <div class="fr-stats"><div><span class="xs mut">Durée</span><b>${esc(fmtDurH(P.dur * 60000))}</b></div><div><span class="xs mut">${P.vol ? "Volume" : "Séries"}</span><b>${P.vol ? esc(P.vol.toLocaleString("fr-FR")) + " kg" : P.sets}</b></div><div><span class="xs mut">Records</span><b>${recs.length} 🏆</b></div></div>
-    ${recs.map(r => `<div class="fr-brec"><div class="sm">🏆 <b>Nouveau record</b> · ${esc(r.name)} ${esc(frRecVal(r))}${frPrevTxt(r) ? ` <span class="mut">(avant ${esc(frPrevTxt(r))})</span>` : ""}</div>
+    ${recs.map(r => `<div class="fr-brec"><div class="sm">🏆 <b>Nouveau record</b> · ${esc(r.name)} <span>${esc(frRecVal(r))}</span>${frPrevTxt(r) ? ` <span class="mut">(avant ${esc(frPrevTxt(r))})</span>` : ""}</div>
       <div class="xs ${auto ? "fr-ok" : "mut"}">${auto ? "✓ Partagé automatiquement avec tes amis" : "Gardé pour toi (réglable dans Amis › ⚙️)"}</div></div>`).join("")}
     <div class="fr-share2"><div class="sm b" style="margin-bottom:8px">Partager ta séance</div>
       ${(B.photos || []).length ? `<div class="fr-phrow">${B.photos.map((d, i) => `<div class="fr-phprev"><img src="${esc(d)}" alt="Ta photo ${i + 1}"><button class="ghost small" data-act="frBravoPhX" data-v="${i}" aria-label="Retirer la photo ${i + 1}">✕</button></div>`).join("")}</div>` : ""}
@@ -364,17 +364,17 @@ function frThreadSheet() {
   const gone = new Set(frLS.get(FR_OUT, []).filter(o => o.fn === "fr_uncomment").map(o => o.args.p_id));
   const hid = frHid(), L = rows.filter(c => !gone.has(c.id) && !gone.has(c.parent_id) && !hid.has(c.id) && !hid.has(c.parent_id)), top = L.filter(c => !c.parent_id);
   const one = (c, rep) => { const n = Object.values(c.reactions || {}).reduce((a, b) => a + b, 0);
-    return `<div class="fr-c${rep ? " rep" : ""}">${frAvH(c, "sm")}<div class="grow"><div class="sm"><b>${esc(c.mine ? "Toi" : frName(c))}</b> ${esc(c.body)}</div>
+    return `<div class="fr-c${rep ? " rep" : ""}">${frAvH(c, "sm")}<div class="grow"><div class="sm"><b>${esc(c.mine ? "Toi" : frVu(c))}</b> ${esc(frMot(c.body))}</div>
       <div class="xs mut fr-cact">${c.pending ? "⏳ en attente d'internet" : esc(frAgo(c.created_at))} · <button class="ghost xs" data-act="frReply" data-v="${c.parent_id || c.id}" data-n="${esc(c.mine ? "toi" : frName(c))}">Répondre</button>
       · <button class="ghost xs${c.my_reaction ? " on" : ""}" data-act="frCReact" data-v="${c.id}" aria-pressed="${!!c.my_reaction}" aria-label="J'aime">❤️${n ? " " + n : ""}</button>${c.can_delete ? ` · <button class="ghost xs" data-act="frUncom" data-v="${c.id}">Supprimer</button>` : ""}${!c.mine && !c.pending ? ` · <button class="ghost xs" data-act="frModOpen" data-k="c${c.id}" aria-label="Signaler ou bloquer">⋯</button>` : ""}</div>
       ${S.frMod === "c" + c.id ? frModH({ k: "c" + c.id, u: c.user_id, name: frName(c), comment: c.id }) : ""}</div></div>`; };
   const list = top.map(c => one(c) + L.filter(r => r.parent_id === c.id).map(r => one(r, true)).join("")).join("");
   return `<div class="row between"><h2 style="margin:0">Commentaires</h2><button class="ghost" data-act="closeSheet" aria-label="Fermer">✕</button></div>
-    <div class="fr-mini">${frAvH(s, "sm")}<div class="grow"><div class="sm"><b>${esc(s.mine ? "Toi" : frName(s))}</b> · ${esc(s.title)}</div><div class="xs mut">${esc(s.summary || "")}</div></div></div>
+    <div class="fr-mini">${frAvH(s, "sm")}<div class="grow"><div class="sm"><b>${esc(s.mine ? "Toi" : frVu(s))}</b> · ${esc(frTitre(s))}</div><div class="xs mut">${esc(s.summary || "")}</div></div></div>
     ${frReactH(Object.assign({}, s, { comments: 0 })).replace(/<button class="fr-rx com"[\s\S]*?<\/button>/, "")}
     ${S.frModO && S.frModO.comment && S.frModDone === S.frModO.k ? frModH(S.frModO) : ""}<div class="fr-th">${FR.threads[id] === undefined && navigator.onLine ? `<p class="xs mut">Chargement…</p>` : list || `<p class="xs mut">Pas encore de commentaire. Sois le premier !</p>`}</div>
     <div class="fr-emo">${FR_EMOJI.concat(["🙌", "🏆"]).map(e => `<button class="ghost" data-act="frEmoIns" data-e="${e}" aria-label="Ajouter ${e}">${e}</button>`).join("")}</div>
-    ${S.frReply ? `<div class="xs mut">Réponse à ${esc(S.frReplyN || "")} <button class="ghost xs" data-act="frReplyX" aria-label="Annuler la réponse">✕</button></div>` : ""}
+    ${S.frReply ? `<div class="xs mut">Réponse à ${esc(S.frReplyN === "toi" ? "toi" : frMot(S.frReplyN))} <button class="ghost xs" data-act="frReplyX" aria-label="Annuler la réponse">✕</button></div>` : ""}
     <div class="row fr-cin"><textarea id="frCom" rows="1" maxlength="500" placeholder="Écrire un commentaire…" aria-label="Écrire un commentaire">${esc((S.frDraft || {})[id] || "")}</textarea><button data-act="frSend">Envoyer</button></div>`;
 }
 function frPickSheet() {
@@ -384,7 +384,7 @@ function frMenuSheet() {
   const id = S.frMenu, p = frPost(id);
   if (p && !p.gone) {
     const vis = p.vis === "me" ? "me" : "friends";
-    return `<h2 style="margin-bottom:4px">${esc(p.title)}</h2><div class="xs mut" style="margin-bottom:10px">${frStateH(frPostState(p))}</div>
+    return `<h2 style="margin-bottom:4px">${esc(frTitre(p))}</h2><div class="xs mut" style="margin-bottom:10px">${frStateH(frPostState(p))}</div>
       <div class="sm" style="margin-bottom:6px">Visible par</div><div class="chips"><button class="chip ${vis === "me" ? "on" : ""}" data-act="frVis" data-v="me">🔒 Moi seul</button><button class="chip ${vis === "friends" ? "on" : ""}" data-act="frVis" data-v="friends">👥 Amis</button><button class="chip fr-visall" disabled aria-disabled="true" title="Pas encore ouvert">🌍 Tout le monde · plus tard</button></div>
       ${p.kind === "workout" ? `<label class="sec fr-phbtn" role="button" tabindex="0">📷 ${p.photo ? "Changer la photo" : "Ajouter une photo"}<input type="file" accept="image/*" data-frfile="post" hidden></label>
         ${p.photo && (p.more || []).length < 2 ? `<label class="sec fr-phbtn" role="button" tabindex="0">＋ Ajouter une autre photo <span class="xs mut">${1 + (p.more || []).length} sur 3</span><input type="file" accept="image/*" data-frfile="postmore" hidden></label>` : ""}` : ""}
@@ -393,7 +393,7 @@ function frMenuSheet() {
       ${p.kind === "workout" ? `<p class="xs mut c">La séance reste dans ton historique.</p>` : ""}`;
   }
   const s = frFind(id); if (!s) return S.frModO && S.frModDone === "s" + id ? frModH(S.frModO) : `<p class="sm mut">Publication introuvable.</p>`;
-  return `<h2>${esc(s.title)}</h2><button class="sec" style="width:100%" data-act="frUser" data-v="${esc(s.owner)}">Voir le profil de ${esc(frName(s))}</button>
+  return `<h2>${esc(frTitre(s))}</h2><button class="sec" style="width:100%" data-act="frUser" data-v="${esc(s.owner)}">Voir le profil de ${esc(frVu(s))}</button>
     ${FR_COPY[s.kind] && !s.cut ? `<button class="sec" style="width:100%;margin-top:8px" data-act="frCopy" data-v="${s.id}">Copier dans mes ${s.kind === "workout" ? "séances" : s.kind === "program" ? "programmes" : s.kind === "diet" ? "diètes" : s.kind === "meal" ? "repas" : "recettes"}</button>` : ""}
     ${frModH({ k: "s" + s.id, u: s.owner, name: frName(s), share: s.id })}`;
 }
@@ -401,7 +401,7 @@ function frMenuSheet() {
 // signaler cache tout de suite le contenu chez moi, puis propose de bloquer ; le serveur garde une copie de ce qui est signalé
 function frModH(o) {
   const bl = `<button class="${S.frModDone === o.k ? "danger" : "sec"} small" data-act="frModBl" data-k="${o.k}" data-u="${esc(o.u)}">${S.frConfirm === "mbl" + o.k ? "Confirmer : bloquer" : "Bloquer"}</button>`;
-  if (S.frModDone === o.k) return `<div class="fr-mod" role="group" aria-label="Après le signalement"><p class="xs" style="margin:0 0 6px">Merci, c'est signalé et caché pour toi. Bloquer aussi ${esc(o.name)} ?</p>
+  if (S.frModDone === o.k) return `<div class="fr-mod" role="group" aria-label="Après le signalement"><p class="xs" style="margin:0 0 6px">Merci, c'est signalé et caché pour toi. Bloquer aussi ${esc(frMot(o.name))} ?</p>
     <div class="row" style="gap:8px">${bl}<button class="ghost small" data-act="frModNo">Non merci</button></div></div>`;
   return `<div class="fr-mod" role="group" aria-label="Signaler ou bloquer"><div class="row" style="gap:8px"><button class="danger small" data-act="frModRep" data-k="${o.k}" data-u="${esc(o.u)}" data-s="${o.share || ""}" data-c="${o.comment || ""}" data-n="${esc(o.name)}">${S.frConfirm === "mrep" + o.k ? "Confirmer le signalement" : "Signaler"}</button>${bl}</div>
     <p class="xs mut" style="margin:4px 0 0">Bloquer : vous ne voyez plus rien l'un de l'autre. Il n'est pas prévenu.</p></div>`;
@@ -409,7 +409,7 @@ function frModH(o) {
 function frModRe() { if (S.sheet) renderSheet(); else render(); }
 function frUserMenuSheet() {
   const u = S.frMenuU, p = FR.people[u]; if (!p) return "";
-  return `<h2>${esc(frName(p))}</h2>
+  return `<h2>${esc(frVu(p))}</h2>
     ${p.status === "friends" ? `<button class="sec" style="width:100%" data-act="frUnfriend" data-v="${u}">${S.frConfirm === "rm" + u ? "Confirmer : retirer de mes amis" : "Retirer de mes amis"}</button>` : ""}
     <button class="danger" style="width:100%;margin-top:8px" data-act="frBlock" data-v="${u}">${S.frConfirm === "bl" + u ? "Confirmer : bloquer" : "Bloquer"}</button>
     <p class="xs mut">Bloquer : vous ne voyez plus rien l'un de l'autre, et il ne peut plus te demander en ami. Il n'est pas prévenu.</p>
@@ -437,15 +437,15 @@ async function frStoryPNG(id) {
   const wid = (t, size, w) => { g.font = `${w || 600} ${size}px ${font}`; return g.measureText(String(t)).width; };
   let y = 420;
   if (p.kind === "workout") {
-    txt("Séance terminée 💪", 90, y, 46, 500, acc); y += 110; txt(p.title, 90, y, 96, 800, null, 900); y += 70;
-    txt(new Date(p.created).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }), 90, y, 40, 400, "rgba(255,255,255,.7)"); y += 130;
+    txt(t("Séance terminée 💪"), 90, y, 46, 500, acc); y += 110; txt(p.title, 90, y, 96, 800, null, 900); y += 70;
+    txt(new Date(p.created).toLocaleDateString(typeof curLang === "function" ? curLang() : "fr-FR", { weekday: "long", day: "numeric", month: "long" }), 90, y, 40, 400, "rgba(255,255,255,.7)"); y += 130;
     const st = [["Durée", fmtDurH((P.dur || 0) * 60000)], [P.vol ? "Volume" : "Séries", P.vol ? P.vol.toLocaleString("fr-FR") + " kg" : String(P.sets || 0)], ["Records", `${(P.recs || []).length} 🏆`]];
-    st.forEach((s, i) => { const x = 90 + i * 310; txt(s[0], x, y, 36, 500, "rgba(255,255,255,.7)"); txt(s[1], x, y + 70, 58, 800); }); y += 200;
-    (P.recs || []).slice(0, 4).forEach(r => { const v = frRecVal(r); g.fillStyle = "rgba(255,255,255,.1)"; g.fillRect(90, y - 62, 900, 96); txt(`🏆 ${r.name}`, 120, y, 40, 600, null, 820 - wid(v, 40, 800) - 40); g.textAlign = "right"; txt(v, 960, y, 40, 800, acc); g.textAlign = "left"; y += 120; });
-    y += 30; (P.ex || []).slice(0, 5).forEach(e => { const v = frSetTxt(e.best, e.mt); txt(e.name, 90, y, 38, 500, "rgba(255,255,255,.85)", 900 - wid(v, 38, 700) - 40); g.textAlign = "right"; txt(v, 990, y, 38, 700); g.textAlign = "left"; y += 70; });
+    st.forEach((s, i) => { const x = 90 + i * 310; txt(t(s[0]), x, y, 36, 500, "rgba(255,255,255,.7)"); txt(t(s[1]), x, y + 70, 58, 800); }); y += 200;
+    (P.recs || []).slice(0, 4).forEach(r => { const v = t(frRecVal(r)); g.fillStyle = "rgba(255,255,255,.1)"; g.fillRect(90, y - 62, 900, 96); txt(`🏆 ${t(r.name)}`, 120, y, 40, 600, null, 820 - wid(v, 40, 800) - 40); g.textAlign = "right"; txt(v, 960, y, 40, 800, acc); g.textAlign = "left"; y += 120; });
+    y += 30; (P.ex || []).slice(0, 5).forEach(e => { const v = t(frSetTxt(e.best, e.mt)); txt(t(e.name), 90, y, 38, 500, "rgba(255,255,255,.85)", 900 - wid(v, 38, 700) - 40); g.textAlign = "right"; txt(v, 990, y, 38, 700); g.textAlign = "left"; y += 70; });
   } else {
-    txt("Nouveau record 🏆", 90, y, 50, 500, acc); y += 140; txt(P.name || p.title, 90, y, 84, 800, null, 900); y += 170; txt(frRecVal(P), 90, y, 130, 800, acc); y += 90;
-    txt(frRecLabel(P) + (frPrevTxt(P) ? ` · avant ${frPrevTxt(P)}` : ""), 90, y, 42, 500, "rgba(255,255,255,.75)");
+    txt(t("Nouveau record 🏆"), 90, y, 50, 500, acc); y += 140; txt(t(P.name || p.title), 90, y, 84, 800, null, 900); y += 170; txt(t(frRecVal(P)), 90, y, 130, 800, acc); y += 90;
+    txt(t(frRecLabel(P) + (frPrevTxt(P) ? ` · avant ${frPrevTxt(P)}` : "")), 90, y, 42, 500, "rgba(255,255,255,.75)");
   }
   if (FR.me && FR.me.pseudo) txt(`@${FR.me.pseudo}`, 90, 1800, 44, 600, "rgba(255,255,255,.8)");
   return await new Promise(ok => cv.toBlob(ok, "image/png"));
@@ -477,7 +477,7 @@ var FR_ACT2 = {
     el.disabled = false; render();
   },
   frInvite: async () => {
-    if (!FR.me) return; const link = frInviteLink(), txt = `Ajoute-moi dans l'app Muscu (@${FR.me.pseudo}, code ${FR.me.code}) : ${link}`;
+    if (!FR.me) return; const link = frInviteLink(), txt = t("Ajoute-moi dans l'app Muscu (@{0}, code {1}) : {2}", FR.me.pseudo, FR.me.code, link);
     try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast("Lien copié ✓"); } }
     catch (e) { if (!e || e.name !== "AbortError") toast(`Ton code : ${FR.me.code}`); }
   },
@@ -485,12 +485,12 @@ var FR_ACT2 = {
   frAdd: async el => {
     frBlur(); const c = ($("#frCode")?.value || "").trim(); if (!c) return; if (!navigator.onLine) { toast("Il faut internet pour ajouter un ami avec son code"); return; }
     el.disabled = true;
-    try { const r = await frCall("fr_add", { p_code: c }); if (!r) { toast("Code introuvable"); el.disabled = false; return; } S.frPrefill = ""; toast(r && r.status === "accepted" ? `${r.name || r.pseudo} est ton ami ✓` : `Demande envoyée à ${(r && (r.name || r.pseudo)) || "ton ami"}`); frSoon(0); }
+    try { const r = await frCall("fr_add", { p_code: c }); if (!r) { toast("Code introuvable"); el.disabled = false; return; } S.frPrefill = ""; toast(r && r.status === "accepted" ? `${frVu(r)} est ton ami ✓` : `Demande envoyée à ${r && (r.name || r.pseudo) ? frVu(r) : "ton ami"}`); frSoon(0); }
     catch (e) { toast(/introuvable/.test(String(e.message)) ? "Code introuvable" : frErr(e)); }
     el.disabled = false; render();
   },
   frRequest: el => { const u = el.dataset.v; frQueue("fr_request", { p_user: u }, "req:" + u); (S.frRes || []).concat(S.frSug || []).forEach(p => { if (p.user_id === u) p.status = "sent"; }); toast(navigator.onLine ? "Demande envoyée" : "Demande en attente d'internet ⏳"); render(); },
-  frAnswer: el => { const u = el.dataset.v, ok = !!el.dataset.ok; frQueue("fr_answer", { p_from: u, p_ok: ok }, "ans:" + u); const p = FR.people[u]; if (p) { if (ok) p.status = "friends"; else FR.list = FR.list.filter(x => x.user_id !== u); } frIndex(); toast(ok ? `${frName(p)} est ton ami ✓` : "Demande refusée"); render(); },
+  frAnswer: el => { const u = el.dataset.v, ok = !!el.dataset.ok; frQueue("fr_answer", { p_from: u, p_ok: ok }, "ans:" + u); const p = FR.people[u]; if (p) { if (ok) p.status = "friends"; else FR.list = FR.list.filter(x => x.user_id !== u); } frIndex(); toast(ok ? `${frVu(p)} est ton ami ✓` : "Demande refusée"); render(); },
   frUnfriend: el => { const u = el.dataset.v, p = FR.people[u];
     if (p && p.status === "friends" && S.frConfirm !== "rm" + u) { S.frConfirm = "rm" + u; renderSheet(); return; }
     frQueue("fr_unfriend", { p_user: u }, "rm:" + u); FR.list = FR.list.filter(x => x.user_id !== u); FR.feed = FR.feed.filter(x => x.owner !== u); delete FR.own[u]; frIndex(); frCacheSave();
@@ -520,7 +520,7 @@ var FR_ACT2 = {
     if (sh && S.sheet) closeSheet(); else frModRe(); render(); },
   frUserMenu: el => { S.frMenuU = el.dataset.v; S.frConfirm = null; openSheet(frUserMenuSheet); },
   frSec: el => { S.frSec = el.dataset.v; render(); },
-  frNudge: el => { const u = el.dataset.v; if (!frNudge(u)) { toast("Déjà relancé aujourd'hui"); return; } toast(`${frName(FR.people[u])} va recevoir : « ${frName(FR.me)} te motive : on y retourne ? 💪 »`); render(); },
+  frNudge: el => { const u = el.dataset.v; if (!frNudge(u)) { toast("Déjà relancé aujourd'hui"); return; } toast(`${frVu(FR.people[u])} va recevoir : « ${frVu(FR.me)} te motive : on y retourne ? 💪 »`); render(); },
   frMoreEx: el => { S.frExOpen = S.frExOpen === el.dataset.v ? null : el.dataset.v; render(); if (S.sheet) renderSheet(); },
   // réagir : une réaction par personne et par publication, qu'on peut changer (re-taper la même = la retirer)
   frReact: el => {
@@ -620,7 +620,7 @@ document.addEventListener("input", ev => {
   if (el.id === "frPs") { const ps = el.value.trim().toLowerCase().replace(/^@/, ""); clearTimeout(frPsT); S.frPsOk = null; const c = $("#frPsChk"); if (c) c.innerHTML = "";
     if (/^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(ps) && navigator.onLine) frPsT = setTimeout(async () => { let ok = null; try { ok = await frCall("fr_pseudo_free", { p_pseudo: ps }); } catch (e) {}
       if (frPsNow() !== ps) return; S.frPsOk = ok; // réponse en retard : la case a changé entre-temps
-      S.frPsIdeas = []; const c2 = $("#frPsChk"); if (c2 && S.frPsOk != null) c2.innerHTML = S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(ps)} est libre</span>` : frPsTakenH();
+      S.frPsIdeas = []; const c2 = $("#frPsChk"); if (c2 && S.frPsOk != null) c2.innerHTML = S.frPsOk ? `<span class="xs fr-ok">✓ @${esc(frMot(ps))} est libre</span>` : frPsTakenH();
       if (S.frPsOk === false) frPsIdeas(ps); }, 400); }
 });
 document.addEventListener("change", async ev => {

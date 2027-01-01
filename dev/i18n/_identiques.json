@@ -2,6 +2,7 @@
  "_note": "Textes qui restent volontairement identiques au français dans une langue (mots de salle internationaux, unités, noms propres). Le test i18n_test.py les accepte ; tout autre texte identique au français fait échouer la livraison.",
  "en-GB": [
   "catalogue",
+  "programme",
   "vibration",
   "1 pot",
   "pot",
@@ -429,7 +430,10 @@
   "−{0} rep",
   "−{0} reps",
   "{0} reps ({1})",
-  "{s}, plus {0}"
+  "{s}, plus {0}",
+  "Code {s}",
+  "Contacts",
+  "{0} points"
  ],
  "es": [
   "Kilos",
@@ -694,7 +698,8 @@
   "Transparent",
   "Version {0}",
   "Version {s}",
-  "{s}, plus {0}"
+  "{s}, plus {0}",
+  "Code {s}"
  ],
  "it": [
   "record",

@@ -10,7 +10,7 @@ const MP = { inbox: [], t: 0, busy: false };
 const mpMine = () => { const all = frLS.get(MP_LS, {}) || {}; return all[frMeId()] || { sent: {}, hide: {} }; };
 function mpSave(m) { const all = frLS.get(MP_LS, {}) || {}; all[frMeId()] = m; frLS.set(MP_LS, all); }
 const mpOk = () => frOn() && !!FR.me && frFriends().length > 0;
-const mpWho = ids => { const n = ids.map(u => frName(FR.people[u])); return n.length <= 2 ? n.join(" et ") : `${n.length} amis`; };
+const mpWho = ids => { const n = ids.map(u => frVu(FR.people[u])); return n.length <= 2 ? n.join(" et ") : `${n.length} amis`; };
 // l'entrée de journal qu'on vient de noter (aujourd'hui, moins de 2 h, pas une huile de cuisson), une seule à la fois
 function mpRecent(k) {
   if (k !== todayKey() || !mpOk()) return null; const m = mpMine();
@@ -18,7 +18,7 @@ function mpRecent(k) {
   return e && Date.now() - e.t < MP_CARD_H * 36e5 && !m.sent[e.id] && !m.hide[e.id] ? e : null;
 }
 const mpAvs = (sel, act, id) => frFriends().slice(0, 4).map(p => `<button class="mpav${sel.includes(p.user_id) ? " on" : ""}" data-act="${act}" data-v="${p.user_id}" data-e="${esc(id)}" aria-pressed="${sel.includes(p.user_id)}">
-    ${cmAv(p, "mpbig")}<span class="sm b">${esc(frName(p))}</span></button>`).join("") + (frFriends().length > 4 ? `<button class="mpav mpmore" data-act="mpTable" data-v="${esc(id)}" aria-label="Tous mes amis">${"…"}<span class="sm b">Autres</span></button>` : "");
+    ${cmAv(p, "mpbig")}<span class="sm b">${esc(frVu(p))}</span></button>`).join("") + (frFriends().length > 4 ? `<button class="mpav mpmore" data-act="mpTable" data-v="${esc(id)}" aria-label="Tous mes amis">${"…"}<span class="sm b">Autres</span></button>` : "");
 // 13 : la carte sous le plat
 function mpCardH(e) {
   const sel = S.mpSel && S.mpSel.e === e.id ? S.mpSel.u : [];
@@ -33,16 +33,16 @@ function mpSend(e, to) { // to : [[ami, grammes], …]
   const mi = MEALS.indexOf(e.meal);
   frQueue("fr_meal_send", { p_id: id, p_day: S.day, p_meal: mi < 0 ? 4 : mi, p_dish: dish, p_to: to.map(([u, g]) => ({ u, g: Math.round(g) })) }, "meal:" + id);
   m.sent[e.id] = 1; mpSave(m); S.mpSel = null;
-  toast(`${navigator.onLine ? "Envoyé" : "Envoi dès qu'il y a internet"} : ${to.length > 1 ? "ils n'ont" : `${frName(FR.people[to[0][0]])} n'a`} plus qu'à dire oui`);
+  toast(`${navigator.onLine ? "Envoyé" : "Envoi dès qu'il y a internet"} : ${to.length > 1 ? "ils n'ont" : `${frVu(FR.people[to[0][0]])} n'a`} plus qu'à dire oui`);
 }
 // 14 : « À table ! »
 function mpTableSheet() {
   const T = S.mpT, e = (day(S.day).entries || []).find(x => x.id === T.e); if (!e) return "";
   const kimg = typeof KETTLE !== "undefined" && KETTLE.content ? `<img class="mpket" src="${KETTLE.content.src}" alt="" width="84" height="104">` : "";
-  const all = frFriends(), rows = T.u.map(u => `<div class="entry"><span class="grow sm">${esc(frName(FR.people[u]))}</span><input type="number" inputmode="numeric" min="1" max="3000" value="${esc(T.g[u] || r0(e.g))}" data-mpg="${u}" style="width:86px" aria-label="Grammes pour ${esc(frName(FR.people[u]))}"><span class="xs mut">g</span></div>`).join("");
+  const all = frFriends(), rows = T.u.map(u => `<div class="entry"><span class="grow sm">${esc(frVu(FR.people[u]))}</span><input type="number" inputmode="numeric" min="1" max="3000" value="${esc(T.g[u] || r0(e.g))}" data-mpg="${u}" style="width:86px" aria-label="Grammes pour ${esc(frVu(FR.people[u]))}"><span class="xs mut">g</span></div>`).join("");
   return `<div class="row between"><span></span><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <div class="mptop">${kimg}<h2>À table !</h2><p class="sm mut">${esc(e.name)}</p></div>
-    <div class="card"><h3 style="margin:0 0 6px;text-align:center">Qui mange avec toi ?</h3><div class="mpavs mpwrap">${all.map(p => `<button class="mpav${T.u.includes(p.user_id) ? " on" : ""}" data-act="mpTPick" data-v="${p.user_id}" aria-pressed="${T.u.includes(p.user_id)}">${cmAv(p, "mpbig")}<span class="sm b">${esc(frName(p))}</span></button>`).join("")}</div></div>
+    <div class="card"><h3 style="margin:0 0 6px;text-align:center">Qui mange avec toi ?</h3><div class="mpavs mpwrap">${all.map(p => `<button class="mpav${T.u.includes(p.user_id) ? " on" : ""}" data-act="mpTPick" data-v="${p.user_id}" aria-pressed="${T.u.includes(p.user_id)}">${cmAv(p, "mpbig")}<span class="sm b">${esc(frVu(p))}</span></button>`).join("")}</div></div>
     ${T.u.length ? `<div class="card"><div class="entry"><span class="grow sm b">Toi</span><input type="number" inputmode="numeric" min="1" max="3000" value="${esc(T.me || r0(e.g))}" id="mpMe" style="width:86px" aria-label="Tes grammes"><span class="xs mut">g</span></div>${rows}</div>
       <button style="width:100%" data-act="mpTableGo">Noter pour nous ${["", "", "deux", "trois", "quatre", "cinq", "six"][T.u.length + 1]}</button>
       <p class="xs mut" style="text-align:center">${esc(mpWho(T.u))} ${T.u.length > 1 ? "n'auront" : "n'aura"} plus qu'à dire oui.</p>` : `<p class="xs mut" style="text-align:center">Touche les amis qui ont mangé avec toi (5 au plus).</p>`}`;
@@ -58,7 +58,7 @@ const mpDayTxt = k => k === todayKey() ? "aujourd'hui" : k === addDays(todayKey(
 function mpInboxSheet() {
   const L = MP.inbox || [];
   return `<div class="row between"><h2>On a mangé pareil</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
-    ${L.map(x => `<div class="card mpinv"><p class="sm"><b>${esc(frName(FR.people[x.from]))}</b> a noté un repas avec toi</p>
+    ${L.map(x => `<div class="card mpinv"><p class="sm"><b>${esc(frVu(FR.people[x.from]))}</b> a noté un repas avec toi</p>
       <p class="b" style="margin:4px 0">${esc(x.dish.name)}</p><p class="xs mut">${esc(MEALS[x.meal] || "Sans repas")}, ${esc(mpDayTxt(x.day))} · ${r0(x.g)} g · ${r0(x.dish.per100.kcal * x.g / 100)} kcal</p>
       <div class="row" style="margin-top:8px"><button class="sec grow" data-act="mpNo" data-v="${x.id}">Non merci</button><button class="grow" data-act="mpYes" data-v="${x.id}">Ajouter à mon journal</button></div></div>`).join("")
       || `<p class="sm mut">Rien en attente.</p>`}
@@ -67,7 +67,7 @@ function mpInboxSheet() {
 function mpInvCardH(k) {
   if (k !== todayKey() || !mpOk()) return ""; setTimeout(() => mpLoad(), 0);
   const L = MP.inbox || []; if (!L.length) return "";
-  return `<button class="card mpinvc fr-rowbtn" data-act="mpInbox">🍽️ <span class="grow sm"><b>${esc(frName(FR.people[L[0].from]))}</b>${L.length > 1 ? ` et ${L.length - 1} autre${L.length > 2 ? "s" : ""}` : ""} ${L.length > 1 ? "ont" : "a"} noté un repas avec toi</span><span class="mut">›</span></button>`;
+  return `<button class="card mpinvc fr-rowbtn" data-act="mpInbox">🍽️ <span class="grow sm"><b>${esc(frVu(FR.people[L[0].from]))}</b>${L.length > 1 ? ` et ${L.length - 1} autre${L.length > 2 ? "s" : ""}` : ""} ${L.length > 1 ? "ont" : "a"} noté un repas avec toi</span><span class="mut">›</span></button>`;
 }
 Object.assign(ACT, {
   mpHide: el => { const m = mpMine(); m.hide[el.dataset.v] = 1; mpSave(m); S.mpSel = null; render(); },

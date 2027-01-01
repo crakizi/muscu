@@ -334,5 +334,19 @@
 "{0} boîte": "{0} {0|one:tin|other:tins}",
 "{0} boîtes": "{0} {0|one:tin|other:tins}",
 "boîte": "tin",
-"boîtes": "tins"
+"boîtes": "tins",
+"Dans mes programmes": "To my programmes",
+"Un nom, une couleur, des amis. Vous vous retrouvez à la salle ou vous lancez un défi.": "A name, a colour, some friends. Meet up at the gym or start a challenge.",
+"Nom et couleur": "Name and colour",
+"Couleur {0}": "Colour {0}",
+"Invitation annulée": "Invitation cancelled",
+"Salle du centre": "City centre gym",
+"Plus de place pour copier : retire d'abord d'anciennes séances, programmes ou recettes": "No room left to copy: remove some old workouts, programmes or recipes first",
+"Les programmes ne sont pas disponibles ici": "Programmes aren't available here",
+"Programme « {s} » ajouté à tes programmes": "Programme “{s}” added to your programmes",
+"Pas encore de séance ni de programme publié.": "No workouts or programmes posted yet.",
+"Copier dans mes programmes": "Copy to my programmes",
+"Demande annulée": "Request cancelled",
+"a partagé un programme :": "shared a programme:",
+"programme": "programme"
 }

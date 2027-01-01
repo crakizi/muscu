@@ -110,6 +110,10 @@ function frFriends() { return (FR.list || []).filter(p => p.status === "friends"
 function frRequests() { return (FR.list || []).filter(p => p.status === "received"); }
 function frSent() { return (FR.list || []).filter(p => p.status === "sent"); }
 function frName(p) { return (p && (p.name || p.pseudo)) || "Ami"; }
+// à l'écran, ce que quelqu'un a écrit (prénom, pseudo, commentaire, nom de groupe ou de séance) n'est jamais traduit ; en français, rien ne change
+function frMot(x) { return typeof I18N !== "undefined" && I18N.chain.length ? recupTel(x == null ? "" : x) : String(x == null ? "" : x); }
+function frVu(p) { return p && (p.name || p.pseudo) ? frMot(p.name || p.pseudo) : "Ami"; }
+function frTitre(s) { const x = (s && s.title) || ""; return s && (s.kind === "record" || s.kind === "meal" || /^Diète \d+ jours$/.test(x)) ? x : frMot(x); } // un record porte le nom de l'exercice, un repas le nom des aliments ; « Diète 7 jours » est écrit par l'app
 function frInit(p) { return esc((Array.from(String(frName(p)).trim())[0] || "?").toUpperCase()); }
 // pastille : demandes reçues + notifications non lues (réactions, commentaires, relances…)
 function frBadge() { if (!frOn()) return 0; return frRequests().length + (FR.inbox || []).filter(n => !n.read && n.kind !== "request").length; }
@@ -430,17 +434,17 @@ function frApply0(s) {
     const doc = clone(Store.get("program", {})); doc.templates = doc.templates || {};
     let name = P.name || "Séance"; const all = program(); if (all[name]) name = `${P.name} (${from})`; let i = 2; while (all[name]) name = `${P.name} (${from} ${i++})`;
     doc.templates[name] = { warmup: false, ex: (P.ex || []).map(e => e.id) }; Store.set("program", doc);
-    frApply0.ok = true; return `« ${name} » ajoutée à tes séances`;
+    frApply0.ok = true; return `« ${frMot(name)} » ajoutée à tes séances`;
   }
   if (s.kind === "program") {
     if (typeof progCreate !== "function") return "Les programmes ne sont pas disponibles ici";
     frAddCustom(P.custom); progCreate(`${P.name} (${from})`, clone(P.sessions || {}), false);
-    frApply0.ok = true; return `Programme « ${P.name} » ajouté à tes programmes`;
+    frApply0.ok = true; return `Programme « ${frMot(P.name)} » ajouté à tes programmes`;
   }
   if (s.kind === "recipe") {
     const doc = clone(Store.get("recipes", { items: [] })); doc.items = doc.items || [];
     doc.items.unshift({ id: uid(), name: P.name, portions: P.portions, cookedG: P.cookedG, ings: clone(P.ings || []) }); Store.set("recipes", doc);
-    frApply0.ok = true; return `« ${P.name} » ajoutée à tes recettes`;
+    frApply0.ok = true; return `« ${frMot(P.name)} » ajoutée à tes recettes`;
   }
   if (s.kind === "meal") {
     updDay(d => (P.items || []).forEach(x => d.entries.push(makeEntry({ name: x.name, brand: x.brand, per100: x.per100, unit: x.unit, src: "ami" }, x.g, P.meal || null))));

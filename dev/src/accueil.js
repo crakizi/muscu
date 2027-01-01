@@ -468,8 +468,8 @@ function homeRecsHTML(R) {
 // L'ami (§ 6) : la dernière chose partagée par un ami, en une ligne avec 👏 ; rien tant que la partie Amis est éteinte (amisOn).
 function homeFriendHTML(a) {
   if (!a) return "";
-  const K = amKind(a.kind), ago = homeAgo(a.created_at), cheer = typeof frCheer === "function";
-  return `<div class="hfr" data-u="${K[1]}"><span class="hcav" aria-hidden="true">${esc((a.who || "?").charAt(0).toUpperCase())}</span><span class="hcx"><span><b>${esc(a.who)}</b> a partagé ${AM_VERB[a.kind] || AM_VERB.tip}${a.title ? ` : <b>${esc(a.title)}</b>` : ""}</span>${ago ? `<span class="hcago">${ago}</span>` : ""}</span>${cheer ? `<button class="hcheer" data-act="homeCheer" data-v="${esc(a.id)}" data-uid="${esc(a.uid)}" aria-label="Encourager ${esc(a.who)}">👏</button>` : ""}</div>`;
+  const K = amKind(a.kind), ago = homeAgo(a.created_at), cheer = typeof frCheer === "function", vu = x => typeof frMot === "function" ? frMot(x) : x; // ce qu'un ami a écrit n'est jamais traduit
+  return `<div class="hfr" data-u="${K[1]}"><span class="hcav" aria-hidden="true">${esc((a.who || "?").charAt(0).toUpperCase())}</span><span class="hcx"><span><b>${esc(vu(a.who))}</b> a partagé ${AM_VERB[a.kind] || AM_VERB.tip}${a.title ? ` : <b>${esc(a.kind === "meal" ? a.title : vu(a.title))}</b>` : ""}</span>${ago ? `<span class="hcago">${ago}</span>` : ""}</span>${cheer ? `<button class="hcheer" data-act="homeCheer" data-v="${esc(a.id)}" data-uid="${esc(a.uid)}" aria-label="Encourager ${esc(vu(a.who))}">👏</button>` : ""}</div>`;
 }
 // § 2 et § 6 : une seule carte, l'aliment à finir (seulement pour qui l'a mis sur l'Accueil, règle du 25/12) puis l'ami ; rien → pas de carte
 function homeFinFrHTML(fin, fr) {

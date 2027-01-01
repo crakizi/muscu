@@ -22,6 +22,7 @@ const cmSport = () => cmMode() !== "nutri", cmFood = () => cmMode() !== "muscu";
 const cmPts = r => (cmSport() ? r.seances : 0) + (cmFood() ? r.jours : 0); // classement : 1 point par séance et par jour noté, selon le mode (à valider)
 const cmPtsW = n => `${n} point${n > 1 ? "s" : ""}`;
 const CM_DAYL = ["L", "M", "M", "J", "V", "S", "D"];
+const cmDayL = ts => { const d = new Date(ts); return I18N.chain.length ? d.toLocaleDateString(curLang(), { weekday: "narrow" }) : CM_DAYL[(d.getDay() + 6) % 7]; }; // la lettre du jour, dans la langue de l'app
 // avatars : une couleur par personne (tirée de son identifiant), ses initiales en blanc ; moi = Kettle (maquettes)
 const CM_AVC = ["#7a2840", "#2a8a87", "#4a5f8a", "#b9774a", "#5d6b3a", "#8a5aa8", "#a0446a", "#3f7a5a"];
 const cmAvCol = id => { let h = 2166136261; String(id || "").split("").forEach(c => { h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; }); h ^= h >>> 13; return CM_AVC[(h >>> 0) % CM_AVC.length]; };
@@ -135,8 +136,8 @@ function cmInviteH() {
 // demandes reçues : Accepter / Refuser (le refus n'est jamais annoncé)
 function cmReqH() {
   const rq = frRequests(); if (!rq.length) return "";
-  return `<h3 class="hsec cmsec">Demandes</h3><div class="card">${rq.map(p => `<div class="fr-person2">${cmAv(p)}<div class="grow"><div class="sm b">${esc(frName(p))}</div><div class="xs mut">@${esc(p.pseudo)}${p.mutual ? ` · ${frPl(p.mutual, "ami en commun", "amis en commun")}` : ""}</div></div>
-    <button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button><button class="sec small" data-act="frAnswer" data-v="${p.user_id}" data-ok="" aria-label="Refuser ${esc(frName(p))}">Refuser</button><button class="ghost small fr-more" data-act="frModOpen" data-k="q${p.user_id}" aria-label="Signaler ou bloquer ${esc(frName(p))}">⋯</button></div>${S.frMod === "q" + p.user_id ? frModH({ k: "q" + p.user_id, u: p.user_id, name: frName(p) }) : ""}`).join("")}
+  return `<h3 class="hsec cmsec">Demandes</h3><div class="card">${rq.map(p => `<div class="fr-person2">${cmAv(p)}<div class="grow"><div class="sm b">${esc(frVu(p))}</div><div class="xs mut">@${esc(frMot(p.pseudo))}${p.mutual ? ` · ${frPl(p.mutual, "ami en commun", "amis en commun")}` : ""}</div></div>
+    <button class="small" data-act="frAnswer" data-v="${p.user_id}" data-ok="1">Accepter</button><button class="sec small" data-act="frAnswer" data-v="${p.user_id}" data-ok="" aria-label="Refuser ${esc(frVu(p))}">Refuser</button><button class="ghost small fr-more" data-act="frModOpen" data-k="q${p.user_id}" aria-label="Signaler ou bloquer ${esc(frVu(p))}">⋯</button></div>${S.frMod === "q" + p.user_id ? frModH({ k: "q" + p.user_id, u: p.user_id, name: frName(p) }) : ""}`).join("")}
     <p class="xs mut" style="margin:6px 0 0">Il n'est jamais prévenu d'un refus.</p></div>`;
 }
 // une case de la semaine : séance = les muscles travaillés, repas = la photo du plat (sinon une fourchette)
@@ -147,10 +148,10 @@ function cmBodyH(m) {
   return muscleSVG(m, [], [], true).replace(/viewBox="0 0 210 196" style="[^"]*"/, `viewBox="${back ? 110 : 0} 0 100 196"`);
 }
 function cmTileH(s) {
-  const t = Date.parse(s.created_at) || 0, P = s.payload || {}, ts = s.kind === "workout" && P.start ? P.start : t, dl = CM_DAYL[(new Date(ts).getDay() + 6) % 7];
-  if (s.kind === "workout") { const m = cmMuscKeys(P.muscles); return `<button class="cmtile cmtw" data-act="frComments" data-v="${s.id}" aria-label="${esc(s.title || "Séance")}, ${dl}">${m.length && typeof muscleSVG === "function" ? cmBodyH(m) : `<svg viewBox="0 0 24 24" class="cmti">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg>`}<i>${dl}</i></button>`; }
+  const t = Date.parse(s.created_at) || 0, P = s.payload || {}, ts = s.kind === "workout" && P.start ? P.start : t, dl = cmDayL(ts);
+  if (s.kind === "workout") { const m = cmMuscKeys(P.muscles); return `<button class="cmtile cmtw" data-act="frComments" data-v="${s.id}" aria-label="${esc(frTitre(s) || "Séance")}, ${dl}">${m.length && typeof muscleSVG === "function" ? cmBodyH(m) : `<svg viewBox="0 0 24 24" class="cmti">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg>`}<i>${dl}</i></button>`; }
   const img = s.photo ? frPhotoURL(s.photo) : "";
-  return `<button class="cmtile cmtm" data-act="frComments" data-v="${s.id}" aria-label="${esc(s.title || "Repas")}, ${dl}">${img ? `<img src="${esc(img)}" alt="">` : `<span class="cmti">${typeof PF_FORK !== "undefined" ? PF_FORK : "🍽"}</span>`}<i>${dl}</i></button>`;
+  return `<button class="cmtile cmtm" data-act="frComments" data-v="${s.id}" aria-label="${esc(s.title ? frMot(s.title) : "Repas")}, ${dl}">${img ? `<img src="${esc(img)}" alt="">` : `<span class="cmti">${typeof PF_FORK !== "undefined" ? PF_FORK : "🍽"}</span>`}<i>${dl}</i></button>`;
 }
 function cmWeekOf(u) {
   const mon = cmMonTs(), sp = cmSport(), fo = cmFood();
@@ -160,14 +161,14 @@ function cmLastShare(u) { return (FR.feed || []).filter(s => s.owner === u && s.
 function cmClapH(u, cls) {
   const s = cmLastShare(u); if (!s) return `<button class="ghost cmclap ${cls || ""}" disabled aria-label="Rien à applaudir pour l'instant">👏</button>`;
   const on = s.my_reaction === "👏";
-  return `<button class="ghost cmclap ${on ? "on" : ""} ${cls || ""}" data-act="frReact" data-v="${s.id}" data-e="👏" aria-pressed="${on}" aria-label="Bravo à ${esc(frName(FR.people[u]))}">👏</button>`;
+  return `<button class="ghost cmclap ${on ? "on" : ""} ${cls || ""}" data-act="frReact" data-v="${s.id}" data-e="👏" aria-pressed="${on}" aria-label="Bravo à ${esc(frVu(FR.people[u]))}">👏</button>`;
 }
 function cmAmisH() {
   const fr = frFriends().slice().sort((a, b) => cmWeekOf(b.user_id).length - cmWeekOf(a.user_id).length || frName(a).localeCompare(frName(b), "fr"));
   if (!FR.loaded) frKick();
   if (!fr.length) return cmReqH() + cmHelloH(false);
   const rows = fr.map(p => { const w = cmWeekOf(p.user_id).slice(0, 4), tiles = w.map(cmTileH).join("") + `<span class="cmtile cmt0"></span>`.repeat(4 - w.length);
-    return `<div class="cmfr"><button class="cmfrh" data-act="cmUser" data-v="${p.user_id}">${cmAv(p)}<span class="grow"><span class="sm b">${esc(frName(p))}</span><span class="xs mut">${w.length ? frPl(w.length, "partage", "partages") + " cette semaine" : "Rien partagé cette semaine"}</span></span></button>${cmClapH(p.user_id)}
+    return `<div class="cmfr"><button class="cmfrh" data-act="cmUser" data-v="${p.user_id}">${cmAv(p)}<span class="grow"><span class="sm b">${esc(frVu(p))}</span><span class="xs mut">${w.length ? frPl(w.length, "partage", "partages") + " cette semaine" : "Rien partagé cette semaine"}</span></span></button>${cmClapH(p.user_id)}
       <div class="cmtiles">${tiles}</div></div>`; }).join("");
   return cmReqH() + `<div class="card cmlist">${rows}</div>
     <button class="ghost small cmall" data-act="cmFeed">Toutes leurs publications ›</button>
@@ -185,7 +186,7 @@ function cmBoardH() {
   if (B == null) return `<div class="card"><p class="sm mut">${navigator.onLine ? "Chargement…" : "Pas de connexion : le classement revient avec internet."}</p></div>`;
   const L = cmRank(B), what = cmSport() && cmFood() ? "1 point par séance et par jour où tu notes tes repas" : cmSport() ? "1 point par séance" : "1 point par jour où tu notes tes repas";
   if (L.length < 2) return `<div class="card cmhello">${cmKet("big")}<p class="b">Le classement se joue entre amis</p><p class="xs mut">Ajoute un ami pour comparer vos semaines.</p><button class="cmbig" data-act="cmTab" data-v="amis">Inviter un ami</button></div>`;
-  const nm = r => r.me ? "Toi" : esc(frName(r)), pod = [L[1], L[0], L[2]].filter(Boolean);
+  const nm = r => r.me ? "Toi" : esc(frVu(r)), pod = [L[1], L[0], L[2]].filter(Boolean);
   const podium = `<div class="card cmdark cmpod"><div class="xs cmpk">Cette semaine</div><div class="cmpodr">${pod.map(r => `<div class="cmpc p${r.place > 3 ? 3 : r.place}${r.me ? " me" : ""}">${cmAv(r)}<div class="sm b cmpn">${nm(r)}</div><div class="cmstep"><b>${r.place}</b><span class="xs">${cmPtsW(r.pts)}</span></div></div>`).join("")}</div></div>`;
   const rest = L.slice(3), me = L.find(r => r.me), far = me && me.place > 3 && L.indexOf(me) > 9;
   const line = r => `<div class="cmrow${r.me ? " me" : ""}"><b class="cmpl">${r.place}</b>${cmAv(r)}<span class="grow sm${r.me ? " b" : ""}">${nm(r)}</span><span class="sm">${cmPtsW(r.pts)}</span></div>`;
@@ -201,17 +202,17 @@ const cmKindOk = d => (d.kind === "seances" ? cmSport() : cmFood());
 function cmBarH(d) { // une pastille par séance (ou jour noté) de l'objectif : les miennes, les siennes, celles qui restent
   const n = Math.max(d.target, d.my_n + d.his_n), cell = c => `<i class="${c}"></i>`;
   const cells = cell("a").repeat(d.my_n) + cell("b").repeat(d.his_n) + cell("z").repeat(Math.max(0, n - d.my_n - d.his_n));
-  return `<div class="cmbar${n > 16 ? " fine" : ""}" role="img" aria-label="Toi ${d.my_n}, ${esc(frName(d))} ${d.his_n}, objectif ${d.target}">${cells}</div>
-    <div class="row between xs cmbarl"><span><i class="dot a"></i>Toi ${d.my_n}</span><span><i class="dot b"></i>${esc(frName(d))} ${d.his_n}</span><span class="mut">${d.my_n + d.his_n} / ${d.target}</span></div>`;
+  return `<div class="cmbar${n > 16 ? " fine" : ""}" role="img" aria-label="Toi ${d.my_n}, ${esc(frVu(d))} ${d.his_n}, objectif ${d.target}">${cells}</div>
+    <div class="row between xs cmbarl"><span><i class="dot a"></i>Toi ${d.my_n}</span><span><i class="dot b"></i>${esc(frVu(d))} ${d.his_n}</span><span class="mut">${d.my_n + d.his_n} / ${d.target}</span></div>`;
 }
 function cmDefiBigH(d) {
-  const nm = esc(frName(d)), done = d.status === "done", won = d.my_n + d.his_n >= d.target;
+  const nm = esc(frVu(d)), done = d.status === "done", won = d.my_n + d.his_n >= d.target;
   return `<div class="card cmdefi"><div class="cmkets">${cmKet("cmk1")}${cmKet("cmk2")}</div><div class="cmdb">
     <div class="b cmdt">Toi et ${nm}</div><div class="sm mut">${cmDw(d, d.target)} à deux · ${done ? (won ? "réussi 🎉" : "terminé") : esc(cmLeft(d))}</div>${cmBarH(d)}
     ${done ? "" : `<div class="row cmacts"><button class="grow" data-act="cmCheer" data-v="${d.other}">Encourager ${nm}</button><button class="ghost small" data-act="cmDefiStop" data-v="${d.id}">${S.cmStop === d.id ? "Confirmer l'arrêt" : "Arrêter"}</button></div>`}</div></div>`;
 }
 function cmDefiRowH(d) {
-  const nm = esc(frName(d));
+  const nm = esc(frVu(d));
   if (d.status === "pending" && !d.mine) return `<div class="cmrow cmdrow"><span class="grow"><span class="sm b">${nm} te lance un défi</span><span class="xs mut">${cmDw(d, d.target)} à deux en ${d.days} jours</span></span>
     <button class="small" data-act="cmDefiOk" data-v="${d.id}" data-ok="1">Accepter</button><button class="sec small" data-act="cmDefiOk" data-v="${d.id}" data-ok="">Refuser</button></div>`;
   if (d.status === "pending") return `<div class="cmrow cmdrow"><span class="grow"><span class="sm b">${cmDw(d, d.target)} avec ${nm}</span><span class="xs mut">En attente de sa réponse</span></span><button class="ghost small" data-act="cmDefiStop" data-v="${d.id}">${S.cmStop === d.id ? "Confirmer" : "Annuler"}</button></div>`;
@@ -233,7 +234,7 @@ function cmDefiSheet() {
   const F = S.cmD || {}, fr = frFriends(), kinds = [cmSport() && ["seances", "Séances"], cmFood() && ["jours", "Repas notés"]].filter(Boolean);
   const k = kinds.some(x => x[0] === F.kind) ? F.kind : kinds[0][0], tg = CM_TG[k].includes(F.target) ? F.target : CM_TG[k][1];
   return `<h2>Lancer un défi</h2><div class="sm" style="margin:8px 0 6px">Avec qui ?</div>
-    <div class="chips">${fr.map(p => `<button class="chip ${F.to === p.user_id ? "on" : ""}" data-act="cmDSet" data-k="to" data-v="${p.user_id}">${esc(frName(p))}</button>`).join("")}</div>
+    <div class="chips">${fr.map(p => `<button class="chip ${F.to === p.user_id ? "on" : ""}" data-act="cmDSet" data-k="to" data-v="${p.user_id}">${esc(frVu(p))}</button>`).join("")}</div>
     ${kinds.length > 1 ? `<div class="sm" style="margin:12px 0 6px">Le défi</div><div class="chips">${kinds.map(([v, l]) => `<button class="chip ${k === v ? "on" : ""}" data-act="cmDSet" data-k="kind" data-v="${v}">${l}</button>`).join("")}</div>` : ""}
     <div class="sm" style="margin:12px 0 6px">À deux, en 7 jours</div><div class="chips">${CM_TG[k].map(n => `<button class="chip ${tg === n ? "on" : ""}" data-act="cmDSet" data-k="target" data-v="${n}">${cmDw({ kind: k }, n)}</button>`).join("")}</div>
     <p class="xs mut">Vos ${k === "seances" ? "séances" : "jours notés"} s'additionnent. Il voit seulement le nombre, jamais le détail.</p>
@@ -244,7 +245,7 @@ function cmDefiSheet() {
 
 // ---------- page d'un ami : deux blasons face à face, puis la comparaison ----------
 function cmUserH(u) {
-  const p = FR.people[u], nm = esc(frName(p)); cmCmp(u);
+  const p = FR.people[u], nm = esc(frVu(p)); cmCmp(u);
   if (!FR.own[u] && !S["frL" + u]) { S["frL" + u] = 1; frLoadShares(u).then(() => { S["frL" + u] = 0; }); }
   const C = FR.cm.cmp[u], mi = C && C.find(r => r.user_id === frMeId()), hi = C && C.find(r => r.user_id === u);
   const bl = typeof rgBlason === "function" && !(typeof rangsHidden === "function" && rangsHidden()) ? rgBlason("bois", "shade") : cmKet();
@@ -293,8 +294,8 @@ Object.assign(ACT, {
   cmUser: el => { S.cmU = el.dataset.v; render(); window.scrollTo(0, 0); },
   cmUserBack: () => { S.cmU = null; render(); window.scrollTo(0, 0); },
   cmCheer: el => { // une relance s'il ne s'est pas entraîné depuis 2 jours ; sinon un 👏 sur sa dernière publication
-    const u = el.dataset.v, p = FR.people[u], nm = frName(p);
-    if (p && frCanNudge(p) && frNudge(u)) { toast(`${nm} va recevoir : « ${frName(FR.me)} te motive : on y retourne ? 💪 »`); render(); return; }
+    const u = el.dataset.v, p = FR.people[u], nm = frVu(p);
+    if (p && frCanNudge(p) && frNudge(u)) { toast(`${nm} va recevoir : « ${frVu(FR.me)} te motive : on y retourne ? 💪 »`); render(); return; }
     const s = cmLastShare(u);
     if (s && s.my_reaction !== "👏") { ACT.frReact({ dataset: { v: s.id, e: "👏" } }); toast(`👏 envoyé à ${nm}`); return; }
     toast(frNudgedToday(u) || (s && s.my_reaction === "👏") ? `Tu as déjà encouragé ${nm} aujourd'hui` : `${nm} s'est entraîné il y a peu : il est lancé !`);
@@ -307,7 +308,7 @@ Object.assign(ACT, {
     const kinds = [cmSport() && "seances", cmFood() && "jours"].filter(Boolean), k = kinds.includes(F.kind) ? F.kind : kinds[0], tg = CM_TG[k].includes(F.target) ? F.target : CM_TG[k][1];
     el.disabled = true;
     try { const id = await frCall("fr_defi_new", { p_to: F.to, p_kind: k, p_target: tg, p_days: 7 }); if (!id) throw new Error("défi refusé");
-      S.cmD = null; closeSheet(); toast(`Défi envoyé à ${frName(FR.people[F.to])} ✓`); S.cmT = "defis"; S.cmU = null; cmStale(); render(); }
+      S.cmD = null; closeSheet(); toast(`Défi envoyé à ${frVu(FR.people[F.to])} ✓`); S.cmT = "defis"; S.cmU = null; cmStale(); render(); }
     catch (e) { el.disabled = false; toast(/refus/.test(String(e && e.message)) ? "Ce défi n'est pas possible (trop de défis en cours ?)" : frErr(e)); }
   },
   cmDefiOk: async el => {
@@ -391,18 +392,18 @@ function cmClapNH(s) {
   return `<button class="cmclapn${on ? " on" : ""}" data-act="frReact" data-v="${s.id}" data-e="👏" aria-pressed="${on}" aria-label="Bravo${n ? `, ${n}` : ""}">👏${n ? ` ${n}` : ""}</button>`;
 }
 function cmPostH(s) {
-  const p = FR.people[s.owner] || { user_id: s.owner }, nm = frName(p) || frName(s);
+  const p = FR.people[s.owner] || { user_id: s.owner }, nm = p.name || p.pseudo ? frVu(p) : frVu(s);
   return `<article class="card cmpost"><div class="cmph"><button class="cmfrh" data-act="cmUser" data-v="${esc(s.owner)}">${cmAv(p)}<span class="grow"><span class="sm b">${esc(nm)}</span><span class="xs mut">${esc(frAgo(s.created_at))}</span></span></button>
     <button class="ghost fr-more" data-act="frMenu" data-v="${s.id}" aria-label="Plus d'options : signaler, voir le profil">⋯</button></div>
-    <button class="cmpm" data-act="cmPost" data-v="${s.id}" aria-label="Ouvrir : ${esc(s.title || "")}">${cmMediaH(s)}</button>
-    <div class="cmpf"><span class="b grow cmpt">${esc(s.title || "")}</span>${cmCopyBtnH(s)}${cmClapNH(s)}</div></article>`;
+    <button class="cmpm" data-act="cmPost" data-v="${s.id}" aria-label="Ouvrir : ${esc(frTitre(s))}">${cmMediaH(s)}</button>
+    <div class="cmpf"><span class="b grow cmpt">${esc(frTitre(s))}</span>${cmCopyBtnH(s)}${cmClapNH(s)}</div></article>`;
 }
 // la publication ouverte [10] : le détail (exercices ou ingrédients), puis « Copier » en bas
 function cmPostPageH(id) {
   const s = frFind(id); if (!s) { S.cmPost = null; return ""; }
   const P = s.payload || {}, L = s.kind === "recipe" ? P.ings || [] : s.kind === "meal" ? P.items || [] : [];
   const det = L.length ? `<div class="card cmings">${L.map(x => `<div class="cmingr"><span class="grow">${esc(x.name || "")}</span><b>${x.g ? `${r0(+x.g)} g` : ""}</b></div>`).join("")}</div>` : "";
-  return frHeadH(frBack("cmPostX", ""), "") + `<div class="cmpopen">${cmMediaH(s, true)}</div>` + (L.length ? `<h1 class="cmptitle">${esc(s.title || "")}</h1><p class="sm mut cmpsub">De ${esc(frName(FR.people[s.owner]) || frName(s))}${s.summary ? ` · ${esc(s.summary)}` : ""}</p>` : frCardH(s, { noActs: true })) + det
+  return frHeadH(frBack("cmPostX", ""), "") + `<div class="cmpopen">${cmMediaH(s, true)}</div>` + (L.length ? `<h1 class="cmptitle">${esc(frTitre(s))}</h1><p class="sm mut cmpsub">De ${esc(frVu(FR.people[s.owner]) || frVu(s))}${s.summary ? ` · ${esc(s.summary)}` : ""}</p>` : frCardH(s, { noActs: true })) + det
     + `<div class="cmpbtm">${cmCopyBtnH(s, true)}</div>
     <button class="ghost small" style="width:100%" data-act="frComments" data-v="${s.id}">💬 Commentaires</button>`;
 }
@@ -412,7 +413,7 @@ function cmFeedTabH() {
   if (!fr.length) return cmReqH() + cmHelloH(false);
   const shown = L.slice(0, 20);
   // mes amis en une rangée (la liste du lot 3, gardée) : on touche un ami pour voir sa page, sa semaine et le défier
-  const strip = `<div class="cmstrip" role="list" aria-label="Mes amis">${fr.slice().sort((x, y) => frName(x).localeCompare(frName(y), "fr")).map(p => `<div class="cmfr cmfrs" role="listitem"><button class="cmfrh" data-act="cmUser" data-v="${p.user_id}">${cmAv(p)}<span class="xs">${esc(frName(p))}</span></button></div>`).join("")}</div>`;
+  const strip = `<div class="cmstrip" role="list" aria-label="Mes amis">${fr.slice().sort((x, y) => frName(x).localeCompare(frName(y), "fr")).map(p => `<div class="cmfr cmfrs" role="listitem"><button class="cmfrh" data-act="cmUser" data-v="${p.user_id}">${cmAv(p)}<span class="xs">${esc(frVu(p))}</span></button></div>`).join("")}</div>`;
   return cmReqH() + strip + (shown.length ? shown.map(cmPostH).join("") : `<div class="card"><p class="sm mut">Tes amis n'ont encore rien publié.</p></div>`)
     + `<button class="ghost small cmall" data-act="cmFeed">Toutes leurs publications ›</button>
     ${S.cmInv ? cmInviteH() : `<button class="sec cmaddbtn" data-act="cmInv">＋ Inviter un ami</button>`}
@@ -460,7 +461,7 @@ function cmWeekTilesH(u) {
         && !workouts().some(w => w.name === c.name && w.start >= c.t)).sort((a, b) => b.t - a.t);
       if (!W.length) return h;
       const ago = t => { const m = Math.round((now - t) / 60e3); return m < 2 ? "à l'instant" : typeof frAgo === "function" ? frAgo(new Date(t).toISOString()) : ""; };
-      const cards = W.slice(0, 2).map(c => `<button class="svline cmnext" data-act="svPreview" data-v="${esc(c.name)}"><span class="cmnexti" aria-hidden="true"><svg viewBox="0 0 24 24">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg></span><span class="grow"><b>${esc(c.name.replace(/ \(.*\)$/, ""))}${c.from && amisOn() ? `, de ${esc(c.from)}` : ""}</b><span class="xs mut">Copiée ${esc(ago(c.t))}</span></span><b>›</b></button>`).join("");
+      const cards = W.slice(0, 2).map(c => `<button class="svline cmnext" data-act="svPreview" data-v="${esc(c.name)}"><span class="cmnexti" aria-hidden="true"><svg viewBox="0 0 24 24">${typeof ICONS !== "undefined" ? ICONS.workout : ""}</svg></span><span class="grow"><b>${esc(frMot(c.name.replace(/ \(.*\)$/, "")))}${c.from && amisOn() ? `<span>, de ${esc(frMot(c.from))}</span>` : ""}</b><span class="xs mut">Copiée ${esc(ago(c.t))}</span></span><b>›</b></button>`).join("");
       const i = h.indexOf('<button class="svline"');
       return i < 0 ? h + cards : h.slice(0, i) + cards + h.slice(i);
     };
@@ -509,7 +510,7 @@ const cmGroupLoad = id => cmLoad("g:" + id, "fr_group_get", { p_group: id, p_tod
 });
 const cmGCol = g => CM_GC[(g && g.color) || 0] || CM_GC[0];
 const cmGMuted = m => !!m && (m === "infinity" || Date.parse(m) > Date.now());
-const cmGName = (G, u) => { const m = (G.members || []).find(x => x.user_id === u); return m ? (m.me ? "Toi" : frName(m)) : "Ancien membre"; };
+const cmGName = (G, u) => { const m = (G.members || []).find(x => x.user_id === u); return m ? (m.me ? "Toi" : frVu(m)) : "Ancien membre"; };
 const cmGAv = (G, u, cls) => { const m = u && (G.members || []).find(x => x.user_id === u); return m ? cmAv(m, cls) : `<span class="cmav cmavold ${cls || ""}" aria-hidden="true">·</span>`; }; // ancien membre : ni nom ni lien
 const cmGStack = (G, ids, n) => `<span class="cmgstack">${ids.slice(0, n || 4).map(u => cmGAv(G, u, "sm")).join("")}</span>`;
 const cmGIn = G => (G.members || []).filter(m => m.role !== "invited");
@@ -525,14 +526,14 @@ function cmGroupsH() {
   cmGroupsLoad(); const L = FR.cm.groups;
   if (L == null) return `<div class="card"><p class="sm mut">${navigator.onLine ? "Chargement…" : "Pas de connexion : les groupes reviennent avec internet."}</p></div>`;
   const inv = L.filter(g => g.role === "invited"), mine = L.filter(g => g.role !== "invited");
-  const invH = inv.map(g => `<div class="cmrow cmgrow"><span class="cmgsq" style="--gc:${cmGCol(g)}"></span><span class="grow"><span class="sm b">${esc(g.by || "Un ami")} t'invite dans ${esc(g.name)}</span><span class="xs mut">${frPl(g.n, "personne", "personnes")}</span></span>
-    <button class="small" data-act="cmGAnswer" data-v="${g.id}" data-ok="1">Rejoindre</button><button class="sec small" data-act="cmGAnswer" data-v="${g.id}" data-ok="" aria-label="Refuser ${esc(g.name)}">Non</button></div>`).join("");
+  const invH = inv.map(g => `<div class="cmrow cmgrow"><span class="cmgsq" style="--gc:${cmGCol(g)}"></span><span class="grow"><span class="sm b">${esc(frMot(g.by) || "Un ami")} t'invite dans ${esc(frMot(g.name))}</span><span class="xs mut">${frPl(g.n, "personne", "personnes")}</span></span>
+    <button class="small" data-act="cmGAnswer" data-v="${g.id}" data-ok="1">Rejoindre</button><button class="sec small" data-act="cmGAnswer" data-v="${g.id}" data-ok="" aria-label="Refuser ${esc(frMot(g.name))}">Non</button></div>`).join("");
   const code = `<details class="cmenter"${S.cmGCodeOpen ? " open" : ""}><summary class="sm">J'ai un code de groupe</summary><div class="row" style="gap:8px;margin-top:6px">
     <input id="cmGCode" maxlength="12" placeholder="6 lettres" autocapitalize="characters" autocomplete="off" spellcheck="false" style="flex:1"><button data-act="cmGCodeGo">Voir</button></div></details>`;
   if (!mine.length) return (invH ? `<div class="card cmranks">${invH}</div>` : "") + `<div class="card cmhello">${cmKet("big")}<p class="b cmht">Un groupe pour avancer ensemble</p>
     <p class="xs mut">Un nom, une couleur, des amis. Vous vous retrouvez à la salle ou vous lancez un défi.</p><button class="cmbig" data-act="cmGNew">Créer un groupe</button>${code}</div>`;
   return (invH ? `<div class="card cmranks">${invH}</div>` : "") + `<div class="card cmranks">${mine.map(g => `<button class="cmrow cmgrow cmgbtn" data-act="cmGOpen" data-v="${g.id}"><span class="cmgsq" style="--gc:${cmGCol(g)}"></span>
-    <span class="grow"><span class="sm b">${esc(g.name)}</span><span class="xs mut">${frPl(g.n, "personne", "personnes")}${g.role === "admin" ? " · responsable" : ""}${cmGMuted(g.mute_until) ? " · coupé 🔕" : ""}</span></span><span class="mut">›</span></button>`).join("")}</div>
+    <span class="grow"><span class="sm b">${esc(frMot(g.name))}</span><span class="xs mut">${frPl(g.n, "personne", "personnes")}${g.role === "admin" ? " · responsable" : ""}${cmGMuted(g.mute_until) ? " · coupé 🔕" : ""}</span></span><span class="mut">›</span></button>`).join("")}</div>
     <button class="sec cmaddbtn" data-act="cmGNew">＋ Créer un groupe</button>${code}`;
 }
 // avant d'entrer (lien ou code) : ce que le groupe verra, et ce qu'il ne verra jamais
@@ -546,7 +547,7 @@ function cmGJoinH() {
   if (!g) return `<div class="card cmhello">${cmKet("big")}<p class="b">Ce code ne marche plus</p><p class="xs mut">Un lien de groupe marche 7 jours. Demande-en un nouveau.</p><button class="sec cmbig2" data-act="cmGJoinX">Fermer</button></div>`;
   if (g.in) { S.cmJoin = null; S.cmG = g.id; setTimeout(render, 0); return `<div class="card"><p class="sm mut">Tu es déjà dans ce groupe.</p></div>`; }
   const ok = t => `<li class="sm"><span class="cmok">✓</span>${t}</li>`, no = t => `<li class="sm"><span class="cmno">✕</span>${t}</li>`;
-  return `<div class="cmgjoin"><span class="cmgbig" style="--gc:${cmGCol(g)}">${esc(frInit({ name: g.by || g.name }))}</span><p class="b cmht">${esc(g.by || "Un ami")} t'invite dans<br>${esc(g.name)}</p><p class="xs mut">${frPl(g.n, "personne", "personnes")}</p></div>
+  return `<div class="cmgjoin"><span class="cmgbig" style="--gc:${cmGCol(g)}">${esc(frInit({ name: g.by || g.name }))}</span><p class="b cmht">${esc(frMot(g.by) || "Un ami")} t'invite dans<br>${esc(frMot(g.name))}</p><p class="xs mut">${frPl(g.n, "personne", "personnes")}</p></div>
     <div class="card"><p class="sm b" style="margin:0 0 6px">Ils verront</p><ul class="cmglist">${ok("Tes séances, quand tu en finis une (le nombre, pas le détail)")}${ok("Si tu viens au rendez-vous")}${no("Ton poids, tes calories, tes photos")}</ul></div>
     <button class="cmbig" data-act="cmGJoin">Rejoindre</button><button class="sec cmbig2" data-act="cmGJoinX">Non merci</button>`;
 }
@@ -554,7 +555,7 @@ function cmGJoinH() {
 // ----- la page d'un groupe -----
 function cmGroupPageH(id) {
   cmGroupLoad(id); const G = FR.cm.g[id], li = (FR.cm.groups || []).find(g => g.id === id);
-  const nm = (G && G.group.name) || (li && li.name) || "Groupe";
+  const nm = frMot((G && G.group.name) || (li && li.name)) || "Groupe";
   const back = S.cmGV ? "cmGSub" : "cmGBack";
   const more = G && !S.cmGV ? `<button class="ghost fr-more" data-act="cmGSub" data-v="menu" aria-label="Le groupe : membres, notifications, inviter, quitter">⋯</button>` : "";
   const head = frHeadH(frBack(back, S.cmGV ? "" : ""), `<span class="cmgh"><span class="cmgsq" style="--gc:${cmGCol(G ? G.group : li)}"></span>${esc(S.cmGV === "menu" ? "Le groupe" : S.cmGV === "members" ? "Membres" : S.cmGV === "notif" ? "Notifications" : S.cmGV === "voit" ? "Ce que le groupe voit" : S.cmGV === "edit" ? "Nom et couleur" : nm)}</span>`, more);
@@ -577,11 +578,11 @@ function cmGMeetH(G) {
   const maybe = M.answers.filter(a => a.answer === "maybe").length;
   const b = (v, l) => `<button class="cmgrsvp${mine === v ? " on" : ""}" data-act="cmGRsvp" data-v="${v}" aria-pressed="${mine === v}">${l}</button>`;
   return `<div class="card cmdark cmgmeet"><div class="xs">${esc(cmDayLbl(M.day))}, ${cmHour(M.at)}${M.weekly ? " · chaque semaine" : ""}</div>
-    <div class="b cmgmt">${esc(M.session || "Séance ensemble")}</div>${M.place ? `<div class="xs">📍 ${esc(M.place)}</div>` : ""}
+    <div class="b cmgmt">${esc(frMot(M.session) || "Séance ensemble")}</div>${M.place ? `<div class="xs">📍 ${esc(frMot(M.place))}</div>` : ""}
     <div class="row cmgwho">${cmGStack(G, yes)}<span class="xs">${yes.length ? frPl(yes.length, "vient", "viennent") : "Personne pour l'instant"}${maybe ? ` · ${maybe} peut-être` : ""}</span></div>
     <div class="row cmgrs">${b("yes", "Je viens")}${b("maybe", "Peut-être")}${b("no", "Non")}</div></div>
     ${S.cmGMeetAll ? `<div class="card cmranks">${cmGIn(G).map(m => { const a = (M.answers.find(x => x.user_id === m.user_id) || {}).answer;
-      return `<div class="cmrow">${cmAv(m)}<span class="grow sm">${esc(m.me ? "Toi" : frName(m))}</span><span class="sm ${a === "yes" ? "cmok" : a === "maybe" ? "cmmay" : "mut"}">${a === "yes" ? "vient" : a === "maybe" ? "peut-être" : a === "no" ? "ne vient pas" : "pas encore répondu"}</span></div>`; }).join("")}</div>` : ""}
+      return `<div class="cmrow">${cmAv(m)}<span class="grow sm">${esc(m.me ? "Toi" : frVu(m))}</span><span class="sm ${a === "yes" ? "cmok" : a === "maybe" ? "cmmay" : "mut"}">${a === "yes" ? "vient" : a === "maybe" ? "peut-être" : a === "no" ? "ne vient pas" : "pas encore répondu"}</span></div>`; }).join("")}</div>` : ""}
     <div class="row cmgsmall"><button class="ghost small" data-act="cmGMeetAll">${S.cmGMeetAll ? "Moins" : "Qui vient ?"}</button><button class="ghost small" data-act="cmGMeetNew">Changer</button></div>`;
 }
 // ----- défi du groupe -----
@@ -624,20 +625,20 @@ function cmGSaysH(G) {
 }
 function cmGWeekH(G) {
   const L = cmGIn(G).slice().sort((a, b) => b.week - a.week);
-  return `<h3 class="hsec cmsec">Cette semaine</h3><div class="card cmranks">${L.map(m => `<div class="cmrow">${cmAv(m)}<span class="grow sm">${esc(m.me ? "Toi" : frName(m))}</span><span class="sm mut">${m.week ? frPl(m.week, "séance", "séances") : "pas encore"}</span></div>`).join("")}</div>`;
+  return `<h3 class="hsec cmsec">Cette semaine</h3><div class="card cmranks">${L.map(m => `<div class="cmrow">${cmAv(m)}<span class="grow sm">${esc(m.me ? "Toi" : frVu(m))}</span><span class="sm mut">${m.week ? frPl(m.week, "séance", "séances") : "pas encore"}</span></div>`).join("")}</div>`;
 }
 // ----- les trois points -----
 function cmGMenuH(G) {
   const n = cmGIn(G).length, admin = G.role === "admin", row = (act, t, s, v) => `<button class="cmrow cmgbtn" data-act="${act}"${v ? ` data-v="${v}"` : ""}><span class="grow"><span class="sm b">${t}</span>${s ? `<span class="xs mut">${s}</span>` : ""}</span><span class="mut">›</span></button>`;
-  return `<div class="card cmdark cmghero" style="--gc:${cmGCol(G.group)}"><div class="grow"><div class="b cmgmt">${esc(G.group.name)}</div><div class="xs">créé par ${esc(G.group.by || "un ancien membre")}</div></div>${cmGStack(G, cmGIn(G).map(m => m.user_id))}</div>
+  return `<div class="card cmdark cmghero" style="--gc:${cmGCol(G.group)}"><div class="grow"><div class="b cmgmt">${esc(frMot(G.group.name))}</div><div class="xs">créé par ${esc(frMot(G.group.by) || "un ancien membre")}</div></div>${cmGStack(G, cmGIn(G).map(m => m.user_id))}</div>
     <div class="card cmranks">${row("cmGSub", "Membres", frPl(n, "personne", "personnes"), "members")}${row("cmGSub", "Notifications", cmGMuted(G.mute_until) ? "Coupées 🔕" : "Rendez-vous, défis, phrases", "notif")}${row("cmGSub", "Ce que le groupe voit de moi", "Mes séances, pas le détail", "voit")}${admin ? row("cmGInvite", "Inviter quelqu'un", "Lien, QR code ou code") : ""}</div>
     <div class="card cmranks">${admin ? row("cmGSub", "Nom et couleur", "", "edit") : ""}<button class="cmrow cmgbtn" data-act="cmGReport"><span class="grow sm b">${S.cmGRepOk ? "Confirmer le signalement" : "Signaler le groupe"}</span><span class="mut">›</span></button></div>
     <div class="card cmranks"><button class="cmrow cmgbtn" data-act="cmGLeave"><span class="grow sm b cmred">Quitter le groupe</span></button>${admin ? `<button class="cmrow cmgbtn" data-act="cmGDel"><span class="grow sm b cmred">Supprimer le groupe</span></button>` : ""}</div>`;
 }
 function cmGMembersH(G) {
   const admin = G.role === "admin", act = cmGIn(G), wait = admin ? G.members.filter(m => m.role === "invited") : [];
-  return `${admin ? `<div class="row between"><span></span><button class="ghost small" data-act="cmGInvite">Inviter</button></div>` : ""}<div class="card cmranks">${act.map(m => `<button class="cmrow cmgbtn" data-act="cmGMember" data-v="${m.user_id}"${m.me ? " disabled" : ""}>${cmAv(m)}<span class="grow"><span class="sm b">${esc(m.me ? "Toi" : frName(m))}</span>${m.role === "admin" ? `<span class="xs mut">responsable</span>` : ""}</span>${m.me ? "" : `<span class="mut">›</span>`}</button>`).join("")}</div>
-    ${wait.length ? `<h3 class="hsec cmsec">En attente</h3><div class="card cmranks">${wait.map(m => `<div class="cmrow">${cmAv(m)}<span class="grow"><span class="sm b">${esc(frName(m))}</span><span class="xs mut">invité</span></span><button class="sec small" data-act="cmGKick" data-v="${m.user_id}">Annuler</button></div>`).join("")}</div>` : ""}`;
+  return `${admin ? `<div class="row between"><span></span><button class="ghost small" data-act="cmGInvite">Inviter</button></div>` : ""}<div class="card cmranks">${act.map(m => `<button class="cmrow cmgbtn" data-act="cmGMember" data-v="${m.user_id}"${m.me ? " disabled" : ""}>${cmAv(m)}<span class="grow"><span class="sm b">${esc(m.me ? "Toi" : frVu(m))}</span>${m.role === "admin" ? `<span class="xs mut">responsable</span>` : ""}</span>${m.me ? "" : `<span class="mut">›</span>`}</button>`).join("")}</div>
+    ${wait.length ? `<h3 class="hsec cmsec">En attente</h3><div class="card cmranks">${wait.map(m => `<div class="cmrow">${cmAv(m)}<span class="grow"><span class="sm b">${esc(frVu(m))}</span><span class="xs mut">invité</span></span><button class="sec small" data-act="cmGKick" data-v="${m.user_id}">Annuler</button></div>`).join("")}</div>` : ""}`;
 }
 function cmGNotifH(G) {
   const mu = cmGMuted(G.mute_until), b = (v, l) => `<button class="${S.cmGMute === v ? "on" : ""}" data-act="cmGMute" data-v="${v}">${l}</button>`;
@@ -663,7 +664,7 @@ function cmGNewSheet() {
   const F = S.cmGN || (S.cmGN = { name: "", color: 0, f: {} }), fr = frFriends(), n = Object.keys(F.f).filter(k => F.f[k]).length;
   return `<h2>Nouveau groupe</h2><div class="card cmdark cmgnew" style="--gc:${CM_GC[F.color]}"><label class="xs" for="cmGName">Nom du groupe</label><input id="cmGName" maxlength="40" placeholder="La salle du mardi" value="${esc(F.name)}" class="cmgname">
     <div class="cmgcols">${CM_GC.map((c, i) => `<button class="cmgcol${F.color === i ? " on" : ""}" style="--c:${c}" data-act="cmGNSet" data-k="color" data-v="${i}" aria-label="Couleur ${i + 1}" aria-pressed="${F.color === i}"></button>`).join("")}</div></div>
-    ${fr.length ? `<div class="sm" style="margin:10px 0 6px">Avec qui ?</div><div class="cmgfr">${fr.map(p => `<button class="cmgf${F.f[p.user_id] ? " on" : ""}" data-act="cmGNSet" data-k="f" data-v="${p.user_id}" aria-pressed="${!!F.f[p.user_id]}">${cmAv(p)}<span class="xs">${esc(frName(p))}</span></button>`).join("")}</div>`
+    ${fr.length ? `<div class="sm" style="margin:10px 0 6px">Avec qui ?</div><div class="cmgfr">${fr.map(p => `<button class="cmgf${F.f[p.user_id] ? " on" : ""}" data-act="cmGNSet" data-k="f" data-v="${p.user_id}" aria-pressed="${!!F.f[p.user_id]}">${cmAv(p)}<span class="xs">${esc(frVu(p))}</span></button>`).join("")}</div>`
       : `<p class="xs mut">Tu pourras inviter avec un lien ou un code une fois le groupe créé.</p>`}
     <button style="width:100%;margin-top:12px" data-act="cmGCreate">${n ? `Créer avec ${frPl(n, "ami", "amis")}` : "Créer le groupe"}</button>`;
 }
@@ -676,7 +677,7 @@ function cmGInviteSheet() {
     <div class="c"><span class="cmcode cmgcode" aria-label="Code ${esc(C.code.split("").join(" "))}">${esc(C.code)}</span></div>
     <button style="width:100%;margin-top:10px" data-act="cmGSend">Envoyer un lien</button>
     <p class="xs mut c">Le lien marche 7 jours. <button class="ghost small cmglink" data-act="cmGNewCode">${S.cmGNewOk ? "Confirmer : l'ancien ne marchera plus" : "Le changer"}</button></p>
-    ${out.length ? `<div class="sm" style="margin:10px 0 6px">Ou inviter un ami</div><div class="chips">${out.map(p => `<button class="chip" data-act="cmGInvF" data-v="${p.user_id}">${esc(frName(p))}</button>`).join("")}</div>` : ""}`;
+    ${out.length ? `<div class="sm" style="margin:10px 0 6px">Ou inviter un ami</div><div class="chips">${out.map(p => `<button class="chip" data-act="cmGInvF" data-v="${p.user_id}">${esc(frVu(p))}</button>`).join("")}</div>` : ""}`;
 }
 function cmGMeetSheet() {
   const F = S.cmGM, G = FR.cm.g[S.cmG]; if (!F || !G) return ""; const t = todayKey(), others = cmGIn(G).length - 1;
@@ -711,12 +712,12 @@ function cmGDefiSheet() {
 }
 function cmGLeaveSheet() {
   const G = FR.cm.g[S.cmG]; if (!G) return ""; const me = frMeId(), others = cmGIn(G).filter(m => !m.me), lastAdmin = G.role === "admin" && !others.some(m => m.role === "admin");
-  if (!others.length) return `<div class="c">${cmKet("cmgk")}</div><h2 class="c">Quitter ${esc(G.group.name)} ?</h2><p class="sm mut c">Tu es le dernier : le groupe disparaît. Tes séances restent chez toi.</p>
+  if (!others.length) return `<div class="c">${cmKet("cmgk")}</div><h2 class="c">Quitter ${esc(frMot(G.group.name))} ?</h2><p class="sm mut c">Tu es le dernier : le groupe disparaît. Tes séances restent chez toi.</p>
     <button class="danger" style="width:100%" data-act="cmGLeaveGo">Quitter</button><button class="sec" style="width:100%;margin-top:8px" data-act="closeSheet">Rester</button>`;
-  if (lastAdmin && S.cmGNext !== undefined) return `<h2 class="c">Qui prend la suite ?</h2><p class="sm mut c">Tu es responsable. Choisis quelqu'un.</p><div class="card cmranks">${others.map(m => `<button class="cmrow cmgbtn" data-act="cmGNextSet" data-v="${m.user_id}" aria-pressed="${S.cmGNext === m.user_id}">${cmAv(m)}<span class="grow sm b">${esc(frName(m))}</span><span class="cmradio${S.cmGNext === m.user_id ? " on" : ""}"></span></button>`).join("")}</div>
-    <button style="width:100%" data-act="cmGLeaveGo"${S.cmGNext ? "" : " disabled"}>${S.cmGNext ? `${esc(frName(others.find(m => m.user_id === S.cmGNext)))} prend la suite, je quitte` : "Choisis quelqu'un"}</button>`;
-  const ad = cmGIn(G).filter(m => m.role === "admin" && !m.me).map(m => frName(m));
-  return `<div class="c">${cmKet("cmgk")}</div><h2 class="c">Quitter ${esc(G.group.name)} ?</h2><p class="sm mut c">Tes séances restent chez toi.<br>${ad.length ? `Seul${ad.length > 1 ? "s" : ""} ${esc(ad.join(", "))} le saur${ad.length > 1 ? "ont" : "a"}.` : "Personne n'est prévenu."}</p>
+  if (lastAdmin && S.cmGNext !== undefined) return `<h2 class="c">Qui prend la suite ?</h2><p class="sm mut c">Tu es responsable. Choisis quelqu'un.</p><div class="card cmranks">${others.map(m => `<button class="cmrow cmgbtn" data-act="cmGNextSet" data-v="${m.user_id}" aria-pressed="${S.cmGNext === m.user_id}">${cmAv(m)}<span class="grow sm b">${esc(frVu(m))}</span><span class="cmradio${S.cmGNext === m.user_id ? " on" : ""}"></span></button>`).join("")}</div>
+    <button style="width:100%" data-act="cmGLeaveGo"${S.cmGNext ? "" : " disabled"}>${S.cmGNext ? `${esc(frVu(others.find(m => m.user_id === S.cmGNext)))} prend la suite, je quitte` : "Choisis quelqu'un"}</button>`;
+  const ad = cmGIn(G).filter(m => m.role === "admin" && !m.me).map(m => frVu(m));
+  return `<div class="c">${cmKet("cmgk")}</div><h2 class="c">Quitter ${esc(frMot(G.group.name))} ?</h2><p class="sm mut c">Tes séances restent chez toi.<br>${ad.length ? `Seul${ad.length > 1 ? "s" : ""} ${esc(ad.join(", "))} le saur${ad.length > 1 ? "ont" : "a"}.` : "Personne n'est prévenu."}</p>
     <button class="danger" style="width:100%" data-act="${lastAdmin ? "cmGNextAsk" : "cmGLeaveGo"}">Quitter</button><button class="sec" style="width:100%;margin-top:8px" data-act="closeSheet">Rester</button>`;
 }
 function cmGDelSheet() {
@@ -727,7 +728,7 @@ function cmGDelSheet() {
 function cmGMemberSheet() {
   const G = FR.cm.g[S.cmG], m = G && G.members.find(x => x.user_id === S.cmGU); if (!m) return ""; const admin = G.role === "admin", fr = FR.people[m.user_id] && FR.people[m.user_id].status === "friends";
   const row = (act, t, s, cls) => `<button class="cmrow cmgbtn" data-act="${act}" data-v="${m.user_id}"><span class="grow"><span class="sm b ${cls || ""}">${t}</span>${s ? `<span class="xs mut">${s}</span>` : ""}</span><span class="mut">›</span></button>`;
-  return `<div class="c">${cmAv(m, "big")}<h2>${esc(frName(m))}</h2></div><div class="cmranks">
+  return `<div class="c">${cmAv(m, "big")}<h2>${esc(frVu(m))}</h2></div><div class="cmranks">
     ${fr ? row("cmGUser", "Voir sa page") : ""}${admin && m.role !== "admin" ? row("cmGAdmin", S.cmGOk === "ad" ? "Confirmer" : "En faire un responsable", "il pourra inviter et retirer") : ""}
     ${admin ? row("cmGKick", S.cmGOk === "k" + m.user_id ? "Confirmer : retirer" : "Retirer du groupe", "il ne sera pas prévenu") : ""}
     ${row("cmGBlock", S.cmGOk === "bl" ? "Confirmer : signaler et bloquer" : "Signaler ou bloquer", "", "cmred")}</div>`;
@@ -768,9 +769,9 @@ Object.assign(ACT, {
   cmGInvite: async () => { const G = cmGCur(); if (!G) return; S.cmGC = null; S.cmGNewOk = false; openSheet(cmGInviteSheet); if (!navigator.onLine) return;
     try { S.cmGC = await frCall("fr_group_code", { p_group: G.id, p_new: false }); } catch (e) { toast(frErr(e)); } renderSheet(); },
   cmGNewCode: async () => { if (!S.cmGNewOk) { S.cmGNewOk = true; renderSheet(); return; } S.cmGNewOk = false; const r = await cmGDo(null, "fr_group_code", { p_group: S.cmG, p_new: true }, "Nouveau lien ✓"); if (r && r.code) S.cmGC = r; renderSheet(); },
-  cmGSend: async () => { const C = S.cmGC, G = cmGCur(); if (!C || !G) return; const txt = `Rejoins « ${G.group.name} » dans l'app (code ${C.code}, 7 jours) : ${cmGLink(C.code)}`;
+  cmGSend: async () => { const C = S.cmGC, G = cmGCur(); if (!C || !G) return; const txt = t("Rejoins « {0} » dans l'app (code {1}, 7 jours) : {2}", G.group.name, C.code, cmGLink(C.code));
     try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast("Lien copié ✓"); } } catch (e) { if (!e || e.name !== "AbortError") toast(`Code du groupe : ${C.code}`); } },
-  cmGInvF: async el => { const u = el.dataset.v; if (await cmGDo(el, "fr_group_invite", { p_group: S.cmG, p_friends: [u] }, `Invitation envoyée à ${frName(FR.people[u])} ✓`)) { FR.cm.t["g:" + S.cmG] = 0; cmGroupLoad(S.cmG); el.remove(); } },
+  cmGInvF: async el => { const u = el.dataset.v; if (await cmGDo(el, "fr_group_invite", { p_group: S.cmG, p_friends: [u] }, `Invitation envoyée à ${frVu(FR.people[u])} ✓`)) { FR.cm.t["g:" + S.cmG] = 0; cmGroupLoad(S.cmG); el.remove(); } },
   cmGMeetNew: () => { const G = cmGCur(), M = G && G.meet; const nx = typeof nextSessionName === "function" ? nextSessionName() : "";
     S.cmGM = M ? { day: M.day, at: M.at, session: M.session, place: M.place, weekly: M.weekly } : { day: addDays(todayKey(), 1), at: "19:00", session: nx || "", place: "", weekly: false }; openSheet(cmGMeetSheet); },
   cmGMSet: el => { const F = S.cmGM; ["At", "Ses", "Place"].forEach((k, i) => { const x = document.getElementById("cmG" + k); if (x) F[["at", "session", "place"][i]] = x.value; }); const w = document.getElementById("cmGWeekly"); if (w) F.weekly = w.checked; F[el.dataset.k] = el.dataset.v; renderSheet(); },
@@ -839,7 +840,7 @@ if (!ACT.closeSheet) ACT.closeSheet = () => closeSheet();
       const w = S.fin && Store.get(S.fin.id); if (!w || !w.end || w.end - w.start < CM_MIN) return h; const me = frMeId();
       const G = Object.values(FR.cm.g || {}).find(g => g.defi && g.defi.kind !== "repas5" && (g.defi.people.find(p => p.user_id === me) || {}).ok && !cmGState(g.defi).over && !cmGState(g.defi).soon);
       if (!G) return h; const D = G.defi, st = cmGState(D);
-      const line = `<div class="card cmgfin"><div class="row between"><span class="sm b">Compte pour ${esc(G.group.name)}</span>${D.kind === "ensemble" ? `<span class="sm">${st.sum} sur ${D.target}</span>` : ""}</div>${D.kind === "ensemble" ? `<div class="cmgprog"><i style="width:${Math.min(100, Math.round(st.sum / D.target * 100))}%"></i></div>` : ""}</div>`;
+      const line = `<div class="card cmgfin"><div class="row between"><span class="sm b">Compte pour ${esc(frMot(G.group.name))}</span>${D.kind === "ensemble" ? `<span class="sm">${st.sum} sur ${D.target}</span>` : ""}</div>${D.kind === "ensemble" ? `<div class="cmgprog"><i style="width:${Math.min(100, Math.round(st.sum / D.target * 100))}%"></i></div>` : ""}</div>`;
       return h.replace(/(<\/div>\s*(?:<div class="fsundo|<div class="finbtns))/, line + "$1").replace(line + line, line);
     } catch (e) { return h; }
   };
@@ -940,7 +941,7 @@ html.dark .cmbar .a,html.dark .dot.a{background:#c25a80}html.dark .cmbar .b,html
 // Toucher la ligne ouvre l'onglet Communauté, où sont les demandes (Accepter / Refuser). Une demande traitée disparaît toute seule.
 function homeBellMore() {
   if (typeof amisOn !== "function" || !amisOn()) return [];
-  return frRequests().slice(0, 10).map(p => ({ id: `freq:${p.user_id}`, ic: "👋", t: frName(p), s: t("veut t'ajouter en ami"), act: 'data-act="tab" data-v="amis"' }));
+  return frRequests().slice(0, 10).map(p => ({ id: `freq:${p.user_id}`, ic: "👋", t: frVu(p), s: t("veut t'ajouter en ami"), act: 'data-act="tab" data-v="amis"' }));
 }
 // une feuille qui s'ouvre fait partir le message noir du bas : il cachait ses boutons (planche du lot E, Coordination)
 // seulement quand Amis est ouvert, et jamais un message qui a un bouton (« Annuler »…)
@@ -984,7 +985,7 @@ const cmExN = e => (typeof EX !== "undefined" && EX[e.id] && EX[e.id].name) || e
 function cmLnkSheet() {
   const L = S.cmLnk; if (!L) return "";
   const P = L.P, on = typeof amisOn === "function" && amisOn();
-  return `<h2 style="margin:0 0 4px">${esc(P.name || "Séance")}</h2><p class="xs mut" style="margin:0 0 10px">Une séance envoyée par un ami${P.dur ? ` · ${P.dur} min` : ""}</p>
+  return `<h2 style="margin:0 0 4px">${esc(frMot(P.name) || "Séance")}</h2><p class="xs mut" style="margin:0 0 10px">Une séance envoyée par un ami${P.dur ? ` · ${P.dur} min` : ""}</p>
     <div class="card cmings">${P.ex.map(e => `<div class="cmingr"><span class="grow">${esc(cmExN(e))}</span><span class="xs mut">${e.n ? `${e.n} série${e.n > 1 ? "s" : ""}` : ""}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt))}</b></div>`).join("")}</div>
     ${L.done ? `<button class="cmcp on cmcpbig" disabled>✓ Copiée dans tes séances</button>` : `<button class="cmbig" data-act="cmLnkCopy">Copier dans mes séances</button>`}
     ${L.code ? `<button class="sec cmbig2" data-act="cmLnkAdd">${on ? "Ajouter cet ami" : "Ajouter cet ami (Amis à activer)"}</button>` : ""}
@@ -1001,7 +1002,7 @@ function cmLnkSendSheet() {
   const w = cmLastW(); if (!w) return `<p class="sm mut">Termine d'abord une séance pour l'envoyer.</p>`;
   const L = cmLnkOf(w, S.cmLnkKg), P = frBuild("workout", w._id).payload, solo = frRecVis(w._id) === "me", nb = (P.ex || []).length;
   return `<h2 style="margin:0 0 10px">Envoyer ma séance</h2>
-    <div class="card cmlnkw"><b>${esc(L.name || cmLnkName(P.name))}</b><span class="xs mut">${esc(fmtDay(dateKey(new Date(w.end || w.start))))} · ${nb} exercice${nb > 1 ? "s" : ""}${P.dur ? ` · ${P.dur} min` : ""}</span></div>
+    <div class="card cmlnkw"><b>${esc(frMot(L.name || cmLnkName(P.name)))}</b><span class="xs mut">${esc(fmtDay(dateKey(new Date(w.end || w.start))))} · ${nb} exercice${nb > 1 ? "s" : ""}${P.dur ? ` · ${P.dur} min` : ""}</span></div>
     ${frLoads() ? frSw("cmLnkKg", !!S.cmLnkKg, "Montrer mes charges", "Sinon, ton ami voit seulement tes répétitions.") : `<p class="xs mut cmlnkn">Tes charges ne partent pas : « Montrer mes charges » est coupé dans tes réglages d'Amis.</p>`}
     ${L.cut ? `<p class="xs cmlnkn cmwarn">Séance trop longue pour un lien : ${L.cut === nb ? "elle ne peut pas partir" : `les ${L.cut} derniers exercices ne partent pas`}.</p>` : ""}
     ${solo ? `<p class="xs cmlnkn cmwarn">Cette séance est en « Moi seul ». Celui qui reçoit le lien la verra.</p>` : ""}
@@ -1013,7 +1014,7 @@ Object.assign(ACT, {
   cmLnkGo: async () => {
     const w = cmLastW(), L = cmLnkOf(w, S.cmLnkKg), link = L.link; if (!link) { toast("Termine d'abord une séance pour l'envoyer"); return; } closeSheet();
     S.cmLnkLast = link; // pour les tests
-    const txt = `Ma séance « ${L.name} » dans l'app Muscu : ${link}`;
+    const txt = t("Ma séance « {0} » dans l'app Muscu : {1}", L.name, link);
     try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast("Lien copié ✓"); } } catch (e) { if (!e || e.name !== "AbortError") toast("Impossible d'envoyer le lien"); }
   },
   cmLnkCopy: () => { const L = S.cmLnk; if (!L || L.done) return; toast(frApply({ kind: "workout", payload: L.P, owner: null })); L.done = frApply.ok; renderSheet(); render(); },
@@ -1045,7 +1046,7 @@ if (typeof exploreBodyHTML === "function") {
     const h = x0.apply(this, arguments), L = S.xq ? [] : cmFrRecipes(); if (!L.length) return h;
     const row = `<div class="xrow cmxfr"><div class="xhd"><h3 class="hsec">Cuisiné par tes amis</h3></div><div class="xscroll">${L.map(s => {
       const p = FR.people[s.owner] || s;
-      return `<button class="cmxcard" data-act="cmPostFrom" data-v="${esc(s.id)}"><span class="cmxph">${cmMediaH(s, false)}</span><b>${esc(s.title || (s.payload || {}).name || "Recette")}</b>${cmJuge(s) === "verifier" ? `<span class="xs cmxwarn">Allergènes à vérifier</span>` : ""}<span class="cmxwho">${cmAv(p, "cmavs")}<span class="xs">${esc(frName(p))}</span></span></button>`; }).join("")}</div></div>`;
+      return `<button class="cmxcard" data-act="cmPostFrom" data-v="${esc(s.id)}"><span class="cmxph">${cmMediaH(s, false)}</span><b>${esc(frTitre(s) || frMot((s.payload || {}).name) || "Recette")}</b>${cmJuge(s) === "verifier" ? `<span class="xs cmxwarn">Allergènes à vérifier</span>` : ""}<span class="cmxwho">${cmAv(p, "cmavs")}<span class="xs">${esc(frVu(p))}</span></span></button>`; }).join("")}</div></div>`;
     const i = h.indexOf('<h3 class="hsec">Programmes</h3>'), j = i < 0 ? -1 : h.lastIndexOf('<div class="xrow">', i);
     return j < 0 ? h + row : h.slice(0, j) + row + h.slice(j);
   };
@@ -1062,9 +1063,9 @@ function cmSideSheet() {
   const fmt = m => m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`;
   const bravo = s.my_reaction === "👏";
   return `<h2 style="margin:0 0 10px">La même séance</h2>
-    <div class="card cmside"><div class="cmsidep">${cmAv({ me: true }, "cmavb")}<b>Toi</b><span class="xs">${fmt(myDur)}</span></div><div class="cmsidep">${cmAv(p, "cmavb")}<b>${esc(frName(p))}</b><span class="xs">${P.dur ? fmt(P.dur) : ""}</span></div></div>
+    <div class="card cmside"><div class="cmsidep">${cmAv({ me: true }, "cmavb")}<b>Toi</b><span class="xs">${fmt(myDur)}</span></div><div class="cmsidep">${cmAv(p, "cmavb")}<b>${esc(frVu(p))}</b><span class="xs">${P.dur ? fmt(P.dur) : ""}</span></div></div>
     <div class="card cmings">${(P.ex || []).map(e => { const m = myBest(e.id); return `<div class="cmsider"><b>${esc(m ? cmSetTxt(m, true, mtOf(e.id)) || "—" : "—")}</b><span class="xs mut grow">${esc(cmExN(e))}</span><b>${esc(cmSetTxt(e.best, P.loads, e.mt) || "—")}</b></div>`; }).join("")}</div>
-    ${bravo ? `<button class="cmcp on cmcpbig" disabled>👏 Bravo envoyé</button>` : `<button class="cmbig" data-act="frReact" data-v="${esc(s.id)}" data-e="👏">Dire bravo à ${esc(frName(p))}</button>`}`;
+    ${bravo ? `<button class="cmcp on cmcpbig" disabled>👏 Bravo envoyé</button>` : `<button class="cmbig" data-act="frReact" data-v="${esc(s.id)}" data-e="👏">Dire bravo à ${esc(frVu(p))}</button>`}`;
 }
 ACT.cmSide = el => { S.cmSide = el.dataset.v; openSheet(cmSideSheet); };
 (function () {
@@ -1082,7 +1083,7 @@ ACT.cmSide = el => { S.cmSide = el.dataset.v; openSheet(cmSideSheet); };
   ACT.frCopy = function (el) {
     const s = frFind(el.dataset.v), was = s && cmCopied(s.id), rb = s && s.kind === "recipe" ? new Set(((Store.get("recipes", { items: [] }) || {}).items || []).map(r => r.id)) : null;
     const r = c0.apply(this, arguments), c = s && !was && cmCopied(s.id);
-    if (c && !s.mine && (s.kind === "workout" || s.kind === "recipe") && frDefVis() !== "me") toast(`Copiée ✓ ${frName(FR.people[s.owner] || s)} le saura quand tu l'auras ${s.kind === "workout" ? "faite" : "cuisinée"}`);
+    if (c && !s.mine && (s.kind === "workout" || s.kind === "recipe") && frDefVis() !== "me") toast(`Copiée ✓ ${frVu(FR.people[s.owner] || s)} le saura quand tu l'auras ${s.kind === "workout" ? "faite" : "cuisinée"}`);
     if (c && !s.mine && rb) { const n = ((Store.get("recipes", { items: [] }) || {}).items || []).find(x => !rb.has(x.id)); if (n) { const all = cmCopiedAll(); all[s.id].rid = n.id; cmMineSet(CM_CP, all); } } // pour savoir quand je la cuisine
     return r;
   };
