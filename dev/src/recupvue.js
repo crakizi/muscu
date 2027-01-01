@@ -113,10 +113,10 @@ function recupChoixAppli(name, mem) {
 function recupMatch(name) {
   const n = recupCle(name), D = recupDoc(), moi = recupOwn(D.moi, n), mem = typeof moi === "string" ? moi : recupOwn(D.map, n); // moi : l'exercice choisi par la personne, avant celui noté par l'appli (deux appareils réunis)
   if (!mem || !recupExists(mem) || customEx()[mem]?.deleted) return recupMatchNeuf(name);
-  if (moi) return { id: mem, sure: true }; // choisi ou confirmé par la personne
+  if (typeof moi === "string") return { id: mem, sure: true }; // choisi ou confirmé par la personne. « 1 » (imports du 01/01/2027, premières versions) était écrit même sur une ligne jamais touchée : il ne prouve rien
   const f = recupMatchNeuf(name), meme = !!f.id && exJumeaux(f.id).includes(mem);
   // proposé par l'appli et jamais touché (noté dans nt, ou la même proposition qu'aujourd'hui ou qu'avant la liste des noms étrangers) : encore à vérifier. Le reste, sans trace, est tenu pour un choix de la personne (imports d'avant le 01/01/2027)
-  if (recupOwn(D.nt, n) !== mem && !recupChoixAppli(name, mem) && !meme && !exJumeaux(recupMatchNom(name, true).id || "").includes(mem)) return { id: mem, sure: true };
+  if (recupOwn(D.nt, n) !== mem && !recupChoixAppli(name, mem) && !meme && ![true, "vide"].some(a => exJumeaux(recupMatchNom(name, a).id || "").includes(mem))) return { id: mem, sure: true };
   return f.sure && meme ? { id: mem, sure: true } : { id: mem, sure: false, avant: true, neuf: f.sure ? f.id : null }; // décidé par l'appli et contredit par les règles d'aujourd'hui : à vérifier, l'ancien exercice gardé ; le nouveau n'est montré que s'il est sûr
 }
 // sans les choix gardés
@@ -134,7 +134,7 @@ function recupMouv(n) {
   const e = recupMat(n), y = e && IMP.mouvId(n.replace(new RegExp(RECUP_MAT[e][0].source, "g"), " ").replace(/ +/g, " ").trim(), e);
   return y && recupExists(y.id) ? y : null;
 }
-// avant : comme le faisait l'appli en ligne avant la liste des noms étrangers (pour reconnaître ses anciennes propositions)
+// avant : comme le faisait l'appli en ligne avant la liste des noms étrangers (pour reconnaître ses anciennes propositions) ; "vide" : et sans les exercices déjà faits, comme au premier import
 function recupMatchNom(name, avant) {
   const n = IMP.norm(name), I = recupItems();
   const exact = k => { const t = IMP.tableId(k, true); return t && recupExists(t) ? t : I.idx[k] && !customEx()[I.idx[k]]?.deleted ? I.idx[k] : ((avant ? null : recupMouv(k)) || {}).sure ? recupMouv(k).id : null; };
@@ -143,7 +143,7 @@ function recupMatchNom(name, avant) {
   const x = exact(n); if (x) return { id: x, sure: true };
   const dit = recupAides(n), sans = !dit.length && (n.replace(RECUP_SANS, " ") !== n || RECUP_MAT.corps[0].test(n)), net = k => k.replace(RECUP_SANS, " ").replace(/ +/g, " ").trim();
   const b = net(bb), q = net(q0), e = recupMat(q || (q0 ? "" : n)) || (!avant && RECUP_SANS_POIDS.test(q0 || n) ? "corps" : null);
-  const st = typeof exUseStats === "function" ? exUseStats() : {}, sug = l => (typeof exSuggest === "function" ? exSuggest(l, sans ? `${b} ${q}` : name, st) : null);
+  const st = avant !== "vide" && typeof exUseStats === "function" ? exUseStats() : {}, sug = l => (typeof exSuggest === "function" ? exSuggest(l, sans ? `${b} ${q}` : name, st) : null);
   const cle = dit.join("+") || (sans ? "sans" : ""), contre = id => !!cle && recupAideDe(id).some(d => !dit.includes(d)); // assisté pour du lesté, lesté pour « sans lest » : jamais proposé
   const mv = avant ? null : recupMouv(n); // proposé par la liste des noms courants, à vérifier
   let autre = null; // la bonne version, mais avec un autre matériel

@@ -282,7 +282,8 @@ async def main():
         r.rame = ['Rowing (Maschine)', 'Row (Machine)', 'Machine Row', 'Rudern (Maschine)', 'Remada (Máquina)'].filter(x => m(x).join() !== 'v_row_neutral_close_machine_appui_poitrine,false'); r.rowing = m('Rowing')[1];
         r.nuque = ['Extension nuque (corde)', 'Extension nuque (élastique)'].map(m); r.emoji = [recupCle('💪'), recupCle('🏋️'), recupCle('Squat 💪')];
         r.noms = Object.entries({ 'Remo (Barra)': 'v_row_neutral_close_rowing_barre_penche', 'Barra fixa': 'pull_up', 'Alzate laterali': 'lat_raise_db', 'Levantamento terra': 'f_Barbell_Deadlift', 'Press de banca con mancuernas': 'v_bench_press_halteres', 'Bankdrücken (Langhantel)': 'bench_press', 'Trazioni (zavorrate)': 'v_pull_up_lestees', 'Supino reto com halteres': 'v_bench_press_halteres', 'Panca piana (Manubri)': 'v_bench_press_halteres', 'Curl biceps (Barre)': 'f_Barbell_Curl', 'Fentes bulgares': 'bulgarian' }).filter(([n, id]) => m(n).join() !== id + ',true');
-        r.doute = ['Afundo', 'Terra', 'Graviton', 'Remo', 'Curl femoral', 'Bankdrücken (pausiert)', 'Seitheben (einarmig)'].filter(x => m(x)[1] || !m(x)[0]);
+        r.doute = ['Afundo', 'Terra', 'Graviton', 'Remo', 'Curl femoral', 'Press de pecho', 'Press pecho', 'Stiff com barra', 'Stiff (Barra)', 'Stiff com halteres', 'Elevação de quadril', 'Escalador', 'Bauchpresse', 'Remo seco', 'Agachamento livre', 'Tríceps testa com barra', 'Curl predicador (Barra)', 'Lento avanti', 'Bankdrücken (pausiert)', 'Seitheben (einarmig)'].filter(x => m(x)[1] || !m(x)[0]);
+        r.stiff = ['Stiff com barra', 'Stiff com halteres', 'Press de pecho en máquina'].map(x => m(x).join());
         r.absents = IMP.MOUV.flatMap(([, o]) => Object.values(o)).map(x => x.replace('?', '')).filter(x => !recupExists(x));
         r.conflits = IMP.MOUV.flatMap(([ns, o]) => ns.split('|').filter(n => { const t = IMP.tableId(n, true), w = (o[''] || '').replace('?', ''); return t && w && !exJumeaux(t).includes(w); })); return r; })()""")
       check("« sans lest », « sin peso », « unweighted »… : l'exercice au poids du corps ; tractions, dips, pompes et crunch certains", o["corps"] == [] and o["simple"] == ["squat", True], o)
@@ -292,13 +293,14 @@ async def main():
       check("noms faits d'émojis : chacun sa case", len(set(o["emoji"])) == 3 and all(o["emoji"]) and o["emoji"][2] == "squat", o["emoji"])
       check("noms courants en espagnol, allemand, italien et portugais : reconnus avec leur matériel", o["noms"] == [], o["noms"])
       check("… ceux qui peuvent vouloir dire deux choses : proposés, à vérifier", o["doute"] == [], o["doute"])
+      check("… « Stiff com barra » propose le soulevé de terre jambes tendues ; « Press de pecho en máquina » est certain", o["stiff"] == ["f_Stiff-Legged_Barbell_Deadlift,false", "f_cat_souleve_de_terre_jambes_tendues_halteres,false", "chest_press,true"], o["stiff"])
       check("… la liste n'a ni exercice absent, ni contradiction avec la table", o["absents"] == [] and o["conflits"] == [], (o["absents"], o["conflits"]))
       # choix gardés d'un import d'avant : ceux de la personne restent ; un « reconnu » de l'appli que les règles contredisent repasse à vérifier, l'ancien choix proposé
       o = await J(r"""(() => { const d0 = Store.docs.imports, essai = (n, id, moi) => { Store.docs.imports = Object.assign({}, d0, { map: { [IMP.norm(n)]: id } }, moi ? { moi: { [IMP.norm(n)]: 1 } } : {}); const r = recupMatch(n); return [r.id, r.sure]; };
         const r = { appli: essai('Lunge (Barbell)', IMP.tableId('lunge')), id: IMP.tableId('lunge'), tp: essai('Triceps Pushdown (Cable)', 'tri_push_uni'), fly: essai('Reverse Fly (Machine)', 'rear_delt_fly'), perso: essai('Lunge (Barbell)', 'leg_press'), moi: essai('Lunge (Barbell)', IMP.tableId('lunge'), true), juste: essai('Bench Press (Barbell)', 'bench_press') };
         if (d0) Store.docs.imports = d0; else delete Store.docs.imports; return r; })()""")
       check("choix gardés : le « reconnu » contredit repasse à vérifier, avec l'ancien choix proposé", o["appli"] == [o["id"], False] and o["tp"] == ["tri_push_uni", False] and o["fly"] == ["rear_delt_fly", False], o)
-      check("… le choix de la personne, et un « reconnu » toujours juste, restent sûrs", o["perso"] == ["leg_press", True] and o["moi"] == [o["id"], True] and o["juste"] == ["bench_press", True], o)
+      check("… le choix de la personne, et un « reconnu » toujours juste, restent sûrs ; l'ancien « moi = 1 », écrit même sans toucher, ne prouve rien", o["perso"] == ["leg_press", True] and o["moi"] == [o["id"], False] and o["juste"] == ["bench_press", True], o)
       # deux appareils réunis : le choix de la personne passe avant celui noté par l'appli ; la ligne redemandée dit pourquoi
       o = await J(r"""(() => { const d0 = Store.docs.imports, n = IMP.norm('Lunge (Barbell)');
         Store.docs.imports = Object.assign({}, d0, { map: { [n]: IMP.tableId('lunge') }, moi: { [n]: 'leg_press' } }); const deux = recupMatch('Lunge (Barbell)');
