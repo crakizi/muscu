@@ -245,7 +245,7 @@ const pgHead = t => `<div class="row amhead pghd"><button class="ghost amback" d
 function progExListHTML() {
   const q = exNorm(S.pgQ || ""), all = myExercises(), list = q ? all.filter(x => exNorm(getEx(x.id).name).includes(q)) : all;
   if (!all.length) return `<p class="mut sm">Enregistre des séances pour voir tes exercices ici.</p>`;
-  return list.map(pgExRowHTML).join("") || `<p class="mut sm">Aucun exercice trouvé pour « ${esc(S.pgQ)} ».</p>`;
+  return list.map(pgExRowHTML).join("") || `<p class="mut sm">Aucun exercice trouvé pour « ${esc(recupTel(S.pgQ))} ».</p>`;
 }
 // ---------- écran Records (livraison B, maquette écrans 3 et 4, corrigée le 03/12 au soir) ----------
 // Moi : tous les records groupés (Cette semaine, puis par mois) ; chaque ligne = l'exercice, son type en clair dessous (avec la

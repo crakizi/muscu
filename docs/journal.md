@@ -3,6 +3,14 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Langues : petits restes corrigés (branche `claude/langues-4`, prêt à relire)
+- **Recherche d'un aliment** : le texte d'aide cite « Scanner », le vrai nom de l'onglet, dans chaque langue. Le bouton « Produits de marque (en ligne) » est traduit.
+- **Message d'échec** : « Ça n'a pas marché : … » remplace « Analyse impossible : … » (il sert aussi au coach et au plan de repas) ; la fin du message est traduite aussi.
+- **Mot cherché** : il reste comme tapé. En anglais, « Force » s'affichait « Strength » dans les messages de 4 recherches (aliments, explorer, frigo, progrès).
+- **Mexique** : « Configuración » et « Agregar » partout (57 textes). **Espagnol** : un message envoyait vers « Ajustes › Entrenamiento », l'écran s'appelle « Sesión ».
+- **« Recomposition » coupé dans le profil** : l'app est bonne (0 image coupée sur 1 080, même sur un téléphone 6 fois plus lent) ; le test mesurait avant l'affichage, il attend maintenant.
+- **Test des langues** : lit la version publiable (`python3 build.py --pwa` d'abord, sinon il le dit) ; contrôle aussi les noms d'écrans cités, les messages d'échec et le mot cherché. Langues 69/69, parcours complet 83/83, règles iPhone 699/699.
+
 ## 01/01/2027 — Textes sans le mot « IA » (branche `claude/sans-ia`, **en ligne**, version `1798805367`)
 - **18 textes changés** dans l'app web et l'app iPhone, en français et dans les 7 versions : ils disent ce que fait la fonction (« Décrire », « Ranger mes courses »). Aucune fonction ne change.
 - **Gardé exprès** : la mention des photos créées par ordinateur (elle restait en français dans les autres langues, maintenant traduite). Les textes de confidentialité ne sont pas touchés.

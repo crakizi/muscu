@@ -82,7 +82,7 @@ export function AddFood({ k, initial, meal = '', mode: mode0 = '' }: { k: string
             ListEmptyComponent={<Text style={[s.empty, { color: t.muted }]}>{q ? 'Rien dans ta base.' : 'Tes aliments récents apparaîtront ici.'}</Text>}
             ListFooterComponent={q.trim().length >= 3 && off !== 'done' ? (
               <Pressable onPress={searchOff} disabled={off === 'busy'} style={[s.offBtn, { backgroundColor: t.soft }]}>
-                {off === 'busy' ? <ActivityIndicator /> : <Text style={[s.offTxt, { color: t.roles.hero }]}>Produits de marque (en ligne) : « {q.trim()} »</Text>}
+                {off === 'busy' ? <ActivityIndicator /> : <Text style={[s.offTxt, { color: t.roles.hero }]}>Produits de marque (en ligne) : « {q.trim().replace(/\S+/g, (w) => `\u200c${w}\u200c`)} »</Text>}
               </Pressable>
             ) : undefined}
           />

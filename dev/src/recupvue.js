@@ -174,6 +174,7 @@ function recupMatchNom(name, avant) {
   return { id: bon ? s.id : null, sure: false };
 }
 // un nom écrit par la personne (fichier, exercice à elle) dans une phrase traduite : chaque mot est entouré d'un signe invisible, aucun dictionnaire ne le reconnaît (« Dos » reste « Dos »)
+// un mot écrit par la personne (nom de son fichier, mot cherché) : entouré d'un signe invisible, il n'est jamais traduit
 const recupTel = s => String(s).replace(/\S+/g, w => `\u200c${w}\u200c`);
 const recupExName = id => { const n = (recupItems().byId[id] || getEx(id)).name; return customEx()[id] ? recupTel(n) : n; };
 // les séances du fichier, avec l'unité choisie ; doublons et valeurs bizarres

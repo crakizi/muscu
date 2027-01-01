@@ -109,6 +109,42 @@ def part_dates():
       for m in re.finditer(r'toLocaleDateString\("fr-FR"\)|toLocaleDateString\(\)', l):  # une date en chiffres gardée à part (sauf recupDate, suivie ci-dessus)
         if "const recupDate =" not in l and not re.search(r"\$\{[^{}]*$", l[:m.start()]): faux.append(f"{f}:{i} {l.strip()[:80]}")
   check(f"code : chaque date en chiffres suit « du » ou « le » ({n} endroits)", n >= 7 and not faux, faux or n)
+def chaine(c): d = {}; [d.update(load().get(x) or {}) for x in {"es-MX": ["es"], "en-GB": ["en"]}.get(c, []) + [c]]; return d  # ce que la personne lit vraiment (le Mexique complète l'espagnol)
+def part_noms():
+  # un texte qui envoie vers un écran cite son vrai nom : « Réglages › Séance », « Scanner » (sauf les chemins d'autres applis, « ⚙ Réglages »)
+  faux, n = [], 0
+  for c in load():
+    if c.startswith("_"): continue
+    d = chaine(c)
+    for k, v in d.items():
+      for m in re.finditer(r"(?<!⚙ )Réglages((?: › [A-ZÉÀ][^›.,;:()»]*)+)", k):
+        noms = [d["Réglages"]]
+        for x in m[1].split("›")[1:]:
+          w = x.split(); noms.append(next((d[" ".join(w[:j])] for j in range(len(w), 0, -1) if " ".join(w[:j]) in d), "?" + x))
+        n += 1
+        if not all(x.lower() in v.lower() for x in noms): faux.append(f"{c} : {v[:90]} (attendu {' › '.join(noms)})")
+      if k.startswith("Pas trouvé ? Utilise") and not (d["Décrire"] in v and d["Scanner"] in v): faux.append(f"{c} : {v[:90]}")
+  check(f"traductions : chaque chemin « Réglages › … » cite le vrai nom des écrans ({n})", n > 80 and not faux, f"{len(faux)} : {faux[:6]}")
+  mx = [f"{k[:40]} → {v[:60]}" for k, v in chaine("es-MX").items() if re.search(r"(?<!azúcar )(?<!azúcares )(?<!sal )(?<!grasa )\b[Aa]ñ[aá]d|en [Aa]justes\b|[Aa]justes ›|tus ajustes", v)]
+  check("Mexique : « Configuración » et « Agregar », jamais « Ajustes › » ni « Añadir »", not mx, f"{len(mx)} : {mx[:5]}")
+async def part_cherche(b):  # le mot cherché reste comme tapé, même s'il existe en français (« Force » : pas « Strength »)
+  from i18n_page import open_app
+  cx, pg = await open_app(b, "en-GB", 375, 667, page="dist/index.html"); vus = {}
+  for nom, js in {"produits de marque": "S.add.tab='search';S.add.q='Force';openSheet(addSheet)", "explorer": "S.tab='explore';S.xq='Kilos';render()", "frigo": "S.tab='fridge';S.fgq='Force';render()", "mes progrès": "S.tab='progress';S.progSub=null;S.ppSec='force';S.ppQ='Kilos';render()"}.items():
+    await pg.evaluate("()=>{closeSheet();resetAdd('');" + js + "}"); await pg.wait_for_timeout(300)
+    vus[nom] = [x.replace("\u200c", "") for x in re.findall(r"[^\n]*“[^\n]*”[^\n]*", await pg.evaluate("document.body.innerText")) if re.search("Force|Strength|Kilos|Volume", x)]
+  await cx.close(); check("recherche : le mot tapé reste comme tapé (4 écrans)", all(v and not re.search("Strength|Volume", str(v)) for v in vus.values()), vus)
+async def part_echecs(b):  # « Ça n'a pas marché : … » : la fin aussi est traduite, pour chaque message écrit dans le code
+  from i18n_page import open_app
+  fins = {"réessaie"}
+  for f in ("platform_pwa.js", "platform_claude.js", "nutrition.js", "actions.js", "recipes.js"):
+    fins |= set(re.findall(r'throw \{[^}]*message: (?:[\w.?]+ \|\| )?"([^"]+)"', open(f"{D}/src/{f}", encoding="utf-8").read()))
+  fins = sorted(x + "500" if x.endswith(" ") else x for x in fins)
+  for lang in ready_langs():
+    cx, pg = await open_app(b, lang, 375, 667, demo=False, page="dist/index.html")
+    R = await pg.evaluate("L=>L.map(m=>{I18N.miss.clear();const t=aiErr({message:m});return [t,i18nTr(t,I18N.chain,I18N.lang,0),i18nTr(m,I18N.chain,I18N.lang,0),m]})", fins); await cx.close()
+    faux = [r for r in R if not r[0].startswith("Ça n'a pas marché : ") or r[1] in (None, r[0]) or r[2] in (None, r[3]) or r[3] in r[1]]
+    check(f"{lang} : « Ça n'a pas marché : … » traduit jusqu'au bout ({len(fins)} messages)", len(fins) >= 9 and not faux, faux[:4])
 ouvre = lambda t: FEN[t] if t in FEN else "S.rgO='';S.rgMo=true;rgGo('" + t[3:] + "')" if t.startswith("rg:") else "S.tab=" + json.dumps(t) + ";render()"  # code qui ouvre l'écran t
 async def part23():
   from playwright.async_api import async_playwright
@@ -120,18 +156,26 @@ async def part23():
     const r=e.getBoundingClientRect(); if(r.width>0&&r.right>innerWidth+1&&cs.position!=='fixed') out.push('dépasse l\\'écran '+e.tagName+'.'+(e.className||'').toString().split(' ')[0]+' : '+t.slice(0,60));});return out})()"""
   # textes affichés avec une date jour/mois/année (jour après le 12), sauf ce qui vient du fichier de la personne
   JM = """(()=>{const o=[],w=document.createTreeWalker(document.body,4);while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(e&&e.offsetParent&&!e.closest('[translate=no],script,style,textarea')&&/\\b(1[3-9]|2\\d|3[01])\\/\\d\\d\\/\\d{4}/.test(n.nodeValue))o.push(n.nodeValue.trim().slice(0,90))}return o})()"""
+  # attendre qu'une image soit vraiment affichée : les mots trop longs rapetissent juste avant (ppFit), un ordinateur chargé peut mettre plus de 200 ms
+  IMAGE = "new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,8000)})"
+  # les écrans sont lus sur la version PUBLIABLE : elle a des boutons que index.local.html n'a pas (produits de marque, connexion…)
+  PAGE = "dist/index.html"; src = [f"{D}/{x}/{f}" for x in ("src", "i18n") for f in os.listdir(f"{D}/{x}")]
+  neuf = os.path.exists(f"{D}/{PAGE}") and os.path.getmtime(f"{D}/{PAGE}") >= max(os.path.getmtime(f) for f in src)
+  check("version publiable à jour (sinon : python3 build.py --pwa)", neuf)
+  if not neuf: return
   sys.path.insert(0, f"{D}/tools"); from i18n_page import open_app
   demo = open(f"{D}/demo_seed.js", encoding="utf-8").read(); W = int(os.environ.get("PAGES", "8")); N = 4  # chaque langue est coupée en 4 pages, 8 pages à la fois
   async with async_playwright() as p:
     b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"]); sem = asyncio.Semaphore(W)
     async def part(lang, tabs):
       async with sem:
-        cx, pg = await open_app(b, lang, 375, 667); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:160])); cuts = {}
+        cx, pg = await open_app(b, lang, 375, 667, page=PAGE); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:160])); cuts = {}
         for t in tabs:
-          await pg.evaluate(f"(()=>{{closeSheet&&closeSheet();{ouvre(t)};window.scrollTo(0,0)}})()"); await pg.wait_for_timeout(200)
+          await pg.evaluate(f"(()=>{{closeSheet&&closeSheet();{ouvre(t)};window.scrollTo(0,0)}})()"); await pg.wait_for_timeout(200); await pg.evaluate(IMAGE)
           cuts[t] = set(await pg.evaluate(CUT))
           if lang == "en-US" and t in FEN: errs += [f"{t}, date restée jour/mois : {x}" for x in await pg.evaluate(JM)]
         m = await pg.evaluate("(()=>{const o={};I18N.miss.forEach((v,k)=>o[k]=v);return o})()"); await cx.close(); return cuts, m, errs
+    await part_echecs(b); await part_cherche(b)
     for i, lang in enumerate(["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
       cx, pg = await open_app(b, lang, 375, 667); faux = []
       for c in DATES:
@@ -161,6 +205,6 @@ async def part23():
     check(f"{lang} : aucun texte resté en français sur les écrans", not real, f"{len(real)} : {real[:12]}")
     new = sorted({f"{t} › {c}" for t in cuts for c in cuts[t] if norm(c) not in {norm(x) for x in fr_cuts.get(t, set())}})
     check(f"{lang} : aucun texte coupé sur 375 × 667 (en plus du français)", not new, f"{len(new)} : {new[:10]}")
-part1(); part_dates(); part_ia()
+part1(); part_dates(); part_ia(); part_noms()
 if "--dico" not in sys.argv: asyncio.run(part23())
 print(f"\n{RES['ok']} OK, {len(RES['bad'])} échecs"); sys.exit(1 if RES["bad"] else 0)

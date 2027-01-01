@@ -13,9 +13,10 @@ async def serve(ctx):
     if p not in _MEM: _MEM[p] = open(p, "rb").read()
     await route.fulfill(status=200, body=_MEM[p], content_type=(mimetypes.guess_type(p)[0] or "application/octet-stream") + ("; charset=utf-8" if p.endswith((".html", ".json", ".js")) else ""))
   await ctx.route("**/*", h)
-async def open_app(b, lang, w=390, h=844, demo=True, dark=False, **kw):
+async def open_app(b, lang, w=390, h=844, demo=True, dark=False, page="index.local.html", **kw):  # page="dist/index.html" : la version publiable (python3 build.py --pwa d'abord)
+  if page != "index.local.html": kw.setdefault("bypass_csp", True)  # seulement pour poser les données d'exemple
   cx = await b.new_context(viewport={"width": w, "height": h}, service_workers="block", color_scheme="dark" if dark else "light", **kw); await serve(cx); pg = await cx.new_page()
-  await pg.goto(BASE + "/index.local.html"); await pg.wait_for_function("typeof demoOk==='undefined' && typeof render==='function'")
+  await pg.goto(BASE + "/" + page); await pg.wait_for_function("typeof demoOk==='undefined' && typeof render==='function'")
   await pg.evaluate("localStorage.clear()")
   if demo: await pg.add_script_tag(path=os.path.join(D, "demo_seed.js")); await pg.evaluate("demoSeed()")
   if lang: await pg.evaluate("l => localStorage.setItem('muscu_lang', l)", lang)
