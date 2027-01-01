@@ -54,17 +54,19 @@ const I18N_TOK = new RegExp(
   `${I18N_WD} (\\d{1,2})(?:er)?(?: ${I18N_MO}(?: (\\d{4}))?)?(?![\\d:,])` +       // 1-4 : jour de la semaine + jour [+ mois [+ année]]
   `|(\\d{1,2})(?:er)? ${I18N_MO}(?: (\\d{4}))?` +                                   // 5-7 : jour + mois [+ année]
   `|${I18N_MO} (\\d{4})` +                                                           // 8-9 : mois + année
-  `|(\\d{1,3}(?:[  ]\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?)`, "gi");                  // 10 : nombre
+  `|((?:0[1-9]|[12]\\d|3[01])/(?:0[1-9]|1[0-2])/\\d{4})(?!\\d)` +                                 // 10 : date en chiffres, toujours jour/mois/année en français (06/03/2021)
+  `|(\\d{1,3}(?:[  ]\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?)`, "gi");                  // 11 : nombre
 const i18nMoIdx = m => { const x = m.toLowerCase().replace(".", ""); const i = FR_MO.indexOf(x); return i >= 0 ? i : FR_MO_S.indexOf(x); };
 const i18nWdIdx = w => { const x = w.toLowerCase().replace(".", ""); const i = FR_WD.indexOf(x); return i >= 0 ? i : FR_WD_S.indexOf(x); };
 function i18nKey(s) {
-  const toks = []; const key = String(s).replace(/\s+/g, " ").trim().replace(I18N_TOK, (m, wd, wdD, wdM, wdY, d, mo, y, mo2, y2, num) => {
-    const tok = num !== undefined ? { num: m } : { date: m, wd, day: wdD || d, mo: wdM || mo || mo2, y: wdY || y || y2 };
+  const toks = []; const key = String(s).replace(/\s+/g, " ").trim().replace(I18N_TOK, (m, wd, wdD, wdM, wdY, d, mo, y, mo2, y2, dn, num) => {
+    const tok = num !== undefined ? { num: m } : dn !== undefined ? { date: m, dn } : { date: m, wd, day: wdD || d, mo: wdM || mo || mo2, y: wdY || y || y2 };
     return "{" + (toks.push(tok) - 1) + "}"; });
   return { key, nums: toks };
 }
 // Date française → date écrite dans la langue (année devinée : celle où le jour de la semaine tombe juste, sinon la plus proche).
 function i18nDate(tk, lang) {
+  if (tk.dn) { const [j, m, a] = tk.dn.split("/"); return new Date(+a, +m - 1, +j).toLocaleDateString(lang, { day: "2-digit", month: "2-digit", year: "numeric" }); }
   const now = new Date(), cap = /^[A-ZÀ-Ý]/.test(tk.date), long = s => s && !s.endsWith(".");
   const mo = tk.mo ? i18nMoIdx(tk.mo) : -1, wd = tk.wd ? i18nWdIdx(tk.wd) : -1, day = tk.day ? +tk.day : 1;
   let out;

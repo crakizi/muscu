@@ -913,5 +913,12 @@
 "Tu réuniras tes amis pour vous motiver et partager vos recettes.": "Reunirás a tus amigos para motivarse y compartir sus recetas.",
 "Tu as tout donné": "Lo diste todo",
 "Ajouter une montée": "Agregar series de aproximación",
-"Élastique": "Liga"
+"Élastique": "Liga",
+"L'ajouter telle quelle": "Agregarlo tal cual",
+"{0} séance ajoutée": "{0} {0|one:sesión agregada|other:sesiones agregadas}",
+"{0} séances ajoutées": "{0} {0|one:sesión agregada|other:sesiones agregadas}",
+"{0} séance sera ajoutée à ton historique, avec l'étiquette « importée ».": "Se {0|one:agregará|other:agregarán} {0} {0|one:sesión|other:sesiones} a tu historial, con la etiqueta “importada”.",
+"{0} séances seront ajoutées à ton historique, avec l'étiquette « importée ».": "Se {0|one:agregará|other:agregarán} {0} {0|one:sesión|other:sesiones} a tu historial, con la etiqueta “importada”.",
+"La séance de ce fichier est déjà dans ton historique : rien à ajouter.": "La sesión de este archivo ya está en tu historial: nada que agregar.",
+"Les {0} séances de ce fichier sont déjà dans ton historique : rien à ajouter.": "Las {0} sesiones de este archivo ya están en tu historial: nada que agregar."
 }

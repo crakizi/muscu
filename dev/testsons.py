@@ -54,7 +54,7 @@ async def main():
       check("Réglages : « Notifications » (Normal) puis « Sons et vibrations » juste dessous", 0 <= t.find("Notifications") < t.find("Sons et vibrations") and "Normal" in t)
       await click(".rglrow[data-id=sons]"); await click("[data-act=rgMoment]")
       t = await pg.inner_text("#app")
-      check("Sons et vibrations : ambiances, sonnerie, volume, chaque moment, boutons", all(x in t for x in ["Silencieux", "Simple", "Guidé", "Sonnerie", "Volume", "Fin du repos", "5, 4, 3, 2, 1", "Voix", "Série cochée", "Record battu", "Vibration des boutons"]), t[:400])
+      check("Sons et vibrations : ambiances, sonnerie, volume, chaque moment, boutons", all(x in t for x in ["Silencieux", "Simple", "Guidé", "Sonnerie", "Volume du son", "Fin du repos", "5, 4, 3, 2, 1", "Voix", "Série cochée", "Record battu", "Vibration des boutons"]), t[:400])
       check("« Couper tous les sons et vibrations » tout en bas, petit et gris", await J("(() => { const b = document.querySelector('[data-act=sndAllOff]'); return !!b && !b.nextElementSibling && getComputedStyle(b).fontSize; })()") == "13px")
       check("aucune ligne « bips à 10 s et 5 s » (remplacés par le décompte)", "10 s" not in t)
       await shot("web_1_sons_clair")
