@@ -27,7 +27,15 @@ const RECUP_SRC = [
   { k: "t", t: "Un tableau", sub: "Excel, Numbers, Google Sheets", how: ["Une ligne par série (ou par exercice avec un nombre de séries).", "Enregistre-le en CSV : Fichier › Exporter (ou Télécharger) › CSV.", "Choisis-le ici : on devine les colonnes, tu corriges si besoin."] },
   { k: "p", t: "Captures, PDF, notes, carnet", sub: "on lit tes séances pour toi", pro: true },
 ];
-const recupDoc = () => Store.get("imports", {}) || {};
+// toujours un document utilisable, même si celui de l'appareil est abîmé (un texte à la place d'une liste, une case vide…) : sinon ajouter ou annuler plantait. Ce qui est illisible est mis de côté, jamais effacé
+function recupDoc() {
+  const objet = x => !!x && typeof x === "object" && !Array.isArray(x), plein = x => x != null && x !== "" && !(Array.isArray(x) && !x.length), D = Store.get("imports", {}), d = objet(D) ? Object.assign({}, D) : {}, mal = {};
+  if (!objet(D) && plein(D)) mal.doc = D;
+  ["map", "moi", "nt"].forEach(k => { if (objet(d[k])) return; if (plein(d[k])) mal[k] = d[k]; d[k] = {}; });
+  const lots = Array.isArray(d.lots) ? d.lots.filter(objet) : []; if (plein(d.lots) && lots.length !== d.lots.length) mal.lots = d.lots; d.lots = lots;
+  if (Object.keys(mal).length) d.illisible = (Array.isArray(d.illisible) ? d.illisible : plein(d.illisible) ? [d.illisible] : []).concat(mal);
+  return d;
+}
 const recupInApp = () => !!(window.MUSCU_IMPORT && window.ReactNativeWebView);
 const RECUP_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const recupMois = t => { const d = new Date(t); return `${RECUP_MOIS[d.getMonth()]} ${d.getFullYear()}`; };
@@ -48,7 +56,7 @@ function recupItems() {
 const recupExists = id => !!(id && (EX[id] || customEx()[id] || recupItems().byId[id]));
 // le matériel écrit dans un nom du fichier : [comment le reconnaître, mots à essayer devant ou derrière le nom]. Le plus précis d'abord.
 const RECUP_MAT = {
-  smith: [/\b(smith|multipower|multipresse)\b/, ["smith machine", "smith"]],
+  smith: [/\b(smith|multipower|multipresse|barres? guidees?|barras? guiadas?)\b/, ["smith machine", "smith"]],
   ez: [/\b(ez|sz|(?:barra|bar|barre|stange) [wz])\b/, ["ez bar", "barre ez"]],
   trap: [/\b(trap bar|hex(agonal)? bar|barra hexagonal|barre hexagonale)\b/, ["trap bar", "hex bar"]],
   landmine: [/\blandmine\b/, ["landmine"]],
@@ -109,16 +117,35 @@ function recupMatch(name) {
   // moi : choisi ou confirmé par la personne, avant ce que l'appli a noté (deux appareils réunis). « 1 » (premières versions) était écrit même sur une ligne jamais touchée : il ne prouve rien
   if (typeof moi === "string") return { id: mem, sure: true };
   const f = recupMatchNeuf(name);
-  // le reste, l'appli l'a peut-être proposé seule : certain si la règle d'aujourd'hui dit pareil ; sinon à vérifier, l'ancien exercice gardé, le nouveau montré s'il est sûr
-  return f.sure && exJumeaux(f.id).includes(mem) ? { id: mem, sure: true } : { id: mem, sure: false, avant: true, neuf: f.sure ? f.id : null };
+  // le reste, l'appli l'a peut-être proposé seule : certain si la règle d'aujourd'hui dit pareil ; sinon à vérifier, l'ancien exercice gardé, le nouveau montré s'il est sûr ou si le nom est à double sens (« Fly » gardé sur la natation papillon)
+  return f.sure && exJumeaux(f.id).includes(mem) ? { id: mem, sure: true } : { id: mem, sure: false, avant: true, neuf: f.id && (f.sure || f.doute) && !exJumeaux(f.id).includes(mem) ? f.id : null };
 }
 // sans les choix gardés
-function recupMatchNeuf(name) { const m = recupMatchNom(name); return m.sure && !recupMemeCote(IMP.norm(name), m.id) ? { id: m.id, sure: false } : m; }
-// des noms qui veulent souvent dire autre chose que ce que dit notre liste : toujours à vérifier. « Extension nuque » : les triceps, pas le cou ; « Rowing (Machine) », « Remo (Máquina) » : le tirage, pas le rameur ; « Rowing » tout seul : l'un ou l'autre
+function recupMatchNeuf(name) {
+  const m = recupMatchNom(name), n = IMP.norm(name), e = recupMatDit(name);
+  if (m.sure) return recupMemeCote(n, m.id) && (!e || e === "corps" || recupMemeMat(m.id, e) || recupItems().idx[n] === m.id || (IMP.mouvId(n, "") || {}).sure) ? m : { id: m.id, sure: false }; // un autre matériel que celui écrit : certain seulement si c'est un de nos noms en entier (« Lat machine », « Muscle-up barre »)
+  return !e || e === "corps" || (m.id && recupMemeMat(m.id, e)) || recupAides(n).length ? m : { id: recupFrere(n, m.id, e) || m.id, sure: false, doute: m.doute };
+}
+// le matériel écrit : celui des parenthèses d'abord
+const recupMatDit = name => recupMat(IMP.norm((String(name).match(/\([^)]*\)/g) || []).join(" "))) || recupMat(IMP.norm(name));
+// « Incline Press (Smith) » : notre proposition est aux haltères, mais le même exercice existe à la Smith machine. Même nom sans les parenthèses, un muscle principal en commun, et pas une machine faite pour un autre muscle (« Shrug (machine à mollets) »)
+function recupFrere(n, id, e) {
+  const I = recupItems(), base = x => IMP.norm(x.name.replace(/\([^)]*\)/g, " ")), noms = I.parNom || (I.parNom = I.items.reduce((o, x) => { (o[base(x)] = o[base(x)] || []).push(x); return o; }, Object.create(null))), disques = /\b(plate loaded|disques|discos|scheiben)\b/, nu = recupMots(n).replace(/\b(bar|stange)\b/g, " ").replace(/ +/g, " ").trim(), a = nu ? recupMatchNom(nu) : {};
+  const dit = y => y && nu.split(" ").every(w => !w || EX_STOP.has(w) || exWordScore(w, exTokens(y)) > 0); // trouvé sans certitude : il doit reprendre tous les mots du mouvement
+  const bon = a.sure || a.liste; // « Leg curl » : assis ou couché, mais bien un leg curl
+  for (const src of bon ? [a.id] : [dit(I.byId[a.id]) ? a.id : null, id]) {
+    const s = I.byId[src]; if (!s) continue;
+    const l = (noms[base(s)] || []).filter(x => recupMemeMat(x.id, e) && !recupAideDe(x.id).length && (x.prim || []).some(p => (s.prim || []).includes(p)) && !/\((?:[^)]*\b)?mollets\b/i.test(x.name));
+    const note = x => (disques.test(n) && disques.test(IMP.norm(x.name)) ? 0 : 1000) + x.name.length;
+    if (l.length) return exJumeauFait(l.sort((x, y) => note(x) - note(y))[0].id, typeof exUseStats === "function" ? exUseStats() : {});
+  }
+  return bon ? a.id : null; // sinon le bon mouvement avec un autre matériel (« Barbell Leg Curl » proposait un curl des bras)
+}
+// des noms qui veulent souvent dire autre chose que ce que dit notre liste : toujours à vérifier. « Extension nuque » : les triceps, pas le cou ; « Rowing (Machine) », « Remo (Máquina) » : le tirage, pas le rameur ; « Rowing » tout seul : l'un ou l'autre ; « Dos » : la natation ou le groupe de muscles
 const RECUP_RAME = /^(rowing|rows?|remo|remada|rudern|rematore)$/;
 function recupDoute(b, q0) {
   const id = /^extensions? nuque$/.test(b) ? (RECUP_MAT.elastique[0].test(q0) ? "f_cat_extension_au_dessus_de_la_tete_elastique" : /\b(corde|poulie)\b/.test(q0) ? "tri_oh_cable" : "v_tri_oh_cable_haltere_a_deux_mains")
-    : b === "rowing" && !q0 ? "f_Rowing_Stationary" : /^machine rows?$/.test(b) || (q0 && RECUP_RAME.test(b) && recupMat(q0) === "machine") ? "v_row_neutral_close_machine_appui_poitrine" : null;
+    : b === "dos" && !q0 ? "f_cat_natation_dos_crawle" : b === "rowing" && !q0 ? "f_Rowing_Stationary" : /^machine rows?$/.test(b) || (q0 && RECUP_RAME.test(b) && recupMat(q0) === "machine") ? "v_row_neutral_close_machine_appui_poitrine" : null;
   return id && recupExists(id) ? id : null;
 }
 // un nom courant en espagnol, allemand, italien ou portugais, avec son matériel n'importe où dans le nom : « Remo con barra », « Barra fixa » (entier d'abord)
@@ -133,7 +160,7 @@ function recupMatchNom(name) {
   const q0 = IMP.norm((String(name).match(/\([^)]*\)/g) || []).join(" ")), bb = IMP.norm(String(name).replace(/\([^)]*\)/g, " ")), t0 = IMP.tableId(n, true), doute = !(t0 && /nuque/.test(n)) && recupDoute(bb, q0);
   const mv = recupMouv(n), seul = n && !recupMots(n); // « Barra », « Haltères » : un matériel, pas un exercice
   if (doute || seul || (mv && mv.doute)) { const a = Object.values(customEx()).find(x => x && !x.deleted && !/^[vf]_/.test(x.id) && IMP.norm(x.name) === n); // sauf si la personne a créé un exercice de ce nom
-    return a ? { id: a.id, sure: true } : { id: doute || (seul ? null : mv.id), sure: false }; }
+    return a ? { id: a.id, sure: true } : seul ? { id: recupMat(n) === "trap" && recupExists("f_Trap_Bar_Deadlift") ? "f_Trap_Bar_Deadlift" : null, sure: false } : { id: doute || mv.id, sure: false, doute: true, liste: !doute }; } // « Trap bar » tout seul : presque toujours le soulevé de terre
   const x = exact(n); if (x) return { id: x, sure: true };
   const dit = recupAides(n), sans = !dit.length && (n.replace(RECUP_SANS, " ") !== n || RECUP_MAT.corps[0].test(n)), net = k => k.replace(RECUP_SANS, " ").replace(/ +/g, " ").trim();
   const b = net(bb), q = net(q0), e = recupMat(q || (q0 ? "" : n)) || (RECUP_SANS_POIDS.test(q0 || n) ? "corps" : null);
@@ -297,12 +324,12 @@ function recupExSheet() {
   const I = S.imp, name = I.plan.names[I.exAt], m = I.map[name];
   if (I.exCreate) {
     const sug = m.id && !m.create ? m.id : (recupMatch(name).id || null);
-    return `<div><h2 style="margin:0 0 4px">Créer « ${esc(recupTel(name))} »</h2><p class="xs mut" style="margin:0 0 12px">Il sera dans tes exercices, avec son historique. Il travaille surtout :</p>
+    return `<div class="implong"><h2 style="margin:0 0 4px">Créer « ${esc(recupTel(name))} »</h2><p class="xs mut" style="margin:0 0 12px">Il sera dans tes exercices, avec son historique. Il travaille surtout :</p>
       ${sug ? `<button class="sec" style="width:100%;margin-bottom:8px" data-act="recupCreate" data-v="like">Comme ${esc(recupExName(sug))}</button>` : ""}
       <div class="chips">${EX_GROUPS.map(g => `<button class="chip" data-act="recupCreate" data-v="${g.key}">${esc(g.label)}</button>`).join("")}</div>
       <button class="ghost" style="width:100%;margin-top:12px" data-act="recupExBack">Retour</button></div>`;
   }
-  return `<div><h2 style="margin:0 0 2px" translate="no">${esc(name)}</h2><p class="xs mut" style="margin:0 0 10px">C'est lequel chez nous ?</p>${I.need ? `<p class="sm impneed" role="alert">Il manque celui-là : choisis un exercice, ou crée le tien.</p>` : ""}
+  return `<div class="implong"><h2 style="margin:0 0 2px" translate="no">${esc(name)}</h2><p class="xs mut" style="margin:0 0 10px">C'est lequel chez nous ?</p>${I.need ? `<p class="sm impneed" role="alert">Il manque celui-là : choisis un exercice, ou crée le tien.</p>` : ""}
     <input id="impq" placeholder="Cherche un exercice" autocomplete="off" data-recup="q" value="${esc(I.q || "")}">
     <div class="wmenu impres" id="impres" style="margin-top:6px">${recupResHTML()}</div>
     <button class="sec" style="width:100%;margin-top:10px" data-act="recupExNew">＋ Créer « ${esc(recupTel(name))} »</button>
@@ -407,16 +434,16 @@ function recupCommit() {
 }
 function recupUndoGo(id) {
   const doc = clone(recupDoc()) || {}, L = (doc.lots || []).find(l => l.id === id); if (!L) return 0;
-  const now = Date.now(), gone = Object.keys(Store.docs).filter(k => k.startsWith("w-") && Store.docs[k] && Store.docs[k].imp === id && !Store.docs[k].fix), out = {}; // corrigées à la main (« Modifier », 23/12) : gardées
+  const cx = Array.isArray(L.cx) ? L.cx : [], now = Date.now(), gone = Object.keys(Store.docs).filter(k => k.startsWith("w-") && Store.docs[k] && Store.docs[k].imp === id && !Store.docs[k].fix), out = {}; // corrigées à la main (« Modifier », 23/12) : gardées
   gone.forEach(k => { out[k] = null; });
   // exercices créés par cet import : retirés s'ils ne servent plus nulle part (leurs séances viennent de partir)
   const used = new Set(); Object.keys(Store.docs).forEach(k => { const w = Store.docs[k]; if (k.startsWith("w-") && w && !(k in out)) (w.ex || []).forEach(e => used.add(e.id)); });
   const prog = clone(Store.get("program", {})); let pc = false;
   // … ni ajoutés depuis à une séance du programme, à un autre programme ou à des réglages
   const ailleurs = JSON.stringify(Object.keys(Store.docs).filter(k => !k.startsWith("w-") && k !== "imports").map(k => k === "program" ? Object.assign({}, prog, { customEx: null }) : Store.docs[k]));
-  (L.cx || []).forEach(c => { if (!used.has(c) && !ailleurs.includes(`"${c}"`) && prog.customEx && prog.customEx[c]) { prog.customEx[c] = Object.assign({}, prog.customEx[c], { deleted: true }); pc = true; } });
+  cx.forEach(c => { if (!used.has(c) && !ailleurs.includes(`"${c}"`) && prog.customEx && prog.customEx[c]) { prog.customEx[c] = Object.assign({}, prog.customEx[c], { deleted: true }); pc = true; } });
   if (pc) out.program = prog;
-  [doc.map, doc.moi, doc.nt].forEach(o => Object.keys(o || {}).forEach(k => { if ((L.cx || []).includes(o[k]) || (o !== doc.map && !recupOwn(doc.map, k))) delete o[k]; }));
+  [doc.map, doc.moi, doc.nt].forEach(o => Object.keys(o || {}).forEach(k => { if (cx.includes(o[k]) || (o !== doc.map && !recupOwn(doc.map, k))) delete o[k]; }));
   L.undone = now; out.imports = doc; recupPut(out);
   if (typeof svnSuppr === "function") gone.forEach(k => svnSuppr(k)); // leurs photos et leur mot partent aussi de l'appareil (svnPurge vérifie que la séance n'est pas revenue)
   S.impItems = null; return gone.length;
