@@ -84,10 +84,12 @@ Captures du nouveau frigo : `dev/shots/frigo2/` date du début de nuit, certaine
 - `testexpert.py` : mode expert de la séance (effort en couleur, montée en charge) ; `DARK=1` pour le sombre.
 - `testechauf.py` : échauffement et semaine légère.
 - `testessai.py` : Amis sur liste, faux serveur ; page compilée avec `AMIS_ESSAI=1`, variables `PGLITE` et `NORMAL_DIST`.
+- `testcharge7.py` : conseil de charge (écrans, petits formats, huit langues) ; les règles sont dans `mobile/src/data/charge.test.ts`.
 
 ## Vieux tests à remettre à jour (vérifié le 25/12/2026)
 Ils échouent aussi sur la version d'avant le nouveau frigo (`50cb6f6`) : l'écran a changé, pas de défaut trouvé dans l'app.
 - `testmuscu.py`, `testsaisie.py`, `testprog2.py` : cherchent « Changer de séance » (`.plink`), qui n'apparaît qu'avec un programme actif.
+- `testaccueil.py`, `testremplacer.py` : échouent aussi sur la version en ligne (noté le 31/12/2026, lot 7).
 - `testcatalogue.py` : cherche une image `loading=lazy` dans une ligne du catalogue.
 - `testnut2.py`, `testhistoc.py` : bons, mais il faut un serveur déjà lancé sur `PORT`.
 - Ne pas lancer deux grandes séries en même temps (deux conversations) : le Mac sature, le disque se remplit, et des tests bons échouent.

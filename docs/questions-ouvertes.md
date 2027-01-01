@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 31/12/2026 : **51 questions**, **18 choses à faire par Vuthy**, **479 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 01/01/2027 : **51 questions**, **18 choses à faire par Vuthy**, **492 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -216,7 +216,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
 | V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
 
-### Muscu (309)
+### Muscu (322)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -331,13 +331,13 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V133 | 10/12 | Cahier « Écran verrouillé et notifications » : exercices à durée sur l'écran verrouillé : la durée visée et ✓, sans − / + | `2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` |
 | V134 | 10/12 | Cahier « Écran verrouillé et notifications » : bips avant la fin du repos seulement quand l'app est ouverte, si c'est impossible autrement | `2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` |
 | V135 | 10/12 | Cahier « Écran verrouillé et notifications » : « Un ami a fini sa séance » : éteint dans les 3 profils | `2026-12-10-seance-ecran-verrouille-notifications-sons-design.md` |
-| V136 | 10/12 | Cahier « Conseil de charge » : seule la charge suit la série du jour, pas les reps | `2026-12-10-conseil-de-charge-design.md` |
-| V137 | 10/12 | Cahier « Conseil de charge » : « Conseil de charge » coupé = les cases montrent la dernière séance | `2026-12-10-conseil-de-charge-design.md` |
-| V138 | 10/12 | Cahier « Conseil de charge » : « D'abord les reps » : 2 reps au-dessus de la fourchette sur toutes les séries avant de monter ; « gros palier » = plus de 10 % de la charge | `2026-12-10-conseil-de-charge-design.md` |
+| V136 | 10/12 | Cahier « Conseil de charge » : seule la charge suit la série du jour, pas les reps **Codé au lot 7 : répondre à V604.** | `2026-12-10-conseil-de-charge-design.md` |
+| V137 | 10/12 | Cahier « Conseil de charge » : « Conseil de charge » coupé = les cases montrent la dernière séance **Codé au lot 7 : répondre à V604.** | `2026-12-10-conseil-de-charge-design.md` |
+| V138 | 10/12 | Cahier « Conseil de charge » : « D'abord les reps » : 2 reps au-dessus de la fourchette sur toutes les séries avant de monter ; « gros palier » = plus de 10 % de la charge **Codé au lot 7 : répondre à V605.** | `2026-12-10-conseil-de-charge-design.md` |
 | V139 | 10/12 | Cahier « Conseil de charge » : « Plus petit disque » reste à sa place actuelle, la page n'a qu'un lien | `2026-12-10-conseil-de-charge-design.md` |
-| V140 | 10/12 | Cahier « Conseil de charge » : les lignes d'explication n'apparaissent que dans 4 cas (forte hausse, baisse, reprise, stagnation) | `2026-12-10-conseil-de-charge-design.md` |
-| V141 | 10/12 | Cahier « Conseil de charge » : seuils de reprise après une pause : 14, 28 et 90 jours | `2026-12-10-conseil-de-charge-design.md` |
-| V142 | 10/12 | Cahier « Conseil de charge » : stagnation : « Garder » retire la ligne, qui revient après 2 séances sans progrès ; rien pendant une semaine légère | `2026-12-10-conseil-de-charge-design.md` |
+| V140 | 10/12 | Cahier « Conseil de charge » : les lignes d'explication n'apparaissent que dans 4 cas (forte hausse, baisse, reprise, stagnation) **Codé au lot 7 : répondre à V606.** | `2026-12-10-conseil-de-charge-design.md` |
+| V141 | 10/12 | Cahier « Conseil de charge » : seuils de reprise après une pause : 14, 28 et 90 jours **Codé au lot 7 : répondre à V607.** | `2026-12-10-conseil-de-charge-design.md` |
+| V142 | 10/12 | Cahier « Conseil de charge » : stagnation : « Garder » retire la ligne, qui revient après 2 séances sans progrès ; rien pendant une semaine légère **Codé au lot 7 : répondre à V608.** | `2026-12-10-conseil-de-charge-design.md` |
 | V143 | 10/12 | Cahier « Conseil de charge » : le RIR passe à « caché » dans tous les programmes où il n'a pas été réglé à la main | `2026-12-10-conseil-de-charge-design.md` |
 | V144 | 10/12 | Cahier « Conseil de charge » : pas de hausse de charge dans la même séance pour l'instant | `2026-12-10-conseil-de-charge-design.md` |
 | V150 | 17/12 | Séance iPhone : objectif du chrono = la durée affichée dans la ligne (la même série la dernière fois, 30 s la 1re fois) ; le web, lui, vise le meilleur temps + 5 s | `muscu.md` § 29 |
@@ -536,10 +536,12 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V608 | 31/12 | Trois séances sans progrès : « Garder » fait taire la ligne pour cette séance et la suivante ; baisser ou changer les reps, pour quatre séances. Rien en semaine légère. Les quatre choix agissent tout de suite, avec « Annuler » | `domaines/muscu.md` § 52 |
 | V609 | 31/12 | La ligne ne sort pas si une rep de plus a été faite à la même charge, si on est en train de remonter, ou s'il y a eu 14 jours d'arrêt entre deux séances | `domaines/muscu.md` § 52 |
 | V610 | 31/12 | Baisser avec un gros palier (petits haltères) : s'il manquait seulement 1 ou 2 reps, on garde la charge, sinon la baisse serait trop forte | `domaines/muscu.md` § 52 |
-| V611 | 31/12 | « La même séance » : l'appli part de la dernière fois dans cette séance du programme, jamais des kilos d'une autre séance. Si cette fois date de plus de 5 semaines et que l'exercice a été fait ailleurs depuis : jamais plus que ce que permettent les séances récentes (même force, avec les reps visées ici), et on ne monte pas. S'il y a eu une pause depuis, même déjà finie, la baisse de reprise s'applique à cette charge ; une pause finie depuis plus de 4 semaines ne compte plus | `domaines/muscu.md` § 52 |
+| V611 | 31/12 | « La même séance » : l'appli part de la dernière fois dans cette séance du programme, jamais des kilos d'une autre séance, sauf si celle-ci n'a jamais été faite. Si cette fois date de plus de 5 semaines et que l'exercice a été fait ailleurs depuis : jamais plus que ce que permettent les séances récentes (même force, avec les reps visées ici), et on ne monte pas. S'il y a eu une pause depuis, même déjà finie, la baisse de reprise s'applique à cette charge ; une pause finie depuis plus de 4 semaines ne compte plus | `domaines/muscu.md` § 52 |
 | V612 | 31/12 | Palier proposé : celui du matériel (barre : deux fois le plus petit disque ; haltères 2 kg ; machine 5 kg, ou 2,5 si la charge d'avant le montre), sauf si « Cran de charge » a été changé | `domaines/muscu.md` § 52 |
 | V613 | 31/12 | Quand un palier de moins fait une trop grosse baisse (20 % ou plus : petits haltères, premières plaques d'une machine) ou à la barre vide, le bouton « − 10 % et on remonte » disparaît ; « Autres choix » reste, avec les reps à changer | `domaines/muscu.md` § 52 |
 | V614 | 31/12 | Une pause finie depuis plus de 4 semaines ne baisse plus la charge. Une séance pas refaite depuis plus de 5 semaines est limitée par les séances récentes (V611) | `domaines/muscu.md` § 52 |
+| V616 | 01/01 | « Cocher » avec le clavier de chiffres ouvert : au-dessus du clavier ; sur un petit écran, il attend la fermeture du clavier, et ses 8 secondes partent à ce moment-là | `domaines/muscu.md` § 53 |
+| V617 | 01/01 | Conseil de charge, deux programmes avec une séance du même nom : chacun garde ses kilos. Un programme jamais fait part de la séance du même nom la plus récente ; une séance importée, sans programme noté, compte toujours | `domaines/muscu.md` § 53 |
 
 ### Sécurité et comptes (20)
 | N° | Date | Choix | Source |
