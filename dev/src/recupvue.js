@@ -13,7 +13,7 @@
 //  Résultat : records retrouvés, courbes ; « Annuler cet import » pendant 30 jours (tout le lot d'un coup).
 // L'import AJOUTE sans jamais écraser ; chaque séance importée porte imp = id du lot (étiquette « importée » dans l'historique) ;
 // tout est en kg pleine précision. Les lots et les choix d'exercices sont gardés dans le document « imports » (synchronisé) :
-// { lots: [{ id, at, n, src, ids, cx }], map: { nom normalisé: id } }.
+// { lots: [{ id, at, n, src, ids, cx }], map: { nom normalisé: id }, moi: { … : id choisi par la personne }, nt: { … : id proposé, à vérifier, jamais touché } }.
 // Portes d'entrée : carte « Retrouve tes records d'avant » sur l'historique vide (ui.js) ; étape « Tu viens d'une autre appli ? »
 // prête pour le questionnaire du début (recupEtapeHTML, il n'existe pas encore).
 // Dans l'app iPhone (window.MUSCU_IMPORT, posé par l'app) : « Choisir le fichier » ouvre le sélecteur de l'iPhone (message « pickImport ») ;
@@ -54,7 +54,7 @@ const RECUP_MAT = {
   landmine: [/\blandmine\b/, ["landmine"]],
   kettlebell: [/\b(kettlebells?|kb|pesas? rusas?)\b/, ["kettlebell"]],
   elastique: [/\b(bands?|banded|elastiques?|elastic[oa]?s?|bandas?|ligas?)\b/, ["band", "elastique"]],
-  halteres: [/\b(dumb+el+s?|db|halteres?|mancuernas?|kurzhanteln?|manubri[o]?)\b/, ["dumbbell", "halteres", "haltere"]],
+  halteres: [/\b(dumb+el+s?|db|halter(?:es?)?|mancuernas?|kurzhanteln?|manubri[o]?)\b/, ["dumbbell", "halteres", "haltere"]],
   poulie: [/\b(cables?|poulies?|poleas?|kabel|kabelzug|cav[oi]|polias?)\b/, ["cable", "poulie"]],
   barre: [/\b(barbell|bb|barre|barra|langhantel|bilanciere)\b(?! (fixe|fija|au front))/, ["barbell", "barre"]],
   machine: [/\b(machine plates?|machine|maquina|maschine|macchina|lever|leverage|plate loaded)\b/, ["machine"]],
@@ -76,6 +76,8 @@ const recupSansReste = (q, e) => !(["ez", "trap", "kettlebell", "elastique", "ha
 const RECUP_AIDE = [[/\b(assist\w*|asistid\w*|unterstutz\w*)\b/, "assisted"], [/\b(weighted|lest\w*|lastr\w*|con peso|com peso|with weights?|avec poids|gewichtet\w*|mit gewicht|zavorr\w*)\b/, "weighted"]];
 // « non assistées », « sans lest », « unweighted » : la version simple
 const RECUP_SANS = /\b(?:un(?:assisted|weighted)|(?:non|not|no|pas|sans|sin|ohne|senza|sem|nicht) (?:assist\w*|asistid\w*|unterstutz\w*|weight\w*|lest\w*|lastr\w*|peso|poids|gewicht\w*|zavorr\w*|ayuda|aide))\b/g;
+// « sans lest », « sin peso », « unweighted » : au poids du corps, pas à la barre (« sin asistencia », lui, n'en dit rien)
+const RECUP_SANS_POIDS = /\b(?:unweighted|(?:non|not|no|pas|sans|sin|ohne|senza|sem|nicht) (?:weight\w*|lest\w*|lastr\w*|peso|poids|gewicht\w*|zavorr\w*))\b/;
 // ce qu'un nom dit de l'aide ou du lest : ["assisted"], ["weighted"], les deux, ou rien. « Con peso corporal » parle du corps, pas d'un lest
 const recupAides = n => { const q = n.replace(RECUP_SANS, " ").replace(new RegExp(RECUP_MAT.corps[0].source, "g"), " "); return RECUP_AIDE.filter(a => a[0].test(q)).map(a => a[1]); };
 const recupAideDe = id => { const I = recupItems(), x = I.byId[id] || getEx(id); return I.aide[id] || (I.aide[id] = x ? recupAides(IMP.norm([x.name, ...(x.en || [])].join(" "))) : []); };
@@ -87,8 +89,8 @@ function recupMemeAide(dit, sans, id, e) {
   return !sans || !a.length;
 }
 const recupOwn = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined); // un exercice peut s'appeler « constructor »
-// la case d'un nom dans les choix gardés. Un nom dans un autre alphabet (russe, japonais…) garde son écriture : sans elle, tous ces noms partageraient la même case
-const recupCle = name => (/[^\p{Script=Latin}\P{L}]/u.test(name) ? String(name).normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim() : IMP.norm(name));
+// la case d'un nom dans les choix gardés. Un nom dans un autre alphabet (russe, japonais, émojis…) garde son écriture : sans elle, tous ces noms partageraient la même case
+const recupCle = name => (!IMP.norm(name) || /[^\p{Script=Latin}\P{L}]/u.test(name) ? String(name).normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim() : IMP.norm(name));
 // un seul côté (un bras, une jambe) dans un nom ; et les mouvements qui se font toujours d'un seul côté, même quand le nom ne le dit pas
 const RECUP_COTE = /\b(single|one|1) ?(arm|leg|hand|side)|\bsingle dumbbell|\bunilat|\ba? ?une? (bras|main|jambe)\b|\buna? (brazo|mano|pierna|braccio|gamba|perna)\b|\bum braco\b|\beinarm|\beinbein/;
 const RECUP_COTE_DIT = /\b(dumbbell row|rowing haltere|remo con mancuerna|meadows row|pistol|standing leg curl|dumbbell snatch|shotgun row)\b/, RECUP_COTE_SEUL = /\b(fentes?|montees? sur|sur le cote|pistol)\b/;
@@ -111,37 +113,53 @@ function recupChoixAppli(name, mem) {
 function recupMatch(name) {
   const n = recupCle(name), D = recupDoc(), moi = recupOwn(D.moi, n), mem = typeof moi === "string" ? moi : recupOwn(D.map, n); // moi : l'exercice choisi par la personne, avant celui noté par l'appli (deux appareils réunis)
   if (!mem || !recupExists(mem) || customEx()[mem]?.deleted) return recupMatchNeuf(name);
-  if (moi || !recupChoixAppli(name, mem)) return { id: mem, sure: true }; // choisi ou confirmé par la personne
+  if (moi) return { id: mem, sure: true }; // choisi ou confirmé par la personne
   const f = recupMatchNeuf(name), meme = !!f.id && exJumeaux(f.id).includes(mem);
+  // proposé par l'appli et jamais touché (noté dans nt, ou la même proposition qu'aujourd'hui ou qu'avant la liste des noms étrangers) : encore à vérifier. Le reste, sans trace, est tenu pour un choix de la personne (imports d'avant le 01/01/2027)
+  if (recupOwn(D.nt, n) !== mem && !recupChoixAppli(name, mem) && !meme && !exJumeaux(recupMatchNom(name, true).id || "").includes(mem)) return { id: mem, sure: true };
   return f.sure && meme ? { id: mem, sure: true } : { id: mem, sure: false, avant: true, neuf: f.sure ? f.id : null }; // décidé par l'appli et contredit par les règles d'aujourd'hui : à vérifier, l'ancien exercice gardé ; le nouveau n'est montré que s'il est sûr
 }
 // sans les choix gardés
 function recupMatchNeuf(name) { const m = recupMatchNom(name); return m.sure && !recupMemeCote(IMP.norm(name), m.id) ? { id: m.id, sure: false } : m; }
-// des noms qui veulent souvent dire autre chose que ce que dit notre liste : toujours à vérifier (« extension nuque » : les triceps, pas le cou)
-const RECUP_DOUTE = { __proto__: null, "extension nuque": "v_tri_oh_cable_haltere_a_deux_mains", "extensions nuque": "v_tri_oh_cable_haltere_a_deux_mains", rame: "v_row_neutral_close_machine_appui_poitrine" };
-function recupMatchNom(name) {
-  const n = IMP.norm(name), I = recupItems(), RAMEUR = "f_Rowing_Stationary";
-  const exact = k => { const t = IMP.tableId(k, true); return t && recupExists(t) ? t : I.idx[k] && !customEx()[I.idx[k]]?.deleted ? I.idx[k] : null; };
-  const x = exact(n), rame = x === RAMEUR && /\(/.test(name) && RECUP_MAT.machine[0].test(n); // « Rowing (Machine) », « Remo (Máquina) » : le tirage, pas le rameur
-  if (RECUP_DOUTE[n] && recupExists(RECUP_DOUTE[n])) return { id: RECUP_DOUTE[n], sure: false };
-  if (x && !rame) return { id: x, sure: true };
-  if (rame && recupExists(RECUP_DOUTE.rame)) return { id: RECUP_DOUTE.rame, sure: false };
-  const q0 = IMP.norm((String(name).match(/\([^)]*\)/g) || []).join(" ")), dit = recupAides(n), sans = !dit.length && (n.replace(RECUP_SANS, " ") !== n || RECUP_MAT.corps[0].test(n)), net = k => k.replace(RECUP_SANS, " ").replace(/ +/g, " ").trim();
-  const b = net(IMP.norm(String(name).replace(/\([^)]*\)/g, " "))), q = net(q0), e = recupMat(q || (q0 ? "" : n));
+// des noms qui veulent souvent dire autre chose que ce que dit notre liste : toujours à vérifier. « Extension nuque » : les triceps, pas le cou ; « Rowing (Machine) », « Remo (Máquina) » : le tirage, pas le rameur ; « Rowing » tout seul : l'un ou l'autre
+const RECUP_RAME = /^(rowing|rows?|remo|remada|rudern|rematore)$/;
+function recupDoute(b, q0) {
+  const id = /^extensions? nuque$/.test(b) ? (RECUP_MAT.elastique[0].test(q0) ? "f_cat_extension_au_dessus_de_la_tete_elastique" : /\b(corde|poulie)\b/.test(q0) ? "tri_oh_cable" : "v_tri_oh_cable_haltere_a_deux_mains")
+    : b === "rowing" && !q0 ? "f_Rowing_Stationary" : /^machine rows?$/.test(b) || (q0 && RECUP_RAME.test(b) && recupMat(q0) === "machine") ? "v_row_neutral_close_machine_appui_poitrine" : null;
+  return id && recupExists(id) ? id : null;
+}
+// un nom courant en espagnol, allemand, italien ou portugais, avec son matériel n'importe où dans le nom : « Remo con barra », « Barra fixa » (entier d'abord)
+function recupMouv(n) {
+  const x = IMP.mouvId(n, ""); if (x) return recupExists(x.id) ? x : null;
+  const e = recupMat(n), y = e && IMP.mouvId(n.replace(new RegExp(RECUP_MAT[e][0].source, "g"), " ").replace(/ +/g, " ").trim(), e);
+  return y && recupExists(y.id) ? y : null;
+}
+// avant : comme le faisait l'appli en ligne avant la liste des noms étrangers (pour reconnaître ses anciennes propositions)
+function recupMatchNom(name, avant) {
+  const n = IMP.norm(name), I = recupItems();
+  const exact = k => { const t = IMP.tableId(k, true); return t && recupExists(t) ? t : I.idx[k] && !customEx()[I.idx[k]]?.deleted ? I.idx[k] : ((avant ? null : recupMouv(k)) || {}).sure ? recupMouv(k).id : null; };
+  const q0 = IMP.norm((String(name).match(/\([^)]*\)/g) || []).join(" ")), bb = IMP.norm(String(name).replace(/\([^)]*\)/g, " ")), t0 = IMP.tableId(n, true), doute = !(t0 && /nuque/.test(n)) && recupDoute(bb, q0);
+  if (doute) return { id: doute, sure: false };
+  const x = exact(n); if (x) return { id: x, sure: true };
+  const dit = recupAides(n), sans = !dit.length && (n.replace(RECUP_SANS, " ") !== n || RECUP_MAT.corps[0].test(n)), net = k => k.replace(RECUP_SANS, " ").replace(/ +/g, " ").trim();
+  const b = net(bb), q = net(q0), e = recupMat(q || (q0 ? "" : n)) || (!avant && RECUP_SANS_POIDS.test(q0 || n) ? "corps" : null);
   const st = typeof exUseStats === "function" ? exUseStats() : {}, sug = l => (typeof exSuggest === "function" ? exSuggest(l, sans ? `${b} ${q}` : name, st) : null);
   const cle = dit.join("+") || (sans ? "sans" : ""), contre = id => !!cle && recupAideDe(id).some(d => !dit.includes(d)); // assisté pour du lesté, lesté pour « sans lest » : jamais proposé
+  const mv = avant ? null : recupMouv(n); // proposé par la liste des noms courants, à vérifier
   let autre = null; // la bonne version, mais avec un autre matériel
   const ok = (id, sure) => ({ id, sure: sure && recupMemeAide(dit, sans, id, e) });
   if (q0) {
     // « Dominadas (Asistidas) », « Dips (Band Assisted) » : la version assistée ou lestée du même mouvement, avec le même matériel s'il est dit
     const aide = RECUP_AIDE.find(a => recupAides(q).includes(a[1])), b0 = aide && exact(b), reste = aide ? q.replace(aide[0], " ") : q;
     if (b0) for (const t of [b, ...(IMP.TABLE[b0] || [])]) for (const w of (e ? RECUP_MAT[e][1].map(m => `${m} ${aide[1]}`) : []).concat(aide[1])) for (const k of [`${w} ${t}`, `${t} ${w}`]) {
-      const c = exact(k); if (!c) continue; if (!e || recupMemeMat(c, e)) return ok(c, recupSansReste(reste, e)); autre = autre || c; }
+      const c = exact(k); if (!c) continue; if (!e || recupMemeMat(c, e)) return ok(c, recupSansReste(reste, e) && !(aide[1] === "weighted" && !e && ["barre", "halteres", "kettlebell"].includes(exEqOf(I.byId[b0] || getEx(b0))))); autre = autre || c; }
     // « Lunge (Barbell) » : le même nom avec son matériel devant ou derrière (« barbell lunge »)
     for (const w of (q ? [q] : []).concat(e ? RECUP_MAT[e][1] : [])) for (const k of [`${w} ${b}`, `${b} ${w}`]) { const c = exact(k); if (c && (!e || recupMemeMat(c, e)) && !contre(c)) return ok(c, w === q || recupSansReste(reste, e)); }
+    if (mv && !contre(mv.id)) return { id: mv.id, sure: false };
     // sinon le nom sans ses parenthèses : certain seulement si rien entre parenthèses ne dit un autre exercice
-    const t = IMP.tableId(b, true), c = exact(b); if (c && (!e || recupMemeMat(c, e)) && (!dit.length || recupMemeAide(dit, sans, c, e))) return ok(c, c === t && recupSansReste(reste, e));
+    const t = IMP.tableId(b, true), c = exact(b); if (c && (!e || recupMemeMat(c, e)) && (!dit.length || recupMemeAide(dit, sans, c, e))) return ok(c, c === (t || (avant ? null : (recupMouv(b) || {}).id)) && recupSansReste(reste, e));
   }
+  if (mv && !contre(mv.id)) return { id: mv.id, sure: false };
   // à vérifier : d'abord parmi ceux du même matériel (et de la même aide, du même lest), si la proposition reprend presque tous les mots du mouvement ; sinon le même mouvement avec un autre matériel
   const ws = (q0 ? b : e ? n.replace(RECUP_MAT[e][0], " ") : n).split(" ").filter(w => w && !EX_STOP.has(w) && !(dit.length && RECUP_AIDE.some(a => a[0].test(w)))), proche = y => !!y && ws.filter(w => exWordScore(w, exTokens(y)) > 0).length >= Math.ceil(ws.length * 0.75);
   const liste = (k, f) => I.parMat[k] || (I.parMat[k] = I.items.filter(f)), aideOk = y => dit.length ? dit.some(d => recupAideDe(y.id).includes(d)) : !recupAideDe(y.id).length, essais = [];
@@ -149,7 +167,11 @@ function recupMatchNom(name) {
   if (e) essais.push(() => liste(cle ? `${e} ~${cle}` : e, y => recupMemeMat(y.id, e) && !contre(y.id)));
   if (cle) essais.push(() => liste(` ${cle}`, aideOk));
   for (const l of essais) { const s = sug(l()); if (proche(s)) return { id: s.id, sure: false }; }
-  return { id: autre || (q0 && exact(b)) || (sug(I.items) || {}).id || null, sure: false };
+  const mb = avant || !q0 ? null : recupMouv(b), der = autre || (q0 && exact(b)) || (mb && mb.id); if (der) return { id: der, sure: false };
+  // en dernier : la recherche. Il faut plus de la moitié des mots du mouvement, ou la moitié tout juste en mots entiers (« Levantamento terra » donnait VTT, pour « terrain ») ; sinon rien, la personne choisit
+  const s = sug(I.items), note = w => Math.max(exWordScore(w, exTokens(s)), (EX_SYN[w] || []).some(ph => ph.split(" ").every(p => exTokens(s).some(t => t.startsWith(p)))) ? 2 : 0);
+  const bon = s && (avant || ws.filter(w => note(w) > 0).length * 2 > ws.length || (ws.length > 0 && ws.filter(w => note(w) >= 2).length * 2 >= ws.length));
+  return { id: bon ? s.id : null, sure: false };
 }
 // un nom écrit par la personne (fichier, exercice à elle) dans une phrase traduite : chaque mot est entouré d'un signe invisible, aucun dictionnaire ne le reconnaît (« Dos » reste « Dos »)
 const recupTel = s => String(s).replace(/\S+/g, w => `\u200c${w}\u200c`);
@@ -362,7 +384,7 @@ function recupPut(docs) {
 }
 function recupCommit() {
   const I = S.imp, P = I.plan, lot = "imp-" + uid(), now = Date.now(), ids = [], cx = [], idOf = Object.create(null);
-  const doc = clone(recupDoc()) || {}; doc.map = Object.assign({}, doc.map || {}); doc.moi = Object.assign({}, doc.moi || {}); doc.lots = (doc.lots || []).slice();
+  const doc = clone(recupDoc()) || {}; doc.map = Object.assign({}, doc.map || {}); doc.moi = Object.assign({}, doc.moi || {}); doc.nt = Object.assign({}, doc.nt || {}); doc.lots = (doc.lots || []).slice();
   P.names.forEach(n => {
     const m = I.map[n]; let id = m.id;
     if (m.create) { const c = m.create, like = c.like || null, grp = EX_GROUPS.find(g => g.key === c.grp);
@@ -370,8 +392,8 @@ function recupCommit() {
       id = r.id || null; if (id) cx.push(id); }
     else if (/^v_/.test(id) && !EX[id] && !customEx()[id] && typeof ensureVariant === "function") id = ensureVariant(id, id) || id;
     idOf[n] = id; if (!id) return;
-    const auto = (I.auto && I.auto[n]) || recupMatch(n); if (m !== auto || m.create) doc.moi[recupCle(n)] = id; // ligne touchée : son choix, plus jamais redemandé. Jamais touchée : ce n'est pas son choix
-    doc.map[recupCle(n)] = id;
+    const auto = (I.auto && I.auto[n]) || recupMatch(n); const k = recupCle(n); delete doc.nt[k]; if (m !== auto || m.create) doc.moi[k] = id; else if (!m.sure) doc.nt[k] = id; // ligne touchée : son choix, plus jamais redemandé. Jamais touchée : ce n'est pas son choix (nt, « non touché »)
+    doc.map[k] = id;
   });
   const skip = I.weirdSkip ? new Set(P.weird.filter(x => x.s).map(x => x.s)) : new Set(), skipW = I.weirdSkip ? new Set(P.weird.filter(x => !x.s).map(x => x.w)) : new Set();
   const taken = new Set(Object.keys(Store.docs)), put = {};
@@ -400,18 +422,20 @@ function recupUndoGo(id) {
   const ailleurs = JSON.stringify(Object.keys(Store.docs).filter(k => !k.startsWith("w-") && k !== "imports").map(k => k === "program" ? Object.assign({}, prog, { customEx: null }) : Store.docs[k]));
   (L.cx || []).forEach(c => { if (!used.has(c) && !ailleurs.includes(`"${c}"`) && prog.customEx && prog.customEx[c]) { prog.customEx[c] = Object.assign({}, prog.customEx[c], { deleted: true }); pc = true; } });
   if (pc) out.program = prog;
-  [doc.map, doc.moi].forEach(o => Object.keys(o || {}).forEach(k => { if ((L.cx || []).includes(o[k]) || (o === doc.moi && !recupOwn(doc.map, k))) delete o[k]; }));
+  [doc.map, doc.moi, doc.nt].forEach(o => Object.keys(o || {}).forEach(k => { if ((L.cx || []).includes(o[k]) || (o !== doc.map && !recupOwn(doc.map, k))) delete o[k]; }));
   L.undone = now; out.imports = doc; recupPut(out);
   if (typeof svnSuppr === "function") gone.forEach(k => svnSuppr(k)); // leurs photos et leur mot partent aussi de l'appareil (svnPurge vérifie que la séance n'est pas revenue)
   S.impItems = null; return gone.length;
 }
 
-// double toucher : le 2e toucher (80 à 350 ms après) tombait sur ce qui vient d'apparaître au même endroit et choisissait un exercice. On l'ignore.
+// double toucher : quand un toucher change l'écran ou la feuille, le 2e (80 à 350 ms après, au même endroit) tombait sur ce qui vient d'apparaître : un exercice choisi, « Annuler cet import »… On l'ignore.
 // Un toucher rapide à un autre endroit, lui, passe.
-let recupT = -1e4, recupXY = [0, 0]; const recupGarde = () => { recupT = performance.now(); };
-document.addEventListener("click", ev => { if (!ev.isTrusted || S.tab !== "recup") return;
-  if (performance.now() - recupT < 400 && Math.hypot(ev.clientX - recupXY[0], ev.clientY - recupXY[1]) < 40) { ev.stopPropagation(); ev.preventDefault(); return; }
-  recupXY = [ev.clientX, ev.clientY]; }, true);
+// L'heure est celle du toucher, pas de son traitement : un import long ne trompe pas la règle.
+let recupT = -1e4, recupXY = [0, 0], recupV = [];
+const recupVue = () => [S.tab, S.imp && S.imp.step, S.sheet, S.imp && S.imp.exCreate];
+document.addEventListener("click", ev => { if (!ev.isTrusted) return; const v = recupVue();
+  if (ev.timeStamp - recupT < 400 && Math.hypot(ev.clientX - recupXY[0], ev.clientY - recupXY[1]) < 40 && v.some((x, i) => x !== recupV[i])) { ev.stopPropagation(); ev.preventDefault(); return; }
+  if (S.tab === "recup") { recupT = ev.timeStamp; recupXY = [ev.clientX, ev.clientY]; recupV = v; } }, true);
 
 Object.assign(ACT, {
   recupGo: el => { S.imp = { step: 1, from: (el && el.dataset && el.dataset.v) || "profile" }; S.impItems = null; S.sheet = null; S.tab = "recup"; window.scrollTo(0, 0); render(); },
@@ -433,13 +457,13 @@ Object.assign(ACT, {
   recupColsBack: () => { const I = S.imp; I.dr = null; if (!I.plan) { ACT.recupHome(); return; } I.step = 2; window.scrollTo(0, 0); render(); }, // ‹ : rien n'est changé
   recupColsOk: () => { const I = S.imp, d = I.dr; if (!d || !IMP.colsOk(d.cols)) return; I.fix = recupChanged(d) ? d : null; I.dr = null; I.R = I.fix ? IMP.reread(I.R0, I.fix) : I.R0; I.step = 2; recupPlan(); window.scrollTo(0, 0); render(); },
   recupNext: () => { S.imp.step = 3; window.scrollTo(0, 0); render(); },
-  recupEx: el => { const I = S.imp; I.exAt = +el.dataset.v; I.need = !!el.dataset.need; I.q = ""; I.exCreate = false; recupGarde(); openSheet(recupExSheet); setTimeout(() => { const q = document.getElementById("impq"); if (q && !("ontouchstart" in window)) q.focus(); }, 50); },
-  recupExPick: el => { const I = S.imp, n = I.plan.names[I.exAt]; I.map[n] = { id: el.dataset.v, sure: true }; recupGarde(); closeSheet(); render(); },
-  recupExNew: () => { S.imp.exCreate = true; recupGarde(); openSheet(recupExSheet); },
-  recupExBack: () => { S.imp.exCreate = false; recupGarde(); openSheet(recupExSheet); },
+  recupEx: el => { const I = S.imp; I.exAt = +el.dataset.v; I.need = !!el.dataset.need; I.q = ""; I.exCreate = false; openSheet(recupExSheet); setTimeout(() => { const q = document.getElementById("impq"); if (q && !("ontouchstart" in window)) q.focus(); }, 50); },
+  recupExPick: el => { const I = S.imp, n = I.plan.names[I.exAt]; I.map[n] = { id: el.dataset.v, sure: true }; closeSheet(); render(); },
+  recupExNew: () => { S.imp.exCreate = true; openSheet(recupExSheet); },
+  recupExBack: () => { S.imp.exCreate = false; openSheet(recupExSheet); },
   recupCreate: el => { const I = S.imp, n = I.plan.names[I.exAt], m = I.map[n], v = el.dataset.v;
     const like = v === "like" ? (m.id && !m.create ? m.id : recupMatch(n).id) : null;
-    I.map[n] = { id: null, sure: true, create: like ? { like } : { grp: v } }; I.exCreate = false; recupGarde(); closeSheet(); render(); },
+    I.map[n] = { id: null, sure: true, create: like ? { like } : { grp: v } }; I.exCreate = false; closeSheet(); render(); },
   recupAdd: () => { const I = S.imp, at = I.plan.names.findIndex(n => !I.map[n].id && !I.map[n].create); // pas de proposition : la personne choisit (rien d'inventé)
     if (at >= 0) { ACT.recupEx({ dataset: { v: String(at), need: "1" } }); return; } // la feuille dit ce qui manque (avant : un message passager qui cachait ses boutons)
     recupCommit(); window.scrollTo(0, 0); render(); },

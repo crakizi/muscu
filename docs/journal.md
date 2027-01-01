@@ -3,6 +3,11 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 01/01/2027 — Muscu : import, noms étrangers et propositions jamais touchées (branche `claude/import-suite-3`, prête à relire)
+- Une proposition que la personne n'a jamais touchée reste « à vérifier » au prochain import, au lieu de devenir « reconnue » même fausse. Un vrai choix de la personne reste sûr.
+- Les noms courants en espagnol, allemand, italien et portugais du Brésil sont reconnus avec leur matériel (« Levantamento terra » proposait le VTT). Ceux qui peuvent vouloir dire deux choses restent à vérifier.
+- « Squat (sans lest) » va au squat au poids du corps ; « Ajouter » touché deux fois n'ouvre plus « Annuler cet import ». Détails : `docs/domaines/muscu.md` § 60.
+
 ## 01/01/2027 — Muscu : import, suite de la relecture (branche `claude/import-suite-2`, **en ligne**, version `1798795406`)
 - Un mot inconnu entre parenthèses mène toujours à « à vérifier » ; assisté et lesté compris en espagnol, allemand et italien ; une ligne redemandée dit pourquoi et montre le nouvel exercice  ; à l'ajout, l'appli ne cherche plus chaque nom deux fois (gain variable, de presque rien à la moitié du temps : § 58). Détails : `docs/domaines/muscu.md` § 58.
 - **2e relecture** (branche `claude/import-suite-2`) : « Pull Up (Band Assisted) » va à l'élastique et plus à la machine ; « sans lest » et « con peso corporal » donnent la version simple ; une ligne jamais touchée n'est plus notée comme un choix de la personne ; les noms du fichier ne sont plus jamais traduits ; un double toucher ne choisit plus un exercice. Détails : § 59.
