@@ -675,6 +675,14 @@ html.dark .ds-hero .pglink{color:color-mix(in srgb,var(--u-accent-dk) 80%,#fff)}
 /* une fenêtre ouverte : la pilule de repos passe en haut (elle ne cache plus les boutons du bas, « Terminer et garder » compris) */
 body:has(#sheet .sheet-bg) .restbar{top:calc(10px + env(safe-area-inset-top));bottom:auto}
 html.in-phone body:has(#sheet .sheet-bg) .restbar{top:56px;bottom:auto}
+/* … et sur une seule ligne, la fenêtre s'arrête sous elle : sinon elle cachait « OK » et le premier exercice de « Réorganiser » */
+body:has(#sheet .sheet-bg) .restbar .restnx{display:none!important}
+body:has(#sheet .sheet-bg) .restbar .restin{padding:8px 12px 8px 16px}
+body:has(#sheet .sheet-bg) .restbar button{min-height:44px;padding:4px 10px}
+body:has(#sheet .sheet-bg) .restbar .restin .svrl b,body:has(#sheet .sheet-bg) .restbar .restin .svchrow b{font-size:26px!important;line-height:28px!important}
+body:has(#sheet .sheet-bg) .restbar .restin .svrl span{font-size:13px;line-height:16px}
+body:has(.restbar) #sheet .sheet{max-height:min(92vh,calc(100vh - 82px - env(safe-area-inset-top)))}
+html.in-phone body:has(.restbar) #sheet .sheet{max-height:calc(100vh - 128px)}
 
 /* Progrès › Cette semaine (bloc 3, livraison D) : séries par grand groupe, barre avec la zone 10-20 en pointillés (maquette corrigée, écran 5) */
 .pgvol{padding-top:6px}.pgvrow{padding:10px 0;border-top:1px solid var(--line)}.pgvrow:first-child{border-top:0}

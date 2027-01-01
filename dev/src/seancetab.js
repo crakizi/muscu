@@ -307,8 +307,9 @@ function svOpenCell(i, row, field) {
 function svSee(i, row, ms) {
   setTimeout(() => { const el = document.querySelector(`.svrw[data-i="${i}"][data-r="${row}"]`); if (el) {
     const box = q => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.height ? r : null; }, r = el.getBoundingClientRect();
-    const haut = (box(".svhdr") || { bottom: 82 }).bottom + 4, bas = Math.min(...[".svpad", "#restBar", "#chronoBar"].map(q => (box(q) || { top: window.innerHeight }).top)) - 4; // la place vraiment libre, mesurée
-    if (r.bottom > bas || r.top < haut) window.scrollBy({ top: r.top - Math.max(haut, Math.min(140, bas - r.height)), behavior: "smooth" }); } }, ms || 30);
+    const haut = (box(".svhdr") || { bottom: 82 }).bottom + 4, pad = (box(".svpad") || { top: window.innerHeight }).top, barre = box("#restBar") || box("#chronoBar"); // la place vraiment libre, mesurée
+    let h0 = haut, bas = Math.min(pad, barre ? barre.top : pad) - 4; if (barre && bas - h0 < r.height && pad - barre.bottom >= r.height + 8) { h0 = barre.bottom + 4; bas = pad - 4; } // écran court : pas de place au-dessus de la barre, la ligne se met entre elle et le clavier
+    if (r.bottom > bas || r.top < h0) window.scrollBy({ top: r.top - Math.max(h0, Math.min(140, bas - r.height)), behavior: "smooth" }); } }, ms || 30);
 }
 function svClose() { const res = svCommit(); const st = svSt(); st.focus = null; st.pad = null; render(); return res; }
 
@@ -534,7 +535,7 @@ Object.assign(ACT, {
   svAddRow: el => svAddRow(+el.dataset.i),
   svBigFix: () => { const b = S.svBig; S.svBig = null; if (S.mf) S.mf.then = null; closeSheet(); if (b) svOpenCell(b.i, b.at, b.a.f); },
   svBigOk: () => { const b = S.svBig; S.svBig = null; closeSheet(); if (b && svEdit()) { mfBigOk(b); return; } if (b) { S.svBigOk = { i: b.i, at: b.at }; svLog(b.i, b.at, b.pad); } },
-  svUndo: () => { const u = S.svUndo; S.svUndo = null; if (u) u.run(); render(); },
+  svUndo: () => { const u = S.svUndo; S.svUndo = null; if (u) u.run(); render(); koRevient(); },
   svKey: el => { svGoAt = -1e9; const st = svSt(); if (!st.focus || !st.pad) return; st.pad = SVR.padKey(st.pad, el.dataset.v, svPf(st.focus.i, st.focus.row, st.focus.field)); render(); },
   svStep: el => { const st = svSt(), f = st.focus; if (!f) return; const w = svW(), X = svEx(w, f.i), rows = svRowsOf(X), r = rows[f.row], c = svCol(f.i, f.field), pf = svPfOf(r, c);
     if (pf === "rp") { const p = SVR.parseReps(st.pad && !st.pad.fresh ? st.pad.text : SVR.cellShow(r, "r")), L = p ? (p.rp || [p.r]) : [0]; // − / + : la dernière mini-série
