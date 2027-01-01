@@ -55,7 +55,7 @@ const RECUP_MAT = {
   elastique: [/\b(bands?|banded|elastiques?|elastic[oa]?s?|bandas?|ligas?)\b/, ["band", "elastique"]],
   halteres: [/\b(dumbbells?|db|halteres?|mancuernas?|kurzhanteln?|manubri[o]?)\b/, ["dumbbell", "halteres", "haltere"]],
   poulie: [/\b(cables?|poulies?|poleas?|kabel|kabelzug|cav[oi]|polias?)\b/, ["cable", "poulie"]],
-  barre: [/\b(barbell|bb|barre|barra|langhantel|bilanciere)\b(?! (fixe|fija))/, ["barbell", "barre"]],
+  barre: [/\b(barbell|bb|barre|barra|langhantel|bilanciere)\b(?! (fixe|fija|au front))/, ["barbell", "barre"]],
   machine: [/\b(machine|maquina|maschine|macchina|lever|leverage|plate loaded)\b/, ["machine"]],
   corps: [/\b(bodyweight|body weight|poids du corps|peso corporal|korpergewicht|corpo libero)\b/, ["bodyweight", "au poids du corps"]],
 };
