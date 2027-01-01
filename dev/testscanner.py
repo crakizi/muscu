@@ -29,7 +29,7 @@ async def main():
     for w, h in [(320, 568), (390, 844)]:
       for mode in ["light", "dark"]:
         c = await b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True, locale="fr-FR", color_scheme=mode, permissions=["camera"])
-        pg = await c.new_page(); er = []; pg.on("pageerror", lambda e: er.append(str(e)))
+        pg = await c.new_page(); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); er = []; pg.on("pageerror", lambda e: er.append(str(e)))
         await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
         for lg in (["fr-FR", "en-US", "en-GB", "es-ES", "es-MX", "de-DE", "it-IT", "pt-BR"] if mode == "light" else ["fr-FR"]):
           await pg.evaluate("l=>localStorage.setItem('muscu_lang',l)", lg); await pg.reload(); await pg.evaluate("()=>I18N.ready"); await pg.wait_for_timeout(500)
@@ -68,7 +68,7 @@ async def main():
     for nom, js, (w, h), lo, hi in [("app", "window.MUSCU_EXPO=true", (393, 852), 62, 90), ("raccourci", "Object.defineProperty(navigator,'standalone',{get:()=>true})", (402, 874), 62, 90),
                                     ("petit iPhone", "window.MUSCU_EXPO=true", (375, 667), 20, 45), ("Safari", "0", (393, 852), 0, 20)]:
       c = await b.new_context(viewport={"width": w, "height": h}, screen={"width": w, "height": h}, is_mobile=True, has_touch=True, locale="fr-FR", user_agent=UA, permissions=["camera"])
-      pg = await c.new_page(); await pg.add_init_script(js); await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
+      pg = await c.new_page(); await pg.route('**/unpkg.com/**', lambda r: r.fulfill(path='vendor/zxing.min.js', content_type='text/javascript')); await pg.add_init_script(js); await pg.goto(f"http://127.0.0.1:{PORT}/index.local.html"); await pg.wait_for_timeout(900)
       for k in OPEN:
         await pg.evaluate(OPEN[k]); await pg.wait_for_selector(".scanov"); await pg.wait_for_timeout(300); await seen(pg, f"{nom} {k}")
         y = await pg.evaluate("()=>document.querySelector('#scanClose').getBoundingClientRect().top"); t(lo <= y <= hi, f"{nom} {k} : haut du bouton à {y}")
