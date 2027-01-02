@@ -32,7 +32,7 @@ MEASURE = r"""() => {
   txt("texte principal (titre)", q("#app h1"), 4.5);
   txt("texte secondaire sur carte", q("#app .card .mut, #app .card .xs.mut"), 4.5);
   txt("texte de carte", q("#app .card .b, #app .card h2, #app .card h3"), 4.5);
-  const prim = [...document.querySelectorAll("#app button")].find(b => vis(b) && !/\b(sec|ghost|danger|chip|small|link)\b/.test(b.className) && !b.closest(".chips,.seg,.week,.stepper,.scale,.qa,nav,.dsh-grid") && b.textContent.trim().length > 2);
+  const prim = [...document.querySelectorAll("#app button")].find(b => vis(b) && !/\b(sec|ghost|danger|chip|small|link)\b/.test(b.className) && !b.closest(".chips,.seg,.week,.stepper,.scale,.qa,nav,.dsh-grid,.tth,.pptabs,.hweek") && b.textContent.trim().length > 2);
   txt("bouton principal", prim, 4.5);
   txt("bouton secondaire", [...document.querySelectorAll("#app button.sec")].find(vis), 4.5);
   txt("puce active", [...document.querySelectorAll("#app .chip.on, #app .wd.on b")].find(vis), 4.5);
