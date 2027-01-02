@@ -1230,3 +1230,9 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Pendlay** : « Pendlay Row (Barbell) » et « BB Pendlay Row » donnent la fiche Rowing Pendlay (avant : rowing barre). Une personne qui avait déjà importé garde son exercice ; si l'app l'avait choisi seule, la ligne revient « à vérifier » avec le Pendlay proposé. Séances enregistrées inchangées.
 - **Test** : `testimport.py`, « matériel en deux lettres » et « Pendlay ».
 - **Reste à vérifier par la personne** : « DB Press », « DB Close Grip Bench Press ».
+
+## 68. Import : quatre noms plus justes (02/01/2027, branche `claude/import-alias-2`, pas encore en ligne)
+- « Stiff Leg Deadlift (Dumbbell) » : soulevé de terre jambes tendues aux haltères (avant : roumain). « Back Extension (Machine) » : extension lombaire à la machine (avant : banc à 45°).
+- « Walking Lunge » sans matériel et « Seated Chest Press (Machine) » : même proposition, mais **à vérifier** au lieu de certain.
+- Anciens imports : mêmes règles que le Pendlay (§ 67). Table `TABLE` et liste `MOUV` de `src/recuperer.js`.
+- **Test** : `testimport.py`, « Stiff Leg Deadlift ».

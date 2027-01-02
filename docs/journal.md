@@ -3,6 +3,9 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 02/01/2027 — Import : quatre noms plus justes (branche `claude/import-alias-2`, pas encore en ligne)
+- Deux noms vont sur la fiche exacte, deux deviennent « à vérifier ». Les anciens imports ne bougent pas. `docs/domaines/muscu.md` § 68.
+
 ## 02/01/2027 — Import : « DB », « BB », « KB » et « EZ » compris (branche `claude/import-noms-courts`, pas encore en ligne)
 - **« DB Curl » devient un curl aux haltères** (avant : un curl au pupitre). Pareil pour la barre, la kettlebell et la barre EZ.
 - **« Pendlay Row » va sur la fiche Rowing Pendlay**, même avec « (Barbell) ». Les anciens imports ne bougent pas.
