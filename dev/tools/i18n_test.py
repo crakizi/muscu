@@ -402,7 +402,7 @@ SEANCES = """async([NS,NP])=>{const K=[],V=[],W=ms=>new Promise(r=>setTimeout(r,
   const h=document.createElement('div');document.body.append(h);const bout=async(n,x,oui)=>{h.id='bout';h.innerHTML=x;await lu(n,oui,'#bout')};
   const message=async(n,f,oui)=>{f();await W(60);const x=net(document.body.innerText);V.push(n);for(const m of oui)if(!x.includes(m))K.push('message '+n+' : « '+m+' » absent')};
   const ids=['bench_press','squat','rdl','leg_press'],T=()=>({warmup:true,ex:ids.slice()}),t0=todayKey(),H=864e5,tJ=trad(J),tMP=trad(MP),ma=x=>trad('{s} (ma version)').replace('{s}',x),mv=n=>fr?n+' (ma version)':net(trad(motVu(n)+' (ma version)'));
-  const fait=(id,name,start,x)=>Store.set(id,Object.assign({name,start,end:start+36e5,ex:ids.map(i=>({id:i,sets:[{w:60,r:8,t:start+6e5},{w:60,r:8,t:start+12e5}]})),warm:{},notes:''},x));
+  const fait=(id,name,start,x)=>Store.set(id,Object.assign({name,start,end:Math.min(start+36e5,Math.max(start,Date.now())),ex:ids.map(i=>({id:i,sets:[{w:60,r:8,t:start+6e5},{w:60,r:8,t:start+12e5}]})),warm:{},notes:''},x));
   Store.set('program',{templates:{[F]:T(),[J]:T()},only:true,active:'p1',progs:{p1:{name:G,src:'perso',days:2,sessions:{[F]:T(),[J]:T()},adv:{},added:1},p2:{name:MP,src:'perso',days:1,sessions:{[J]:T()},adv:{},added:2},p3:{name:G+' (ma version)',src:'perso',days:1,sessions:{[F]:T()},adv:{},added:3}}});
   const avant=JSON.stringify(Store.get('program'));
   if(!fr&&!(mv(G).startsWith(G)&&mv(G)!==G+' (ma version)'))K.push('« ma version » : '+mv(G));
@@ -425,7 +425,7 @@ SEANCES = """async([NS,NP])=>{const K=[],V=[],W=ms=>new Promise(r=>setTimeout(r,
   updW(o=>{o.ex[0].kept=F});await bout('restés de',pdSepHTML(liveWorkout(),0),[F]);if(!fr&&!(pdTimes(F).vu||'').includes('\\u200c'))K.push('durée, iPhone');
   Store.del?Store.del(liveWorkout()._id):Store.set(liveWorkout()._id,Object.assign(clone(liveWorkout()),{live:false,end:Date.now()}));
   // après
-  const t=Date.now()-2*36e5;fait('w-1',F,t-9*H,{});fait('w-2',J,t-5*H,{});fait('w-3',F,t,{});
+  const t=Math.max(Date.now()-2*36e5,new Date().setHours(0,0,0,0));fait('w-1',F,t-9*H,{});fait('w-2',J,t-5*H,{});fait('w-3',F,t,{});
   await ecran('accueil, séance faite',()=>{S.tab='home'},[F]);{const w=clone(Store.get('w-3'));w.fixSeen=true;Store.set('w-3',w)}await ecran('accueil, carte faite',()=>{S.tab='home'},[F]);
   fait('w-4',F,t-H,{kept:{ex:[{id:ids[0],n:2}]}});await bout('exercices gardés',pdHomeHTML(),[F]);{const w=clone(Store.get('w-4'));w.kept.later=true;Store.set('w-4',w)}await bout('exercices gardés, plus tard',pdHomeHTML(),[F]);await feuille('quand les faire',()=>ACT.pdWhenAsk(),[]);
   await ecran('historique, une séance',()=>{S.tab='histw';S.hw={id:'w-3',from:'home',y:0}},[F]);await ecran('historique, séance de l’app',()=>{S.hw={id:'w-2',from:'home',y:0}},[tJ]);await feuille('historique, menu',()=>ACT.mfMenu({dataset:{v:'w-3'}}),[F]);
