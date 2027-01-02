@@ -229,7 +229,7 @@ setTimeout(foCheck, 1200);
 function cfW() { const k = todayKey(); return workouts().find(w => !w.live && !w.imp && !w.fixSeen && w.end && dateKey(new Date(w.end)) === k && (w.ex || []).some(e => (e.sets || []).length)) || null; }
 function cfHTML() {
   const w = cfW(); if (!w) return ""; const N = mfNums(w);
-  return `<div class="cfait" data-u="muscu">${fsImg("content", "cfk")}<div class="grow"><b>${esc(w.name || "Séance")}, c'est fait !</b><span>${fsPl(N.sets, "série")}, ${fmtDurMin(sxDurMs(w, w.end))}</span><button class="cfgo" data-act="cfFix" data-v="${esc(w._id)}">Corriger</button></div>
+  return `<div class="cfait" data-u="muscu">${fsImg("content", "cfk")}<div class="grow"><b>${esc(seaVu(w.name || "Séance"))}, c'est fait !</b><span>${fsPl(N.sets, "série")}, ${fmtDurMin(sxDurMs(w, w.end))}</span><button class="cfgo" data-act="cfFix" data-v="${esc(w._id)}">Corriger</button></div>
     <button class="cfx" data-act="cfClose" data-v="${esc(w._id)}" aria-label="Fermer">✕</button></div>`;
 }
 

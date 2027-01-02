@@ -22,7 +22,7 @@ function platSien(x) {
   const id = x.recipeId || x.rid, prep = b => b.recipeId ? !String(b.recipeId).includes(":") : !b.used && !b.pm; if (id) return !String(id).includes(":");
   if (x.left != null && x.portions != null) return prep(x); if (x.kind === "idee") return false;
   const bs = Store.get("batch", { items: [] }).items || []; // mangé depuis une préparation : elle peut avoir été supprimée depuis ; « pm » = préparée pour un repas de Ma semaine
-  if (x.src === "batch" || x.osrc === "batch") { const b = bs.filter(b => b.name === x.name); return b.length ? b.some(prep) : !x.pm; }
+  if (x.src === "batch" || x.osrc === "batch") { const b = bs.filter(b => b.name === x.name); return b.length ? b.some(prep) : recipes().some(r => r.name === x.name) || (!x.pm && !czRecipes().some(r => r.kind === "idee" && r.name === x.name)); } // plus de préparation : sa recette, ou l'idée gardée, dit encore qui a écrit le nom
   return !platApp(x.name) && (recipes().some(r => r.name === x.name) || bs.some(b => b.name === x.name && prep(b)));
 }
 const platVu = x => platSien(x) ? motVu(x.name) : String((x && x.name) || "");

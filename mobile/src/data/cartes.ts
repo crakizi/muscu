@@ -11,7 +11,7 @@ import { type Bests, type BestSet, type DayRec, priorOf } from './records-live.t
 import { show, vol } from './unites.ts';
 
 export type CrEx = { id: string; name: string; mus?: string[]; mt: Mt; sets: MSet[]; all: Bests | null; year: Bests | null }; // all / year : meilleures séries d'avant (depuis toujours, sur 12 mois)
-export type CrData = { id?: string; name: string; day?: string; now: number; lb?: boolean; durMs: number | null; n: number; first?: number | null; last?: number | null; start?: number; week?: number; next?: { name: string; rest: number | null } | null; ex: CrEx[]; who?: string };
+export type CrData = { id?: string; name: string; vu?: string /* le nom à l'écran : tapé par la personne, il n'est pas traduit (seaVu, progs.js) */; day?: string; now: number; lb?: boolean; durMs: number | null; n: number; first?: number | null; last?: number | null; start?: number; week?: number; next?: { name: string; rest: number | null } | null; ex: CrEx[]; who?: string };
 export type CrOpt = { hide?: boolean };
 export type CrRec = DayRec & { i: number; pos: number };
 // segs = un trait par série ('r' record, 'o' autre) ou par séance ; null = disque plein

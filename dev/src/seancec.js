@@ -212,7 +212,7 @@ function ssSheet() {
   finishSheet = function () {
     const U = uncheckedInfo(); let h = fs0.apply(this, arguments); if (!U) return h;
     const c = S.finOpt || "keep", one = U.items.length === 1 ? U.items[0] : null;
-    const opts = [["done", "Les marquer faites", "avec les valeurs affichées"], ["rm", "Les retirer", "la séance garde tes séries faites"], ["keep", "Les garder pour la prochaine fois", "elles s'ajoutent à ta prochaine séance " + liveWorkout().name]];
+    const opts = [["done", "Les marquer faites", "avec les valeurs affichées"], ["rm", "Les retirer", "la séance garde tes séries faites"], ["keep", "Les garder pour la prochaine fois", "elles s'ajoutent à ta prochaine séance " + seaVu(liveWorkout().name)]];
     const block = `<div class="finbox"><div class="fint">${U.n} série${U.n > 1 ? "s" : ""} pas cochée${U.n > 1 ? "s" : ""}</div>${U.items.map(x => `<div class="finl xs">${esc(x.name)} : ${x.miss}${x.ok ? ` · ${esc(x.txt)}` : " · pas de valeur (non notée si « faites »)"}</div>`).join("")}
       <div class="finopts">${opts.map(([v, l, d]) => `<button class="finopt ${c === v ? "on" : ""}" data-act="finOpt" data-v="${v}" aria-pressed="${c === v}"><b>${l}</b><span class="xs">${esc(d)}</span></button>`).join("")}</div></div>`;
     return h.replace(/(<h2 style="margin:0">Terminer la séance \?<\/h2><div class="xs mut" style="margin-top:2px">[^<]*<\/div>)/, "$1" + block);
@@ -220,7 +220,7 @@ function ssSheet() {
 })();
 Object.assign(ACT, {
   finishAsk: () => { if (liveChanges() || uncheckedInfo()) { S.finOpt = "keep"; S.finOff = {}; openSheet(finishSheet); } else ACT.finishW(); },
-  finishKeep: () => { const w = liveWorkout(), K = w ? finKeys() : []; closeSheet(); if (w && finishLive(K, S.finOpt) && K.length) toast(`Séance enregistrée 💪 · prochaines séances ${w.name} mises à jour`); },
+  finishKeep: () => { const w = liveWorkout(), K = w ? finKeys() : []; closeSheet(); if (w && finishLive(K, S.finOpt) && K.length) toast(`Séance enregistrée 💪 · prochaines séances ${seaVu(w.name)} mises à jour`); },
   finishOnly: () => { closeSheet(); finishLive(false, S.finOpt); },
   finOpt: el => { S.finOpt = el.dataset.v; renderSheet(); },
   durMenu: () => { S.durFix = false; openSheet(durSheet); },
@@ -245,5 +245,5 @@ Object.assign(ACT, {
 // séance légère aujourd'hui (réglage de cette séance) : la décharge s'applique à la séance en cours
 (function () { if (typeof progDeloadNow !== "function") return; const d0 = progDeloadNow; progDeloadNow = function () { const w = liveWorkout(); if (w && w.light != null) return !!w.light; return d0.apply(this, arguments); }; })();
 // séance fermée toute seule : petite phrase sur l'onglet Séance, avec « Annuler » pour la reprendre
-function autoClosedHTML() { const w = autoClosedW(); if (!w) return ""; return `<div class="card pask"><b>Séance ${esc(w.name)} fermée toute seule</b><div class="xs mut">${autoCloseH()} h sans série · durée arrêtée à la dernière série (${fmtDurMin(wDurMs(w))})</div>
+function autoClosedHTML() { const w = autoClosedW(); if (!w) return ""; return `<div class="card pask"><b>Séance ${esc(seaVu(w.name))} fermée toute seule</b><div class="xs mut">${autoCloseH()} h sans série · durée arrêtée à la dernière série (${fmtDurMin(wDurMs(w))})</div>
   <div class="row" style="gap:8px;margin-top:8px"><button class="sec grow" data-act="autoUndo" data-v="${esc(w._id)}">Annuler</button><button class="grow" data-act="autoOk" data-v="${esc(w._id)}">OK</button></div></div>`; }

@@ -154,7 +154,7 @@ function viewRappel() {
       <select data-input="rpH" data-i="${i}" aria-label="Heure du ${DAYS_FR[i].toLowerCase()}" style="width:auto" ${on ? "" : "disabled"}>${(hours.includes(d.h) ? hours : [d.h, ...hours]).map(h => `<option ${h === d.h ? "selected" : ""}>${h}</option>`).join("")}</select>
       <button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" aria-label="Rappel le ${DAYS_FR[i].toLowerCase()}" data-act="rpDay" data-i="${i}" ${prog ? "disabled" : ""}><i></i></button></div>`; };
   return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="notifs" aria-label="Retour aux notifications">‹</button><h1 style="margin:0">Rappel de séance</h1></div>
-    <div class="ntprev"><span class="xs mut">Le message</span><b>${nx && nx.name ? `${esc(nx.name)} aujourd'hui ?` : "Ta séance t'attend."}</b></div>
+    <div class="ntprev"><span class="xs mut">Le message</span><b>${nx && nx.name ? `${esc(seaVu(nx.name))} aujourd'hui ?` : "Ta séance t'attend."}</b></div>
     ${c.sel.rappel ? "" : `<div class="sndoff"><span class="sm">Rappel éteint.</span><button class="small" data-act="ntTog" data-k="rappel">Allumer</button></div>`}
     <div class="segtabs" role="tablist"><button role="tab" aria-selected="${prog}" class="${prog ? "on" : ""}" data-act="rpMode" data-v="prog">Les jours de mon programme</button><button role="tab" aria-selected="${!prog}" class="${prog ? "" : "on"}" data-act="rpMode" data-v="choix">Je choisis</button></div>
     <div class="plist">${r.days.map(row).join("")}</div>

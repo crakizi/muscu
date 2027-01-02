@@ -91,10 +91,10 @@ function homeSession(k) {
   const lw = liveWorkout();
   if (lw) {
     const sh = (lw.ex || []).filter(e => !e.hidden), done = sh.filter(e => workSets(e).length).length;
-    return { kind: "live", name: lw.name, title: `Séance en cours · ${lw.name}`, sub: `${done}/${sh.length} exercices · ${lw.paused ? "en pause" : fmtDurH(sxDurMs(lw, Date.now()))}`, btn: "Reprendre" };
+    return { kind: "live", name: lw.name, title: `Séance en cours · ${seaVu(lw.name)}`, sub: `${done}/${sh.length} exercices · ${lw.paused ? "en pause" : fmtDurH(sxDurMs(lw, Date.now()))}`, btn: "Reprendre" };
   }
   const tw = workouts().find(w => !w.live && dateKey(new Date(w.start)) === k);
-  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", id: tw._id, name: tw.name, title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
+  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", id: tw._id, name: tw.name, title: `Séance faite ✓ · ${seaVu(tw.name)}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
   const nx = homeNextSession(); let type = "muscu";
   try { type = dayTypeInfo(k).type; } catch (e) {}
   if (type === "repos" && !homeAnyPlan(k)) type = "muscu"; // premier lancement, rien de prévu : on propose la prochaine séance
@@ -102,10 +102,10 @@ function homeSession(k) {
     let j = 1; for (; j <= 7; j++) { let t2 = "repos"; try { t2 = dayTypeInfo(addDays(k, j)).type; } catch (e) {} if (t2 === "muscu") break; }
     const when = j > 7 ? "" : j === 1 ? "demain" : JOURS_LONG[parseKey(addDays(k, j)).getDay()];
     const lab = type === "repos" ? "Repos" : `Jour ${((typeof DAY_TYPES !== "undefined" && DAY_TYPES[type]) || ["", type])[1].toLowerCase()}`;
-    return { kind: "repos", title: lab, sub: when ? `prochaine séance ${when}${nx ? ` · ${nx.name}` : ""}` : "aucune séance prévue cette semaine", when, next: nx || null };
+    return { kind: "repos", title: lab, sub: when ? `prochaine séance ${when}${nx ? ` · ${seaVu(nx.name)}` : ""}` : "aucune séance prévue cette semaine", when, next: nx || null };
   }
   if (!nx) return { kind: "vide", title: "Séance", sub: "Ton programme n'a pas encore d'exercice", btn: "Ouvrir" };
-  return { kind: "next", name: nx.name, title: `Séance · ${nx.name}`, sub: [`${nx.ex} exercice${nx.ex > 1 ? "s" : ""}`, nx.min ? `~${nx.min} min` : ""].filter(Boolean).join(" · "), btn: "Commencer", start: nx.name };
+  return { kind: "next", name: nx.name, title: `Séance · ${seaVu(nx.name)}`, sub: [`${nx.ex} exercice${nx.ex > 1 ? "s" : ""}`, nx.min ? `~${nx.min} min` : ""].filter(Boolean).join(" · "), btn: "Commencer", start: nx.name };
 }
 // ---------- Accueil « C revue » (04/12, maquette validée par Vuthy) : la semaine en haut ----------
 // États d'un jour : « done » (séance terminée), « sport » (activité notée : sport ou cardio), « miss » (jour passé prévu en muscu, rien
@@ -316,7 +316,7 @@ function homeSeaHTML(s, M) {
   const head = (t, sub, act = 'data-act="tab" data-v="workout"', ok) => `<div class="grow hs2-h" ${act} role="button" tabindex="0"><div class="hs2-t"><span>${esc(t)}</span>${ok ? ' <span class="hs2-ok" aria-label="faite">✓</span>' : ""}</div>${sub && sub.length !== 0 ? `<div class="hs2-s">${subH(sub)}</div>` : ""}</div>`;
   const nx = M ? homeNextSession() : null;
   if (nx && s.kind !== "live" && s.kind !== "fait") { // séance pas faite (version simple) : la carte entière, « Passer » puis Annuler 5 s
-    return card("miss", `${head(`Séance de ${M.jour} pas faite`, [nx.name, nx.min ? `${nx.min} min` : ""])}<div class="hs2-b"><button class="hs2-go" data-act="tab" data-v="workout" data-start="${esc(nx.name)}">La faire maintenant</button><button class="hs2-sec" data-act="homeSkip">Passer</button></div>`);
+    return card("miss", `${head(`Séance de ${M.jour} pas faite`, [seaVu(nx.name), nx.min ? `${nx.min} min` : ""])}<div class="hs2-b"><button class="hs2-go" data-act="tab" data-v="workout" data-start="${esc(nx.name)}">La faire maintenant</button><button class="hs2-sec" data-act="homeSkip">Passer</button></div>`);
   }
   if (s.kind === "live") { const L = homeLiveHTML(card, head); if (L) return L; return card("live", `<div class="hs2-top">${head(s.title, s.sub)}${go("Reprendre")}</div>`); }
   if (s.kind === "fait") {
@@ -326,7 +326,7 @@ function homeSeaHTML(s, M) {
     const sub = [w && w.end > w.start ? fmtDurH(sxDurMs(w, w.end)) : "", rec ? `${rec} record${rec > 1 ? "s" : ""}` : ""];
     const share = ACT.mfShare ? `<button class="hs2-go" data-act="mfShare" data-v="${esc(s.id)}">Partager</button>` : "";
     const fix = ACT.cfFix ? `<button class="hs2-sec" data-act="cfFix" data-v="${esc(s.id)}">Corriger</button>` : "";
-    return card("fait", `<div class="hs2-top">${head(s.name, sub, `data-act="homeOpenW" data-v="${esc(s.id)}"`, true)}${fix}${share}</div>`);
+    return card("fait", `<div class="hs2-top">${head(seaVu(s.name), sub, `data-act="homeOpenW" data-v="${esc(s.id)}"`, true)}${fix}${share}</div>`);
   }
   if (homeNoProg(s)) {
     let n = 0; try { n = typeof progCatalogCards === "function" ? progCatalogCards().length : 0; } catch (e) {}
@@ -334,14 +334,14 @@ function homeSeaHTML(s, M) {
   }
   if (s.kind === "repos") { // « Repos · demain : Jambes, 60 min », la flèche montre ses exercices ; « Bouger » = les programmes hors muscu
     const bouger = NAV_OF.progs ? `<button class="hs2-sec" data-act="tab" data-v="progs">Bouger</button>` : "", n = s.next;
-    const sub = s.when && n ? Object.assign([s.when, n.name, n.min ? `${n.min} min` : ""], { lead: true }) : s.sub, open = n && S.homeSeaOpen === n.name;
+    const sub = s.when && n ? Object.assign([s.when, seaVu(n.name), n.min ? `${n.min} min` : ""], { lead: true }) : s.sub, open = n && S.homeSeaOpen === n.name;
     const fold = n ? `<button class="hs2-fold${open ? " on" : ""}" data-act="homeSeaFold" data-v="${esc(n.name)}" aria-expanded="${!!open}" aria-controls="hs2-list" aria-label="${open ? "Cacher les exercices" : "Voir les exercices"}">${HS_CHEV}</button>` : "";
     return card("repos", `<div class="hs2-top">${head(s.title, sub)}${fold}${bouger}</div>${open ? homeSeaList(n.name) : ""}`);
   }
   // prévue ; les trois points : « Changer de séance » (« Déjà faite ? » et « Reporter à demain » n'existent pas encore côté Muscu : pas de bouton)
   const open = S.homeSeaOpen === s.start, sub = (s.sub || "").replace(/~/g, "").split(" · ");
   const dots = `<button class="hs2-dots" data-act="homeSeaMenu" aria-label="Plus d'options">⋯</button>`;
-  return card("next", `<div class="hs2-top">${head(s.start, sub)}${dots}<button class="hs2-fold${open ? " on" : ""}" data-act="homeSeaFold" data-v="${esc(s.start)}" aria-expanded="${open}" aria-controls="hs2-list" aria-label="${open ? "Cacher les exercices" : "Voir les exercices"}">${HS_CHEV}</button>${go("Commencer", ` data-start="${esc(s.start)}"`)}</div>${open ? homeSeaList(s.start) : ""}`);
+  return card("next", `<div class="hs2-top">${head(seaVu(s.start), sub)}${dots}<button class="hs2-fold${open ? " on" : ""}" data-act="homeSeaFold" data-v="${esc(s.start)}" aria-expanded="${open}" aria-controls="hs2-list" aria-label="${open ? "Cacher les exercices" : "Voir les exercices"}">${HS_CHEV}</button>${go("Commencer", ` data-start="${esc(s.start)}"`)}</div>${open ? homeSeaList(s.start) : ""}`);
 }
 // ---------- lot 2 (cahier du 29/12, § 4) : la série à cocher depuis l'Accueil ----------
 // Une seule séance partout : la case de l'Accueil lit la ligne « en cours » de l'onglet Séance (svCur, seancetab.js) et le ✓ appelle
@@ -367,7 +367,7 @@ const homeMmSs = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, 
 function homeLiveHTML(card, head) {
   const w = liveWorkout(), L = homeLive(w); if (!L) return "";
   const sea = `data-act="tab" data-v="workout"`;
-  if (L.all) return card("live", `<div class="hs2-top">${head(w.name, "Toutes les séries sont faites", sea)}<button class="hs2-go" data-act="finishAsk">Terminer</button></div>`);
+  if (L.all) return card("live", `<div class="hs2-top">${head(seaVu(w.name), "Toutes les séries sont faites", sea)}<button class="hs2-go" data-act="finishAsk">Terminer</button></div>`);
   const pg = `<div class="hs2-pg" aria-hidden="true">${L.work.map(r => `<i${r.logged ? ' class="on"' : ""}></i>`).join("")}</div>`;
   const nextTxt = () => { const r = L.work.find(x => !x.logged) || L.row; return homeSetTxt(r.vals, L.mt); };
   const F = S.homeFin && S.homeFin.w === w._id ? S.homeFin : null;
@@ -377,7 +377,7 @@ function homeLiveHTML(card, head) {
   }
   const left = homeRestLeft();
   if (left > 0) return card("rest", `<div class="hs2-top">${head("", "", sea).replace('<div class="hs2-t"><span></span></div>', `<div class="hs2-t"><span>Repos</span> <span class="hs2-rt">${homeMmSs(left)}</span></div><div class="hs2-s"><span>ensuite</span> : <span>${esc(nextTxt())}</span></div>`)}<button class="hs2-sec" data-act="homeRestSkip">Passer</button></div>${pg}`);
-  const sub = Object.assign([w.name, L.n ? `série ${L.n} sur ${L.N}` : "échauffement"], {});
+  const sub = Object.assign([seaVu(w.name), L.n ? `série ${L.n} sur ${L.N}` : "échauffement"], {});
   const E = S.homeEd && S.homeEd.w === w._id && S.homeEd.i === L.i && S.homeEd.at === L.at ? S.homeEd : null;
   if (E) { // toucher le poids : − et + sur la charge et les répétitions, « Valider »
     const lb = typeof svLb === "function" && svLb(), wTxt = lb && typeof uWNum === "function" ? uWNum(E.v.w) : String(Math.round(E.v.w * 100) / 100).replace(".", ",");
@@ -590,7 +590,7 @@ function hstKcal(per) {
     else {
       const done = workouts().filter(w => !w.live && dateKey(new Date(w.start)) === t), acts = day(t).acts || [];
       rows.push([R.steps ? "Pas" : "Pas (pas encore notés)", R.pas],
-        [done.length > 1 ? `Séances (${done.length})` : done.length ? `Séance ${done[0].name}` : R.live ? "Séance en cours (comptée à la fin)" : "Séance", R.seance]);
+        [done.length > 1 ? `Séances (${done.length})` : done.length ? `Séance ${seaVu(done[0].name)}` : R.live ? "Séance en cours (comptée à la fin)" : "Séance", R.seance]);
       if (R.sport) rows.push([`Sport (${[...new Set(acts.map(a => String(a.type || "").toLowerCase()))].filter(Boolean).join(", ") || "noté"})`, R.sport]);
     }
     return { title: "Calories brûlées aujourd'hui", sub: "", rows, total: R.total };
@@ -718,7 +718,7 @@ Object.assign(ACT, {
   homeRestSkip: () => { try { restStop(); } catch (e) {} S.homeKDirty = true; render(); }, // repos : « Passer »
   homeSeaMenu: () => openSheet(() => `<div data-u="muscu"><h2 style="margin:0 0 12px">Séance du jour</h2><button class="row hsm-r" data-act="homeSeaChg">⇄&nbsp; Changer de séance</button></div>`),
   homeSeaChg: () => { closeSheet(); S.pChg = true; ACT.tab({ dataset: { v: "workout" } }); },
-  homeSkip: () => { let r = null; try { r = progSkipNext(); } catch (e) {} render(); if (r) homeUndoToast(`${r.name} passée`); },
+  homeSkip: () => { let r = null; try { r = progSkipNext(); } catch (e) {} render(); if (r) homeUndoToast(`${seaVu(r.name)} passée`); },
   homeUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(homeToastT); const f = homeUndoFn; homeUndoFn = null; try { if (f) f(); else progUnskip(); } catch (e) {} render(); },
   homeRecs: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "records"; S.recTab = "moi"; render(); },
   homeSeries: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "semaine"; render(); }, // mode Muscu : Progrès › Cette semaine
@@ -902,11 +902,11 @@ function homeDayRows(k, M) {
     (homeIdx().by[k] || []).forEach(id => { const w = Store.get(id); if (!w) return;
       const sets = (w.ex || []).reduce((n, e) => n + workSets(e).length, 0), rec = rl.filter(e => e.wid === id).length;
       const min = w.end > w.start ? Math.round(sxDurMs(w, w.end) / 60000) : 0;
-      R.push({ k: "w", id, t: w.name, s: [min ? `${min} min` : "", `${sets} série${sets > 1 ? "s" : ""}`, rec ? `${rec} record${rec > 1 ? "s" : ""}` : ""].filter(Boolean).join(", "), act: `data-act="homeDayW" data-v="${esc(id)}"` }); });
+      R.push({ k: "w", id, t: seaVu(w.name), s: [min ? `${min} min` : "", `${sets} série${sets > 1 ? "s" : ""}`, rec ? `${rec} record${rec > 1 ? "s" : ""}` : ""].filter(Boolean).join(", "), act: `data-act="homeDayW" data-v="${esc(id)}"` }); });
     homeArr(day(k).acts).forEach(a => R.push({ k: "a", t: a.type || "Sport", s: a.min ? `${a.min} min` : "" }));
     if (k === tk) { // aujourd'hui : la séance en cours, sinon celle prévue
       const s = homeSession(k);
-      if (s.kind === "live") R.push({ k: "p", t: s.name, s: "Séance en cours", act: 'data-act="homeDaySea"' });
+      if (s.kind === "live") R.push({ k: "p", t: seaVu(s.name), s: "Séance en cours", act: 'data-act="homeDaySea"' });
       else if (s.kind === "next" && !homeNoProg(s)) { const nx = homeNextSession(); R.push(homeDayPlanRow(nx)); }
     }
   }
@@ -917,7 +917,7 @@ function homeDayRows(k, M) {
   }
   if (k > tk) {
     if (M !== "nutri" && homeDayType(k) === "muscu") { const nx = homeNextSession(), first = homeDayFirstPlan(k);
-      R.push({ k: "p", t: first && nx ? nx.name : "Séance prévue", s: first && nx && nx.min ? `prévue, environ ${nx.min} min` : "prévue", act: "" }); if (first && nx) R[R.length - 1] = homeDayPlanRow(nx); }
+      R.push({ k: "p", t: first && nx ? seaVu(nx.name) : "Séance prévue", s: first && nx && nx.min ? `prévue, environ ${nx.min} min` : "prévue", act: "" }); if (first && nx) R[R.length - 1] = homeDayPlanRow(nx); }
     if (M !== "muscu") { // le repas déjà prévu : noté d'avance, ou le plat de la semaine de repas
       const j = jOk(k) ? `data-act="homeDayJ" data-v="${k}"` : "";
       if (homeArr(day(k).entries).length) R.push({ k: "n", t: `${nbFr(Math.round(dayTotals(k).kcal || 0))} kcal`, s: "repas déjà prévu", act: j });
@@ -928,7 +928,7 @@ function homeDayRows(k, M) {
   return R;
 }
 // la séance prévue : la toucher ouvre son détail (une feuille avec ses exercices)
-function homeDayPlanRow(nx) { return { k: "p", t: nx.name, s: nx.min ? `prévue, environ ${nx.min} min` : "prévue", act: `data-act="homeDayPlan" data-v="${esc(nx.name)}"` }; }
+function homeDayPlanRow(nx) { return { k: "p", t: seaVu(nx.name), s: nx.min ? `prévue, environ ${nx.min} min` : "prévue", act: `data-act="homeDayPlan" data-v="${esc(nx.name)}"` }; }
 // le premier jour de muscu à venir (aujourd'hui compris s'il n'y a rien de fait) : c'est lui qui porte la « prochaine séance »
 function homeDayFirstPlan(k) { const tk = todayKey(); for (let i = 0; i < 14; i++) { const x = addDays(tk, i); if (!i) { const s = homeSession(x); if (s.kind === "live" || (s.kind === "next" && !homeNoProg(s))) return x === k; continue; } if (homeDayType(x) === "muscu") return x === k; } return false; }
 function homeDayBubbleHTML(W, M) {
@@ -938,7 +938,7 @@ function homeDayBubbleHTML(W, M) {
   const btn = (lab, act, main) => `<button class="${main ? "hs2-go" : "hs2-sec"}" ${act}>${lab}</button>`;
   const mv = S.homeMove && S.homeMove.from === k ? S.homeMove : null;
   if (mv) { // déplacer : on touche le nouveau jour (seulement les jours à venir de la semaine affichée)
-    const nm = homeDayFirstPlan(k) && homeNextSession() ? homeNextSession().name : t("la séance");
+    const nm = homeDayFirstPlan(k) && homeNextSession() ? seaDans(homeNextSession().name) : t("la séance");
     const D = homeMoveDays(k, W), days = W.map(d => { const ok = D.ok.includes(d.k) || D.taken.includes(d.k); return `<button class="hdb-d${d.k === mv.to ? " on" : ""}${d.k === k ? " from" : ""}" data-act="homeMoveTo" data-v="${d.k}"${ok ? "" : " disabled"} aria-label="${esc(homeDayLong(d.k))}"><span>${d.l}</span><b>${d.n}</b></button>`; }).join("");
     const taken = mv.to && !D.ok.includes(mv.to);
     return `${bg}<div class="hdb" role="dialog" tabindex="-1" aria-label="${esc(t("Déplacer {0}", nm))}" ${arrow}><b class="hdb-t">${esc(t("Déplacer {0}", nm))}</b><p class="hdb-s">${taken ? "Ce jour a déjà une séance : choisis-en un autre." : "Touche le nouveau jour."}</p><div class="hdb-w">${days}</div><div class="hdb-b">${btn("Annuler", 'data-act="homeMoveX"')}${btn("Déplacer", `data-act="homeMoveOk"${mv.to && !taken ? "" : " disabled"}`, true)}</div></div>`;
@@ -965,7 +965,7 @@ function homeDaySet(k, t) { const d = clone(day(k)); if (t) d.dayType = t; else 
 Object.assign(ACT, {
   homeDayX: () => { const k = S.homeDayOpen; S.homeDayOpen = null; S.homeMove = null; render(); homeDayFocus(k); },
   homeDaySea: () => { S.homeDayOpen = null; ACT.tab({ dataset: { v: "workout" } }); },
-  homeDayPlan: el => { const n = el.dataset.v, m = (homeNextSession() || {}).min; S.homeDayOpen = null; render(); openSheet(() => `<div data-u="muscu"><h2 style="margin:0">${esc(n)}</h2>${m ? `<p class="hdb-s">${esc(`prévue, environ ${m} min`)}</p>` : ""}${homeSeaList(n)}</div>`); },
+  homeDayPlan: el => { const n = el.dataset.v, m = (homeNextSession() || {}).min; S.homeDayOpen = null; render(); openSheet(() => `<div data-u="muscu"><h2 style="margin:0">${esc(seaVu(n))}</h2>${m ? `<p class="hdb-s">${esc(`prévue, environ ${m} min`)}</p>` : ""}${homeSeaList(n)}</div>`); },
   homeDayW: el => { S.homeDayOpen = null; mfRead(el.dataset.v); },
   homeDayEdit: el => { S.homeDayOpen = null; mfOpen(el.dataset.v); },
   homeDayJ: el => { S.homeDayOpen = null; S.homeAddDay = null; S.day = el.dataset.v; ACT.tab({ dataset: { v: "today" } }); },
@@ -979,7 +979,7 @@ Object.assign(ACT, {
     const m = S.homeMove; if (!m || !m.to) return;
     if (!homeMoveDays(m.from, homeWeek()).ok.includes(m.to)) return; // jour déjà pris : on en choisit un autre
     const was = { [m.from]: day(m.from).dayType, [m.to]: day(m.to).dayType };
-    const nm = homeDayFirstPlan(m.from) && homeNextSession() ? homeNextSession().name : t("La séance");
+    const nm = homeDayFirstPlan(m.from) && homeNextSession() ? seaDans(homeNextSession().name) : t("La séance");
     homeDaySet(m.from, "repos"); homeDaySet(m.to, "muscu");
     S.homeMove = null; S.homeDayOpen = null; S.homeKDirty = true; render();
     homeUndoToast(t("{0} passe à {1}", nm, t(JOURS_LONG[parseKey(m.to).getDay()])), () => { Object.keys(was).forEach(k => homeDaySet(k, was[k])); });

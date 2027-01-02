@@ -99,7 +99,7 @@ function mfReadHTML(id) {
   const doc = Store.get(id); if (!doc) return "";
   const w = mfPrep(doc, id), N = mfNums(doc), lb = svLb();
   const top = `<div class="mftop"><button class="mfback" data-act="mfBack">‹ ${S.hw && S.hw.from === "home" ? "Accueil" : "Historique"}</button><button class="mfgo" data-act="mfEdit" data-v="${esc(id)}">Modifier</button><button class="mfdots" data-act="mfMenu" data-v="${esc(id)}" aria-label="Autres actions" aria-haspopup="dialog">⋯</button></div>`;
-  return `${top}<div class="mf" data-u="muscu"><h1 class="mfh">${esc(doc.name || "Séance")}${doc.imp ? ' <span class="imptag">importée</span>' : ""}</h1><div class="mut sm mfwhen">${esc(mfWhen(w))}</div>
+  return `${top}<div class="mf" data-u="muscu"><h1 class="mfh">${esc(seaVu(doc.name || "Séance"))}${doc.imp ? ' <span class="imptag">importée</span>' : ""}</h1><div class="mut sm mfwhen">${esc(mfWhen(w))}</div>
     ${mfDraftHTML(id)}${svnHTML(id, S.snEdit === id)}${S.snEdit === id ? `<button class="finok snok" data-act="snOk">OK</button>` : ""}
     <div class="phero mfnums"><div><b>${N.sets}</b><span>série${N.sets > 1 ? "s" : ""}</span></div><div><b>${lb ? uWVol(N.vol).toLocaleString("fr-FR") : r0(N.vol).toLocaleString("fr-FR")}</b><span>${lb ? "lb soulevées" : "kg soulevés"}</span></div><div><b>≈ ${N.kcal}</b><span>kcal</span></div></div>
     ${w.ex.map((e, i) => `<div class="svblk ${e.ss ? "ss" : ""}">${mfSSTag(e)}<button class="mfname" data-act="ficheOpen" data-v="${esc(e.id)}" aria-label="${esc(mfName(e.id))} : ouvrir la fiche">${esc(mfName(e.id))}</button>${mfTable(w, i, false)}${e.note ? `<div class="svnoteex xs mut">✎ ${esc(e.note)}</div>` : ""}</div>`).join("")}
@@ -153,7 +153,7 @@ function viewModif() {
   try {
     const w = m.w, on = mfDirty();
     return `<div class="svhdr mfhdr" data-u="muscu"><button class="mflink" data-act="mfCancel">Annuler</button><b>Modifier la séance</b><button class="mflink mfsave" data-act="mfSave"${on ? "" : " disabled"}>Enregistrer</button></div>
-      <div class="mf mfedit" data-u="muscu"><button class="svline" data-act="mfNote" aria-haspopup="dialog"><b class="mfcut">${esc(w.name || "Séance")}</b><span>Nom et note ›</span></button>
+      <div class="mf mfedit" data-u="muscu"><button class="svline" data-act="mfNote" aria-haspopup="dialog"><b class="mfcut">${esc(seaVu(w.name || "Séance"))}</b><span>Nom et note ›</span></button>
       <button class="svline" data-act="mfWhen" aria-haspopup="dialog" aria-label="Date et durée : ${esc(mfWhen(w))}"><span class="grow mftxt">${esc(mfWhen(w))}</span><span>›</span></button>
       ${w.ex.map((e, i) => mfCard(w, i)).join("")}
       <button class="svaddex" data-act="mfAddEx">+ Ajouter un exercice</button>${m.sv.focus ? `<div style="height:400px" aria-hidden="true"></div>` : ""}</div>${mfPadHTML(w)}${svUndoHTML()}`;
@@ -268,7 +268,7 @@ function mfRecDiff(a, b, id) {
 }
 function mfSay(A, B, ids) {
   const L = [...new Set(ids.map(B.vu))].map(id => mfRecDiff(A.best[A.vu(id)], B.best[id], id)).filter(Boolean).sort((a, b) => a.p - b.p), k = L.length - 1;
-  return `Séance corrigée.${L.length ? ` ${L[0].t}${k > 0 ? ` (et ${mfPl(k, "autre record change", "autres records changent")})` : ""}.` : ""}${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${B.next} ».` : ""}`;
+  return `Séance corrigée.${L.length ? ` ${L[0].t}${k > 0 ? ` (et ${mfPl(k, "autre record change", "autres records changent")})` : ""}.` : ""}${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${seaVu(B.next)} ».` : ""}`;
 }
 
 // ---------- supprimer (toujours confirmé, puis « Annuler » quelques secondes) ----------
@@ -276,14 +276,14 @@ const mfDelAsk = id => openSheet(mfAsk("Supprimer cette séance ?", "Elle sera r
 function mfDelete(id) {
   const doc = Store.get(id); if (!doc) return; const back = clone(doc), dr = mfAll()[id], hw = S.hw, A = mfSnap(); mfDrop(id); S.mf = null; S.svUndo = null; S.sheet = null;
   S.tab = (hw && hw.from) || "progress"; mfFresh(); Store.del(id); mfFresh(); render(); window.scrollTo(0, (hw && hw.y) || 0); const B = mfSnap();
-  mfToast(`Séance supprimée.${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${B.next} ».` : ""}`, () => { mfFresh(); Store.set(id, back); if (dr) { const o = mfAll(); o[id] = dr; mfPut(o); } mfFresh(); render(); toast("Séance remise"); });
+  mfToast(`Séance supprimée.${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${seaVu(B.next)} ».` : ""}`, () => { mfFresh(); Store.set(id, back); if (dr) { const o = mfAll(); o[id] = dr; mfPut(o); } mfFresh(); render(); toast("Séance remise"); });
 }
 
 Object.assign(ACT, {
   openHist: el => mfRead(el.dataset.v),
   delW: el => mfDelAsk(el.dataset.v),
   mfBack: () => mfLeave(),
-  mfMenu: el => openSheet(svMenuSheet((Store.get(el.dataset.v) || {}).name || "Séance", [...(mfCanShare(el.dataset.v) ? [`<button data-act="mfShare" data-v="${esc(el.dataset.v)}">Partager</button>`] : []), `<button data-act="snOpen" data-v="${esc(el.dataset.v)}">Photos et petit mot</button>`, `<button class="dangertxt" data-act="delW" data-v="${esc(el.dataset.v)}">Supprimer la séance</button>`])),
+  mfMenu: el => openSheet(svMenuSheet(seaVu((Store.get(el.dataset.v) || {}).name || "Séance"), [...(mfCanShare(el.dataset.v) ? [`<button data-act="mfShare" data-v="${esc(el.dataset.v)}">Partager</button>`] : []), `<button data-act="snOpen" data-v="${esc(el.dataset.v)}">Photos et petit mot</button>`, `<button class="dangertxt" data-act="delW" data-v="${esc(el.dataset.v)}">Supprimer la séance</button>`])),
   mfDelOk: el => mfDelete(el.dataset.v),
   mfUndo: () => { const f = mfUndoFn; mfUndoFn = null; clearTimeout(mfT); $$(".toast").forEach(x => x.remove()); if (f) f(); },
   mfEdit: el => mfOpen(el.dataset.v),
@@ -326,5 +326,5 @@ if (typeof NAV_OF !== "undefined") Object.assign(NAV_OF, { histw: "progress", mo
   const keep = ev => { const f = ev.target && F[ev.target.id]; if (f && S.mf && S.mf[f[0]]) S.mf[f[0]][f[1]] = ev.target.value; };
   document.addEventListener("input", keep, true); document.addEventListener("change", keep, true);
   // brouillons en attente : rappelés en haut de l'historique (l'app a pu se fermer au milieu)
-  mfWaitHTML = () => Object.keys(mfAll()).filter(mfDraft).map(id => `<button class="svline mfwaitl" data-act="mfEdit" data-v="${esc(id)}"><span class="grow"><b>Modification pas finie</b><span class="xs mut">${esc(Store.get(id).name || "Séance")} · ${esc(fmtDay(dateKey(new Date(Store.get(id).start))))}</span></span><span>Reprendre ›</span></button>`).join("");
+  mfWaitHTML = () => Object.keys(mfAll()).filter(mfDraft).map(id => `<button class="svline mfwaitl" data-act="mfEdit" data-v="${esc(id)}"><span class="grow"><b>Modification pas finie</b><span class="xs mut">${esc(seaVu(Store.get(id).name || "Séance"))} · ${esc(fmtDay(dateKey(new Date(Store.get(id).start))))}</span></span><span>Reprendre ›</span></button>`).join("");
 })();

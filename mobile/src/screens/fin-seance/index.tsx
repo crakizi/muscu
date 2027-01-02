@@ -105,7 +105,7 @@ export function FinSeanceEcran() {
       {!!g && <View style={s.off} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><CarteSvg ref={big} g={g} width={exportWidth()} /></View>}
       <ScrollView key={carte ? 'carte' : 'seance'} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[s.wrap, { paddingTop: ins.top + 14, paddingBottom: ins.bottom + 176 }]}>
         <Text style={[s.h, { color: L.texte }]} accessibilityRole="header">{tt(F.empty ? (cur.full ? 'Séance finie' : 'Séance enregistrée') : ta ? 'Ta séance' : 'Bien joué !')}</Text>
-        {ta && <Text style={[s.sous, { color: L.texte, opacity: 0.78 }]}>{[tt(cur.d.name || 'Séance'), min ? (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`) : '', tt(crPl(T.sets, 'série'))].filter(Boolean).join(', ')}</Text>}
+        {ta && <Text style={[s.sous, { color: L.texte, opacity: 0.78 }]}>{[tt(cur.d.vu || cur.d.name || 'Séance'), min ? (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`) : '', tt(crPl(T.sets, 'série'))].filter(Boolean).join(', ')}</Text>}
         {F.empty && <View style={[s.more, relief.bulle(L)]}><Text style={[s.moreV, { color: L.doux }]}>{tt('Aucune série notée cette fois.')}</Text></View>}
         {ta && !!so && !ph.length && (
           <Pressable onPress={plus} disabled={att} style={[s.case, { height: hp, borderColor: L.accent, backgroundColor: L.rondFond, opacity: att ? 0.5 : 1 }]} accessibilityRole="button"><Appareil color={L.accent} /><Text style={[s.caseT, { color: L.accent }]}>{tt('Ajouter des photos')}</Text></Pressable>

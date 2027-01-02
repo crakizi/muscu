@@ -88,17 +88,17 @@ function svChooseHTML() {
   const I = typeof progInfo === "function" ? progInfo() : null, nx = I && I.next, P = program(), names = Object.keys(P);
   const hab = typeof lieuHabituel === "function" ? lieuHabituel() : null, sl = S.svLieu && S.svLieu.day === todayKey() ? S.svLieu.lieu : hab;
   const lieuOn = !!hab && typeof lieuJourSet === "function", lieuN = k => (SALLE_LIEUX.find(x => x[0] === k) || [k, k])[1];
-  const pills = `<div class="svpills">${I ? `<button class="pchip svchip" data-act="tab" data-v="progs" aria-label="Programme actif : ${esc(I.name)}. Changer de programme">${esc(I.name)}${I.week ? ` · semaine ${I.week}` : ""} ${svChev()}</button>` : ""}
+  const pills = `<div class="svpills">${I ? `<button class="pchip svchip" data-act="tab" data-v="progs" aria-label="Programme actif : ${esc(progVu(I.name))}. Changer de programme">${esc(progVu(I.name))}${I.week ? ` · semaine ${I.week}` : ""} ${svChev()}</button>` : ""}
     ${lieuOn ? `<button class="svlieu" data-act="svLieuAsk" aria-haspopup="dialog" aria-label="Lieu de la prochaine séance : ${esc(lieuN(sl))}. Changer">${MS_EMO[sl] || ""} ${esc(lieuN(sl))} ▾</button>` : ""}</div>`;
-  const card = n => { const k = (P[n].ex || []).length; return `<div class="phero svcard" data-u="muscu"><div class="pname">${esc(n)}</div>
+  const card = n => { const k = (P[n].ex || []).length; return `<div class="phero svcard" data-u="muscu"><div class="pname">${esc(seaVu(n))}</div>
     ${k ? `<button class="svvoir" data-act="svPreview" data-v="${esc(n)}">${k} exercice${k > 1 ? "s" : ""} · <u>voir les exercices ›</u></button>` : `<div class="psub">0 exercice</div>`}
-    <button class="pgo" data-act="startW" data-v="${esc(n)}" aria-label="Commencer la séance ${esc(n)}">Commencer</button></div>`; };
+    <button class="pgo" data-act="startW" data-v="${esc(n)}" aria-label="Commencer la séance ${esc(seaVu(n))}">Commencer</button></div>`; };
   const when = nx && nx.rest ? `Repos aujourd'hui · prochaine séance ${nx.rest === 1 ? "demain" : `dans ${nx.rest} jours`}` : "Prochaine séance";
   const dur = nx ? pdDurHTML(nx.name, nx.min) : ""; // moins de temps (pendant.js)
-  const hero = I && nx ? `<div class="phero" data-u="muscu"><div class="psup">${when}</div><div class="pname">${esc(nx.name)}</div>
+  const hero = I && nx ? `<div class="phero" data-u="muscu"><div class="psup">${when}</div><div class="pname">${esc(seaVu(nx.name))}</div>
       <button class="svvoir" data-act="svPreview" data-v="${esc(nx.name)}">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min && !dur ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""} · <u>voir ›</u></button>${dur}
       ${I.deload ? `<div class="psub">Semaine légère : ${slWhat()}</div>` : ""}
-      <div class="svstart"><button class="pgo" data-act="startW" data-v="${esc(nx.name)}" aria-label="Commencer la séance ${esc(nx.name)}">Commencer</button>
+      <div class="svstart"><button class="pgo" data-act="startW" data-v="${esc(nx.name)}" aria-label="Commencer la séance ${esc(seaVu(nx.name))}">Commencer</button>
       <button class="svcal" data-act="pastOpen" aria-label="Noter une séance passée" title="Noter une séance passée"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>` : "";
   const others = nx ? names.filter(n => n !== nx.name) : [];
   const chg = I && nx ? `<button class="svline" data-act="pChg" aria-expanded="${!!S.pChg}" aria-label="Changer de séance, ${others.length} autre${others.length > 1 ? "s" : ""}"><b>⇄&nbsp; Changer de séance</b><span>${others.length ? `${others.length} autre${others.length > 1 ? "s" : ""} ` : ""}${S.pChg ? "▴" : "›"}</span></button>${S.pChg ? others.map(card).join("") : ""}`
@@ -110,7 +110,7 @@ function svChooseHTML() {
 // aperçu d'une séance sans la commencer (iPhone : /apercu)
 function svPreviewSheet() {
   const n = S.svPrev, t = program()[n] || { ex: [] };
-  return `<div data-u="muscu"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(n)}</h2><div class="xs mut">${t.ex.length} exercice${t.ex.length > 1 ? "s" : ""}${t.ex.length ? " · touche un exercice pour sa fiche" : ""}</div></div><button class="ghost" data-act="closeSheet">Fermer</button></div>
+  return `<div data-u="muscu"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(seaVu(n))}</h2><div class="xs mut">${t.ex.length} exercice${t.ex.length > 1 ? "s" : ""}${t.ex.length ? " · touche un exercice pour sa fiche" : ""}</div></div><button class="ghost" data-act="closeSheet">Fermer</button></div>
     ${t.ex.length ? `<div class="svprevl">${t.ex.map(id => { const x = getEx(id), rr = repRange(id), img = exImgOf(id); return `<button class="svprow" data-act="ficheOpen" data-v="${esc(id)}"><span class="svth">${svThumb(id, img)}</span><span class="grow"><b>${esc(x.name)}</b><span class="xs mut">${rr[0]}-${rr[1]} reps · repos ${fmtRestFr(restDefault(id))}</span></span><span class="mut">›</span></button>`; }).join("")}</div>`
       : `<p class="sm mut">Pas encore d'exercice dans cette séance : ajoute-les pendant la séance.</p>`}
     <button style="width:100%;margin-top:12px" data-act="svPrevGo" data-v="${esc(n)}">Commencer</button></div>`;
@@ -132,7 +132,7 @@ const svRestTxt = s => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padSta
 function svLiveHTML(w) {
   const st = svSt(), now = Date.now(), dur = wDurMs(w), shown = w.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden && !pdHide(w, x.i));
   const tot = SVR.liveTotals(shown.map(({ e }) => ({ sets: e.sets || [], mt: mtOf(e.id) }))), day = dateKey(new Date(w.start));
-  const hdr = `<div class="svhdr" data-u="muscu"><button class="svtitle" data-act="svMenu" aria-label="${esc(w.name)}, ${fmtDurMin(dur)}. Pause, durée, note, réglages"><b>${esc(w.name)} ▾</b><span id="svClock" class="${w.paused ? "paused" : ""}">${w.paused ? "❙❙ en pause" : svClock(dur)}</span></button>
+  const hdr = `<div class="svhdr" data-u="muscu"><button class="svtitle" data-act="svMenu" aria-label="${esc(seaVu(w.name))}, ${fmtDurMin(dur)}. Pause, durée, note, réglages"><b>${esc(seaVu(w.name))} ▾</b><span id="svClock" class="${w.paused ? "paused" : ""}">${w.paused ? "❙❙ en pause" : svClock(dur)}</span></button>
     <button class="svtimer" data-act="svTimer" aria-label="Minuteur de repos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="svfin" data-act="svFinish">Terminer</button></div>`;
   const pills = `<div class="svpills">${day !== todayKey() ? `<button class="svlieu" data-act="svDate" aria-label="Date de la séance : ${esc(fmtDay(day))}. Changer">📅 ${esc(fmtDay(day))} ▾</button>` : ""}
@@ -486,7 +486,7 @@ function svMenuOpen() {
   it.push(`<button data-act="svDurFix">Corriger la durée</button>`, `<button data-act="svDate">Changer la date</button>`, `<button data-act="wNote">Note de séance</button>`);
   if (typeof workoutKcal === "function") it.push(`<button data-act="energyInfo">Calories de la séance <span class="xs mut">· ≈ ${r0(workoutKcal(w))} kcal</span></button>`); // web : la ligne « 🔥 Séance : ≈ … kcal » rangée ici (à valider)
   it.push(`<button data-act="wMoreGo2" data-v="today">Réglages de cette séance</button>`, `<button data-act="svGym">Salle 3D</button>`, `<button class="dangertxt" data-act="cancelW">Abandonner la séance</button>`);
-  openSheet(svMenuSheet(`${w.name} · ${fmtDurMin(wDurMs(w))}`, it.filter(Boolean)));
+  openSheet(svMenuSheet(`${seaVu(w.name)} · ${fmtDurMin(wDurMs(w))}`, it.filter(Boolean)));
 }
 function svExMenuOpen(i) {
   const w = liveWorkout(), e = w && w.ex[i]; if (!e) return; const x = getEx(e.id), mt = mtOf(e.id), bk = typeof barOf === "function" ? barOf(e.id) : null, note = e.note || lastNote(e.id, w._id);

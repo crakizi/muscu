@@ -137,7 +137,7 @@ function pdFit(P, m) {
   for (const k of rank) while (L[k].n > 0 && L[k].n < L[k].was) { L[k].n++; if (!ok()) { L[k].n--; break; } } // ce qui rentre encore revient
   return L.map((x, k) => Object.assign(x, { top: k === top }));
 }
-function pdTimes(name) { const P = pdPlan(name); if (!P) return null; return { name, min: P.min, times: PD.times.filter(m => m <= P.min - 5) }; }
+function pdTimes(name) { const P = pdPlan(name); if (!P) return null; return { name, vu: seaVu(name), min: P.min, times: PD.times.filter(m => m <= P.min - 5) }; }
 // commencer avec ce qui est gardé : le reste est « reporté », pas retiré. L : [{ id, n }]
 function pdStart(name, L) {
   if (liveWorkout()) return false; ACT.startW({ dataset: { v: name } }); const w = liveWorkout(); if (!w || w.name !== name || !L) return !!w; const N = {}; L.forEach(x => { N[x.id] = x.n; });
@@ -195,8 +195,8 @@ function pdKeptNames(K) { const L = K.ex.map(x => pdCut(pdName(x.id))).map((n, k
 function pdKeptSes() { const w = liveWorkout(); if (w) return w.name; const s = homeSession(todayKey()); return s.kind === "next" ? s.name : null; }
 function pdKeptToday(id) {
   const name = pdKeptSes(), K = pdKept(); if (!K || K.id !== id) return null; const w = liveWorkout();
-  if (w) { const wid = w._id, back = pdKeptSet(id, { day: null, later: null }); pdKeptAdd(); const n = K.name; return { t: `Ajoutés à la fin de ${name}`, undo: () => { const x = liveWorkout(); if (!x || x._id !== wid || x.ex.some(e => e.kept === n && (e.sets || []).length)) return false; updW(o => { o.ex = o.ex.filter(e => e.kept !== n); }); livePlacesChanged(); return back(); } }; }
-  return { t: name ? `Ajoutés à la fin de ${name}` : "Ajoutés à ta séance d'aujourd'hui", undo: pdKeptSet(id, { day: todayKey(), later: null }) };
+  if (w) { const wid = w._id, back = pdKeptSet(id, { day: null, later: null }); pdKeptAdd(); const n = K.name; return { t: `Ajoutés à la fin de ${seaVu(name)}`, undo: () => { const x = liveWorkout(); if (!x || x._id !== wid || x.ex.some(e => e.kept === n && (e.sets || []).length)) return false; updW(o => { o.ex = o.ex.filter(e => e.kept !== n); }); livePlacesChanged(); return back(); } }; }
+  return { t: name ? `Ajoutés à la fin de ${seaVu(name)}` : "Ajoutés à ta séance d'aujourd'hui", undo: pdKeptSet(id, { day: todayKey(), later: null }) };
 }
 // au départ de la séance (ou tout de suite si elle est en cours) : les exercices gardés arrivent à la fin, avec leurs séries
 function pdKeptAdd() {
@@ -270,7 +270,7 @@ function pdRestSheet() {
 }
 function pdTimeSheet() {
   const T = S.pdT, X = T && pdTimes(T.name); if (!X) return ""; const c = (v, a, b) => `<button role="radio" aria-checked="${T.m === v}" class="${T.m === v ? "on" : ""}" data-act="pdTimeSet" data-v="${v}"><b>${a}</b><span>${b}</span></button>`;
-  return `<div class="pdm pdlow" data-u="muscu"><h2>Combien de temps ?</h2><p>${esc(X.name)} dure environ ${X.min} min.</p><div class="pdtimes" role="radiogroup" aria-label="Combien de temps ?">${X.times.map(m => c(m, pdMinTxt(m), m === 30 ? "l'essentiel" : "un peu moins")).join("")}${c(0, pdMinTxt(X.min), "tout")}</div>
+  return `<div class="pdm pdlow" data-u="muscu"><h2>Combien de temps ?</h2><p>${esc(seaVu(X.name))} dure environ ${X.min} min.</p><div class="pdtimes" role="radiogroup" aria-label="Combien de temps ?">${X.times.map(m => c(m, pdMinTxt(m), m === 30 ? "l'essentiel" : "un peu moins")).join("")}${c(0, pdMinTxt(X.min), "tout")}</div>
     <button class="pdgo" data-act="pdTimeGo">Commencer</button></div>`;
 }
 function pdCutSheet() {
@@ -283,13 +283,13 @@ function pdCutSheet() {
 function pdWhenSheet() {
   const K = pdKept(); if (!K) return ""; const n = pdKeptSes();
   return `<div class="pdm pdlow" data-u="muscu"><h2>Tu les fais quand ?</h2><p>${pdKeptNames(K)}</p><div class="pdimgs">${K.ex.slice(0, 4).map(x => pdTh(x.id)).join("")}</div>
-    ${n ? `<button class="pdgo" data-act="pdWhen" data-v="today">Aujourd'hui, après ${esc(n)}</button>` : ""}<button class="${n ? "pdsec" : "pdgo"}" data-act="pdWhen" data-v="later">Un autre jour</button><button class="pdlink" data-act="pdWhen" data-v="no">Laisser tomber</button></div>`;
+    ${n ? `<button class="pdgo" data-act="pdWhen" data-v="today">Aujourd'hui, après ${esc(seaVu(n))}</button>` : ""}<button class="${n ? "pdsec" : "pdgo"}" data-act="pdWhen" data-v="later">Un autre jour</button><button class="pdlink" data-act="pdWhen" data-v="no">Laisser tomber</button></div>`;
 }
 // dans la séance : la carte du haut (finir en 10 minutes), la carte des reportés, le petit titre avant les exercices gardés
 const pdTopHTML = w => (w.ten ? `<div class="pdten"><span class="grow" role="timer"><span id="pdTenL">${pdTenLeft(w) > 0 ? "Fin dans" : "Temps écoulé"}</span><b id="pdTen">${pdTenTxt(w)}</b></span><span class="pdtr"><span>${pdTenSub(w)}</span><button data-act="pdTenOff">Annuler</button></span></div>` : "");
 function pdPutHTML(w) { const L = pdPuts(w); if (!L.length) return ""; return `<div class="pdputs"><span class="grow"><b>${fsPl(L.length, "exercice")} ${L.length > 1 ? "reportés" : "reporté"}</b><span class="pdnm">${L.map(e => `<u>${esc(pdCut(pdName(e.id)))}</u>`).join(", ")}</span></span><button data-act="pdPutBack">Remettre</button></div>`; }
 function pdSepHTML(w, i) { const e = w.ex[i]; if (!e.kept) return ""; const L = w.ex.filter(x => x.kept === e.kept && fsVis(x)); if (L[0] !== e) return "";
-  return `<div class="pdsep"><b>Restés de ${esc(e.kept)}</b><span>${pdMinTxt(Math.max(1, Math.round(L.reduce((s, x) => s + pdSecs((x.pend || []).filter(p => p.k !== "w").length + fsWork(x), restDefault(x.id)), 0) / 60)))}</span></div>`; }
+  return `<div class="pdsep"><b>Restés de ${esc(seaVu(e.kept))}</b><span>${pdMinTxt(Math.max(1, Math.round(L.reduce((s, x) => s + pdSecs((x.pend || []).filter(p => p.k !== "w").length + fsWork(x), restDefault(x.id)), 0) / 60)))}</span></div>`; }
 // en-tête d'une carte : le carnet, « Juste aujourd'hui », « Reporté » ; sous les séries : « La prochaine fois »
 const pdBookBtn = i => { const h = pdHas(pdBook(i)); return `<button class="pdbook" data-act="pdBook" data-i="${i}" aria-label="Mon carnet${h ? "" : ", vide"}">${PD_BOOK}${h ? `<i></i>` : ""}</button>`; };
 const pdTags = (w, i) => { const l = pdLaterTag(w, i); return `${pdDay(w, w.ex[i]) ? `<button class="pdtag" data-act="pdDay" data-i="${i}">Juste aujourd'hui ${svChev()}</button>` : ""}${l ? `<span class="pdlt">${l}</span>` : ""}`; };
@@ -297,8 +297,8 @@ const pdNextHTML = (w, i, rows) => { const N = pdNext(w, i, rows); return N ? `<
 // l'accueil : le soir, une ligne dans la carte ; le lendemain, le personnage ; après « Un autre jour », une ligne discrète
 function pdHomeHTML() {
   const K = liveWorkout() ? null : pdKept(); if (!K || K.day || K.eve) return ""; const n = fsPl(K.n, "exercice"), x = `<button class="cfx" data-act="pdWhen" data-v="no" aria-label="Oublier ces exercices">✕</button>`;
-  if (K.later) return `<div class="pdwait" data-u="muscu"><span class="grow"><b>${n} ${K.n > 1 ? "t'attendent" : "t'attend"}</b><span>${K.min} min, de ${esc(K.name)}</span></span><button class="pdsee" data-act="pdWhenAsk">Voir</button>${x}</div>`;
-  return `<div class="cfait pdk" data-u="muscu">${fsImg("content", "cfk")}<div class="grow"><b>On finit ${esc(K.name)} ?</b><span>${n}, ${K.min} min</span><button class="cfgo" data-act="pdWhenAsk">${K.n > 1 ? "On les fait" : "On le fait"}</button></div>${x}</div>`;
+  if (K.later) return `<div class="pdwait" data-u="muscu"><span class="grow"><b>${n} ${K.n > 1 ? "t'attendent" : "t'attend"}</b><span>${K.min} min, de ${esc(seaVu(K.name))}</span></span><button class="pdsee" data-act="pdWhenAsk">Voir</button>${x}</div>`;
+  return `<div class="cfait pdk" data-u="muscu">${fsImg("content", "cfk")}<div class="grow"><b>On finit ${esc(seaVu(K.name))} ?</b><span>${n}, ${K.min} min</span><button class="cfgo" data-act="pdWhenAsk">${K.n > 1 ? "On les fait" : "On le fait"}</button></div>${x}</div>`;
 }
 const pdEveHTML = () => { const K = pdKept(); return K && K.eve && !K.day && !liveWorkout() ? `<button class="pdeve" data-act="pdWhenAsk">${fsPl(K.n, "exercice")} ${K.n > 1 ? "gardés" : "gardé"} pour plus tard ›</button>` : ""; };
 // la durée, avant de partir : un bouton seulement s'il y a plus court à proposer
@@ -384,7 +384,7 @@ const PDX = {
   putBack() { const ok = pdRemettre(); render(); return ok; },
   // ce que l'écran de séance montre en plus (ajouté à la séance envoyée à l'appli)
   live(w) { return { ten: w.ten ? { end: w.ten.end } : null, puts: pdPuts(w).map(e => pdCut(pdName(e.id))) }; },
-  ex(w, i) { const e = w.ex[i], s = pdSepHTML(w, i), N = fsVis(e) ? pdNext(w, i) : null; return { put: pdHide(w, i), tag: !!pdDay(w, e), later: pdLaterTag(w, i), book: pdHas(pdBook(i)), next: N ? { txt: N.txt, why: N.why } : null, sep: s ? { name: e.kept, min: +(s.match(/<span>(\d+)/) || [])[1] || 0 } : null }; },
+  ex(w, i) { const e = w.ex[i], s = pdSepHTML(w, i), N = fsVis(e) ? pdNext(w, i) : null; return { put: pdHide(w, i), tag: !!pdDay(w, e), later: pdLaterTag(w, i), book: pdHas(pdBook(i)), next: N ? { txt: N.txt, why: N.why } : null, sep: s ? { name: e.kept, vu: seaVu(e.kept), min: +(s.match(/<span>(\d+)/) || [])[1] || 0 } : null }; },
   dur(name) { const T = pdTimes(name); return T && T.times.length ? T.min : null; }
 };
 

@@ -13,7 +13,7 @@ function crData(id) {
   const old = pgDone().filter(x => x._id !== id && x.start < w.start), ids = new Set((w.ex || []).map(e => hjKey(e.id))), P = {}, wk = weekKey(new Date(w.start));
   old.forEach(x => (x.ex || []).forEach(e => { const k = hjKey(e.id); if (ids.has(k)) (P[k] = P[k] || []).push(...statSets(e).map(s => Object.assign({}, s, { d: x.start }))); }));
   const nx = progNext(), un = id => (w.ex.find(e => hjKey(e.id) === hjKey(id)) || { id }).id; // les deux lignes dans la même séance : un seul exercice
-  return { id, name: w.name || "Séance", day: fmtDay(dateKey(new Date(w.start))), now: Date.now(), lb: finLb(), durMs: mfKnown(w) ? sxDurMs(w, w.end) : null, n: old.length + 1, last: old.length ? Math.max(...old.map(x => x.start)) : null, start: w.start,
+  return { id, name: w.name || "Séance", vu: seaVu(w.name || "Séance"), day: fmtDay(dateKey(new Date(w.start))), now: Date.now(), lb: finLb(), durMs: mfKnown(w) ? sxDurMs(w, w.end) : null, n: old.length + 1, last: old.length ? Math.max(...old.map(x => x.start)) : null, start: w.start,
     first: old.length ? Math.min(...old.map(x => x.start)) : w.start, week: old.filter(x => weekKey(new Date(x.start)) === wk).length + 1, next: nx ? { name: nx.name, rest: nx.rest == null ? null : nx.rest } : null,
     ex: (w.ex || []).map(e => ({ id: un(e.id), name: getEx(e.id).name, mt: mtOf(e.id), mus: crMus(e.id), sets: statSets(e), all: P[hjKey(e.id)] ? crBests(P[hjKey(e.id)]) : null, year: P[hjKey(e.id)] ? crBests(P[hjKey(e.id)], w.start - 365 * 864e5) : null })) };
 }
@@ -22,7 +22,7 @@ const crOpts = () => { const c = profile().card || {}, o = { who: String(c.who |
 const crSetOpts = o => setProfileKeys({ card: Object.assign(crOpts(), o) });
 const crWho = o => (o.show ? String(o.who || "").trim().slice(0, 24) : "");
 // la carte dans la langue de l'appli : traduite avant le dessin (tailles, retours à la ligne et image partagée suivent) ; son nom d'appli ne se traduit pas
-if (typeof crLangue === "function") crLangue(s => (typeof I18N !== "undefined" && I18N.chain.length ? i18nTr(s, I18N.chain, I18N.lang) : s));
+if (typeof crLangue === "function") crLangue(s => (typeof I18N !== "undefined" && I18N.chain.length ? i18nTr(s, I18N.chain, I18N.lang).replace(/\u200c/g, "") : s)); // un nom tapé n'est pas traduit, et son signe invisible ne va pas sur l'image
 // la couverture porte toujours le personnage (kettleimg.js) : plus de photo dessus (31/12/2026), les photos sont avec la séance (souvenirs.js)
 const crDraw = (c, o) => cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, who: crWho(o), photo: null, ill: typeof KETTLE === "object" ? KETTLE.seance : null });
 
@@ -43,7 +43,7 @@ const CK_BAG = '<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M12 14l8-
 const albumRowHTML = () => { const n = ckList().length; return n ? `<button class="card finmore" data-act="album">${finStar}<span class="grow">Mes cartes</span><span class="mut">${n} ›</span></button>` : ""; };
 function albumHTML() {
   const L = ckList().reverse(), N = S.albN || 12;
-  return `<div data-u="muscu">${pgHead("Mes cartes")}<div class="ckgrid">${L.slice(0, N).map(x => `<button class="ckit" data-act="ckTap" data-v="${esc(x.id)}">${x.c.o ? ckPic(x.id, { sq: false }) : `<span class="ckbag">${CK_BAG}<b>À ouvrir</b></span>`}<span class="xs mut">${esc(x.w.name || "Séance")} · ${fmtDay(dateKey(new Date(x.w.start)))}</span></button>`).join("")}</div>
+  return `<div data-u="muscu">${pgHead("Mes cartes")}<div class="ckgrid">${L.slice(0, N).map(x => `<button class="ckit" data-act="ckTap" data-v="${esc(x.id)}">${x.c.o ? ckPic(x.id, { sq: false }) : `<span class="ckbag">${CK_BAG}<b>À ouvrir</b></span>`}<span class="xs mut">${esc(seaVu(x.w.name || "Séance"))} · ${fmtDay(dateKey(new Date(x.w.start)))}</span></button>`).join("")}</div>
     ${L.length > N ? `<button class="ghost" style="width:100%" data-act="albMore">Voir les ${L.length - N} autres</button>` : ""}</div>`;
 }
 
@@ -55,7 +55,7 @@ const finStar = '<svg class="finstar" viewBox="0 0 24 24" aria-hidden="true"><pa
 // 1) « Ta séance » : ses photos, un petit mot, ses records, ce qu'il restait. Rien n'est obligatoire : « Continuer » suffit. La séance est déjà enregistrée.
 // « Qui peut voir » viendra ici quand Amis sera ouvert (lot D) : aujourd'hui, tout reste sur l'appareil.
 function finTaHTML(d, n, undo) {
-  const T = crTotals(d.ex), sub = [`<span>${esc(d.name)}</span>`, d.durMs ? `<span>${fmtDurMin(d.durMs)}</span>` : "", `<span>${T.sets} série${T.sets > 1 ? "s" : ""}</span>`].filter(Boolean).join(", ");
+  const T = crTotals(d.ex), sub = [`<span>${esc(d.vu)}</span>`, d.durMs ? `<span>${fmtDurMin(d.durMs)}</span>` : "", `<span>${T.sets} série${T.sets > 1 ? "s" : ""}</span>`].filter(Boolean).join(", ");
   const recs = n ? `<button class="frhead" data-act="finRecs"><b class="grow">Tes records</b><span class="frn">${n} ›</span></button>` : "", rest = fsRestHTML();
   return `<div class="finp finta" data-u="muscu"><h1 class="finh">Ta séance</h1><p class="finsous">${sub}</p>${svnHTML(S.fin.id, true)}${recs || rest ? `<div class="frest ${S.fin.open ? "open" : ""}">${recs}${rest}</div>` : ""}</div>
     ${undo}<div class="finbtns"><button class="finok" data-act="finNext">Continuer</button></div>`;

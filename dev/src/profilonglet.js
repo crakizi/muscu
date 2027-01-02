@@ -116,7 +116,7 @@ function pfMoisHTML() {
   if (S.pfDay && S.pfDay.startsWith(mk)) {
     const I = pfDayInfo(S.pfDay, rec), d = parseKey(S.pfDay);
     const rows = I.ses.map(w => { const n = rec[w._id] || 0;
-      return `<div class="entry" data-act="openHist" data-v="${esc(w._id)}"><span class="pfi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.workout}</svg></span><div class="grow"><div class="b">${esc(w.name)}</div><div class="xs mut">${w.imp && !(w.end > w.start) ? "" : fmtDurH(w.end ? sxDurMs(w, w.end) : 0)}${n ? `${w.imp && !(w.end > w.start) ? "" : " · "}${n} record${n > 1 ? "s" : ""}` : ""}</div></div><span class="mut">›</span></div>`; });
+      return `<div class="entry" data-act="openHist" data-v="${esc(w._id)}"><span class="pfi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.workout}</svg></span><div class="grow"><div class="b">${esc(seaVu(w.name))}</div><div class="xs mut">${w.imp && !(w.end > w.start) ? "" : fmtDurH(w.end ? sxDurMs(w, w.end) : 0)}${n ? `${w.imp && !(w.end > w.start) ? "" : " · "}${n} record${n > 1 ? "s" : ""}` : ""}</div></div><span class="mut">›</span></div>`; });
     if (I.meals) rows.push(`<div class="entry" data-act="pfMeals" data-v="${S.pfDay}"><span class="pfi" aria-hidden="true">${PF_FORK}</span><div class="grow"><div class="b">${I.nMeals ? `${I.nMeals} repas` : `${I.meals} aliment${I.meals > 1 ? "s" : ""} noté${I.meals > 1 ? "s" : ""}`}</div><div class="xs mut">${I.kcal} kcal</div></div><span class="mut">›</span></div>`);
     sel = `<div class="pfsel"><h2>${capFr(JOURS_LONG[d.getDay()])} ${d.getDate()}</h2>${rows.join("") || `<p class="sm mut" style="margin:0">Rien de noté ce jour-là.</p>`}</div>`;
   }

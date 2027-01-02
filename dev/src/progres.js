@@ -325,7 +325,7 @@ function pastSheet() {
   return `<h2>Noter une séance passée</h2>
     <label for="pastDay">Jour</label><input type="date" id="pastDay" value="${S.pastDay && S.pastDay <= tk ? S.pastDay : addDays(tk, -1)}" max="${tk}" style="width:auto;padding:8px 10px">
     <label style="margin-top:14px">Séance</label>
-    <div class="pastl">${names.map(n => `<button class="sec" data-act="pastGo" data-v="${esc(n)}"><span>${esc(n)}</span>${n === nx ? `<span class="xs pastnx">prochaine</span>` : ""}</button>`).join("")}</div>${close}`;
+    <div class="pastl">${names.map(n => `<button class="sec" data-act="pastGo" data-v="${esc(n)}"><span>${esc(seaVu(n))}</span>${n === nx ? `<span class="xs pastnx">prochaine</span>` : ""}</button>`).join("")}</div>${close}`;
 }
 function pastGo(n, k) {
   const tk = todayKey();
