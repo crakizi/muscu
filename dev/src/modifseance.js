@@ -267,7 +267,7 @@ function mfRecDiff(a, b, id) {
   const x = fmtSet(a.set, mt), y = fmtSet(b.set, mt); return x === y ? null : { p: 1, t: `${n} passe de ${x} à ${y}` };
 }
 function mfSay(A, B, ids) {
-  const L = [...new Set(ids.map(B.vu))].map(id => mfRecDiff(A.best[A.vu(id)], B.best[id], id)).filter(Boolean).sort((a, b) => a.p - b.p), k = L.length - 1;
+  const L = [...new Map(ids.map(id => [hjKey(id), B.vu(id)])).values()].map(id => mfRecDiff(A.best[A.vu(id)], B.best[id], id)).filter(Boolean).sort((a, b) => a.p - b.p), k = L.length - 1;
   return `Séance corrigée.${L.length ? ` ${L[0].t}${k > 0 ? ` (et ${mfPl(k, "autre record change", "autres records changent")})` : ""}.` : ""}${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${seaVu(B.next)} ».` : ""}`;
 }
 

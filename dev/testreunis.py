@@ -103,6 +103,8 @@ async def main():
       check("import : un seul record retrouvé pour deux lignes réunies, deux si elles sont séparées", o[0][:2] == [2, 1] and "34" in o[0][2] and o[1][:2] == [2, 2], o)
       o = await E(r"""() => { seed(); const id = K[4], x = mfSnap(); const w = clone(Store.get(id)); w.ex[0].sets.forEach(s => { s.w = 24; }); Store.set(id, w); return mfSay(x, mfSnap(), [A, B]); }""")
       check("séance corrigée : le record est annoncé une fois", "de 30 à 28 kg" in o and "autre" not in o, o)
+      o = await E(r"""() => { vide(); const id = put(3, [{ id: A, sets: S1(20, 9, 9) }, { id: B, sets: S1(24, 9, 9) }, { id: C, sets: S1(10, 12) }]), x = mfSnap(), w = clone(Store.get(id)); w.ex = w.ex.slice(2); Store.set(id, w); return mfSay(x, mfSnap(), [A, B]); }""")
+      check("séance corrigée, les deux lignes retirées : un seul record retiré", "retiré" in o and "autre" not in o, o)
       o = await E(r"""() => { vide(); for (let i = 0; i < 1500; i++) put(i + 1, [A, B, C, 'bench_press', 'squat'].map(id => ({ id, sets: S1(20 + i % 10, 8, 8, 8) }))); const t = performance.now(); pgLog(pgDone()); const a = performance.now(); recordLog(pgDone()); return [a - t, performance.now() - a]; }""")
       check("1 500 séances : pas plus lent", o[0] < o[1] * 2 + 60, o)
       check("aucune erreur", not errs, errs)
