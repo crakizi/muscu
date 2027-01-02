@@ -3,6 +3,10 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 02/01/2027 — Import : « DB », « BB », « KB » et « EZ » compris (branche `claude/import-noms-courts`, pas encore en ligne)
+- **« DB Curl » devient un curl aux haltères** (avant : un curl au pupitre). Pareil pour la barre, la kettlebell et la barre EZ.
+- Un nom reste « à vérifier » dès qu'il y a un doute. Web et iPhone (même page). `docs/domaines/muscu.md` § 67.
+
 ## 01/01/2027 — Langues : les noms de séances et de programmes restent comme tapés (branche `claude/langues-seances`, **en ligne (02/01)**, version `1798897207`)
 - **Une séance ou un programme nommé par la personne, importé ou reçu d'un ami n'est plus jamais traduit** : Séance, Accueil, Mes programmes, historique, correction, fin de séance, messages, et la carte à partager.
 - Les noms écrits par l'app restent traduits : « Jambes », « Mon programme », « Séance A », le catalogue, « Fait pour moi », et la fin « (ma version) » seule.

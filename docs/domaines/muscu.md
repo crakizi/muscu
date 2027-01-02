@@ -1221,3 +1221,11 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Amis : rien n'a changé.** `recordLog` sans option garde l'ancien calcul, `pgLog` réunit. Une publication peut donc annoncer un record de la seconde ligne (26 kg) alors que Progrès montre 30 kg. Réunir aussi là publierait ou retirerait d'anciens records : à décider avec Amis.
 - **Test** : `dev/testreunis.py`.
 - **Ouvert** : pas essayé sur un vrai iPhone.
+
+## 67. Import : le matériel écrit en deux lettres (02/01/2027, branche `claude/import-noms-courts`, pas encore en ligne)
+- **Défaut trouvé en essayant un vrai fichier** : « DB Curl » (haltères) proposait un curl au pupitre.
+- **Corrigé** : DB, BB, KB et EZ sont lus comme le mot entier (haltères, barre, kettlebell, barre EZ), devant, derrière ou entre parenthèses ; « OHP » à côté d'un matériel = développé épaules.
+- **Prudence** : certain seulement si le mot entier l'était déjà et si l'exercice est du bon matériel. « DB » seul, ou deux matériels (« DB Bench (Smith) ») : rien n'est deviné.
+- **Code** : `recupCourt` dans `src/recupvue.js`. L'iPhone affiche la même page d'import, rien à changer dans `mobile/`.
+- **Test** : `testimport.py`, « matériel en deux lettres ».
+- **Reste à vérifier par la personne** : « DB Press », « DB Close Grip Bench Press ».
