@@ -100,7 +100,7 @@ Relecture complète du code Cuisine, sans rien changer. **Sur iPhone, toute la C
 Décisions de Vuthy : `decisions.md`, 25/12. Cahier et planches : privés.
 
 **Ce qui a changé**
-- Onglets de la Cuisine : **Frigo · Ma semaine · Courses** (`CZ_TABS`). Les recettes sont dans Explorer, avec une seule fiche recette partout (`fiche.js`).
+- Onglets de la Cuisine : **Ma semaine · Frigo · Courses** (`CZ_TABS` ; ordre demandé le 31/12, en ligne le 02/01/2027, version `1798845546`). La page ouverte par défaut reste le Frigo (`czTab`). Les recettes sont dans Explorer, avec une seule fiche recette partout (`fiche.js`).
 - Frigo (`frigo.js` données, `frigovue.js` écrans, `frigogestes.js` gestes) : liste Frigo / Congélo / Placard, à finir vite en haut, glisser ← Mangé ou Jeté, → Congeler ; chaque geste a son bouton sur la page du produit. 72 boutons visibles avant, 29 après (67 → 27 avec les données d'exemple du 25/12 ; `dev/shots/frigo-avant-apres/`).
 - Courses (`cuisine2.js`) : `shopSync(origine, nom, ingrédients)` tient la liste à jour, rayon par rayon ; cocher = « à ranger », puis « Tout ranger » en un toucher.
 - Ma semaine (`semaine.js` écran, `moteur.js` calculs purs) : créer sa diète depuis ses habitudes, remplacer un repas, baisser son budget, tout en gardant calories et protéines du jour.
