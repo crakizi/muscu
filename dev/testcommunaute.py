@@ -4,7 +4,7 @@
 # Lancer depuis dev/ : AMIS_TEST=1 AMIS_TEST_PWA=1 python3 build.py --pwa && PGLITE=…/@electric-sql/pglite/dist/index.js python3 testcommunaute.py
 # Vérifie : chaque bouton des nouveaux écrans touché pour de vrai, aucune erreur JS, un compte ne voit jamais les données d'un autre sans accord.
 # Captures (taille iPhone, 390 × 844, clair et sombre) : dev/shots/communaute/ (pas dans git)
-import asyncio, base64, json, os, re, subprocess, time, urllib.request, urllib.error
+import asyncio, base64, json, os, re, subprocess, sys, time, urllib.request, urllib.error
 from playwright.async_api import async_playwright
 D = os.path.dirname(os.path.abspath(__file__)); WEB, FAKE = int(os.environ.get("WEB", 8783)), int(os.environ.get("FAKE", 8792)); SH = f"{D}/shots/communaute/"; os.makedirs(SH, exist_ok=True)
 CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "C:/Program Files/Google/Chrome/Application/chrome.exe"] if os.path.exists(c)), None)
@@ -37,8 +37,9 @@ def shut(r): return bool(r.get("err")) or r.get("rows") == []
 
 async def main():
   pgl = os.environ.get("PGLITE", "")
+  if not pgl: print("PGLITE manquant : le faux Supabase ne peut pas démarrer"); sys.exit(1)
   fs = subprocess.Popen(["node", "tools/fakesupa.mjs", str(FAKE)], cwd=D, env=dict(os.environ, PGLITE=pgl), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
-  if "prêt" not in fs.stdout.readline(): print("faux Supabase pas démarré"); return
+  if "prêt" not in fs.stdout.readline(): print("faux Supabase pas démarré"); sys.exit(1)
   py = os.environ.get("PY", "python3")
   web = subprocess.Popen([py, "-m", "http.server", str(WEB)], cwd=f"{D}/dist", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
   BLOCKED, errs = [], []
@@ -133,7 +134,7 @@ async def main():
       try: await pg.wait_for_function("(frSet().frAge || {}).ok === true", timeout=8000)
       except Exception: pass
       check("âge : le jour venu, l'app redemande au serveur et Amis s'ouvre tout seul", await ev("JSON.stringify(frSet().frAge)") == '{"ok":true}', await ev("JSON.stringify(frSet().frAge)"))
-      sql(f"update fr_priv.ages set ok_from = (date_trunc('month', current_date) + interval '1 month')::date where user_id = '{ME}'"); await pg.evaluate("frSetSave({ frAge: { no: true, min: 16 } }); S.cmAgeRe = 0; render(); 0"); await pg.wait_for_timeout(800)
+      sql(f"update fr_priv.ages set ok_from = (date_trunc('month', greatest(current_date, '{today()}'::date)) + interval '1 month')::date where user_id = '{ME}'"); await pg.evaluate("frSetSave({ frAge: { no: true, min: 16 } }); S.cmAgeRe = 0; render(); 0"); await pg.wait_for_timeout(800)
       check("âge : avant le jour venu, la réponse reste « pas encore »", await ev("JSON.stringify(frSet().frAge)") == '{"no":true,"min":16}')
       # il s'était trompé : 25 ans en vrai
       await click("[data-act=cmAgeAsk]"); await pg.wait_for_selector("#sheet #cmBirth", timeout=4000)
@@ -477,7 +478,7 @@ async def main():
       check("ce qui part : jour, nombre de séances, repas notés oui/non (pas de nom, pas de calories)", [c["column_name"] for c in cols] == ["day", "noted", "seances", "updated_at", "user_id"], cols)
       await pg.evaluate("Store.del('w-cmtest')")
       await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
-      n0 = (srv.get(today(), {}).get("seances", 0)); n1 = (sql(f"select seances from public.fr_days where user_id = '{ME}' and day = current_date") or [{"seances": 0}])[0]["seances"]
+      n0 = (srv.get(today(), {}).get("seances", 0)); n1 = (sql(f"select seances from public.fr_days where user_id = '{ME}' and day = '{today()}'") or [{"seances": 0}])[0]["seances"]
       check("séance supprimée → le jour est renvoyé avec une séance de moins", n1 == n0 - 1, (n0, n1))
       await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 660e3, end: t - 30e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] }); })()""")
       await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
@@ -539,8 +540,8 @@ async def main():
       check("Lucas a dit oui → le défi en grand : « Toi et Lucas », deux Kettles, barre à deux couleurs", "Toi et Lucas" in txt and await pg.locator(".cmdefi .cmkets .pfk").count() == 2 and await pg.locator(".cmbar .a").count() == 1 and await pg.locator(".cmbar .b").count() == 1, txt[:300].replace("\n", " "))
       check("jours restants écrits (« encore 7 jours », 6 autour de minuit : le serveur compte en heure UTC)", re.search(r"encore [67] jours", txt) is not None, txt[:300].replace("\n", " "))
       bar = await ev("[...document.querySelectorAll('.cmbarl span')].map(s => s.innerText)")
-      mi = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{ME}' and day >= current_date")[0]["n"]
-      hi = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{U['lucas']}' and day >= current_date")[0]["n"]
+      mi = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{ME}' and day >= (select starts from public.fr_defis where id = '{did}')")[0]["n"]
+      hi = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{U['lucas']}' and day >= (select starts from public.fr_defis where id = '{did}')")[0]["n"]
       check("avancée de chacun (depuis le oui)", bar[0].endswith(str(mi)) and bar[1].endswith(str(hi)) and bar[2] == f"{mi + hi} / 8", (bar, mi, hi))
       await shot("08-defi.png", full=True)
       await click("[data-act=cmCheer]"); t = await toast(); await flush()
@@ -762,8 +763,8 @@ async def main():
       check("deux blasons face à face, « Toi » et « Lucas »", await pg.locator(".cmvs .rgb").count() == 2 and "Toi" in txt and "Lucas" in txt and await pg.locator(".cmvs .rgb.shade").count() == 2)
       cmp = await ev("[...document.querySelectorAll('.cmcmp:not(.cmcmph)')].map(r => [...r.children].map(c => c.innerText))")
       ses = next((r for r in cmp if r[0] == "Séances ce mois-ci"), None)
-      ms = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{ME}' and day >= date_trunc('month', current_date)")[0]["n"]
-      hs = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{U['lucas']}' and day >= date_trunc('month', current_date)")[0]["n"]
+      ms = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{ME}' and day >= '{today()[:8]}01'")[0]["n"]
+      hs = sql(f"select coalesce(sum(seances),0)::int n from public.fr_days where user_id = '{U['lucas']}' and day >= '{today()[:8]}01'")[0]["n"]
       check("comparaison : séances ce mois-ci, mes chiffres et les siens", ses == ["Séances ce mois-ci", str(ms), str(hs)], (ses, ms, hs))
       check("comparaison : jours notés ce mois-ci", any(r[0] == "Jours notés ce mois-ci" for r in cmp))
       check("rien de Zoé, d'Inès ou de Karim sur la page de Lucas", not any(n in txt for n in ["Zoé", "Inès", "Karim"]))
@@ -835,4 +836,5 @@ async def main():
   finally:
     fs.terminate(); web.terminate()
   print(f"\n{len(RES['ok'])} OK, {len(RES['bad'])} FAIL"); [print("  FAIL", x) for x in RES["bad"]]
+  sys.exit(1 if RES["bad"] or not RES["ok"] else 0)
 asyncio.run(main())

@@ -253,5 +253,6 @@ async def main():
     srv.terminate()
   print(f"\n{RES['ok']}/{RES['ok'] + len(RES['bad'])} vérifications OK")
   if RES["bad"]: print("ÉCHECS :", RES["bad"])
+  raise SystemExit(1 if RES["bad"] or not RES["ok"] else 0)
 
 asyncio.run(main())
