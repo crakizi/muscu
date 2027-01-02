@@ -58,12 +58,12 @@ const mealSlot = m => /petit/i.test(m || "") ? "Petit-déj" : /d[ée]j/i.test(m 
 function homeNextMeal(k, T) {
   let M = {}; try { M = mealShares(k, T); } catch (e) {}
   const meal = Object.keys(M).find(m => M[m].kcal > 0); if (!meal) return null;
-  let dish = null;
+  let dish = null, vu = null;
   try {
     const m = smPlat(k, meal); // le plat du plan à cette date et à ce moment, pas encore noté (semaine.js)
-    if (m) dish = m.name;
+    if (m) { dish = m.name; vu = platVu(m); }
   } catch (e) {}
-  return { meal, kcal: M[meal].kcal, dish };
+  return { meal, kcal: M[meal].kcal, dish, vu };
 }
 // prochaine séance dans l'ordre du programme (décision du 30/11) : celle après la dernière faite ; séances vides et Séance libre ignorées.
 // ~durée = moyenne réelle des 5 dernières de ce nom (rien si jamais faite ; séances de plus de 4 h ignorées : oubliées).
@@ -503,7 +503,7 @@ function homeForYou(M) {
 const HPT_IC = { cuisine: "🥗", muscu: "🏋️", nutrition: "📋" };
 function homeForYouHTML(M) {
   const L = homeForYou(M); if (!L.length) return "";
-  return `<h2 class="hsect">Pour toi</h2><div class="hpt" role="list">${L.map(c => `<button class="hptc" role="listitem" data-u="${c.u}" data-act="${c.act}"${c.v ? ` data-v="${esc(c.v)}"` : ""}${c.sub ? ` data-sub="${c.sub}"` : ""}><span class="hptc-i" aria-hidden="true">${HPT_IC[c.u] || "✨"}</span><span class="hptc-x"><b>${esc(c.t)}</b>${c.s ? `<span>${esc(c.s)}</span>` : ""}</span></button>`).join("")}</div>`;
+  return `<h2 class="hsect">Pour toi</h2><div class="hpt" role="list">${L.map(c => `<button class="hptc" role="listitem" data-u="${c.u}" data-act="${c.act}"${c.v ? ` data-v="${esc(c.v)}"` : ""}${c.sub ? ` data-sub="${c.sub}"` : ""}><span class="hptc-i" aria-hidden="true">${HPT_IC[c.u] || "✨"}</span><span class="hptc-x"><b>${esc(c.vu || c.t)}</b>${c.s ? `<span>${esc(c.s)}</span>` : ""}</span></button>`).join("")}</div>`;
 }
 // § 9 : le tout premier jour (rien de noté, aucune séance faite) : deux choses à faire, pas une page vide. « Plus tard » : plus rien ce jour-là.
 function homeFirstDay() {
@@ -650,7 +650,7 @@ function homeNutHTML(H) {
   const det = open ? `<div class="hn2-det" id="hn2-det">${H.mac.map(m => `<span data-k="${m.k}"><b>${esc(m.l)}</b>${m.v} / ${m.goal} g</span>`).join("")}<span><b>Mangé</b>${nbFr(K.eaten)} / ${nbFr(K.goal)} kcal</span></div>` : "";
   let img = ""; const d = H.next && H.next.dish;
   try { const k = d && typeof dishKey === "function" ? dishKey(d) : ""; if (k && typeof DI === "object" && DI.urls && DI.urls[k]) img = `<img class="hn2-dish-img" src="${esc(DI.urls[k])}" alt="" data-imgko="dish" data-v="${esc(k)}">`; } catch (e) {}
-  const dish = d ? `<div class="hcal-next hn2-dish">${img}<span class="grow"><span class="hn2-dl">${esc(H.next.meal)}</span><b>${esc(d)}</b></span><button data-act="openAdd" data-v="${esc(H.next.meal)}" data-home="1">＋ Noter</button></div>` : "";
+  const dish = d ? `<div class="hcal-next hn2-dish">${img}<span class="grow"><span class="hn2-dl">${esc(H.next.meal)}</span><b>${esc(H.next.vu || d)}</b></span><button data-act="openAdd" data-v="${esc(H.next.meal)}" data-home="1">＋ Noter</button></div>` : "";
   const ic = `<div class="hn2-ic"><button class="hn2-add" data-act="openAdd" data-home="1" aria-label="Ajouter un aliment" title="Ajouter">${HN2_IC.add}</button><button data-act="scanHub" data-home="1" aria-label="Scanner un aliment" title="Scanner">${SCAN_SVG}</button>${typeof addSheet === "function" ? `<button data-act="homePhoto" data-home="1" aria-label="Photo du plat" title="Photo du plat">${HN2_IC.photo}</button>` : ""}</div>`;
   return `<div class="hcal hn2" data-u="nutrition" data-act="tab" data-v="today" data-home="1" role="button" tabindex="0" aria-label="Ouvrir le journal Nutrition">
     <div class="hcal-top"><div class="grow">${big}</div>${homeMacRingSVG(H)}</div>${bars}${det}${dish}${ic}</div>`;
@@ -764,7 +764,7 @@ function exploreItems() {
   } catch (e) {}
   const n = r => (use["#" + r.id] || 0) + (use[normN(r.name)] || 0);
   const recipes_ = rec.map(r => ({ r, n: n(r) })).sort((a, b) => b.n - a.n || a.r.name.localeCompare(b.r.name)).map(({ r }) => [r, pnJuge(r)]).map(([r, J]) => ({
-    u: "cuisine", t: r.name, non: J.etat === "interdit", s: J.etat === "interdit" ? pnRaison(J) : [r.per && r.per.kcal ? `${Math.round(r.per.kcal)} kcal · P ${nq(r.per.p)} g` : "", J.etat === "verifier" ? "allergènes à vérifier" : ""].filter(Boolean).join(" · "), q: r.name + " " + (r.ings || []).map(i => i.name).join(" "),
+    u: "cuisine", t: r.name, vu: platVu(r), non: J.etat === "interdit", s: J.etat === "interdit" ? pnRaison(J) : [r.per && r.per.kcal ? `${Math.round(r.per.kcal)} kcal · P ${nq(r.per.p)} g` : "", J.etat === "verifier" ? "allergènes à vérifier" : ""].filter(Boolean).join(" · "), q: r.name + " " + (r.ings || []).map(i => i.name).join(" "),
     act: "fiOpen", v: r.id }));
   const nf = typeof fiFrigo === "function" && fiFrigo() ? rec.filter(r => { if (pnJuge(r).etat === "interdit") return false; const A = czAvail(r.ings); return A.n && !A.miss.length; }).length : -1;
   if (nf >= 0) recipes_.unshift({ u: "cuisine", t: "🧊 Avec mon frigo", s: nf > 1 ? `${nf} recettes possibles` : nf === 1 ? "1 recette possible" : "Ce que tu peux cuisiner", act: "kTab", v: "recettes", q: "avec mon frigo recette" });
@@ -772,7 +772,7 @@ function exploreItems() {
   const diets = typeof dietCards === "function" ? dietCards() : [];
   return [["Diètes", diets], ["Recettes", recipes_], ["Programmes", prog]].filter(([, l]) => l.length);
 }
-const xCard = c => `<button class="xcard" data-u="${c.u}" data-act="${c.act}"${c.act === "recPick" ? ` data-home="1"` : ""}${c.v ? ` data-v="${esc(c.v)}"` : ""}${c.sub ? ` data-sub="${c.sub}"` : ""}><b>${esc(c.t)}</b>${c.s ? `<span>${esc(c.s)}</span>` : ""}</button>`;
+const xCard = c => `<button class="xcard" data-u="${c.u}" data-act="${c.act}"${c.act === "recPick" ? ` data-home="1"` : ""}${c.v ? ` data-v="${esc(c.v)}"` : ""}${c.sub ? ` data-sub="${c.sub}"` : ""}><b>${esc(c.vu || c.t)}</b>${c.s ? `<span>${esc(c.s)}</span>` : ""}</button>`;
 function exploreBodyHTML() {
   const rows = exploreItems(), q = normN(S.xq || ""); // recette interdite par le profil (c.non) : jamais proposée ; cherchée par son nom, elle est en bas avec la raison
   if (q) {
@@ -921,7 +921,7 @@ function homeDayRows(k, M) {
     if (M !== "muscu") { // le repas déjà prévu : noté d'avance, ou le plat de la semaine de repas
       const j = jOk(k) ? `data-act="homeDayJ" data-v="${k}"` : "";
       if (homeArr(day(k).entries).length) R.push({ k: "n", t: `${nbFr(Math.round(dayTotals(k).kcal || 0))} kcal`, s: "repas déjà prévu", act: j });
-      ["Petit-déj", "Déjeuner", "Dîner", "Collation"].forEach(m => { let p = null; try { p = smPlat(k, m); } catch (e) {} if (p && p.name) R.push({ k: "n", t: p.name, s: m, act: "" }); });
+      ["Petit-déj", "Déjeuner", "Dîner", "Collation"].forEach(m => { let p = null; try { p = smPlat(k, m); } catch (e) {} if (p && p.name) R.push({ k: "n", t: p.name, vu: platVu(p), s: m, act: "" }); });
     }
     if (M !== "muscu") { let T = null; try { T = dayTargets(k); } catch (e) {} if (T && T.kcal) R.push({ k: "o", t: `${nbFr(Math.round(T.kcal))} kcal`, s: "objectif de ce jour-là", act: jOk(k) ? `data-act="homeDayJ" data-v="${k}"` : "" }); }
   }
@@ -944,7 +944,7 @@ function homeDayBubbleHTML(W, M) {
     return `${bg}<div class="hdb" role="dialog" tabindex="-1" aria-label="${esc(t("Déplacer {0}", nm))}" ${arrow}><b class="hdb-t">${esc(t("Déplacer {0}", nm))}</b><p class="hdb-s">${taken ? "Ce jour a déjà une séance : choisis-en un autre." : "Touche le nouveau jour."}</p><div class="hdb-w">${days}</div><div class="hdb-b">${btn("Annuler", 'data-act="homeMoveX"')}${btn("Déplacer", `data-act="homeMoveOk"${mv.to && !taken ? "" : " disabled"}`, true)}</div></div>`;
   }
   const R = homeDayRows(k, M);
-  const rows = R.length ? R.map(r => { const inner = `<span class="hdb-dot" data-k="${r.k}" aria-hidden="true"></span><span class="grow"><b>${esc(r.t)}</b>${r.s ? `<span>${esc(r.s)}</span>` : ""}</span>`;
+  const rows = R.length ? R.map(r => { const inner = `<span class="hdb-dot" data-k="${r.k}" aria-hidden="true"></span><span class="grow"><b>${esc(r.vu || r.t)}</b>${r.s ? `<span>${esc(r.s)}</span>` : ""}</span>`;
     return r.act ? `<button class="hdb-r" ${r.act}>${inner}<span class="hdb-c" aria-hidden="true">›</span></button>` : `<div class="hdb-r">${inner}</div>`; }).join("") : `<p class="hdb-s">${fut ? "Rien de prévu ce jour-là." : "Rien de noté ce jour-là."}</p>`;
   const B = [], ws = R.filter(r => r.k === "w"), noted = R.some(r => r.k !== "p");
   // jour sans repas noté : le Journal de ce jour reste à un toucher (dans l'app iPhone, seulement aujourd'hui)

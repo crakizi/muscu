@@ -2772,6 +2772,7 @@
 "les répartir sur les {0} prochains jours": "es auf die nächsten {0} Tage verteilen",
 "Hier : +{0} kcal": "Gestern: +{0} kcal",
 "Tu veux {s} ? {t}−{0} kcal par jour, tes protéines ne bougent pas.": "Möchtest du {s}? {t}−{0} kcal pro Tag, dein Eiweiß bleibt gleich.",
+"Tu veux {s} ? −{0} kcal par jour, tes protéines ne bougent pas.": "Möchtest du {s}? −{0} kcal pro Tag, dein Eiweiß bleibt gleich.",
 "Jusqu'à": "Bis zu",
 "Répartir": "Verteilen",
 "Non merci": "Nein danke",

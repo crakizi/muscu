@@ -1,6 +1,6 @@
 # Erreurs à ne plus faire
 
-_76 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_77 règles au 02/01/2027. Une règle par erreur déjà faite. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi** : lire le bloc 1 au démarrage, puis le bloc qui correspond à sa tâche. Après chaque erreur (vue par Vuthy, un test ou une relecture), ajouter tout de suite une ligne : la règle à suivre, puis ce qui s'était passé.
 
@@ -41,7 +41,7 @@ _76 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : 
 | 27/11 | Vérifier l'affichage sur Mac avec le moteur de Safari, pas seulement avec Chrome | Bande blanche et barre d'onglets mal placée dans Safari et l'app Mac, signalées par Vuthy après la publication |
 | 01/01 | Un écran posé par-dessus tout a une sortie en haut avec une marge minimale (l'iPhone peut annoncer 0) et une autre en bas ; le tester avec une marge à 0 | Le « Fermer » du scanner était caché sous l'heure et la batterie : Vuthy s'est retrouvé bloqué |
 
-## 4. Tests et captures (19)
+## 4. Tests et captures (20)
 
 | Date | Règle | Ce qui s'était passé |
 |---|---|---|
@@ -52,7 +52,7 @@ _76 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : 
 | 10/12 | Remettre les données d'exemple avant chaque série de captures, puis regarder les captures | Les captures sombres de la fenêtre Remplacer montraient une séance vide |
 | 06/12 | Lancer les tests sur un port libre propre à la session, pas sur le port fixe commun | Le port était pris par une autre session : les tests vérifiaient sa copie de l'app, sans le dire (vu le 04/12, puis encore le 06/12) |
 | 05/12 | Ranger les captures et rapports régénérés par les tests avant de fusionner, pas les laisser traîner dans le dossier principal | 4 captures et le rapport d'accessibilité régénérés par d'anciens tests bloquaient la fusion |
-| 05/12 | Écrire des tests qui marchent à toute date et à toute heure, pas liés au jour où on les lance | Des vérifications échouaient le vendredi, le jeudi soir, le 1er du mois ou entre minuit et 1 h alors que l'app était bonne |
+| 05/12 | Écrire des tests qui marchent à toute date et à toute heure, pas liés au jour où on les lance. Un échec entre minuit et 2 h : relancer le test en journée avant de toucher à l'app | Des vérifications échouaient le vendredi, le jeudi soir, le 1er du mois ou entre minuit et 1 h alors que l'app était bonne. Encore arrivé la nuit du 01 au 02/01 : dans `testcommunaute.py`, la fausse base compte en heure UTC et l'app en heure locale ; dans `i18n_test.py`, des données d'essai de la veille |
 | 05/12 | Pour simuler une fonction dans un test, garder l'originale et la remettre ; ne pas utiliser `delete` | `delete` ne retire pas une fonction déclarée : des tests échouaient après la fusion, deux fois le même jour |
 | 05/12 | Vérifier un résultat attendu écrit à part, pas recopier la formule de l'app dans le test | Des tests des pas recopiaient la formule, ils ne pouvaient donc pas la contredire ; remplacés après la relecture |
 | 04/12 | Vérifier que le test mesure vraiment ce qu'il annonce | Le test « grand texte » ne mesurait pas un vrai agrandissement ; corrigé à ×1,3 après la relecture |
@@ -64,6 +64,7 @@ _76 règles au 01/01/2027. Une règle par erreur déjà faite. Fichier public : 
 | 11/12 | Essayer au simulateur iPhone toute nouveauté de l'app iPhone **avant** de publier, pas seulement les tests de données | Tri A → Z publié sans essai au simulateur (`docs/domaines/muscu.md` § 19) : la colonne de lettres est partie en ligne alors qu'une lettre lointaine tombait au mauvais endroit ; corrigé le soir même |
 | 19/12 | Un test doit sortir avec un code d'erreur quand un contrôle échoue, sinon une série de tests lancée d'un coup peut le croire vert | `testdisques.py` et `testcharge.py` finissaient sans code d'erreur même en échec ; corrigé le 19/12, le jour où le testeur a trouvé deux fonctions perdues de la séance web qu'ils vérifient |
 | 28/12 | Ouvrir chaque écran changé sur le téléphone virtuel, et le mettre à côté de sa maquette, avant de dire « fini » | L'écran de séance ne s'ouvrait pas sur Android alors que les tests étaient verts ; Vuthy a trouvé le lot 1 trop loin des maquettes |
+| 02/01 | Avant de dire qu'un test est vert, lire le nombre de vérifications faites : aucun nombre, ou zéro, veut dire que rien n'a été vérifié. Pour Amis, donner la variable `PGLITE` | Sans `PGLITE`, `testamis.py` et `testcommunaute.py` écrivent « faux Supabase pas démarré » et finissent avec le code 0, comme un test réussi. Ils finissent aussi avec le code 0 quand des contrôles échouent |
 
 ## 5. Code, données et publication (35)
 

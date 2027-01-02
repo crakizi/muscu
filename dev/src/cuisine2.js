@@ -113,7 +113,7 @@ function recipesAvailHTML() {
   if (S.czUrgent) rows.sort((a, b) => b.A.urgent.length - a.A.urgent.length);
   if (S.czFirst) rows.sort((a, b) => (b.id === S.czFirst) - (a.id === S.czFirst)); // venu du bouton « Une recette avec ces N » du frigo
   const card = r => `<div class="entry czrec" style="align-items:flex-start">${dishImg(r.name, { ings: r.ings.map(i => i.name) })}<div class="grow">
-      <div class="b sm">${esc(r.name)} <span class="tag">${r.kind === "perso" ? "ma recette" : "idée gardée"}</span></div>
+      <div class="b sm">${esc(platVu(r))} <span class="tag">${r.kind === "perso" ? "ma recette" : "idée gardée"}</span></div>
       <div class="sm czav"><b>${r.A.have}/${r.A.n}</b>${r.A.miss.length ? ` — il manque : ${r.A.miss.map(i => esc(i.name)).join(", ")}` : " — tout est là ✓"}</div>
       ${r.A.urgent.length ? `<div class="xs">⏳ utilise : ${r.A.urgent.map(i => `${esc(i.name)} (${expTxt(i)})`).join(", ")}</div>` : ""}
       <div class="xs mut">${r.per.kcal ? `${r0(r.per.kcal)} kcal · P ${r0(r.per.p)} g / portion` : "macros non précisées"}${r.fit >= 0.7 ? ` · <b style="color:var(--acc)">colle à ce qu'il te reste</b>` : ""} · ${costTxt(r.C, r.portions)}${r.portions > 1 ? "/portion" : ""}</div>
@@ -198,7 +198,7 @@ function shopWhy(s, x) {
     const h = fgAmt(s.name, x.unit === "pc" ? Math.round(x.have * 10) / 10 : x.have, x.unit), w = x.unit === "pc" ? fgNum(x.want) : fgAmt(s.name, x.want, "g"), z = x.it.zone;
     return z === "congel" ? `déjà au congélo (${h}, il en faut ${w})` : z === "placard" ? `déjà au placard (${h}, il en faut ${w})` : `déjà dans ton frigo (${h}, il en faut ${w})`;
   }
-  const L = Object.entries(s.srcs || {}).sort((a, b) => (b[0] === "plan") - (a[0] === "plan")).map(([k, v]) => k === "plan" ? (v.note ? `diète : ${v.note}` : "diète") : v.low ? v.label : `recette : ${v.label}`);
+  const L = Object.entries(s.srcs || {}).sort((a, b) => (b[0] === "plan") - (a[0] === "plan")).map(([k, v]) => k === "plan" ? (v.note ? `diète : ${v.note}` : "diète") : v.low ? v.label : `recette : ${platVu({ name: v.label, rid: recipes().some(r => "rec:" + r.id === k) ? k.slice(4) : "" })}`);
   if ((s.own || s.hand) && L.length) L.unshift("ajouté par toi");
   if (x.have > 0 && x.it && x.want > x.buy) L.push(`tu en as déjà ${fgAmt(s.name, Math.round(x.have * 10) / 10, x.unit)}`);
   return L.join(" · ");
@@ -271,14 +271,14 @@ function setPrice(key, name, price, per) { const d = clone(priceDoc()); d.items 
 function batchHTML() {
   const B = S.czB || {}; const its = batchItems();
   const live = its.filter(b => b.left > 0), done = its.filter(b => !(b.left > 0));
-  const row = b => `<div class="entry czbatch" style="align-items:center"><div class="grow"><div class="b sm">${esc(b.name)}</div><div class="xs mut">${fgNum(b.left, 2)}/${esc(b.portions)} portion(s) · ${nq(b.per.kcal)} kcal · P ${nq(b.per.p)} · G ${nq(b.per.c)} · L ${nq(b.per.f)} · préparé ${b.date ? fmtDay(b.date) : ""}</div></div>${b.left > 0 ? `<button class="small" data-act="czBatchEat" data-v="${esc(b.id)}">Mangé</button>` : `<button class="ghost small" data-act="czBatchDel" data-v="${esc(b.id)}">✕</button>`}</div>`;
+  const row = b => `<div class="entry czbatch" style="align-items:center"><div class="grow"><div class="b sm">${esc(platVu(b))}</div><div class="xs mut">${fgNum(b.left, 2)}/${esc(b.portions)} portion(s) · ${nq(b.per.kcal)} kcal · P ${nq(b.per.p)} · G ${nq(b.per.c)} · L ${nq(b.per.f)} · préparé ${b.date ? fmtDay(b.date) : ""}</div></div>${b.left > 0 ? `<button class="small" data-act="czBatchEat" data-v="${esc(b.id)}">Mangé</button>` : `<button class="ghost small" data-act="czBatchDel" data-v="${esc(b.id)}">✕</button>`}</div>`;
   const f = (id, l, v, t = "number") => `<div class="grow"><label>${l}</label><input id="${id}" type="${t}" ${t === "number" ? 'inputmode="decimal"' : ""} value="${esc(v ?? "")}"></div>`;
   return `<div class="card"><h2>🍱 Mes préparations</h2>${live.length ? live.map(row).join("") : `<p class="mut sm">Aucune préparation en cours.</p>`}${done.length ? `<details><summary class="xs mut">Terminées (${done.length})</summary>${done.map(row).join("")}</details>` : ""}</div>
     ${czFold("batchNew", "+ Nouvelle préparation", () => batchFormHTML(B, f))}`;
 }
 function batchFormHTML(B, f) {
   return `<div class="card"><h2>Nouvelle préparation</h2>
-      ${recipes().length ? `<label>Partir d'une recette (facultatif)</label><select data-cz="bRec"><option value="">—</option>${recipes().map(r => `<option value="${esc(r.id)}" ${B.rec === r.id ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select>${B.rec ? `<p class="xs mut" style="margin:4px 0 0">Ses ingrédients seront retirés du frigo.</p>` : ""}` : ""}
+      ${recipes().length ? `<label>Partir d'une recette (facultatif)</label><select data-cz="bRec"><option value="">—</option>${recipes().map(r => `<option value="${esc(r.id)}" ${B.rec === r.id ? "selected" : ""}>${esc(motVu(r.name))}</option>`).join("")}</select>${B.rec ? `<p class="xs mut" style="margin:4px 0 0">Ses ingrédients seront retirés du frigo.</p>` : ""}` : ""}
       ${f("czBN", "Nom", B.name, "text")}
       <div class="row">${f("czBP", "Portions", B.portions || 4)}${f("czBG", "Poids d'une portion (g)", B.portionG || "")}</div>
       <div class="row">${f("czBk", "kcal / portion", B.kcal)}${f("czBp", "P (g)", B.p)}${f("czBc", "G (g)", B.c)}${f("czBf", "L (g)", B.f)}</div>
@@ -292,7 +292,7 @@ function planIngs(P) { return (P?.days || []).flatMap(d => d.meals.flatMap(m => 
 // ---- navigation Cuisine : Frigo · Ma semaine · Courses (25/12 ; avant : 4 onglets) ----
 // Les recettes sont dans Explorer (page « Recettes », fiche.js) et s'ouvrent aussi depuis le frigo ; Ma semaine : semaine.js.
 // Remplace la vue de nutrition.js sans modifier ce fichier (cuisine2.js est chargé après).
-const CZ_TABS = [["frigo", "🧊", "Frigo"], ["plan", "📅", "Ma semaine"], ["courses", "🛒", "Courses"]];
+const CZ_TABS = [["plan", "📅", "Ma semaine"], ["frigo", "🧊", "Frigo"], ["courses", "🛒", "Courses"]]; // ordre demandé par Vuthy le 31/12 ; la page ouverte par défaut reste le Frigo (czTab)
 const CZ_OLD = { batch: "plan", budget: "courses" }; // anciens onglets → nouveaux (« recettes » et « idees » : page Recettes, czGoTab dans fiche.js)
 const czTab = () => { const k = CZ_OLD[S.kTab] || S.kTab; return k === "recettes" || CZ_TABS.some(t => t[0] === k) ? k : "frigo"; }; // « recettes » : page à part, ouverte par czRedirige (fiche.js)
 const czFold = (key, label, html) => { const on = (S.czFold || {})[key];
@@ -361,7 +361,7 @@ const CZ_ACT = {
   // « Mangé » : note 1 portion au jour affiché dans le journal (S.day) ; ne retire rien du frigo (déjà fait à la préparation)
   // Une portion, ou ce qui reste s'il y en a moins (fgLeftTake, frigo.js : la même règle que l'écran du frigo).
   czBatchEat: el => { const k = S.day || todayKey(), T = fgLeftTake(el.dataset.v, 1, "mange", "", k); if (!T) return;
-    toast(`${T.b.name} : ${fgNum(T.n, 2)} portion notée ${k === todayKey() ? "aujourd'hui" : "le " + fmtDay(k)} (reste ${fgNum(T.b.left, 2)})`); },
+    toast(`${platVu(T.b)} : ${fgNum(T.n, 2)} portion notée ${k === todayKey() ? "aujourd'hui" : "le " + fmtDay(k)} (reste ${fgNum(T.b.left, 2)})`); },
   czBatchDel: el => { const d = clone(Store.get("batch", { items: [] })); d.items = (d.items || []).filter(x => x.id !== el.dataset.v); Store.set("batch", d); },
 };
 Object.assign(RECIPE_ACT, CZ_ACT);

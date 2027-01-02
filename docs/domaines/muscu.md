@@ -1166,7 +1166,7 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
   - **Clavier de chiffres ouvert pendant un repos, écran de 700 points de haut ou moins** : la barre tient aussi sur une ligne, juste au-dessus du clavier. « Ensuite : … » et « ··· » reviennent quand il se ferme. « Cocher » y attend la fermeture du clavier, comme avant.
   - Ligne plus haute que la place (superset, reps en réserve) : au moins la case touchée reste visible (`svSee`).
 - **Limites** : à 320×568 en superset, la case est visible mais le nom de l'exercice passe sous l'en-tête.
-- **Prochain petit lot** (2e relecture, pas codé) : à 320×568, en enchaînant les séries au clavier, la ligne passe tantôt sous la barre, tantôt au-dessus (garder le même côté tant que le clavier est ouvert) ; téléphone tourné puis remis droit avec le clavier ouvert, la ligne finit au-dessus de l'écran (rappeler `svSee`) ; repos de 10 minutes ou plus en allemand, 2 à 10 points de chevauchement ; boutons des reps en réserve hauts de 32 points au lieu de 44 ; « Cocher » reste quelques secondes quand tout est déjà coché.
+- **Petit lot suivant** (2e relecture ; fait et en ligne, § 65) : à 320×568, en enchaînant les séries au clavier, la ligne passe tantôt sous la barre, tantôt au-dessus (garder le même côté tant que le clavier est ouvert) ; téléphone tourné puis remis droit avec le clavier ouvert, la ligne finit au-dessus de l'écran (rappeler `svSee`) ; repos de 10 minutes ou plus en allemand, 2 à 10 points de chevauchement ; boutons des reps en réserve hauts de 32 points au lieu de 44 ; « Cocher » reste quelques secondes quand tout est déjà coché.
 - **Tests ajoutés** : « titre juste sous la barre » (6 fenêtres, 4 tailles), boutons et temps (français et allemand, 3 largeurs), case visible en superset (3 tailles). `testmodifier.py` ferme d'abord « Choisis ta langue », qui revenait et couvrait un bouton. `testmuscu.py` s'arrête aussi avec la version en ligne (lien disparu de l'écran) : à réparer à part.
 
 ## 64. Import : 6e lot, même résultat dans toutes les langues (01/01/2027, branche `claude/import-suite-6`, **en ligne**, version `1798821179`)
@@ -1182,7 +1182,7 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
   - « Front Raises », « Ham Curl », « Prone leg curl », « Bent Over Row » (barre : « BB ») et « Barras (dominadas) » proposent le bon exercice, dans toutes les langues.
 - **Test** : `dev/testimport.py`, 193 contrôles. Une partie passe en allemand et en espagnol (368 noms). Le contraste est mesuré une fois les animations finies.
 - **Piège** : deux conversations sur le même port de test = des échecs sans rapport (« todayKey is not defined »). Vérifier qui tient le port, puis en changer.
-- **Ouvert** : pas essayé sur un vrai téléphone. Aucun message pendant la lecture du fichier (`recupReadFile`) : avec 300 noms difficiles sur un téléphone lent simulé, l'écran reste figé 95 s en allemand, contre 57 s en ligne. Afficher « Lecture du fichier… » avant le calcul (prochain lot).
+- **Ouvert** : pas essayé sur un vrai téléphone. Aucun message pendant la lecture du fichier (`recupReadFile`) : avec 300 noms difficiles sur un téléphone lent simulé, l'écran reste figé 95 s en allemand, contre 57 s en ligne. Afficher « Lecture du fichier… » avant le calcul (fait, § 65).
 
 ## 65. Petit lot : lecture du fichier, séance au clavier, « sans disques » (01/01/2027, branche `claude/seance-import-7`, **en ligne**, version `1798838476`)
 - **Demande** (Coordination) : trois sujets, restes des § 63 et 64.

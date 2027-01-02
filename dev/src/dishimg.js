@@ -150,7 +150,7 @@ function aiRich(t) {
 }
 function dishSheet() {
   const k = S.dishSheet; const m = DI.meta[k] || { name: k };
-  return `<div class="row between"><h2>${esc(m.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
+  return `<div class="row between"><h2>${esc(platVu(m))}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <div class="dimg dimg-big${DI.urls[k] ? "" : " dimg-wait"}" data-dish="${k}">${diInner(k)}</div>
     <p class="xs mut">${DI.src[k] === "Moi" ? "Ta photo." : "Photo générée par IA pour illustrer le plat : l'aspect réel peut varier."}</p>`;
 }

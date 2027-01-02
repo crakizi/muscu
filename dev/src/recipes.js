@@ -11,16 +11,38 @@ function recipeAsFood(r) {
   const micro100 = {}; Object.entries(t.micro).forEach(([m, v]) => micro100[m] = v / g * 100);
   return { name: r.name, per100, micro100, unit: Math.round(g / (r.portions || 1)), src: "recette", recipeId: r.id };
 }
+// ---- noms de plats à l'écran : ce que la personne a écrit n'est jamais traduit (affichage seulement, jamais dans un champ, une clé ou une comparaison) ----
+// Une recette a toujours un nom écrit par une personne. Une ligne du journal, un repas de Ma semaine ou une préparation le disent par leur
+// marque ou par l'identifiant de la recette (une idée gardée a un « : » dans le sien) ; sans marque, le nom est comparé à ses recettes et préparations.
+const motVu = x => typeof I18N !== "undefined" && I18N.chain.length ? recupTel(x == null ? "" : x) : String(x == null ? "" : x); // comme frMot (friends.js), qui n'existe pas sans Amis
+function platApp(n) { if (!platApp.n) { platApp.n = new Set(FOODS_BASE.map(f => f.name)); platApp.v = Math.max(...FOODS_BASE.map(f => f.name.split(", ").length)); } return platApp.n.has(n); }
+function platSien(x) {
+  if (!x || !x.name) return false; if (x.sien != null) return x.sien;
+  if (x.kind === "perso" || x.src === "recette" || x.osrc === "recette") return true;
+  const id = x.recipeId || x.rid, prep = b => b.recipeId ? !String(b.recipeId).includes(":") : !b.used && !b.pm; if (id) return !String(id).includes(":");
+  if (x.left != null && x.portions != null) return prep(x); if (x.kind === "idee") return false;
+  const bs = Store.get("batch", { items: [] }).items || []; // mangé depuis une préparation : elle peut avoir été supprimée depuis ; « pm » = préparée pour un repas de Ma semaine
+  if (x.src === "batch" || x.osrc === "batch") { const b = bs.filter(b => b.name === x.name); return b.length ? b.some(prep) : !x.pm; }
+  return !platApp(x.name) && (recipes().some(r => r.name === x.name) || bs.some(b => b.name === x.name && prep(b)));
+}
+const platVu = x => platSien(x) ? motVu(x.name) : String((x && x.name) || "");
+// repas favori : « Favori » et la proposition de l'app (« Poulet, Riz ») se traduisent, aliment par aliment ; le reste est écrit par la personne
+function favVu(f) {
+  const nom = String(f.name || ""), es = f.entries || []; if (nom === "Favori" || !I18N.chain.length) return nom;
+  for (let n = Math.min(3, es.length); n > 0; n--) if (es.slice(0, n).map(e => e.name).join(", ") === nom) return es.slice(0, n).map(platVu).join(", ");
+  const out = [], P = nom.split(", "); for (let i = 0; i < P.length;) { let j = Math.min(P.length, i + (platApp(""), platApp.v)); while (j > i + 1 && !platApp(P.slice(i, j).join(", "))) j--; const m = P.slice(i, j).join(", "); out.push(platApp(m) ? m : motVu(m)); i = j; }
+  return out.join(", ");
+}
 function recipesTabHTML() {
   const nj = new Map(recipes().map(r => [r, pnJuge(r)])), rang = r => nj.get(r).al.length ? 2 : nj.get(r).av.length ? 1 : 0, rs = recipes().slice().sort((a, b) => rang(a) - rang(b)); // allergies et exclusions : visibles, en bas
   return `<button class="sec" style="width:100%;margin-bottom:10px" data-act="recNew">+ Créer une recette</button>
-    ${rs.length ? rs.map(r => { const f = recipeAsFood(r); return `<div class="entry">${dishImg(r.name, { ings: (r.ings || []).map(i => i.name) })}<div class="grow" data-act="recPick" data-v="${esc(r.id)}"><div class="b">${esc(r.name)}</div><div class="xs mut">${esc(r.portions || 1)} portion(s) · ${r0(f.per100.kcal * f.unit / 100)} kcal et P ${r0(f.per100.p * f.unit / 100)} g par portion${typeof czAvail === "function" ? (A => A.n ? ` · ${A.have}/${A.n} au frigo` : "")(czAvail(r.ings)) : ""}</div>${rang(r) ? `<div class="xs smwarn">${esc(pnRaison(nj.get(r)))}</div>` : ""}</div><button class="ghost small" data-act="recEdit" data-v="${esc(r.id)}">✎</button></div>`; }).join("")
+    ${rs.length ? rs.map(r => { const f = recipeAsFood(r); return `<div class="entry">${dishImg(r.name, { ings: (r.ings || []).map(i => i.name) })}<div class="grow" data-act="recPick" data-v="${esc(r.id)}"><div class="b">${esc(motVu(r.name))}</div><div class="xs mut">${esc(r.portions || 1)} portion(s) · ${r0(f.per100.kcal * f.unit / 100)} kcal et P ${r0(f.per100.p * f.unit / 100)} g par portion${typeof czAvail === "function" ? (A => A.n ? ` · ${A.have}/${A.n} au frigo` : "")(czAvail(r.ings)) : ""}</div>${rang(r) ? `<div class="xs smwarn">${esc(pnRaison(nj.get(r)))}</div>` : ""}</div><button class="ghost small" data-act="recEdit" data-v="${esc(r.id)}">✎</button></div>`; }).join("")
       : `<p class="mut sm">Aucune recette. Crée tes plats habituels une fois (ex. ton batch de riz-poulet), puis ajoute-les en 1 clic en choisissant le nombre de portions.</p>`}`;
 }
 function recipePortionSheet(id) {
   return () => {
     const r = recipes().find(x => x.id === id); if (!r) return ""; const f = recipeAsFood(r); const p = S.recPortions || 1; const g = Math.round(f.unit * p);
-    return `<div class="row between"><h2>${esc(r.name)}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
+    return `<div class="row between"><h2>${esc(motVu(r.name))}</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
       ${dishImg(r.name, { ings: (r.ings || []).map(i => i.name), size: "wide" })}
       <label>Nombre de portions</label><div class="stepper"><button data-act="recP" data-v="-0.5">−</button><input id="recPIn" type="number" step="0.5" value="${p}" data-input="recP"><button data-act="recP" data-v="0.5">+</button></div>
       <p class="sm" id="recPInfo"><b>${r0(f.per100.kcal * g / 100)} kcal</b> · P ${r1(f.per100.p * g / 100)} g · G ${r1(f.per100.c * g / 100)} g · L ${r1(f.per100.f * g / 100)} g · ${g} g</p>
@@ -96,7 +118,7 @@ function copyDaySheet() {
   if (!S.copySel || S.copySelDay !== k) { S.copySel = es.map(() => true); S.copySelDay = k; }
   return `<div class="row between"><h2>Copier depuis un autre jour</h2><button class="sec small" data-act="closeSheet">Fermer</button></div>
     <div class="row"><button class="sec small" data-act="copyNav" data-v="-1">‹</button><input type="date" id="copyDate" value="${k}" max="${todayKey()}" style="text-align:center"><button class="sec small" data-act="copyNav" data-v="1">›</button></div>
-    ${es.length ? es.map((e, i) => `<label class="entry" style="cursor:pointer;margin:0;color:var(--txt);font-size:15px"><span><input type="checkbox" style="width:auto;margin-right:8px" data-act="copyChk" data-v="${i}" ${S.copySel[i] ? "checked" : ""}>${esc(e.name)} <span class="xs mut">${esc(e.g)} g${e.meal ? " · " + esc(e.meal) : ""}</span></span><span class="b">${nq(e.n.kcal)}</span></label>`).join("")
+    ${es.length ? es.map((e, i) => `<label class="entry" style="cursor:pointer;margin:0;color:var(--txt);font-size:15px"><span><input type="checkbox" style="width:auto;margin-right:8px" data-act="copyChk" data-v="${i}" ${S.copySel[i] ? "checked" : ""}>${esc(platVu(e))} <span class="xs mut">${esc(e.g)} g${e.meal ? " · " + esc(e.meal) : ""}</span></span><span class="b">${nq(e.n.kcal)}</span></label>`).join("")
       : `<p class="mut sm">Rien de noté le ${fmtDay(k)}.</p>`}
     ${es.length ? `<button style="width:100%;margin-top:10px" data-act="copyGo">Copier ${S.copySel.filter(Boolean).length} aliment(s) vers ${S.day === todayKey() ? "aujourd'hui" : fmtDay(S.day)}</button>` : ""}`;
 }
@@ -148,7 +170,7 @@ const RECIPE_ACT = {
   recP: el => { S.recPortions = Math.max(0.5, (parseFloat($("#recPIn")?.value) || 1) + +el.dataset.v); renderSheet(); },
   recAdd: el => { const r = recipes().find(x => x.id === el.dataset.v); if (!r) return; const f = recipeAsFood(r); const p = parseFloat($("#recPIn")?.value) || S.recPortions || 1; const g = f.unit * p;
     updDay(d => d.entries.push(makeEntry(f, g, S.add?.meal || ""))); const frac = g / (r.cookedG || recipeTotals(r).g || g); (r.ings || []).forEach(i => fridgeConsume(i.name, i.g * frac));
-    toast(`${r.name} ajouté (${p} portion${p > 1 ? "s" : ""})`); closeSheet(); },
+    toast(`${motVu(r.name)} ajouté (${p} portion${p > 1 ? "s" : ""})`); closeSheet(); },
   copyOpen: () => { S.copyFrom = addDays(S.day, -1); S.copySel = null; openSheet(copyDaySheet); },
   copyNav: el => { const k = addDays(S.copyFrom || addDays(S.day, -1), +el.dataset.v); if (k > todayKey()) return; S.copyFrom = k; S.copySel = null; renderSheet(); },
   copyGo: () => { const es = suCopyable(day(S.copyFrom).entries).filter((e, i) => S.copySel[i]); updDay(d => es.forEach(e => d.entries.push(Object.assign(clone(e), { id: uid(), t: Date.now() })))); const out = entriesConsume(es); toast(`${es.length} aliment(s) copié(s)` + (out ? ` · ${out} retiré(s) du frigo` : "")); closeSheet(); }

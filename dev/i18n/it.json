@@ -2772,6 +2772,7 @@
 "les répartir sur les {0} prochains jours": "distribuirle nei prossimi {0} giorni",
 "Hier : +{0} kcal": "Ieri: +{0} kcal",
 "Tu veux {s} ? {t}−{0} kcal par jour, tes protéines ne bougent pas.": "Vuoi {s}? {t}−{0} kcal al giorno, le proteine non cambiano.",
+"Tu veux {s} ? −{0} kcal par jour, tes protéines ne bougent pas.": "Vuoi {s}? −{0} kcal al giorno, le proteine non cambiano.",
 "Jusqu'à": "Fino a",
 "Répartir": "Distribuisci",
 "Non merci": "No, grazie",

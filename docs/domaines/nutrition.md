@@ -112,7 +112,7 @@ Gardé : anneau kcal restantes, 3 anneaux P/G/L, « + Ajouter », « 💡 Que ma
 - (18/12) L4 bilan du lundi : prêt sur `claude/nutrition-l4`, ~~pas publié~~ **en ligne le 18/12** (version `1797565133`). Ensuite L5 (Journal complet en natif) : fait et en ligne le 18/12 (§ 17). À vérifier sur un vrai iPhone un lundi : la carte, « Accepter », la synchro vers le Mac.
 - Base d'aliments : lot L1 fait (fichiers prêts, pas branchés) ; ensuite lot L2, la brancher dans la recherche (§ 15). → Fait (L2, § 16), **en ligne le 18/12** (version `1797565133`).
 - Séance ratée = repos et « les pas proposent un niveau » : en ligne depuis le 05/12. « Mes besoins » : rangé dans le Journal (réponse de Vuthy, 25/12, dernier §).
-- Tester avec Vuthy, sur son iPhone, le scanner réel et Open Food Facts (jamais essayés hors simulateur).
+- Tester avec Vuthy, sur son iPhone, la lecture d'un code et Open Food Facts. Il a ouvert le scanner sur son iPhone le 01/01/2027 et y est resté bloqué (« Fermer » caché) : corrigé et en ligne (version `1798831558`), à revoir sur l'iPhone.
 - Demandes venues de Cuisine (Vuthy a dit « ooui » dans la conversation Cuisine) :
   1. ~~Ramener l'écran « Mes besoins » (`needsHTML`) dans la partie Nutrition~~ : fait le 25/12, dans le Journal.
   2. Supprimer l'ancienne `viewKitchen` de `nutrition.js` (remplacée par `cuisine2.js`) ; garder `mealPlanHTML`, `ideasHTML`, `needsHTML`.

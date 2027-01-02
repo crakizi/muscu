@@ -1,6 +1,6 @@
 # Questions ouvertes — tout ce qui attend Vuthy
 
-_Relevé du 01/01/2027 : **52 questions**, **18 choses à faire par Vuthy**, **493 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 02/01/2027 : **52 questions**, **18 choses à faire par Vuthy**, **494 petits choix à valider**. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Une ligne par question, avec un numéro qui ne change jamais et n'est jamais réutilisé (Vuthy peut répondre « Q3 : oui »). Nouvelle question : prendre le numéro suivant.
@@ -187,7 +187,7 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V494 | 27/12 | Allergies : un poisson, un laitage, un œuf ou un pain alerte toujours d'après sa famille officielle, même si son nom ne le dit pas | `journal.md` 27/12 |
 | V501 | 29/12 | Allergies : un plat courant alerte d'après sa recette habituelle (« Tiramisu » → lait, œufs, gluten), sauf s'il est annoncé végane, sans lait, sans œuf ou sans gluten ; une boisson végétale sans plante écrite → gluten, soja et fruits à coque | `journal.md` 29/12 |
 
-### Cuisine (25)
+### Cuisine (26)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
@@ -216,8 +216,9 @@ _Déjà appliqués ou écrits dans un cahier des charges. Rien de bloquant : à 
 | V482 | 25/12 | « Nouvelles idées » est dans Explorer › Recettes ; « Budget et prix » est replié dans Courses | `cuisine.md` § 14 (rangement) |
 | V483 | 25/12 | La carte « à finir vite » de l'Accueil n'apparaît plus que si la personne la choisit | `cuisine.md` § 14 (rangement) |
 | V484 | 25/12 | Une recette sans photo montre un dessin simple en attendant | `cuisine.md` § 14 (rangement) |
+| V620 | 02/01 | Cuisine : les onglets sont dans l'ordre Ma semaine · Frigo · Courses, mais la page qui s'ouvre d'abord reste le Frigo. Autre choix (conseillé) : ouvrir sur Ma semaine | `domaines/cuisine.md` § 14 |
 
-### Muscu (322)
+### Muscu (323)
 
 | N° | Date | Choix | Source |
 |---|---|---|---|
