@@ -3,7 +3,7 @@
 # vers *.supabase.co est bloquée et comptée. Comptes de test inventés (aucune donnée réelle).
 # Lancer depuis dev/ : python3 build.py --pwa && PGLITE=…/@electric-sql/pglite/dist/index.js python3 testamis.py
 # Captures (taille iPhone, 390 × 844) : dev/shots/amis/
-import asyncio, base64, json, os, re, subprocess, time, urllib.request, urllib.error
+import asyncio, base64, json, os, re, subprocess, sys, time, urllib.request, urllib.error
 from playwright.async_api import async_playwright
 D = os.path.dirname(os.path.abspath(__file__)); WEB, FAKE = int(os.environ.get("WEB", 8781)), int(os.environ.get("FAKE", 8790)); SH = f"{D}/shots/amis/"; os.makedirs(SH, exist_ok=True)
 CHROME = os.environ.get("CHROME") or next((c for c in ["/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"] if os.path.exists(c)), None)
@@ -29,9 +29,10 @@ def rpc(user, fn, args=None): return http("POST", f"/rest/v1/rpc/{fn}", args or 
 def iso(days_ago=0, hours_ago=0): return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - days_ago * 86400 - hours_ago * 3600))
 
 async def main():
-  pgl = os.environ.get("PGLITE", "/private/tmp/claude-501/s/123056751911/scratchpad/pg/node_modules/@electric-sql/pglite/dist/index.js")
+  pgl = os.environ.get("PGLITE", "")
+  if not pgl: print("PGLITE manquant : le faux Supabase ne peut pas démarrer"); sys.exit(1)
   fs = subprocess.Popen(["node", "tools/fakesupa.mjs", str(FAKE)], cwd=D, env=dict(os.environ, PGLITE=pgl), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-  if "prêt" not in fs.stdout.readline(): print("faux Supabase pas démarré"); return
+  if "prêt" not in fs.stdout.readline(): print("faux Supabase pas démarré"); sys.exit(1)
   web = subprocess.Popen(["python3", "-m", "http.server", str(WEB)], cwd=f"{D}/dist", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.6)
   BLOCKED, errs = [], []
   try:
@@ -426,4 +427,5 @@ async def main():
     except OSError: pass
   print(f"\n{len(RES['ok'])} OK, {len(RES['bad'])} en échec")
   for x in RES["bad"]: print("  ✗", x)
+  sys.exit(1 if RES["bad"] or not RES["ok"] else 0)
 asyncio.run(main())

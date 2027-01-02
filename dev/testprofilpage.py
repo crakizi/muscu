@@ -318,4 +318,5 @@ async def main():
       await b.close()
   finally: srv.terminate()
   print(f"\n{RES['ok']} OK, {len(RES['bad'])} FAIL"); [print(" -", x) for x in RES["bad"]]
+  raise SystemExit(1 if RES["bad"] or not RES["ok"] else 0)
 asyncio.run(main())

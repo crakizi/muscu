@@ -15,6 +15,8 @@ const { PGlite } = await import(P ? pathToFileURL(P).href : "@electric-sql/pglit
 const port = +process.argv[2] || 8790;
 const schema = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
 const db = new PGlite();
+// FAKE_TZ (facultatif) : fuseau de la fausse base, pour essayer les heures où son jour n'est pas celui de l'appareil (le vrai serveur compte en UTC)
+if (process.env.FAKE_TZ) await db.exec(`set time zone '${process.env.FAKE_TZ.replace(/[^A-Za-z0-9_+\/-]/g, "")}'`);
 await db.exec(`
 create role anon nologin; create role authenticated nologin;
 create schema auth; create table auth.users (id uuid primary key);
