@@ -12,6 +12,8 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Test** : `tools/i18n_test.py --seances`. Il échoue aussi si l'app gagne un nom de séance ou de programme absent de la liste.
 - **Restes des recettes, corrigés sans rien enregistrer de plus** : une recette perso préparée pour Ma semaine garde son nom quand la préparation est supprimée, tant que la recette existe ; une idée gardée reste traduite dans le même cas, tant que l’idée existe.
 - **Limite** : quand la recette ou l’idée a aussi été supprimée, et pour un plat repris depuis un favori après suppression ou changement de nom, rien ne dit plus qui a écrit le nom. Il faudrait enregistrer une marque en plus : pas fait.
+- **Phrases à bouts facultatifs (02/01)** : quand un bout manquait, la phrase restait en français ou sortait fausse. Le message « Séance corrigée. Ton record… passe de… », « Séance supprimée. », la moyenne des calories brûlées, la dépense estimée, les rappels, la session expirée et 4 autres sont complets dans les 7 versions. Aucun texte français changé.
+- **Test** : `tools/i18n_test.py --vides`, 40 phrases dans chaque version, lancé aussi avec le test complet.
 - **Limite** : « Jambes » ou « Push » tapé à la main est aussi un nom de l'app, il reste traduit.
 
 ## 01/01/2027 — Langues : les noms de recettes et de repas favoris restent comme tapés (branche `claude/langues-noms`)

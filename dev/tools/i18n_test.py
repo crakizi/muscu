@@ -450,6 +450,27 @@ async def part_seances(b):
     n, K = await pg.evaluate(SEANCES, noms); await cx.close()
     if lang == "fr-FR": K = [k for k in K if not k.startswith("mot témoin")]
     check(f"{lang} : noms de séances et de programmes comme tapés sur {n} écrans, ceux de l'app traduits", n >= 35 and not K and not errs, (K + errs)[:8])
+# Phrases faites de plusieurs bouts, dont un ou plusieurs peuvent être absents (02/01) : un trou ne remplace jamais « rien », la version courte a sa propre ligne
+def _vides():
+  sc, rec, nx = "Séance corrigée.", " Ton record « Développé couché »", " Ta prochaine séance devient « Jambes »."
+  rap = "Pas de rappel si tu as déjà fait ta séance ce jour-là. Plus de rappel après une semaine sans séance (la relance suffit)."
+  L = ["moyenne des 7 derniers jours", "moyenne des 7 derniers jours · pas notés 3 j sur 7", "Dose (g)", "Tes autres séances ne bougent pas.", "4 portion(s) · 520 kcal et P 40 g par portion", "Séance supprimée.", "Séance supprimée." + nx,
+       "Ta session a expiré. Reconnecte-toi pour reprendre la synchro : tes données sont toujours là.", "Ta session a expiré. Reconnecte-toi avec", "pour reprendre la synchro : tes données sont toujours là.",
+       rap, "Les jours se cochent seuls et suivent ton programme. " + rap, "Développé couché. Sans chiffre, elle ne sera pas gardée.", "Développé couché et d'autres. Sans chiffre, elles ne seront pas gardées."]
+  for fin in (".", " (et 1 autre record change).", " (et 2 autres records changent)."):
+    for r in (" est retiré", " passe de 800 à 80 kg", " passe de 80 kg × 8 à 82,5 kg × 8"): L += [sc + rec + r + fin, sc + rec + r + fin + nx]
+  L += [sc, sc + nx]
+  return L + ["Tu dépenses ≈ 2 640 kcal par jour d'après 14 j de repas et 9 pesées" + a + "." + c for a in ("", ", − 15 % pour ton objectif", ", + 10 % pour ton objectif") for c in ("", " C'est ta moyenne : les jours d'entraînement et de repos gardent leur écart.")]
+async def part_vides(b):
+  from i18n_page import open_app; import glob
+  L = _vides()
+  src = "\n".join(open(f, encoding="utf-8").read() for f in glob.glob(f"{D}/src/*.js"))
+  bouts = ["Séance corrigée.", "autre record change", "autres records changent", "Ta prochaine séance devient", " est retiré", "Séance supprimée.", "pas notés ${", "Ta session a expiré. Reconnecte-toi", "pour reprendre la synchro : tes données sont toujours là.", " et d'autres", "gardent leur écart."]
+  check("phrases à bouts facultatifs : ce sont bien celles du code", not [x for x in bouts if x not in src], [x for x in bouts if x not in src])
+  for lang in ready_langs():
+    cx, pg = await open_app(b, lang, 375, 667)
+    bad = await pg.evaluate("L=>L.map(x=>{I18N.miss.clear();const r=i18nTr(x,I18N.chain,I18N.lang);return [x,r,[...I18N.miss.keys()]]}).filter(([x,r,m])=>m.length||(r===x&&x!=='Dose (g)'))", L); await cx.close()
+    check(f"{lang} : {len(L)} phrases à bouts facultatifs, traduites en entier", not bad, bad[:3])
 async def part23():
   from playwright.async_api import async_playwright
   CHROME = next((c for c in [os.environ.get("CHROME") or "", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"] if os.path.exists(c)), None)
@@ -487,10 +508,11 @@ async def part23():
         return cuts, m, errs
     if "--plats" in sys.argv: await part_plats(b); await b.close(); return
     if "--seances" in sys.argv: await part_seances(b); await b.close(); return
+    if "--vides" in sys.argv: await part_vides(b); await b.close(); return
     if "--frigo" not in sys.argv: await part_amis(b, CUT)
     if "--amis" in sys.argv: await b.close(); return
     await part_signes(b); await part_formes(b) if "--frigo" in sys.argv else await asyncio.sleep(0)
-    if "--frigo" not in sys.argv: await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b); await part_plats(b); await part_seances(b)
+    if "--frigo" not in sys.argv: await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b); await part_plats(b); await part_seances(b); await part_vides(b)
     for i, lang in enumerate([] if "--frigo" in sys.argv else ["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
       cx, pg = await open_app(b, lang, 375, 667); faux = []
       for c in DATES:
