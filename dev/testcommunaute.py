@@ -52,10 +52,12 @@ async def main():
       rpc(n, "fr_save_profile", {"p_pseudo": ps, "p_name": nm, "p_city": "Lyon"}); rpc(n, "fr_set_prefs", {"p_prefs": {"board": True}})  # ils participent au classement
     async with async_playwright() as p:
       b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox", "--use-gl=swiftshader", "--ignore-gpu-blocklist"])
-      ctx = await b.new_context(bypass_csp=True, viewport={"width": 390, "height": 844}, device_scale_factor=2, service_workers="block")
+      ctx = await b.new_context(bypass_csp=True, viewport={"width": 390, "height": 844}, device_scale_factor=2, service_workers="block", **({"timezone_id": os.environ["TZ"]} if os.environ.get("TZ") else {}))  # TZ donné : Chrome suit le même fuseau que Python
       await ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=f"http://127.0.0.1:{WEB}")
       async def block(route): BLOCKED.append(route.request.url); await route.abort()
       await ctx.route(re.compile(r"supabase\.(co|in)"), block)
+      # séances d'essai placées au moins à 1 h 10 (la plus longue dure 66 min) : entre minuit et 1 h 10, elles restent le jour même
+      await ctx.add_init_script("window.__tnow = () => Math.max(Date.now(), new Date().setHours(1, 10, 0, 0));")
       await ctx.add_init_script(f"""if (!localStorage.getItem('muscu_cfg')) {{
         localStorage.setItem('muscu_cfg', JSON.stringify({{ url: 'http://127.0.0.1:{FAKE}', anon: 'anon' }}));
         localStorage.setItem('muscu_sess', JSON.stringify({{ access_token: '{ME}', refresh_token: '{ME}', expires_at: 4102444800000, user: {{ id: '{ME}', email: 'alex@example.test' }} }})); }}
@@ -89,7 +91,7 @@ async def main():
       await pg.add_script_tag(path=f"{D}/demo_seed.js"); await pg.evaluate("demoSeed()")
       await pg.reload(); await pg.wait_for_timeout(900)
       # une séance terminée aujourd'hui (Moi seul par défaut : jamais publiée) et des repas notés aujourd'hui
-      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 660e3, end: t - 30e3, ex: [{ id: 'bench_press', sets: [{ w: 80, r: 8, done: true }] }] });
+      await pg.evaluate("""(()=>{ const t = __tnow(); Store.set('w-cmtest', { name: 'Pecs', start: t - 660e3, end: t - 30e3, ex: [{ id: 'bench_press', sets: [{ w: 80, r: 8, done: true }] }] });
         const k = todayKey(), d = day(k); d.entries = (d.entries || []).concat([{ name: 'Riz', g: 100, kcal: 130 }]); Store.set('d-' + k, d); })()""")
 
       # ===================== premier jour : rien d'activé =====================
@@ -284,7 +286,7 @@ async def main():
       check("25 : copier ne prévient personne (seulement quand c'est fait)", sql(f"select count(*)::int n from public.fr_notifs where actor = '{ME}' and kind in ('did', 'cooked')") == [{"n": 0}])
       await pg.evaluate(f"(()=>{{ const all = cmCopiedAll(); all['{LW}'].t -= 7200e3; all['{IR}'].t -= 7200e3; cmMineSet(CM_CP, all); }})()")  # copiées il y a 2 h
       cpn = await ev(f"cmCopied('{LW}').name")
-      await pg.evaluate(f"""(()=>{{ const t = Date.now(); Store.set('w-jambes', {{ name: {json.dumps(cpn)}, start: t - 3960e3, end: t - 60e3, ex: [{{ id: 'squat', sets: [{{ w: 100, r: 5, done: true }}, {{ w: 90, r: 8, done: true }}] }}] }});
+      await pg.evaluate(f"""(()=>{{ const t = __tnow(); Store.set('w-jambes', {{ name: {json.dumps(cpn)}, start: t - 3960e3, end: t - 60e3, ex: [{{ id: 'squat', sets: [{{ w: 100, r: 5, done: true }}, {{ w: 90, r: 8, done: true }}] }}] }});
         const rid = cmCopied('{IR}').rid, k = todayKey(), d = day(k); d.entries = (d.entries || []).concat([{{ name: 'Bowl poulet', g: 300, kcal: 330, recipeId: rid }}]); Store.set('d-' + k, d); }})()""")
       spy = await ev("""(()=>{ const q = frQueue, rv = frRecVis, all0 = JSON.stringify(cmCopiedAll()), v0 = frSet().frVis, out = {};
         const run = () => { const n = []; frQueue = (fn, a) => { if (fn === 'fr_copied') n.push(a.p_what); }; cmMineSet(CM_CP, JSON.parse(all0)); cmCopyCheck(); frQueue = q; return n.sort().join(','); };
@@ -406,7 +408,7 @@ async def main():
       await pg.evaluate(f"location.hash = '#seance={c8}'"); await pg.wait_for_selector("#sheet .cmings", timeout=5000)
       check("point 9 : un code d'ami à 8 caractères est gardé (« Ajouter cet ami »)", await ev("S.cmLnk.code") == "AB12CD34" and "Ajouter cet ami" in await pg.inner_text("#sheet"))
       await pg.evaluate("closeSheet()")
-      await pg.evaluate("""(()=>{ const t = Date.now(), ex = []; for (let i = 0; i < 60; i++) ex.push({ id: 'exercice-maison-au-nom-tres-long-numero-' + i + '-'.repeat(60), sets: [{ w: 10, r: 10, done: true }] }); Store.set('w-longue', { name: 'Longue', start: t - 600e3, end: t - 5e3, ex }); S.cmLnkKg = false; openSheet(cmLnkSendSheet); })()""")
+      await pg.evaluate("""(()=>{ const t = __tnow(), ex = []; for (let i = 0; i < 60; i++) ex.push({ id: 'exercice-maison-au-nom-tres-long-numero-' + i + '-'.repeat(60), sets: [{ w: 10, r: 10, done: true }] }); Store.set('w-longue', { name: 'Longue', start: t - 600e3, end: t - 5e3, ex }); S.cmLnkKg = false; openSheet(cmLnkSendSheet); })()""")
       await pg.wait_for_timeout(300); tl = await pg.inner_text("#sheet")
       check("point 12 : séance trop longue → la feuille dit combien d'exercices ne partent pas", "Longue" in tl and "derniers exercices ne partent pas" in tl, tl.replace("\n", " | "))
       await pg.evaluate("closeSheet(); Store.del('w-longue')")
@@ -480,11 +482,11 @@ async def main():
       await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
       n0 = (srv.get(today(), {}).get("seances", 0)); n1 = (sql(f"select seances from public.fr_days where user_id = '{ME}' and day = '{today()}'") or [{"seances": 0}])[0]["seances"]
       check("séance supprimée → le jour est renvoyé avec une séance de moins", n1 == n0 - 1, (n0, n1))
-      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmtest', { name: 'Pecs', start: t - 660e3, end: t - 30e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] }); })()""")
+      await pg.evaluate("""(()=>{ const t = __tnow(); Store.set('w-cmtest', { name: 'Pecs', start: t - 660e3, end: t - 30e3, ex: [{ id: 'bench', sets: [{ w: 80, r: 8, done: true }] }] }); })()""")
       await pg.evaluate("cmSyncDays()"); await pg.wait_for_timeout(600)
       # lot D : une séance compte à partir de 10 minutes (avant : 15) ; une séance de 5 minutes ne compte pas
       nA = await ev("cmDays().find(d => d.day === todayKey()).seances")
-      await pg.evaluate("""(()=>{ const t = Date.now(); Store.set('w-cmshort', { name: 'Court', start: t - 300e3, end: t - 20e3, ex: [{ id: 'bench', sets: [{ w: 60, r: 8, done: true }] }] }); })()""")
+      await pg.evaluate("""(()=>{ const t = __tnow(); Store.set('w-cmshort', { name: 'Court', start: t - 300e3, end: t - 20e3, ex: [{ id: 'bench', sets: [{ w: 60, r: 8, done: true }] }] }); })()""")
       nB = await ev("cmDays().find(d => d.day === todayKey()).seances")
       await pg.evaluate("Store.del('w-cmshort')")
       check("séance de 5 minutes : ne compte pas ; séance de 10 min 30 : compte", nB == nA and nA >= 1, (nA, nB))
