@@ -214,3 +214,4 @@ async def web_part():
 
 asyncio.run(web_part())
 print(f"\n{RES['ok']} OK, {len(RES['bad'])} échec(s)"); [print(" -", x) for x in RES["bad"]]
+raise SystemExit(1 if RES["bad"] or not RES["ok"] else 0)

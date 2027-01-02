@@ -118,4 +118,5 @@ async def main():
   open(REPORT, "w").write("\n".join(lines) + "\n")
   print(f"\nOK {ok}  SOUS LE SEUIL {bad}  ERREURS JS {len(errs)}")
   for k, v in fails.items(): print("FAIL", k, len(v), v[:3])
+  raise SystemExit(1 if bad or errs or not ok else 0)
 asyncio.run(main())
