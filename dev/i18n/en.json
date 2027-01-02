@@ -2772,6 +2772,7 @@
 "les répartir sur les {0} prochains jours": "spread it over the next {0} days",
 "Hier : +{0} kcal": "Yesterday: +{0} kcal",
 "Tu veux {s} ? {t}−{0} kcal par jour, tes protéines ne bougent pas.": "Want to {s}? {t}−{0} kcal per day, your protein stays the same.",
+"Tu veux {s} ? −{0} kcal par jour, tes protéines ne bougent pas.": "Want to {s}? −{0} kcal per day, your protein stays the same.",
 "Jusqu'à": "Up to",
 "Répartir": "Spread it out",
 "Non merci": "No thanks",

@@ -38,7 +38,7 @@ async def main():
         print("A. Ma semaine")
         pg = await neuf(js=f"({SEMAINE})()"); await va(pg, "fridge", "frigo")
         tabs = [x.split("\n")[-1] if False else x for x in await pg.locator(".cztabs .ktab").all_inner_texts()]
-        check("trois onglets : Frigo, Ma semaine, Courses", len(tabs) == 3 and "Frigo" in tabs[0] and "Ma semaine" in tabs[1] and "Courses" in tabs[2], str(tabs))
+        check("trois onglets : Ma semaine, Frigo, Courses", len(tabs) == 3 and "Ma semaine" in tabs[0] and "Frigo" in tabs[1] and "Courses" in tabs[2], str(tabs))
         await pg.click(".cztabs [data-v=plan]"); await pg.wait_for_timeout(120); t = await txt(pg)
         check("jour en cours sur le nombre de jours", "Jour 2 sur 5" in t, t[:300])
         check("aujourd'hui puis demain", 0 < t.find("Aujourd'hui") < t.find("Demain"))
