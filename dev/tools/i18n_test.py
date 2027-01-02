@@ -467,22 +467,33 @@ RESTES = """()=>{const K=[],tr=x=>i18nTr(x,I18N.chain,I18N.lang),net=x=>x.replac
   const rap=n=>{pr('p1',{[n]:T()});const x=notifData().next;if(net(String(x))!==n)K.push('1. séance suivante : '+x);return net(tr(x+' aujourd’hui ?'))};
   const a=rap('Force'),b=rap('Jambes');if(!a.includes('Force')||a.includes('aujourd'))K.push('1. nom tapé : '+a);if(!b.includes(tr('Jambes'))||b.includes('aujourd'))K.push('1. nom de l’app : '+b);
   const c=net(tr('\\u200csaumon\\u200c, pour demain'));if(!c.includes('saumon')||c.includes('demain'))K.push('1. congélateur : '+c);
-  {const d=todayKey(),d1=addDays(d,1),poulet=FOODS_BASE.find(f=>/^Blanc de poulet/.test(f.name)).name;Store.set('recipes',{items:[{id:'rf',name:'Force',portions:2,ings:[]}]});
-    const it=[{id:'a',name:'Force',cat:'viande',zone:'frigo',exp:d1,qty:1},{id:'b',name:poulet,cat:'viande',zone:'frigo',exp:d1,qty:1},{id:'c',name:'Force',zone:'congel',thaw:d1,qty:1},{id:'e',name:poulet,zone:'congel',thaw:d1,qty:1}];
-    Store.set('fridge',Object.assign(clone(fridgeDoc()),{items:it}));fgCfgSet({notif:'08:00'});const q=fgNotifData();if(!q.matin||!q.matin.days.length||q.sortir.length!==2)return [['5. frigo : rien à rappeler '+JSON.stringify(q)],[]];
-    const m=net(tr(q.matin.days[0].names.join(', '))),s=q.sortir.map(x=>net(tr(x.name+', pour demain')));if(m!=='Force, '+tr(poulet))K.push('5. frigo, le matin : '+m);if(!s[0].includes('Force')||!s[1].includes(tr(poulet))||tr(poulet)===poulet)K.push('5. frigo, la veille : '+s.join(' / '));
-    if(JSON.stringify(Store.get('fridge')).includes('\\u200c'))K.push('5. signe invisible dans les données');Store.set('recipes',{items:[]});}
   const ex=ids=>ids.map(i=>({id:i,name:exName(i),mt:'wr',g:null,sets:[{w:60,r:8}]})),W=(id,ids)=>{Store.set(id,{name:'Force',start:Date.now()-36e5,end:Date.now(),warm:{},notes:'',ex:ids.map(i=>({id:i,sets:[{w:60,r:8,t:Date.now()},{w:60,r:8,t:Date.now()}]}))});return Object.assign(crData(id),{n:3})};
   const vus=[];for(const [n,ids] of [[1,['squat']],[2,['squat','bench_press']]]){const d=W('w-r'+n,ids),s=Object.assign({},d,{ex:d.ex.map(e=>Object.assign({},e,{all:null,year:null}))}),l=crCouv(s,{}).couv.a[1];vus.push(l);
     if(/pectoraux|jambes|\\bet\\b|épaules|\\[carte\\]/i.test(l)||!l)K.push('2. carte : '+l)}
   for(const m of ['pectoraux','dos','épaules','biceps','triceps','abdos','jambes','et'])if(tr(m+' [carte]').includes('['))K.push('2. muscle sans traduction : '+m);
   closeSheet();S.tab='progs';S.pv={v:'list'};S.pCrea=true;S.pRm=null;render();const e=document.querySelector('#app');i18nTree(e);const x=net([...e.querySelectorAll('.plist .xs')].map(q=>q.textContent).join(' | ')),y=net([...e.querySelectorAll('.pcr .xs')].map(q=>q.textContent).join(' | '));
   if(!x||/moi|créé/.test(x))K.push('3. créé par moi : '+x);if(!y||/retiré/.test(y))K.push('4. retiré : '+y);return [K,[a,b,c,...vus,x,y]]}"""
+# Rappels du frigo : ce que la page web envoie, passé dans le vrai code et le vrai dictionnaire de l'app iPhone (notif_texte.mjs)
+RAPPELS = """async()=>{await I18N.contentReady;const d=todayKey(),d1=addDays(d,1),d2=addDays(d,2),fr=!I18N.chain.length,nom=r=>FOODS_BASE.find(f=>r.test(f.name)).name,A=nom(/^Blanc de poulet/),B=nom(/^Riz blanc/),C=nom(/^Saumon/),tr=x=>i18nTr(x,I18N.chain,I18N.lang);
+  Store.set('recipes',{items:[{id:'rf',name:'Force',portions:2,ings:[]}]});const o=(id,name,x)=>Object.assign({id,name,qty:1},x),m={cat:'viande',zone:'frigo',exp:d1},z={zone:'congel',thaw:d2};
+  Store.set('fridge',Object.assign(clone(fridgeDoc()),{items:[o('a','Force',m),o('b',A,m),o('c',B,m),o('d',C,m),o('e','Force',z),o('f',A,z)]}));fgCfgSet({notif:'08:00'});
+  const q=notifData();q.off=false;q.sel={rest:false,relance:false,rappel:false};return {d:q,now:Date.now(),sale:JSON.stringify(Store.get('fridge')).includes('\\u200c'),ok:fr||[A,B,C].every(x=>tr(x)!==x),noms:[A,B,C].map(tr)}}"""
+async def part_rappels(b):
+  from i18n_page import open_app; import subprocess
+  R = []
+  for lang in ready_langs() + ["fr-FR"]:
+    cx, pg = await open_app(b, lang, 375, 667, page="dist/index.html"); r = await pg.evaluate(RAPPELS); await cx.close(); R.append(dict(r, lang=lang))
+  p = subprocess.run(["node", f"{D}/tools/notif_texte.mjs"], input=json.dumps(R), capture_output=True, text=True, encoding="utf-8")
+  T = json.loads(p.stdout) if p.returncode == 0 else []; check("rappels du frigo : code de l'app iPhone lancé", len(T) == len(R), p.stderr[-300:])
+  for r, n in zip(R, T):
+    x = {k["id"]: k["body"] for k in n}; a, b2, c = r["noms"]; matin, v1, v2 = x.get("muscu-frigo-0", ""), x.get("muscu-sortir-0", ""), x.get("muscu-sortir-1", ""); fr = r["lang"] == "fr-FR"
+    bon = matin == f"Force, {a}, {b2}…" and v1.startswith("Force, ") and v2.startswith(a + ", ") and v1[5:] == v2[len(a):] and ("demain" in v1) == fr
+    check(f"{r['lang']} : rappels du frigo sur iPhone, aliments traduits, nom de la personne comme tapé", bon and r["ok"] and not r["sale"] and len(n) == 3, n); print("     ", [matin, v1, v2])
 async def part_restes(b):
   from i18n_page import open_app
   for lang in ready_langs():
     cx, pg = await open_app(b, lang, 375, 667, page="dist/index.html"); K, vu = await pg.evaluate(RESTES); await cx.close()
-    check(f"{lang} : rappels de séance et du frigo, muscles de la carte, « créé par moi » et « retiré » traduits", not K, K); print("     ", vu)
+    check(f"{lang} : rappel de séance, muscles de la carte, « créé par moi » et « retiré » traduits", not K, K); print("     ", vu)
 async def part_vides(b):
   from i18n_page import open_app; import glob
   L = _vides()
@@ -530,12 +541,12 @@ async def part23():
         return cuts, m, errs
     if "--plats" in sys.argv: await part_plats(b); await b.close(); return
     if "--seances" in sys.argv: await part_seances(b); await b.close(); return
-    if "--restes" in sys.argv: await part_restes(b); await b.close(); return
+    if "--restes" in sys.argv: await part_restes(b); await part_rappels(b); await b.close(); return
     if "--vides" in sys.argv: await part_vides(b); await b.close(); return
     if "--frigo" not in sys.argv: await part_amis(b, CUT)
     if "--amis" in sys.argv: await b.close(); return
     await part_signes(b); await part_formes(b) if "--frigo" in sys.argv else await asyncio.sleep(0)
-    if "--frigo" not in sys.argv: await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b); await part_plats(b); await part_seances(b); await part_vides(b); await part_restes(b)
+    if "--frigo" not in sys.argv: await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b); await part_plats(b); await part_seances(b); await part_vides(b); await part_restes(b); await part_rappels(b)
     for i, lang in enumerate([] if "--frigo" in sys.argv else ["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
       cx, pg = await open_app(b, lang, 375, 667); faux = []
       for c in DATES:

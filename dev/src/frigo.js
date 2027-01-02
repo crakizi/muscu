@@ -270,9 +270,14 @@ function fgMonth(k = todayKey()) {
 function fgMoney(v, cur) { try { const c = cur || (typeof pnCurrency === "function" ? pnCurrency() : "EUR"); return v.toLocaleString("fr-FR", { style: "currency", currency: c }); } catch (e) { return eur(v); } }
 
 // ---------- notifications (iPhone) : le matin si la personne l'a choisi, et « à sortir la veille » si elle l'a demandé ----------
-// Noms : même règle que les plats (platVu) ; un produit tapé à la main n'a pas de marque, il garde le comportement de l'écran Frigo
+// Nom envoyé à l'iPhone : son dictionnaire n'a pas les aliments (trop lourds), la page web les a. Un nom de la personne reste comme tapé (platVu) ;
+// un aliment part déjà traduit, entre signes invisibles pour que l'iPhone ne le traduise pas une deuxième fois. En français, rien ne change.
+function fgNotifNom(x) {
+  const v = platVu(x); if (v !== x.name || typeof I18N === "undefined" || !I18N.chain.length) return v;
+  const r = i18nTr(v, I18N.chain, I18N.lang); return r === v ? v : motVu(r);
+}
 function fgNotifData() {
   const c = fgCfg(), k = todayKey(), it = fridgeItems();
-  const matin = c.notif && /^\d\d:\d\d$/.test(c.notif) ? { h: c.notif, days: [...Array(7)].map((_, i) => addDays(k, i)).map(d => ({ day: d, names: it.filter(x => x.exp === d && fgUrgent(Object.assign({}, x, { exp: k }))).map(platVu) })).filter(d => d.names.length) } : null;
-  return { matin, sortir: it.filter(x => x.zone === "congel" && x.thaw && x.thaw > k).map(x => ({ id: x.id, name: platVu(x), day: x.thaw })) };
+  const matin = c.notif && /^\d\d:\d\d$/.test(c.notif) ? { h: c.notif, days: [...Array(7)].map((_, i) => addDays(k, i)).map(d => ({ day: d, names: it.filter(x => x.exp === d && fgUrgent(Object.assign({}, x, { exp: k }))).map(fgNotifNom) })).filter(d => d.names.length) } : null;
+  return { matin, sortir: it.filter(x => x.zone === "congel" && x.thaw && x.thaw > k).map(x => ({ id: x.id, name: fgNotifNom(x), day: x.thaw })) };
 }
