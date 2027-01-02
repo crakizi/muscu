@@ -81,7 +81,8 @@ async def main():
       check("favoris : enregistrer la journée", await J(f"__nat.favSave('{T}', '  Midi  ', null)") is True)
       fv = await J("__nat.favs()")
       check("favoris : liste (nom, nombre, kcal = mêmes calculs)", len(fv) == 1 and fv[0]["name"] == "Midi" and fv[0]["n"] == 2 and round(fv[0]["kcal"]) == round(await J(f"dayTotals('{T}').kcal")), fv)
-      check("favoris : même format que le web (favSave)", await J("Object.keys(Store.get('favs').items[0].entries[0]).sort()") == sorted(["name", "brand", "g", "per100", "micro100", "unit"]))
+      # comparé tel qu'il est enregistré (JSON) : un champ vide, comme « fid » sans numéro officiel, n'y est pas
+      check("favoris : même format que le web (favSave)", await J("Object.keys(JSON.parse(JSON.stringify(Store.get('favs').items[0].entries[0]))).sort()") == sorted(["name", "brand", "g", "per100", "micro100", "unit"]))
       check("favoris : un repas seulement", (await J(f"(__nat.favSave('{T}', '', 'Dîner'), Store.get('favs').items[0])"))["name"] == "Favori" and await J("Store.get('favs').items[0].entries.map(e => e.name)") == ["Kebab"])
       check("favoris : jour vide = rien enregistré", await J(f"__nat.favSave('{addDays_js()}', 'x', null)") is False)
       n0 = await J(f"day('{T}').entries.length"); fid = fv[0]["id"]

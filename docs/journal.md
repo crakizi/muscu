@@ -7,6 +7,8 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **App iPhone, rappel de séance** : « Jambes aujourd’hui ? » est traduit ; une séance nommée par la personne garde son nom. « …, pour demain » (à sortir du congélateur) aussi.
 - **Carte à partager** : les muscles du jour sont traduits (« Jambes et pectoraux »).
 - **Mes programmes** : « créé par moi » et, dans Mes créations, « retiré » sont traduits.
+- **App iPhone, rappels du frigo** : même règle que les plats, un produit qui porte le nom d'une recette ou d'une préparation de la personne n'est pas traduit. **Limite** : le frigo n'enregistre pas qui a écrit un nom ; un produit tapé à la main et identique à un mot de l'app reste traduit, comme sur l'écran Frigo.
+- `testjournalnatif.py` compare les favoris tels qu'ils sont enregistrés (le champ `fid` vide, ajouté le 27/12, n'y est pas).
 - Textes français et données inchangés. **Test** : `tools/i18n_test.py --restes`, et un test dans `mobile/src/data/sons.test.ts`.
 
 ## 01/01/2027 — Langues : les noms de séances et de programmes restent comme tapés (branche `claude/langues-seances`, **en ligne (02/01)**, version `1798897207`)

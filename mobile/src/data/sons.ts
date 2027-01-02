@@ -82,7 +82,7 @@ export function planNotifs(d: NotifData | null, now: number): Planned[] {
     }
   }
   // frigo : le matin des jours où un produit est à finir (si la personne l'a choisi), et la veille du repas pour un produit congelé
-  const F = d.frigo, cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1), day = (x: string) => { const [y, m, j] = x.split('-').map(Number); return new Date(y, m - 1, j); };
+  const F = d.frigo, cap = (x: string) => x.replace(/^\u200c?./, c => c.toUpperCase()), day = (x: string) => { const [y, m, j] = x.split('-').map(Number); return new Date(y, m - 1, j); };
   (F?.matin?.days || []).slice(0, 7).forEach((x, k) => {
     const t = at(day(x.day), 0, F!.matin!.h); if (t <= now || !x.names.length) return;
     out.push({ id: `muscu-frigo-${k}`, at: t, title: 'À finir aujourd’hui', body: cap(x.names.slice(0, 3).join(', ')) + (x.names.length > 3 ? '…' : ''), kind: 'frigo' });

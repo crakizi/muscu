@@ -99,6 +99,12 @@ test('frigo : rien par défaut, ni avec une app web plus ancienne', () => {
   assert.deepEqual(planNotifs(D(calm), NOW), []);
   assert.deepEqual(planNotifs(D({ ...calm, frigo: { matin: null, sortir: [] } }), NOW), []);
 });
+test('frigo : un nom protégé par son signe invisible garde sa majuscule et reste comme tapé', async () => {
+  const dicts = JSON.parse(readFileSync(new URL('./i18n-dicts.json', import.meta.url), 'utf8')), core = await import('./i18n-core.ts');
+  const p = planNotifs(D({ ...calm, frigo: { matin: { h: '08:00', days: [{ day: '2026-12-18', names: ['\u200cforce\u200c', 'épinards'] }] }, sortir: [{ id: 'a', name: '\u200cforce\u200c', day: '2026-12-20' }] } }), NOW);
+  const txt = (s: string) => notifTxt(x => core.i18nTr0(x, core.i18nChain('en-US', dicts), 'en-US', 0) ?? x, s);
+  assert.ok(/^Force, /.test(txt(p[0].body)), txt(p[0].body)); assert.equal(txt(p[1].body), 'Force, for tomorrow');
+});
 test('frigo le matin : à l\'heure choisie, seulement les jours où un produit est à finir ; pas si l\'heure est passée', () => {
   const p = planNotifs(D({ ...calm, frigo: { matin: { h: '08:00', days: [{ day: '2026-12-16', names: ['lait'] }, { day: '2026-12-18', names: ['épinards', 'blanc de poulet', 'yaourt', 'crème'] }] }, sortir: [] } }), NOW);
   assert.equal(p.length, 1); assert.equal(p[0].kind, 'frigo');

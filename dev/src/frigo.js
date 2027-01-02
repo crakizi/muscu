@@ -270,8 +270,9 @@ function fgMonth(k = todayKey()) {
 function fgMoney(v, cur) { try { const c = cur || (typeof pnCurrency === "function" ? pnCurrency() : "EUR"); return v.toLocaleString("fr-FR", { style: "currency", currency: c }); } catch (e) { return eur(v); } }
 
 // ---------- notifications (iPhone) : le matin si la personne l'a choisi, et « à sortir la veille » si elle l'a demandé ----------
+// Noms : même règle que les plats (platVu) ; un produit tapé à la main n'a pas de marque, il garde le comportement de l'écran Frigo
 function fgNotifData() {
   const c = fgCfg(), k = todayKey(), it = fridgeItems();
-  const matin = c.notif && /^\d\d:\d\d$/.test(c.notif) ? { h: c.notif, days: [...Array(7)].map((_, i) => addDays(k, i)).map(d => ({ day: d, names: it.filter(x => x.exp === d && fgUrgent(Object.assign({}, x, { exp: k }))).map(x => x.name) })).filter(d => d.names.length) } : null;
-  return { matin, sortir: it.filter(x => x.zone === "congel" && x.thaw && x.thaw > k).map(x => ({ id: x.id, name: x.name, day: x.thaw })) };
+  const matin = c.notif && /^\d\d:\d\d$/.test(c.notif) ? { h: c.notif, days: [...Array(7)].map((_, i) => addDays(k, i)).map(d => ({ day: d, names: it.filter(x => x.exp === d && fgUrgent(Object.assign({}, x, { exp: k }))).map(platVu) })).filter(d => d.names.length) } : null;
+  return { matin, sortir: it.filter(x => x.zone === "congel" && x.thaw && x.thaw > k).map(x => ({ id: x.id, name: platVu(x), day: x.thaw })) };
 }

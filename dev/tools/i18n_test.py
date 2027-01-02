@@ -467,6 +467,11 @@ RESTES = """()=>{const K=[],tr=x=>i18nTr(x,I18N.chain,I18N.lang),net=x=>x.replac
   const rap=n=>{pr('p1',{[n]:T()});const x=notifData().next;if(net(String(x))!==n)K.push('1. séance suivante : '+x);return net(tr(x+' aujourd’hui ?'))};
   const a=rap('Force'),b=rap('Jambes');if(!a.includes('Force')||a.includes('aujourd'))K.push('1. nom tapé : '+a);if(!b.includes(tr('Jambes'))||b.includes('aujourd'))K.push('1. nom de l’app : '+b);
   const c=net(tr('\\u200csaumon\\u200c, pour demain'));if(!c.includes('saumon')||c.includes('demain'))K.push('1. congélateur : '+c);
+  {const d=todayKey(),d1=addDays(d,1),poulet=FOODS_BASE.find(f=>/^Blanc de poulet/.test(f.name)).name;Store.set('recipes',{items:[{id:'rf',name:'Force',portions:2,ings:[]}]});
+    const it=[{id:'a',name:'Force',cat:'viande',zone:'frigo',exp:d1,qty:1},{id:'b',name:poulet,cat:'viande',zone:'frigo',exp:d1,qty:1},{id:'c',name:'Force',zone:'congel',thaw:d1,qty:1},{id:'e',name:poulet,zone:'congel',thaw:d1,qty:1}];
+    Store.set('fridge',Object.assign(clone(fridgeDoc()),{items:it}));fgCfgSet({notif:'08:00'});const q=fgNotifData();if(!q.matin||!q.matin.days.length||q.sortir.length!==2)return [['5. frigo : rien à rappeler '+JSON.stringify(q)],[]];
+    const m=net(tr(q.matin.days[0].names.join(', '))),s=q.sortir.map(x=>net(tr(x.name+', pour demain')));if(m!=='Force, '+tr(poulet))K.push('5. frigo, le matin : '+m);if(!s[0].includes('Force')||!s[1].includes(tr(poulet))||tr(poulet)===poulet)K.push('5. frigo, la veille : '+s.join(' / '));
+    if(JSON.stringify(Store.get('fridge')).includes('\\u200c'))K.push('5. signe invisible dans les données');Store.set('recipes',{items:[]});}
   const ex=ids=>ids.map(i=>({id:i,name:exName(i),mt:'wr',g:null,sets:[{w:60,r:8}]})),W=(id,ids)=>{Store.set(id,{name:'Force',start:Date.now()-36e5,end:Date.now(),warm:{},notes:'',ex:ids.map(i=>({id:i,sets:[{w:60,r:8,t:Date.now()},{w:60,r:8,t:Date.now()}]}))});return Object.assign(crData(id),{n:3})};
   const vus=[];for(const [n,ids] of [[1,['squat']],[2,['squat','bench_press']]]){const d=W('w-r'+n,ids),s=Object.assign({},d,{ex:d.ex.map(e=>Object.assign({},e,{all:null,year:null}))}),l=crCouv(s,{}).couv.a[1];vus.push(l);
     if(/pectoraux|jambes|\\bet\\b|épaules|\\[carte\\]/i.test(l)||!l)K.push('2. carte : '+l)}
@@ -477,7 +482,7 @@ async def part_restes(b):
   from i18n_page import open_app
   for lang in ready_langs():
     cx, pg = await open_app(b, lang, 375, 667, page="dist/index.html"); K, vu = await pg.evaluate(RESTES); await cx.close()
-    check(f"{lang} : rappel de séance, muscles de la carte, « créé par moi » et « retiré » traduits", not K, K); print("     ", vu)
+    check(f"{lang} : rappels de séance et du frigo, muscles de la carte, « créé par moi » et « retiré » traduits", not K, K); print("     ", vu)
 async def part_vides(b):
   from i18n_page import open_app; import glob
   L = _vides()
