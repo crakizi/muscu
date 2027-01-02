@@ -3,7 +3,7 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 01/01/2027 — Langues : les noms de séances et de programmes restent comme tapés (branche `claude/langues-seances`, contient `claude/langues-noms`)
+## 01/01/2027 — Langues : les noms de séances et de programmes restent comme tapés (branche `claude/langues-seances`, **en ligne (02/01)**, version `1798897207`)
 - **Une séance ou un programme nommé par la personne, importé ou reçu d'un ami n'est plus jamais traduit** : Séance, Accueil, Mes programmes, historique, correction, fin de séance, messages, et la carte à partager.
 - Les noms écrits par l'app restent traduits : « Jambes », « Mon programme », « Séance A », le catalogue, « Fait pour moi », et la fin « (ma version) » seule.
 - **Corrigé au passage** : « Déplacer Jambes » et « Jambes passe à dimanche » gardaient « Jambes » en français dans les autres langues.
@@ -15,6 +15,8 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Phrases à bouts facultatifs (02/01)** : quand un bout manquait, la phrase restait en français ou sortait fausse. Le message « Séance corrigée. Ton record… passe de… », « Séance supprimée. », la moyenne des calories brûlées, la dépense estimée, les rappels, la session expirée et 4 autres sont complets dans les 7 versions. Aucun texte français changé.
 - **Test** : `tools/i18n_test.py --vides`, 40 phrases dans chaque version, lancé aussi avec le test complet.
 - **Limite** : « Jambes » ou « Push » tapé à la main est aussi un nom de l'app, il reste traduit.
+- **Aussi dans cette publication** : « Retirer » une série lisible en mode sombre (texte blanc sur rouge clair avant) ; tests d'Amis et de design qui ne peuvent plus sembler réussis à tort (`claude/tests-amis-codes`).
+- **Reste (déjà là avant)** : rappel de séance de l'iPhone jamais traduit, muscles en français sur la carte à partager, « created by moi », « · retiré ».
 
 ## 01/01/2027 — Langues : les noms de recettes et de repas favoris restent comme tapés (branche `claude/langues-noms`, **en ligne**, version `1798845546`)
 - **Une recette, une préparation ou un repas favori nommé par la personne n'est plus jamais traduit** (« Force » restait « Strength » en anglais) : journal, recettes, fiche, Ma semaine, frigo, courses, Explorer, Accueil, messages.
@@ -27,7 +29,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Aussi dans cette publication** : « répartir l'écart d'hier » traduit en entier (une partie restait en français) ; Cuisine, onglets dans l'ordre Ma semaine · Frigo · Courses (demande du 31/12), la page ouverte par défaut reste le Frigo (`claude/cuisine-ordre-onglets`, `eeccaac`).
 - **Reste** : les noms de séances et de programmes.
 
-## 01/01/2027 — Muscu : le même exercice sur deux lignes, un seul historique (branche `claude/exercices-reunis`, prête, pas en ligne)
+## 01/01/2027 — Muscu : le même exercice sur deux lignes, un seul historique (branche `claude/exercices-reunis`, **en ligne (02/01)**, version `1798897207`)
 - Option A choisie par Vuthy : historique, record et charge proposée réunis à l'affichage ; ⋯ › « Séparer les historiques » pour revenir en arrière.
 - Les séances enregistrées ne changent pas. Jamais deux mesures ni deux noms différents réunis. Amis : rien ne change.
 - Détails : `docs/domaines/muscu.md` § 66.

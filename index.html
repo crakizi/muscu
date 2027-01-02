@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-K32XSOU63IZ4l6CSv+NQmhnFv5VvEU8BF35sYI4oEqI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6aPrDh2EFduIn/Rq6opdjuPczIx1bEMMp7KOxYloJCw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' blob: data: https://eicwzeupcccweewzorqh.supabase.co https://generativelanguage.googleapis.com https://gen.pollinations.ai https://world.openfoodfacts.org https://accounts.spotify.com https://api.spotify.com; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="theme-color" content="#1d4ed8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
@@ -541,7 +541,7 @@ html.dark .msverif{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix
 .svrow{position:relative;z-index:1;min-height:46px;padding-top:3px;padding-bottom:3px;background:var(--card);transition:transform .18s}
 .svrw.drag .svrow{transition:none}.svrw.open .svrow{transform:translateX(-96px)}
 .svrow.ok{background:color-mix(in srgb,var(--fn-ok) 18%,var(--card))}
-.svdel{position:absolute;right:0;top:0;bottom:0;width:96px;background:var(--fn-err);color:#fff;font-weight:700;border-radius:0;z-index:0}
+.svdel{position:absolute;right:0;top:0;bottom:0;width:96px;background:var(--fn-err);color:#fff;font-weight:700;border-radius:0;z-index:0}html.dark .svdel{color:#2a0d0a}
 .svnum{display:inline-flex;width:32px;height:28px;border-radius:8px;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--txt)}
 .svnum.k-w{color:var(--fn-warn-fill);background:color-mix(in srgb,var(--fn-warn-fill) 15%,transparent)}.svnum.k-d{color:var(--fn-info);background:color-mix(in srgb,var(--fn-info) 15%,transparent)}.svnum.k-f{color:var(--fn-err);background:color-mix(in srgb,var(--fn-err) 15%,transparent)}
 .svprev{font-size:13px;font-weight:500;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2247,8 +2247,8 @@ html[data-ds][data-ds-style=c] .pppage .ds-hero .ppsets span.on{background:var(-
 </head><body><div id="app"></div><nav class="tabs" id="nav"></nav><div id="sheet"></div>
 <script>
 const BUILD_CFG = {"url": "https://eicwzeupcccweewzorqh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpY3d6ZXVwY2Njd2Vld3pvcnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDUyNTIsImV4cCI6MjExMDUyMTI1Mn0.7XVI5QM_8nJ0UjwqJ043HyMdNshlfuT1uDzhsctiJY4"};
-const BUILD_VERSION = "1798845546";
-const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {"Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Configuración."}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "dcfb302080", "de": "f851eac58c", "en-GB.contenu": "784d4a71a5", "en-GB": "7757b62d0c", "en.contenu": "576f8a3118", "en": "bd63aee4c6", "es-MX.contenu": "9283bcff80", "es-MX": "27ce9c8f33", "es.contenu": "6af8ee9ebf", "es": "79c116da75", "it.contenu": "64a95fc188", "it": "023a0120fa", "pt.contenu": "3991108171", "pt": "8c7d1c314b"};
+const BUILD_VERSION = "1798897207";
+const I18N_DICTS = {}, I18N_SOCLE = {"de": {"Choisis ta langue": "Wähle deine Sprache", "Tu pourras la changer dans les Réglages.": "Du kannst sie in den Einstellungen ändern.", "Continuer": "Weiter", "Détectée": "Erkannt"}, "en-GB": {}, "en": {"Choisis ta langue": "Choose your language", "Tu pourras la changer dans les Réglages.": "You can change it in Settings.", "Continuer": "Continue", "Détectée": "Detected"}, "es-MX": {"Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Configuración."}, "es": {"Choisis ta langue": "Elige tu idioma", "Tu pourras la changer dans les Réglages.": "Podrás cambiarlo en Ajustes.", "Continuer": "Continuar", "Détectée": "Detectada"}, "it": {"Choisis ta langue": "Scegli la tua lingua", "Tu pourras la changer dans les Réglages.": "Potrai cambiarla nelle Impostazioni.", "Continuer": "Continua", "Détectée": "Rilevata"}, "pt": {"Choisis ta langue": "Escolha seu idioma", "Tu pourras la changer dans les Réglages.": "Você pode mudar isso em Ajustes.", "Continuer": "Continuar", "Détectée": "Detectado"}}, I18N_V = {"de.contenu": "dcfb302080", "de": "05c5fc28b4", "en-GB.contenu": "784d4a71a5", "en-GB": "7757b62d0c", "en.contenu": "576f8a3118", "en": "866aa81609", "es-MX.contenu": "9283bcff80", "es-MX": "8d5f676d56", "es.contenu": "6af8ee9ebf", "es": "5535cb78ed", "it.contenu": "64a95fc188", "it": "e8f2cf41ac", "pt.contenu": "3991108171", "pt": "21a362c4ce"};
 // ===================== FORMAT TÉLÉPHONE (section Design) =====================
 // Sur un grand écran (Mac, navigateur d'ordinateur, iPad), l'app s'affiche dans un iPhone simulé (390 × 844) :
 // la page devient un simple « support » qui contient un cadre (iframe) où tourne la vraie app (?inphone=1).
@@ -4523,7 +4523,8 @@ const routineOf = w => lastScope() === "routine" && w ? wSes(w) : undefined;
 const wSes = w => (w ? w.ses || w.name : undefined);
 function exerciseHistory(exId, excludeId, routine, forStats) {
   const out = [], ws = e => (forStats && typeof statSets === "function" ? statSets(e) : workSets(e)); /* forStats : records / courbes (échauffement dans les stats, bloc 2) */
-  workouts().forEach(w => { if (w._id === excludeId || (routine && wSes(w) !== routine)) return; (w.ex || []).forEach(e => { if (e.id === exId && ws(e).length) out.push({ date: w.start, sets: ws(e), wid: w._id }); }); });
+  const same = hjSame(exId); // le même exercice sur deux lignes : un seul historique (exreunis.js)
+  workouts().forEach(w => { if (w._id === excludeId || (routine && wSes(w) !== routine)) return; hjIn(w, exId, same).forEach(e => { if (ws(e).length) out.push({ date: w.start, sets: ws(e), wid: w._id }); }); });
   return out; // plus récent d'abord
 }
 // Historique d'un exercice (point 4, décidé avec Vuthy le 29/11) : record (meilleure série au 1RM estimé), courbe du 1RM
@@ -4550,7 +4551,7 @@ function exHistInfo(exId, excludeId) {
 function workoutRecords() {
   const done = workouts().filter(w => !w.live), out = {};
   done.forEach(w => { out[w._id] = 0; });
-  recordLog(done).ev.forEach(e => { out[e.wid] = (out[e.wid] || 0) + 1; });
+  pgLog(done).ev.forEach(e => { out[e.wid] = (out[e.wid] || 0) + 1; });
   return out;
 }
 const fmtDurH = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : `${m} min`; };
@@ -4604,7 +4605,7 @@ function exHistHTML(exId, excludeId) {
       ${!st.all && H.rows.length > 2 ? `<button class="ghost hlink pglink" data-act="hcAll">Toutes les séances (${H.rows.length}) ›</button>` : ""}</div>`;
 }
 // note d'exercice qui revient à la séance suivante (manque chez d'autres applis, analyse du 28/11)
-function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
+function lastNote(exId, excludeId) { const same = hjSame(exId); for (const w of workouts()) { if (w._id === excludeId) continue; const e = hjIn(w, exId, same).find(x => x.note); if (e) return e.note; } return ""; }
 function suggestion(exId, excludeId, routine) {
   const mt = mtOf(exId), rr = repRange(exId); if (mt === "wr") return cdSug(exId, excludeId, rr); // en kilos : les règles du conseil de charge (charge.js)
   // reps seules, lesté, assisté, durée, distance (30/11) : règles de measure.js ; « mt » dit à sugPill quelles phrases écrire
@@ -4631,7 +4632,7 @@ function sugPill(s) {
   return { up: false, goal: `Trouve une charge pour ${s.lo}-${s.hi} reps`, why: "Première fois : choisis une charge qui te laisse 1 à 2 reps en réserve." };
 }
 function stalled(exId) {
-  const h = exerciseHistory(exId); if (h.length < 4) return false; const mt = mtOf(exId), bw = bwNow();
+  const h = hcMerge(exerciseHistory(exId)); if (h.length < 4) return false; /* 4 séances, pas 4 lignes : deux lignes du même exercice le même jour comptent une fois */ const mt = mtOf(exId), bw = bwNow();
   const best = h.map(x => Math.max(...x.sets.map(s => setScore(s, mt, bw))));
   return Math.max(best[0], best[1], best[2]) <= best[3] * 1.005;
 }
@@ -6942,7 +6943,7 @@ function viewWorkout() {
   const w = liveWorkout(); const mode = S.wMode || "list";
   const spb = typeof spBarHTML === "function" ? spBarHTML() : "";
   const toggle = spb + `<div class="chips" style="margin-bottom:10px"><button class="chip ${mode === "list" ? "on" : ""}" data-act="wMode" data-v="list">Liste</button><button class="chip ${mode === "3d" ? "on" : ""}" data-act="wMode" data-v="3d">Salle 3D</button></div>`;
-  if (mode === "3d") return `${statusBanner()}<div class="row between"><h1>${w ? esc(w.name) : "Salle 3D"}</h1>${w ? `<span class="mut" id="wTimer">${fmtDur(sxDurMs(w, Date.now()))}</span>` : ""}</div>${toggle}${w && typeof sxTopHTML === "function" ? sxTopHTML(w) : ""}
+  if (mode === "3d") return `${statusBanner()}<div class="row between"><h1>${w ? esc(seaVu(w.name)) : "Salle 3D"}</h1>${w ? `<span class="mut" id="wTimer">${fmtDur(sxDurMs(w, Date.now()))}</span>` : ""}</div>${toggle}${w && typeof sxTopHTML === "function" ? sxTopHTML(w) : ""}
     <div class="${S.gymFull ? "gymfs" : "gymbox"}"><div id="scene3d" style="height:100%;width:100%;overflow:hidden;background:var(--chip)"></div>
       <button class="gymfsbtn" data-act="gymFull" title="${S.gymFull ? "Quitter le plein écran" : "Plein écran"}">${S.gymFull ? "✕ Fermer" : "⛶ Plein écran"}</button>
     <div class="row gymctl" style="gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span class="xs mut">Noms :</span>${[["auto", "Sans chevauchement"], ["all", "Tous"], ["none", "Aucun"]].map(([k, l]) => `<button class="chip ${(S.gymNames || "auto") === k ? "on" : ""}" data-act="gymNames" data-v="${k}">${l}</button>`).join("")}
@@ -6957,7 +6958,7 @@ function viewWorkout() {
   // bloc 2 (01/12) : le programme actif propose la prochaine séance dans l'ordre, « Changer de séance » dessous (progs.js)
   if (typeof progSeanceHTML === "function") return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}${typeof autoClosedHTML === "function" ? autoClosedHTML() : ""}${progSeanceHTML()}${deloadCardHTML()}`; // carte « Récupération des muscles » retirée de l'affichage le 05/12 (Vuthy : « je ne veux pas voir le corps en 3D » pour l'instant) ; son code reste (recoveryCardHTML, recipes.js)
   return `${statusBanner()}<h1>Séance</h1>${toggle}${typeof painFollowHTML === "function" ? painFollowHTML() : ""}${deloadCardHTML()}
-    <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <div class="card"><h2>Démarrer</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.keys(P).map(n => `<button data-act="startW" data-v="${esc(n)}">${esc(seaVu(n))}</button>`).join("")}</div>
     <p class="xs mut">Ton programme est préchargé. Pendant la séance, « Remplacer… » (fiche de l'exercice) change un exercice.</p>
     <button class="sec" style="width:100%;margin-top:6px" data-act="genOpen">✨ Créer un programme pour ma salle</button></div>`;
 }
@@ -6966,7 +6967,7 @@ function liveView(w) {
   const warm = P.warmup ? `<div class="card"><label class="row" style="gap:10px;color:var(--txt);font-size:15px;margin:0"><input type="checkbox" style="width:22px;height:22px" data-act="warmAll" ${w.warmDone ? "checked" : ""}> <b>Échauffement fait</b></label>
     <details style="margin-top:6px"><summary class="xs mut">Voir le détail (poulie, unilatéral, ~8 reps léger)</summary><ul class="sm" style="margin:6px 0 0">${WARMUP_UPPER.map(([n]) => `<li>${esc(n)}</li>`).join("")}</ul></details></div>` : "";
   // « Modifier » à côté du titre (livraison 4, maquette B) : liste compacte ≡ − + OK ; les cartes n'ont aucun bouton en plus
-  return `${statusBanner()}<div class="row between"><h1>${esc(w.name)}</h1><div class="row" style="gap:12px;align-items:center"><span class="mut" id="wTimer">${fmtDur(Date.now() - w.start)}</span><button class="ghost small wedit" data-act="editW">Modifier</button></div></div>
+  return `${statusBanner()}<div class="row between"><h1>${esc(seaVu(w.name))}</h1><div class="row" style="gap:12px;align-items:center"><span class="mut" id="wTimer">${fmtDur(Date.now() - w.start)}</span><button class="ghost small wedit" data-act="editW">Modifier</button></div></div>
     ${typeof lieuJourHTML === "function" ? lieuJourHTML(w) : "" /* « Ma salle », lot D : « Aujourd'hui : en salle ▾ » (sallevue.js) */}
     <div class="xs mut" style="margin:-6px 0 8px">🔥 Séance : ≈ <b>${r0(workoutKcal(w))} kcal</b> dépensées par les séries (≈ ${r0(workoutKcalGross(w))} kcal avec ton métabolisme de repos) · <a href="#" data-act="energyInfo" style="color:var(--acc)">calcul</a></div>
     <div class="row sm" style="margin:-4px 0 10px"><span class="mut">Date :</span><input type="date" id="wDate" value="${dateKey(new Date(w.start))}" style="width:auto;padding:5px 8px" max="${todayKey()}"><span class="xs mut">(change-la pour noter une séance passée)</span></div>
@@ -7201,7 +7202,7 @@ const monthLabel = mk => { const [y, m] = mk.split("-").map(Number); return `${M
 function wRowHTML(h, rec) {
   const sets = (h.ex || []).reduce((s, e) => s + workSets(e).length, 0), n = rec[h._id] || 0;
   // séance importée d'une autre appli (recupvue.js) : petite étiquette ; durée inconnue (début = fin) : pas de « 0 min »
-  return `<div class="entry" data-act="openHist" data-v="${esc(h._id)}"><div><div class="b">${esc(h.name)}${h.imp ? ' <span class="imptag">importée</span>' : ""}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${h.imp && !(h.end > h.start) ? "" : fmtDurH(h.end ? sxDurMs(h, h.end) : 0) + " · "}${sets} série${sets > 1 ? "s" : ""}</div></div>
+  return `<div class="entry" data-act="openHist" data-v="${esc(h._id)}"><div><div class="b">${esc(seaVu(h.name))}${h.imp ? ' <span class="imptag">importée</span>' : ""}</div><div class="mut xs">${fmtDay(dateKey(new Date(h.start)))} · ${h.imp && !(h.end > h.start) ? "" : fmtDurH(h.end ? sxDurMs(h, h.end) : 0) + " · "}${sets} série${sets > 1 ? "s" : ""}</div></div>
     <div class="row" style="gap:8px;flex:none">${n ? `<span class="xs recn">${n} record${n > 1 ? "s" : ""}</span>` : ""}<span class="mut">›</span></div></div>`;
 }
 function sessionsListHTML() {
@@ -7218,7 +7219,7 @@ function sessionsCalHTML() {
   const byDay = {}; ws.forEach(w => { const k = dateKey(new Date(w.start)); (byDay[k] = byDay[k] || []).push(w); });
   const inM = ws.filter(w => monthOf(w.start) === mk), perW = inM.length / ((mk === cur ? now.getDate() : nd) / 7);
   const cells = [...Array(off)].map(() => `<span></span>`).concat([...Array(nd)].map((_, d) => { const k = `${y}-${pad(m)}-${pad(d + 1)}`, has = byDay[k];
-    return has ? `<button class="cd on ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(has.map(w => w.name).join(", "))}">${d + 1}</button>`
+    return has ? `<button class="cd on ${k === tk ? "today" : ""}" data-act="calDay" data-v="${k}" aria-label="${fmtDay(k)} : ${esc(has.map(w => seaVu(w.name)).join(", "))}">${d + 1}</button>`
       : `<span class="cd ${k === tk ? "today" : ""}">${d + 1}</span>`; }));
   const sel = S.calDay && S.calDay.startsWith(mk) ? byDay[S.calDay] || [] : [];
   return `<div class="card cal"><div class="row between"><button class="ghost small" data-act="calNav" data-v="-1" aria-label="Mois précédent" ${mk > oldest ? "" : "disabled"}>‹</button><b>${monthLabel(mk)}</b><button class="ghost small" data-act="calNav" data-v="1" aria-label="Mois suivant" ${mk < cur ? "" : "disabled"}>›</button></div>
@@ -7278,7 +7279,7 @@ function computeRecos() {
     const legs = vol["Quadriceps"] + vol["Ischios"];
     if (legs < 4) R.push({ l: "warn", t: "Jambes peu travaillées cette semaine", x: "Les autres sports ne remplacent pas les séries lourdes pour l'hypertrophie des jambes." });
   }
-  const stal = typeof cdOn === "function" && !cdOn() ? [] : [...new Set(workouts().flatMap(w => (w.ex || []).map(e => e.id)))].filter(stalled);
+  const stal = typeof cdOn === "function" && !cdOn() ? [] : [...new Set(workouts().flatMap(w => (w.ex || []).map(e => e.id)).map(hjVus(workouts())))].filter(stalled);
   if (stal.length) R.push({ l: "warn", t: "Stagnation détectée", x: `${stal.map(id => getEx(id).name).join(", ")} : pas de progrès du 1RM estimé sur les 3 dernières séances. Pistes : vérifie le sommeil et les protéines, change de variante, ou fais une semaine allégée (deload, −40 % de volume).` });
   const sl = [...Array(7)].map((_, i) => Store.get("d-" + addDays(todayKey(), -i))?.sleep).filter(Boolean);
   if (sl.length >= 3) { const a = sl.reduce((x, y) => x + y, 0) / sl.length; if (a < 7) R.push({ l: "warn", t: "Sommeil court", x: `Moyenne ${r1(a)} h. En dessous de 7 h, la récupération et la composition corporelle en pâtissent (en déficit, moins de sommeil = plus de muscle perdu, Nedeltcheva 2010).` }); }
@@ -7714,7 +7715,7 @@ function machineSheet(mid) {
 function gymExSheet(exId) {
   return () => {
     const w = liveWorkout(); if (!w) return ""; const i = (w.ex || []).findIndex(e => e.id === exId && !e.hidden); if (i < 0) return "";
-    return `<div class="row between"><span class="mut sm">${esc(w.name)} · ${fmtDur(sxDurMs(w, Date.now()))}</span><button class="sec small" data-act="closeSheet">Fermer</button></div>${exCard(w, w.ex[i], i)}`;
+    return `<div class="row between"><span class="mut sm">${esc(seaVu(w.name))} · ${fmtDur(sxDurMs(w, Date.now()))}</span><button class="sec small" data-act="closeSheet">Fermer</button></div>${exCard(w, w.ex[i], i)}`;
   };
 }
 
@@ -8482,7 +8483,7 @@ function platSien(x) {
   const id = x.recipeId || x.rid, prep = b => b.recipeId ? !String(b.recipeId).includes(":") : !b.used && !b.pm; if (id) return !String(id).includes(":");
   if (x.left != null && x.portions != null) return prep(x); if (x.kind === "idee") return false;
   const bs = Store.get("batch", { items: [] }).items || []; // mangé depuis une préparation : elle peut avoir été supprimée depuis ; « pm » = préparée pour un repas de Ma semaine
-  if (x.src === "batch" || x.osrc === "batch") { const b = bs.filter(b => b.name === x.name); return b.length ? b.some(prep) : !x.pm; }
+  if (x.src === "batch" || x.osrc === "batch") { const b = bs.filter(b => b.name === x.name); return b.length ? b.some(prep) : recipes().some(r => r.name === x.name) || (!x.pm && !czRecipes().some(r => r.kind === "idee" && r.name === x.name)); } // plus de préparation : sa recette, ou l'idée gardée, dit encore qui a écrit le nom
   return !platApp(x.name) && (recipes().some(r => r.name === x.name) || bs.some(b => b.name === x.name && prep(b)));
 }
 const platVu = x => platSien(x) ? motVu(x.name) : String((x && x.name) || "");
@@ -10517,9 +10518,9 @@ function exPickItems() {
 }
 // usage de chaque exercice (séances où il a au moins une série) : { id: { n: nombre de séances, last: date de la dernière } }
 function exUseStats() {
-  const st = {};
-  workouts().forEach(w => { const done = new Set(); (w.ex || []).forEach(e => { if (!(e.sets || []).length || done.has(e.id)) return; done.add(e.id);
-    const o = st[e.id] || (st[e.id] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, w.start || 0); }); });
+  const st = {}, W = workouts(), vu = hjVus(W); // même exercice sur deux lignes : une seule, avec le total (exreunis.js)
+  W.forEach(w => { const done = new Set(); (w.ex || []).forEach(e => { const id = vu(e.id); if (!(e.sets || []).length || done.has(id)) return; done.add(id);
+    const o = st[id] || (st[id] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, w.start || 0); }); });
   return st;
 }
 // ajoute un exercice à la fin de la séance en cours ; une variante pas encore prise est créée (une seule fois) ; → sa place, ou null
@@ -11041,7 +11042,7 @@ function editSheet() {
       <div class="exvt">${img ? `<img src="${exThumb(img)}" alt="" data-imgko="">` : ""}</div>
       <div class="grow"><div class="b sm">${esc(x.name)}</div>${n ? `<div class="xs mut">${n} série${n > 1 ? "s" : ""} notée${n > 1 ? "s" : ""}</div>` : ""}</div>
       <span class="edith" role="button" aria-label="Glisser pour changer l'ordre de ${esc(x.name)}">≡</span></div>`; }).join("");
-  return `<div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(w.name)}</h2><div class="xs mut">Modifier la séance</div></div><button class="small" data-act="closeSheet">OK</button></div>
+  return `<div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(seaVu(w.name))}</h2><div class="xs mut">Modifier la séance</div></div><button class="small" data-act="closeSheet">OK</button></div>
     <div class="editl">${rows || `<p class="sm mut">Plus aucun exercice dans la séance.</p>`}</div>
     <button class="sec" style="width:100%" data-act="editAdd">+ Ajouter un exercice</button>
     <p class="xs mut" style="margin:8px 2px 0">Glisse ≡ pour changer l'ordre · − pour retirer (les séries déjà faites restent notées)</p>`;
@@ -11106,7 +11107,7 @@ Object.assign(PROG_ACT, {
   finishAsk: () => { if (liveChanges()) { S.finOff = {}; openSheet(finishSheet); } else ACT.finishW(); },
   finTog: el => { const o = finOff(), k = el.dataset.v; if (o[k]) delete o[k]; else o[k] = true; renderSheet(); },
   // un double toucher ne finit qu'une fois : au 2e, il n'y a plus de séance en cours (finishLive ne fait rien)
-  finishKeep: () => { const w = liveWorkout(), K = w ? finKeys() : []; closeSheet(); if (w && finishLive(K) && K.length) toast(`Séance enregistrée 💪 · prochaines séances ${w.name} mises à jour`); },
+  finishKeep: () => { const w = liveWorkout(), K = w ? finKeys() : []; closeSheet(); if (w && finishLive(K) && K.length) toast(`Séance enregistrée 💪 · prochaines séances ${seaVu(w.name)} mises à jour`); },
   finishOnly: () => { closeSheet(); finishLive(false); },
 });
 
@@ -11690,9 +11691,9 @@ const ACT = {
     // même règle que les records de Progrès (maquette corrigée du 03/12 au soir, choix de Vuthy : le message suit les nouveaux
     // records et dit lequel, « 🏆 Nouveau record : charge max ! ») : mieux que les séances d'avant ET que les séries déjà notées
     // aujourd'hui (un seul message par record), égalité exclue, jamais la 1re fois, échauffement selon le réglage (statSets).
-    const lw = liveWorkout(), id = lw.ex[i].id, cnt = e => typeof statSets === "function" ? statSets(e) : workSets(e);
+    const lw = liveWorkout(), id = lw.ex[i].id, same = hjSame(id), cnt = e => typeof statSets === "function" ? statSets(e) : workSets(e);
     const h = exerciseHistory(id, lw._id, undefined, true).filter(x => x.sets.length);
-    const today = lw.ex.flatMap((e, k) => e.id !== id ? [] : cnt(k === i ? Object.assign({}, e, { sets: (e.sets || []).slice(0, -1) }) : e));
+    const today = lw.ex.flatMap((e, k) => !same(e.id) ? [] : cnt(k === i ? Object.assign({}, e, { sets: (e.sets || []).slice(0, -1) }) : e));
     // recordKindLive : « jamais la 1re fois » se lit sur les séances d'avant seulement (comme l'écran Records ; relecture du 03/12 au soir)
     const kind = !wasWu || !!profile().wuStats ? recordKindLive(v, h.length ? recordPrior(h.flatMap(x => x.sets)) : null, today, mt) : null;
     // superset : le message « enchaîne … » vient d'être affiché ; on garde les deux dans un seul message (un toast remplace l'autre)
@@ -12186,10 +12187,10 @@ function homeSession(k) {
   const lw = liveWorkout();
   if (lw) {
     const sh = (lw.ex || []).filter(e => !e.hidden), done = sh.filter(e => workSets(e).length).length;
-    return { kind: "live", name: lw.name, title: `Séance en cours · ${lw.name}`, sub: `${done}/${sh.length} exercices · ${lw.paused ? "en pause" : fmtDurH(sxDurMs(lw, Date.now()))}`, btn: "Reprendre" };
+    return { kind: "live", name: lw.name, title: `Séance en cours · ${seaVu(lw.name)}`, sub: `${done}/${sh.length} exercices · ${lw.paused ? "en pause" : fmtDurH(sxDurMs(lw, Date.now()))}`, btn: "Reprendre" };
   }
   const tw = workouts().find(w => !w.live && dateKey(new Date(w.start)) === k);
-  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", id: tw._id, name: tw.name, title: `Séance faite ✓ · ${tw.name}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
+  if (tw) { const n = (tw.ex || []).filter(e => workSets(e).length).length; return { kind: "fait", id: tw._id, name: tw.name, title: `Séance faite ✓ · ${seaVu(tw.name)}`, sub: `${n} exercice${n > 1 ? "s" : ""}${tw.end > tw.start ? ` · ${fmtDurH(sxDurMs(tw, tw.end))}` : ""}` }; }
   const nx = homeNextSession(); let type = "muscu";
   try { type = dayTypeInfo(k).type; } catch (e) {}
   if (type === "repos" && !homeAnyPlan(k)) type = "muscu"; // premier lancement, rien de prévu : on propose la prochaine séance
@@ -12197,10 +12198,10 @@ function homeSession(k) {
     let j = 1; for (; j <= 7; j++) { let t2 = "repos"; try { t2 = dayTypeInfo(addDays(k, j)).type; } catch (e) {} if (t2 === "muscu") break; }
     const when = j > 7 ? "" : j === 1 ? "demain" : JOURS_LONG[parseKey(addDays(k, j)).getDay()];
     const lab = type === "repos" ? "Repos" : `Jour ${((typeof DAY_TYPES !== "undefined" && DAY_TYPES[type]) || ["", type])[1].toLowerCase()}`;
-    return { kind: "repos", title: lab, sub: when ? `prochaine séance ${when}${nx ? ` · ${nx.name}` : ""}` : "aucune séance prévue cette semaine", when, next: nx || null };
+    return { kind: "repos", title: lab, sub: when ? `prochaine séance ${when}${nx ? ` · ${seaVu(nx.name)}` : ""}` : "aucune séance prévue cette semaine", when, next: nx || null };
   }
   if (!nx) return { kind: "vide", title: "Séance", sub: "Ton programme n'a pas encore d'exercice", btn: "Ouvrir" };
-  return { kind: "next", name: nx.name, title: `Séance · ${nx.name}`, sub: [`${nx.ex} exercice${nx.ex > 1 ? "s" : ""}`, nx.min ? `~${nx.min} min` : ""].filter(Boolean).join(" · "), btn: "Commencer", start: nx.name };
+  return { kind: "next", name: nx.name, title: `Séance · ${seaVu(nx.name)}`, sub: [`${nx.ex} exercice${nx.ex > 1 ? "s" : ""}`, nx.min ? `~${nx.min} min` : ""].filter(Boolean).join(" · "), btn: "Commencer", start: nx.name };
 }
 // ---------- Accueil « C revue » (04/12, maquette validée par Vuthy) : la semaine en haut ----------
 // États d'un jour : « done » (séance terminée), « sport » (activité notée : sport ou cardio), « miss » (jour passé prévu en muscu, rien
@@ -12271,8 +12272,8 @@ function homeWeight(k = todayKey()) {
 // « Records de la semaine » : les mêmes lignes que l'écran Records (« Cette semaine »), les plus récentes d'abord ;
 // before = le meilleur du MÊME type avant cette séance (séances d'avant seulement, comme recordLog).
 function homeRecBefore(e, done) {
-  let p = null; done.filter(w => w.start < e.date).sort((a, b) => a.start - b.start)
-    .forEach(w => (w.ex || []).forEach(x => { if (x.id === e.exId) p = recordPrior(statSets(x), p); }));
+  let p = null; const same = hjSame(e.exId); done.filter(w => w.start < e.date).sort((a, b) => a.start - b.start)
+    .forEach(w => (w.ex || []).forEach(x => { if (same(x.id)) p = recordPrior(statSets(x), p); }));
   if (!p) return "";
   const t = e.type;
   if (t === "charge" || t === "one") return e.mt === "lest" ? `+${mKg(p.maxW)}` : mKg(p.maxW);
@@ -12286,7 +12287,7 @@ function homeRecBefore(e, done) {
 function homeWeekRecords(k = todayKey(), n = 3) {
   let done = [], ev = [];
   let all = 0;
-  try { done = pgDone(); const m = weekKey(parseKey(k)), L = recordLog(done).ev; all = L.length; ev = L.filter(e => dateKey(new Date(e.date)) >= m).sort(pgEvSort); } catch (e) { return { total: 0, all: 0, list: [] }; }
+  try { done = pgDone(); const m = weekKey(parseKey(k)), L = pgLog(done).ev; all = L.length; ev = L.filter(e => dateKey(new Date(e.date)) >= m).sort(pgEvSort); } catch (e) { return { total: 0, all: 0, list: [] }; }
   return { total: ev.length, all, list: ev.slice(0, n).map(e => ({ exId: e.exId, name: getEx(e.exId).name, type: e.type, label: e.label,
     k: dateKey(new Date(e.date)), setTxt: pgRecVal(e.set, e.mt), before: homeRecBefore(e, done) })) };
 }
@@ -12392,8 +12393,8 @@ function homeWeekHTML(W, M) {
 const HS_CHEV = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // « 4 × 10 » : séries et répétitions de la dernière fois qu'on a fait l'exercice (rien d'inventé : jamais fait = juste le nom)
 function homeExLast(id) {
-  const w = workouts().find(x => !x.live && (x.ex || []).some(e => e.id === id && workSets(e).length)); if (!w) return "";
-  const s = workSets(w.ex.find(e => e.id === id && workSets(e).length)), r = s.map(x => +x.r || 0).filter(Boolean);
+  const same = hjSame(id), w = workouts().find(x => !x.live && (x.ex || []).some(e => same(e.id) && workSets(e).length)); if (!w) return "";
+  const s = workSets(hjIn(w, id, same).find(e => workSets(e).length)), r = s.map(x => +x.r || 0).filter(Boolean);
   return r.length ? `${s.length} × ${Math.max(...r)}` : `${s.length} série${s.length > 1 ? "s" : ""}`;
 }
 function homeSeaList(name) {
@@ -12411,17 +12412,17 @@ function homeSeaHTML(s, M) {
   const head = (t, sub, act = 'data-act="tab" data-v="workout"', ok) => `<div class="grow hs2-h" ${act} role="button" tabindex="0"><div class="hs2-t"><span>${esc(t)}</span>${ok ? ' <span class="hs2-ok" aria-label="faite">✓</span>' : ""}</div>${sub && sub.length !== 0 ? `<div class="hs2-s">${subH(sub)}</div>` : ""}</div>`;
   const nx = M ? homeNextSession() : null;
   if (nx && s.kind !== "live" && s.kind !== "fait") { // séance pas faite (version simple) : la carte entière, « Passer » puis Annuler 5 s
-    return card("miss", `${head(`Séance de ${M.jour} pas faite`, [nx.name, nx.min ? `${nx.min} min` : ""])}<div class="hs2-b"><button class="hs2-go" data-act="tab" data-v="workout" data-start="${esc(nx.name)}">La faire maintenant</button><button class="hs2-sec" data-act="homeSkip">Passer</button></div>`);
+    return card("miss", `${head(`Séance de ${M.jour} pas faite`, [seaVu(nx.name), nx.min ? `${nx.min} min` : ""])}<div class="hs2-b"><button class="hs2-go" data-act="tab" data-v="workout" data-start="${esc(nx.name)}">La faire maintenant</button><button class="hs2-sec" data-act="homeSkip">Passer</button></div>`);
   }
   if (s.kind === "live") { const L = homeLiveHTML(card, head); if (L) return L; return card("live", `<div class="hs2-top">${head(s.title, s.sub)}${go("Reprendre")}</div>`); }
   if (s.kind === "fait") {
     const w = workouts().find(x => !x.live && x._id === s.id);
     try { if (typeof cfW === "function" && w && cfW() && cfW()._id === w._id) return ""; } catch (e) {} // la carte « c'est fait ! » est déjà là
-    let rec = 0; try { rec = recordLog(pgDone()).ev.filter(e => e.wid === s.id).length; } catch (e) {}
+    let rec = 0; try { rec = pgLog(pgDone()).ev.filter(e => e.wid === s.id).length; } catch (e) {}
     const sub = [w && w.end > w.start ? fmtDurH(sxDurMs(w, w.end)) : "", rec ? `${rec} record${rec > 1 ? "s" : ""}` : ""];
     const share = ACT.mfShare ? `<button class="hs2-go" data-act="mfShare" data-v="${esc(s.id)}">Partager</button>` : "";
     const fix = ACT.cfFix ? `<button class="hs2-sec" data-act="cfFix" data-v="${esc(s.id)}">Corriger</button>` : "";
-    return card("fait", `<div class="hs2-top">${head(s.name, sub, `data-act="homeOpenW" data-v="${esc(s.id)}"`, true)}${fix}${share}</div>`);
+    return card("fait", `<div class="hs2-top">${head(seaVu(s.name), sub, `data-act="homeOpenW" data-v="${esc(s.id)}"`, true)}${fix}${share}</div>`);
   }
   if (homeNoProg(s)) {
     let n = 0; try { n = typeof progCatalogCards === "function" ? progCatalogCards().length : 0; } catch (e) {}
@@ -12429,14 +12430,14 @@ function homeSeaHTML(s, M) {
   }
   if (s.kind === "repos") { // « Repos · demain : Jambes, 60 min », la flèche montre ses exercices ; « Bouger » = les programmes hors muscu
     const bouger = NAV_OF.progs ? `<button class="hs2-sec" data-act="tab" data-v="progs">Bouger</button>` : "", n = s.next;
-    const sub = s.when && n ? Object.assign([s.when, n.name, n.min ? `${n.min} min` : ""], { lead: true }) : s.sub, open = n && S.homeSeaOpen === n.name;
+    const sub = s.when && n ? Object.assign([s.when, seaVu(n.name), n.min ? `${n.min} min` : ""], { lead: true }) : s.sub, open = n && S.homeSeaOpen === n.name;
     const fold = n ? `<button class="hs2-fold${open ? " on" : ""}" data-act="homeSeaFold" data-v="${esc(n.name)}" aria-expanded="${!!open}" aria-controls="hs2-list" aria-label="${open ? "Cacher les exercices" : "Voir les exercices"}">${HS_CHEV}</button>` : "";
     return card("repos", `<div class="hs2-top">${head(s.title, sub)}${fold}${bouger}</div>${open ? homeSeaList(n.name) : ""}`);
   }
   // prévue ; les trois points : « Changer de séance » (« Déjà faite ? » et « Reporter à demain » n'existent pas encore côté Muscu : pas de bouton)
   const open = S.homeSeaOpen === s.start, sub = (s.sub || "").replace(/~/g, "").split(" · ");
   const dots = `<button class="hs2-dots" data-act="homeSeaMenu" aria-label="Plus d'options">⋯</button>`;
-  return card("next", `<div class="hs2-top">${head(s.start, sub)}${dots}<button class="hs2-fold${open ? " on" : ""}" data-act="homeSeaFold" data-v="${esc(s.start)}" aria-expanded="${open}" aria-controls="hs2-list" aria-label="${open ? "Cacher les exercices" : "Voir les exercices"}">${HS_CHEV}</button>${go("Commencer", ` data-start="${esc(s.start)}"`)}</div>${open ? homeSeaList(s.start) : ""}`);
+  return card("next", `<div class="hs2-top">${head(seaVu(s.start), sub)}${dots}<button class="hs2-fold${open ? " on" : ""}" data-act="homeSeaFold" data-v="${esc(s.start)}" aria-expanded="${open}" aria-controls="hs2-list" aria-label="${open ? "Cacher les exercices" : "Voir les exercices"}">${HS_CHEV}</button>${go("Commencer", ` data-start="${esc(s.start)}"`)}</div>${open ? homeSeaList(s.start) : ""}`);
 }
 // ---------- lot 2 (cahier du 29/12, § 4) : la série à cocher depuis l'Accueil ----------
 // Une seule séance partout : la case de l'Accueil lit la ligne « en cours » de l'onglet Séance (svCur, seancetab.js) et le ✓ appelle
@@ -12462,7 +12463,7 @@ const homeMmSs = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, 
 function homeLiveHTML(card, head) {
   const w = liveWorkout(), L = homeLive(w); if (!L) return "";
   const sea = `data-act="tab" data-v="workout"`;
-  if (L.all) return card("live", `<div class="hs2-top">${head(w.name, "Toutes les séries sont faites", sea)}<button class="hs2-go" data-act="finishAsk">Terminer</button></div>`);
+  if (L.all) return card("live", `<div class="hs2-top">${head(seaVu(w.name), "Toutes les séries sont faites", sea)}<button class="hs2-go" data-act="finishAsk">Terminer</button></div>`);
   const pg = `<div class="hs2-pg" aria-hidden="true">${L.work.map(r => `<i${r.logged ? ' class="on"' : ""}></i>`).join("")}</div>`;
   const nextTxt = () => { const r = L.work.find(x => !x.logged) || L.row; return homeSetTxt(r.vals, L.mt); };
   const F = S.homeFin && S.homeFin.w === w._id ? S.homeFin : null;
@@ -12472,7 +12473,7 @@ function homeLiveHTML(card, head) {
   }
   const left = homeRestLeft();
   if (left > 0) return card("rest", `<div class="hs2-top">${head("", "", sea).replace('<div class="hs2-t"><span></span></div>', `<div class="hs2-t"><span>Repos</span> <span class="hs2-rt">${homeMmSs(left)}</span></div><div class="hs2-s"><span>ensuite</span> : <span>${esc(nextTxt())}</span></div>`)}<button class="hs2-sec" data-act="homeRestSkip">Passer</button></div>${pg}`);
-  const sub = Object.assign([w.name, L.n ? `série ${L.n} sur ${L.N}` : "échauffement"], {});
+  const sub = Object.assign([seaVu(w.name), L.n ? `série ${L.n} sur ${L.N}` : "échauffement"], {});
   const E = S.homeEd && S.homeEd.w === w._id && S.homeEd.i === L.i && S.homeEd.at === L.at ? S.homeEd : null;
   if (E) { // toucher le poids : − et + sur la charge et les répétitions, « Valider »
     const lb = typeof svLb === "function" && svLb(), wTxt = lb && typeof uWNum === "function" ? uWNum(E.v.w) : String(Math.round(E.v.w * 100) / 100).replace(".", ",");
@@ -12493,8 +12494,8 @@ setInterval(() => {
 // d'utilité, avec seulement les phrases des maquettes. Le message se choisit à l'ouverture, au retour sur l'Accueil et après une action
 // (S.homeKDirty), jamais pendant qu'on regarde. Toucher Kettle ouvre le coach ; tant qu'il est là, l'icône du coach du haut disparaît.
 function homeTopSet(id) { // la meilleure série de la dernière fois (charge puis répétitions)
-  const w = workouts().find(x => !x.live && (x.ex || []).some(e => e.id === id && workSets(e).length)); if (!w) return null;
-  return workSets(w.ex.find(e => e.id === id && workSets(e).length)).reduce((b, x) => (!b || (+x.w || 0) > (+b.w || 0) || ((+x.w || 0) === (+b.w || 0) && (+x.r || 0) > (+b.r || 0)) ? x : b), null);
+  const same = hjSame(id), w = workouts().find(x => !x.live && (x.ex || []).some(e => same(e.id) && workSets(e).length)); if (!w) return null;
+  return workSets(hjIn(w, id, same).find(e => workSets(e).length)).reduce((b, x) => (!b || (+x.w || 0) > (+b.w || 0) || ((+x.w || 0) === (+b.w || 0) && (+x.r || 0) > (+b.r || 0)) ? x : b), null);
 }
 function homeKCands(H, M) {
   const out = [], s = H.sea, w = liveWorkout();
@@ -12504,7 +12505,7 @@ function homeKCands(H, M) {
     if (L && !L.all && L.n) out.push({ k: "live", at: "sea", img: "seance", txt: [`Je te suis. Série ${L.n} !`] });
   }
   if (M !== "nutri" && s.kind === "fait" && !(typeof cfW === "function" && cfW())) {
-    const fw = workouts().find(x => !x.live && x._id === s.id); let rec = 0; try { rec = recordLog(pgDone()).ev.filter(e => e.wid === s.id).length; } catch (e) {}
+    const fw = workouts().find(x => !x.live && x._id === s.id); let rec = 0; try { rec = pgLog(pgDone()).ev.filter(e => e.wid === s.id).length; } catch (e) {}
     const min = fw && fw.end > fw.start ? Math.round(sxDurMs(fw, fw.end) / 60000) : 0;
     if (min > 0) out.push({ k: "fait", at: "sea", img: "content", txt: [rec ? `${min} minutes et ${rec} record${rec > 1 ? "s" : ""}. Bien joué !` : `${min} minutes. Bien joué !`] });
   }
@@ -12685,7 +12686,7 @@ function hstKcal(per) {
     else {
       const done = workouts().filter(w => !w.live && dateKey(new Date(w.start)) === t), acts = day(t).acts || [];
       rows.push([R.steps ? "Pas" : "Pas (pas encore notés)", R.pas],
-        [done.length > 1 ? `Séances (${done.length})` : done.length ? `Séance ${done[0].name}` : R.live ? "Séance en cours (comptée à la fin)" : "Séance", R.seance]);
+        [done.length > 1 ? `Séances (${done.length})` : done.length ? `Séance ${seaVu(done[0].name)}` : R.live ? "Séance en cours (comptée à la fin)" : "Séance", R.seance]);
       if (R.sport) rows.push([`Sport (${[...new Set(acts.map(a => String(a.type || "").toLowerCase()))].filter(Boolean).join(", ") || "noté"})`, R.sport]);
     }
     return { title: "Calories brûlées aujourd'hui", sub: "", rows, total: R.total };
@@ -12813,7 +12814,7 @@ Object.assign(ACT, {
   homeRestSkip: () => { try { restStop(); } catch (e) {} S.homeKDirty = true; render(); }, // repos : « Passer »
   homeSeaMenu: () => openSheet(() => `<div data-u="muscu"><h2 style="margin:0 0 12px">Séance du jour</h2><button class="row hsm-r" data-act="homeSeaChg">⇄&nbsp; Changer de séance</button></div>`),
   homeSeaChg: () => { closeSheet(); S.pChg = true; ACT.tab({ dataset: { v: "workout" } }); },
-  homeSkip: () => { let r = null; try { r = progSkipNext(); } catch (e) {} render(); if (r) homeUndoToast(`${r.name} passée`); },
+  homeSkip: () => { let r = null; try { r = progSkipNext(); } catch (e) {} render(); if (r) homeUndoToast(`${seaVu(r.name)} passée`); },
   homeUndo: () => { $$(".htoast").forEach(x => x.remove()); clearTimeout(homeToastT); const f = homeUndoFn; homeUndoFn = null; try { if (f) f(); else progUnskip(); } catch (e) {} render(); },
   homeRecs: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "records"; S.recTab = "moi"; render(); },
   homeSeries: () => { ACT.tab({ dataset: { v: "progress", sub: "exos" } }); S.progSub = "semaine"; render(); }, // mode Muscu : Progrès › Cette semaine
@@ -12993,15 +12994,15 @@ function homeMoveDays(k, W) { // les jours où cette séance peut aller : { ok :
 function homeDayRows(k, M) {
   const R = [], tk = todayKey();
   if (M !== "nutri") {
-    let rl = []; try { rl = recordLog(pgDone()).ev; } catch (e) {}
+    let rl = []; try { rl = pgLog(pgDone()).ev; } catch (e) {}
     (homeIdx().by[k] || []).forEach(id => { const w = Store.get(id); if (!w) return;
       const sets = (w.ex || []).reduce((n, e) => n + workSets(e).length, 0), rec = rl.filter(e => e.wid === id).length;
       const min = w.end > w.start ? Math.round(sxDurMs(w, w.end) / 60000) : 0;
-      R.push({ k: "w", id, t: w.name, s: [min ? `${min} min` : "", `${sets} série${sets > 1 ? "s" : ""}`, rec ? `${rec} record${rec > 1 ? "s" : ""}` : ""].filter(Boolean).join(", "), act: `data-act="homeDayW" data-v="${esc(id)}"` }); });
+      R.push({ k: "w", id, t: seaVu(w.name), s: [min ? `${min} min` : "", `${sets} série${sets > 1 ? "s" : ""}`, rec ? `${rec} record${rec > 1 ? "s" : ""}` : ""].filter(Boolean).join(", "), act: `data-act="homeDayW" data-v="${esc(id)}"` }); });
     homeArr(day(k).acts).forEach(a => R.push({ k: "a", t: a.type || "Sport", s: a.min ? `${a.min} min` : "" }));
     if (k === tk) { // aujourd'hui : la séance en cours, sinon celle prévue
       const s = homeSession(k);
-      if (s.kind === "live") R.push({ k: "p", t: s.name, s: "Séance en cours", act: 'data-act="homeDaySea"' });
+      if (s.kind === "live") R.push({ k: "p", t: seaVu(s.name), s: "Séance en cours", act: 'data-act="homeDaySea"' });
       else if (s.kind === "next" && !homeNoProg(s)) { const nx = homeNextSession(); R.push(homeDayPlanRow(nx)); }
     }
   }
@@ -13012,7 +13013,7 @@ function homeDayRows(k, M) {
   }
   if (k > tk) {
     if (M !== "nutri" && homeDayType(k) === "muscu") { const nx = homeNextSession(), first = homeDayFirstPlan(k);
-      R.push({ k: "p", t: first && nx ? nx.name : "Séance prévue", s: first && nx && nx.min ? `prévue, environ ${nx.min} min` : "prévue", act: "" }); if (first && nx) R[R.length - 1] = homeDayPlanRow(nx); }
+      R.push({ k: "p", t: first && nx ? seaVu(nx.name) : "Séance prévue", s: first && nx && nx.min ? `prévue, environ ${nx.min} min` : "prévue", act: "" }); if (first && nx) R[R.length - 1] = homeDayPlanRow(nx); }
     if (M !== "muscu") { // le repas déjà prévu : noté d'avance, ou le plat de la semaine de repas
       const j = jOk(k) ? `data-act="homeDayJ" data-v="${k}"` : "";
       if (homeArr(day(k).entries).length) R.push({ k: "n", t: `${nbFr(Math.round(dayTotals(k).kcal || 0))} kcal`, s: "repas déjà prévu", act: j });
@@ -13023,7 +13024,7 @@ function homeDayRows(k, M) {
   return R;
 }
 // la séance prévue : la toucher ouvre son détail (une feuille avec ses exercices)
-function homeDayPlanRow(nx) { return { k: "p", t: nx.name, s: nx.min ? `prévue, environ ${nx.min} min` : "prévue", act: `data-act="homeDayPlan" data-v="${esc(nx.name)}"` }; }
+function homeDayPlanRow(nx) { return { k: "p", t: seaVu(nx.name), s: nx.min ? `prévue, environ ${nx.min} min` : "prévue", act: `data-act="homeDayPlan" data-v="${esc(nx.name)}"` }; }
 // le premier jour de muscu à venir (aujourd'hui compris s'il n'y a rien de fait) : c'est lui qui porte la « prochaine séance »
 function homeDayFirstPlan(k) { const tk = todayKey(); for (let i = 0; i < 14; i++) { const x = addDays(tk, i); if (!i) { const s = homeSession(x); if (s.kind === "live" || (s.kind === "next" && !homeNoProg(s))) return x === k; continue; } if (homeDayType(x) === "muscu") return x === k; } return false; }
 function homeDayBubbleHTML(W, M) {
@@ -13033,7 +13034,7 @@ function homeDayBubbleHTML(W, M) {
   const btn = (lab, act, main) => `<button class="${main ? "hs2-go" : "hs2-sec"}" ${act}>${lab}</button>`;
   const mv = S.homeMove && S.homeMove.from === k ? S.homeMove : null;
   if (mv) { // déplacer : on touche le nouveau jour (seulement les jours à venir de la semaine affichée)
-    const nm = homeDayFirstPlan(k) && homeNextSession() ? homeNextSession().name : t("la séance");
+    const nm = homeDayFirstPlan(k) && homeNextSession() ? seaDans(homeNextSession().name) : t("la séance");
     const D = homeMoveDays(k, W), days = W.map(d => { const ok = D.ok.includes(d.k) || D.taken.includes(d.k); return `<button class="hdb-d${d.k === mv.to ? " on" : ""}${d.k === k ? " from" : ""}" data-act="homeMoveTo" data-v="${d.k}"${ok ? "" : " disabled"} aria-label="${esc(homeDayLong(d.k))}"><span>${d.l}</span><b>${d.n}</b></button>`; }).join("");
     const taken = mv.to && !D.ok.includes(mv.to);
     return `${bg}<div class="hdb" role="dialog" tabindex="-1" aria-label="${esc(t("Déplacer {0}", nm))}" ${arrow}><b class="hdb-t">${esc(t("Déplacer {0}", nm))}</b><p class="hdb-s">${taken ? "Ce jour a déjà une séance : choisis-en un autre." : "Touche le nouveau jour."}</p><div class="hdb-w">${days}</div><div class="hdb-b">${btn("Annuler", 'data-act="homeMoveX"')}${btn("Déplacer", `data-act="homeMoveOk"${mv.to && !taken ? "" : " disabled"}`, true)}</div></div>`;
@@ -13060,7 +13061,7 @@ function homeDaySet(k, t) { const d = clone(day(k)); if (t) d.dayType = t; else 
 Object.assign(ACT, {
   homeDayX: () => { const k = S.homeDayOpen; S.homeDayOpen = null; S.homeMove = null; render(); homeDayFocus(k); },
   homeDaySea: () => { S.homeDayOpen = null; ACT.tab({ dataset: { v: "workout" } }); },
-  homeDayPlan: el => { const n = el.dataset.v, m = (homeNextSession() || {}).min; S.homeDayOpen = null; render(); openSheet(() => `<div data-u="muscu"><h2 style="margin:0">${esc(n)}</h2>${m ? `<p class="hdb-s">${esc(`prévue, environ ${m} min`)}</p>` : ""}${homeSeaList(n)}</div>`); },
+  homeDayPlan: el => { const n = el.dataset.v, m = (homeNextSession() || {}).min; S.homeDayOpen = null; render(); openSheet(() => `<div data-u="muscu"><h2 style="margin:0">${esc(seaVu(n))}</h2>${m ? `<p class="hdb-s">${esc(`prévue, environ ${m} min`)}</p>` : ""}${homeSeaList(n)}</div>`); },
   homeDayW: el => { S.homeDayOpen = null; mfRead(el.dataset.v); },
   homeDayEdit: el => { S.homeDayOpen = null; mfOpen(el.dataset.v); },
   homeDayJ: el => { S.homeDayOpen = null; S.homeAddDay = null; S.day = el.dataset.v; ACT.tab({ dataset: { v: "today" } }); },
@@ -13074,7 +13075,7 @@ Object.assign(ACT, {
     const m = S.homeMove; if (!m || !m.to) return;
     if (!homeMoveDays(m.from, homeWeek()).ok.includes(m.to)) return; // jour déjà pris : on en choisit un autre
     const was = { [m.from]: day(m.from).dayType, [m.to]: day(m.to).dayType };
-    const nm = homeDayFirstPlan(m.from) && homeNextSession() ? homeNextSession().name : t("La séance");
+    const nm = homeDayFirstPlan(m.from) && homeNextSession() ? seaDans(homeNextSession().name) : t("La séance");
     homeDaySet(m.from, "repos"); homeDaySet(m.to, "muscu");
     S.homeMove = null; S.homeDayOpen = null; S.homeKDirty = true; render();
     homeUndoToast(t("{0} passe à {1}", nm, t(JOURS_LONG[parseKey(m.to).getDay()])), () => { Object.keys(was).forEach(k => homeDaySet(k, was[k])); });
@@ -13248,6 +13249,17 @@ function progCatSessions(c) {
   const o = {}; c.sessions.forEach(([n, L]) => { o[n] = { warmup: true, ex: L.map(x => x[0]), sets: Object.fromEntries(L.map(x => [x[0], x[1]])), reps: Object.fromEntries(L.map(x => [x[0], [x[2], x[3]]])), rest: Object.fromEntries(L.map(x => [x[0], x[4]])) }; });
   return o;
 }
+// ---------- les noms à l'écran (01/01/2027) ----------
+// Un nom écrit par l'app (catalogue, générateur, séances de départ) se traduit ; un nom tapé par la personne, importé ou reçu d'un ami reste comme
+// écrit (motVu, recipes.js). Affichage seulement : les données, les calculs, les champs à remplir et ce qui part ailleurs gardent le nom exact.
+// Limite : « Jambes » tapé à la main est aussi un nom de l'app, il est traduit. Un nouveau nom écrit par l'app : l'ajouter ici (contrôlé par i18n_test.py --seances).
+const SEA_APP = ["Séance", "Séance libre"], PROG_APP = ["Mon programme", "Nouveau programme"];
+function seaApp(n) { if (!seaApp.n) seaApp.n = new Set([...SEA_APP, ...Object.keys(PROGRAM_DEFAULT), ...PROG_CAT.flatMap(c => c.sessions.map(x => x[0])), ...Object.values(SPLITS).flatMap(L => L.map(x => x[0]))]); return seaApp.n.has(n) || /^Séance [A-Z]$/.test(n); }
+function progApp(n) { return PROG_APP.includes(n) || PROG_CAT.some(c => c.name === n) || /^Fait pour moi · \d+ j$/.test(n); }
+const seaVu = n => { const x = String(n == null ? "" : n); return seaApp(x) ? x : motVu(x); };
+const progVu = n => { const x = String(n == null ? "" : n), i = x.search(/(?: \(ma version\))+$/), b = i > 0 ? x.slice(0, i) : x; return (progApp(b) ? b : motVu(b)) + x.slice(b.length); };
+// dans une phrase traduite par t(), qui ne traduit pas ce qu'on y met : le nom de l'app est traduit avant
+const seaDans = n => (seaApp(n) ? t(n) : motVu(n));
 const progCat = id => PROG_CAT.find(c => c.id === id) || null;
 
 // ---------- lecture ----------
@@ -13533,13 +13545,13 @@ function progMeta(R) {
 // onglet Séance : prochaine séance du programme actif, « Changer de séance » dessous (maquette programmes, écran 1, sans graphique)
 function progSeanceHTML() {
   const I = progInfo(), nx = I.next;
-  const chip = `<button class="pchip" data-act="tab" data-v="progs" aria-label="Changer de programme : ${esc(I.name)}">${esc(I.name)}${I.week ? ` · semaine ${I.week}` : ""} ⌄</button>`;
+  const chip = `<button class="pchip" data-act="tab" data-v="progs" aria-label="Changer de programme : ${esc(progVu(I.name))}">${esc(progVu(I.name))}${I.week ? ` · semaine ${I.week}` : ""} ⌄</button>`;
   const hero = nx ? `<div class="card phero" data-u="muscu"><div class="psup">${nx.rest ? `Repos aujourd'hui · prochaine séance ${nx.rest === 1 ? "demain" : JOURS_LONG[(new Date().getDay() + nx.rest) % 7]}` : "Prochaine séance"}</div>
-      <div class="pname">${esc(nx.name)}</div><div class="psub">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""}</div>
+      <div class="pname">${esc(seaVu(nx.name))}</div><div class="psub">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""}</div>
       ${I.deload ? `<div class="psub">Semaine légère : ${slWhat()}</div>` : ""}
       <button class="pgo" data-act="startW" data-v="${esc(nx.name)}">Commencer</button></div>`
     : `<div class="card"><p class="sm">Ton programme n'a pas encore d'exercice.</p><button style="width:100%" data-act="tab" data-v="progs">Mes programmes</button></div>`;
-  const chg = S.pChg ? `<div class="pchg">${Object.keys(program()).map(n => `<button class="sec" data-act="startW" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : "";
+  const chg = S.pChg ? `<div class="pchg">${Object.keys(program()).map(n => `<button class="sec" data-act="startW" data-v="${esc(n)}">${esc(seaVu(n))}</button>`).join("")}</div>` : "";
   return `${chip}${hero}<button class="ghost plink" data-act="pChg" aria-expanded="${!!S.pChg}">Changer de séance ${S.pChg ? "▴" : "▾"}</button>${chg}`;
 }
 function viewProgs() {
@@ -13554,15 +13566,15 @@ function progListHTML() {
   const U = {}; Object.keys(R).forEach(k => { U[k] = progUsed(k) || 0; });
   const others = Object.keys(R).filter(k => k !== a && !R[k].removed).sort((x, y) => U[y] - U[x] || (R[y].added || 0) - (R[x].added || 0));
   const row = k => { const r = R[k]; return `<div class="prow" data-id="${esc(k)}"><div class="prow-in" data-act="progOpen" data-v="${esc(k)}"><span class="pic">${PROG_ICON[r.src] || "🔥"}</span>
-      <div class="grow"><div class="b sm">${esc(r.name)}</div><div class="xs mut">${r.src === "cat" ? "catalogue" : "créé par moi"} · ${agoFr(progUsed(k))}</div></div>
+      <div class="grow"><div class="b sm">${esc(progVu(r.name))}</div><div class="xs mut">${r.src === "cat" ? "catalogue" : "créé par moi"} · ${agoFr(progUsed(k))}</div></div>
       <button class="psm" data-act="progAct" data-v="${esc(k)}">Activer</button></div></div>`; };
   const mine = Object.keys(R).filter(k => R[k].src === "perso" && k !== a);
   const crea = mine.length ? `<details class="pcrea" ${S.pCrea ? "open" : ""}><summary data-act="pCrea">📁 Mes créations (${mine.length})</summary>
-      ${mine.map(k => `<div class="row between pcr"><span class="sm">${esc(R[k].name)}${R[k].removed ? ` <span class="xs mut">· retiré</span>` : ""}</span>${R[k].removed ? `<button class="psm" data-act="progUnrm" data-v="${esc(k)}">Remettre</button>` : `<button class="psm" data-act="progOpen" data-v="${esc(k)}">Voir</button>`}</div>`).join("")}</details>` : "";
+      ${mine.map(k => `<div class="row between pcr"><span class="sm">${esc(progVu(R[k].name))}${R[k].removed ? ` <span class="xs mut">· retiré</span>` : ""}</span>${R[k].removed ? `<button class="psm" data-act="progUnrm" data-v="${esc(k)}">Remettre</button>` : `<button class="psm" data-act="progOpen" data-v="${esc(k)}">Voir</button>`}</div>`).join("")}</details>` : "";
   return `<div class="row between"><div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="workout" aria-label="Retour à Séance">‹</button><h1 style="margin:0">Mes programmes</h1></div>
       <button class="ghost pplus" data-act="progNew" aria-label="Créer un programme">＋</button></div>
-    <div class="phero pact" data-u="muscu" data-act="progOpen" data-v="${esc(a)}"><div class="psup">✓ Programme actif · proposé dans Séance</div><div class="pname">${esc(A.name)}</div>
-      <div class="psub">${[I.week ? `semaine ${I.week}` : "", I.next ? `prochaine : ${esc(I.next.name)}` : ""].filter(Boolean).join(" · ")}</div></div>
+    <div class="phero pact" data-u="muscu" data-act="progOpen" data-v="${esc(a)}"><div class="psup">✓ Programme actif · proposé dans Séance</div><div class="pname">${esc(progVu(A.name))}</div>
+      <div class="psub">${[I.week ? `semaine ${I.week}` : "", I.next ? `prochaine : ${esc(seaVu(I.next.name))}` : ""].filter(Boolean).join(" · ")}</div></div>
     ${others.length ? `<h3 class="hsec">Récents en premier</h3><div class="plist">${others.map(row).join("")}</div>` : ""}
     ${crea}<button style="width:100%;margin-top:12px" data-act="tab" data-v="explore">Découvrir des programmes</button>
     ${S.pRm ? progRmHTML() : ""}`;
@@ -13570,9 +13582,9 @@ function progListHTML() {
 // retirer une création (maquette mes-programmes, écran E) : confirmation, « Supprimer pour de bon… » à part, avec une 2e confirmation
 function progRmHTML() {
   const R = progRecords()[S.pRm.id]; if (!R) return "";
-  if (S.pRm.hard) return `<div class="card pconf"><b>Supprimer « ${esc(R.name)} » pour de bon ?</b><p class="xs mut">Tes séances déjà faites restent dans ton historique.</p>
+  if (S.pRm.hard) return `<div class="card pconf"><b>Supprimer « ${esc(progVu(R.name))} » pour de bon ?</b><p class="xs mut">Tes séances déjà faites restent dans ton historique.</p>
     <div class="row" style="gap:8px"><button class="sec grow" data-act="progRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="progDel" data-v="${esc(S.pRm.id)}">Supprimer</button></div></div>`;
-  return `<div class="card pconf"><b>Retirer « ${esc(R.name)} » de Mes programmes ?</b><p class="xs mut">Il n'est pas supprimé : tu le retrouves dans 📁 Mes créations.</p>
+  return `<div class="card pconf"><b>Retirer « ${esc(progVu(R.name))} » de Mes programmes ?</b><p class="xs mut">Il n'est pas supprimé : tu le retrouves dans 📁 Mes créations.</p>
     <button style="width:100%" data-act="progRmOk" data-v="${esc(S.pRm.id)}">Retirer</button>
     <button class="ghost small" style="width:100%;color:var(--red)" data-act="progRmHard">Supprimer pour de bon…</button><button class="ghost small" style="width:100%" data-act="progRmNo">Annuler</button></div>`;
 }
@@ -13582,11 +13594,11 @@ function progFicheHTML(id) {
   const inList = !R.catalog && !recs[id]?.removed || (R.catalog && Object.keys(recs).some(k => recs[k].src === "cat" && recs[k].cat === R.cat && !recs[k].removed));
   const wk = on ? progWeekNow() : null, names = Object.keys(R.sessions);
   return `<div class="row between"><button class="ghost amback" data-act="progBack" aria-label="Retour">‹</button><button class="ghost hlink" data-u="muscu" data-act="progEdit" data-v="${esc(id)}">Modifier</button></div>
-    <h1 style="margin:2px 0 4px">${esc(R.name)}</h1><div class="sm mut">${esc(progMeta(R))}${wk ? ` · semaine ${wk}` : ""}</div>
-    <div class="plist" style="margin-top:12px">${names.map(n => `<div class="prow-in pses"><span class="pic">▲</span><div class="grow"><div class="b sm">${esc(n)}</div><div class="xs mut">${(R.sessions[n].ex || []).length} exercices${progMuscles(R.sessions[n]) ? ` · ${esc(progMuscles(R.sessions[n]))}` : ""}</div></div></div>`).join("") || `<p class="sm mut" style="padding:12px">Aucune séance.</p>`}</div>
+    <h1 style="margin:2px 0 4px">${esc(progVu(R.name))}</h1><div class="sm mut">${esc(progMeta(R))}${wk ? ` · semaine ${wk}` : ""}</div>
+    <div class="plist" style="margin-top:12px">${names.map(n => `<div class="prow-in pses"><span class="pic">▲</span><div class="grow"><div class="b sm">${esc(seaVu(n))}</div><div class="xs mut">${(R.sessions[n].ex || []).length} exercices${progMuscles(R.sessions[n]) ? ` · ${esc(progMuscles(R.sessions[n]))}` : ""}</div></div></div>`).join("") || `<p class="sm mut" style="padding:12px">Aucune séance.</p>`}</div>
     ${on ? `<div class="pon">✓ Programme actif</div>` : `${R.src === "cat" && typeof painCardHTML === "function" ? painCardHTML(painSwaps(clone(R.sessions || {}), false)) : ""}<button class="pgo2" data-act="progAct" data-v="${esc(id)}">Rendre actif</button>
       ${inList ? "" : `<button class="sec pgo3" data-act="progAdd" data-v="${esc(id)}">＋ Ajouter à mes programmes</button><p class="xs mut c">« Rendre actif » l'ajoute aussi automatiquement</p>`}
-      <p class="xs mut c">Remplace ${esc((progRec(a) || {}).name || "ton programme")} dans Séance · ta progression est gardée</p>`}`;
+      <p class="xs mut c">Remplace ${progRec(a) ? esc(progVu(progRec(a).name)) : "ton programme"} dans Séance · ta progression est gardée</p>`}`;
 }
 // « Modifier le programme » (maquettes personnaliser-programme, series-reps, reglages-experts écran 1) : un brouillon, « Enregistrer »
 function progEditStart(id) {
@@ -13600,9 +13612,9 @@ function progEditHTML() {
   const D = S.pe;
   if (D.sel && D.sessions[D.sel]) { const t = D.sessions[D.sel]; if (D.exi != null && t.ex[D.exi]) return D.sets ? peSetsHTML(t, t.ex[D.exi]) : peExHTML(t, t.ex[D.exi]); return peSesHTML(t); }
   const A = D.adv, tg = (k, on) => `<button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" data-act="peAdv" data-k="${k}"><i></i></button>`;
-  const rows = D.order.map((n, v) => `<div class="pdrow" data-v="${v}"><button class="editrm" data-act="peRmS" data-v="${esc(n)}" aria-label="Retirer ${esc(n)}">−</button>
-      <div class="grow" data-act="peSel" data-v="${esc(n)}"><div class="b sm">${esc(n)}</div><div class="xs mut">${(D.sessions[n].ex || []).length} exercices ›</div></div><span class="pdh" role="button" aria-label="Glisser pour changer l'ordre">≡</span></div>`).join("");
-  const conf = D.rmS ? `<div class="card pconf"><b>Retirer la séance « ${esc(D.rmS)} » ?</b><p class="xs mut">Tes séances déjà faites restent dans ton historique.</p><div class="row" style="gap:8px"><button class="sec grow" data-act="peRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="peRmSOk">Retirer</button></div></div>` : "";
+  const rows = D.order.map((n, v) => `<div class="pdrow" data-v="${v}"><button class="editrm" data-act="peRmS" data-v="${esc(n)}" aria-label="Retirer ${esc(seaVu(n))}">−</button>
+      <div class="grow" data-act="peSel" data-v="${esc(n)}"><div class="b sm">${esc(seaVu(n))}</div><div class="xs mut">${(D.sessions[n].ex || []).length} exercices ›</div></div><span class="pdh" role="button" aria-label="Glisser pour changer l'ordre">≡</span></div>`).join("");
+  const conf = D.rmS ? `<div class="card pconf"><b>Retirer la séance « ${esc(seaVu(D.rmS))} » ?</b><p class="xs mut">Tes séances déjà faites restent dans ton historique.</p><div class="row" style="gap:8px"><button class="sec grow" data-act="peRmNo">Annuler</button><button class="grow" style="background:var(--red)" data-act="peRmSOk">Retirer</button></div></div>` : "";
   const wd = ["L", "M", "M", "J", "V", "S", "D"];
   return `<div class="row between"><button class="ghost hlink" data-u="muscu" data-act="peCancel">Annuler</button><button class="ghost hlink" data-u="muscu" data-act="peSave">Enregistrer</button></div>
     <h1 style="margin:2px 0 10px">Modifier le programme</h1>
@@ -13620,7 +13632,7 @@ function progEditHTML() {
           <div class="segtabs psegs"><button class="${A.wave !== "prog" ? "on" : ""}" data-act="peWave" data-v="fixe">Fixes</button><button class="${A.wave === "prog" ? "on" : ""}" data-act="peWave" data-v="prog">Progressif</button></div></div>
         <div class="prow-in"><div class="grow"><div class="b sm">Échauffement auto</div><div class="xs mut">la ligne « Échauffement » en haut de la séance</div></div>${tg("warm", A.warm)}</div>
         <div class="prow-in"><div class="grow"><div class="b sm">Jours fixes</div><div class="xs mut">${A.fixed ? "chaque séance a ses jours" : "sinon : la prochaine séance dans l'ordre"}</div></div>${tg("fixed", A.fixed)}</div>
-        ${A.fixed ? D.order.map(n => `<div class="prow-in"><span class="sm grow">${esc(n)}</span><div class="pdays">${wd.map((l, i) => `<button class="${(A.fdays[n] || []).includes(i) ? "on" : ""}" data-act="peDay" data-s="${esc(n)}" data-d="${i}" aria-label="${JOURS_LONG[(i + 1) % 7]}">${l}</button>`).join("")}</div></div>`).join("") : ""}
+        ${A.fixed ? D.order.map(n => `<div class="prow-in"><span class="sm grow">${esc(seaVu(n))}</span><div class="pdays">${wd.map((l, i) => `<button class="${(A.fdays[n] || []).includes(i) ? "on" : ""}" data-act="peDay" data-s="${esc(n)}" data-d="${i}" aria-label="${JOURS_LONG[(i + 1) % 7]}">${l}</button>`).join("")}</div></div>`).join("") : ""}
       </div><p class="xs mut" style="margin:6px 4px">Valable pour ce programme.</p></details>`;
 }
 function peLine(t, id) { const r = (t.reps && t.reps[id]) || repRangeBase(id), mt = mtOf(id); return `${planSets(t, id)} × ${mt === "time" || mt === "dist" ? "" : `${r[0]}-${r[1]}`}${mt === "time" || mt === "dist" ? "séries" : ""} · repos ${fmtRestFr((t.rest && t.rest[id]) || restDefault(id))}`; }
@@ -13685,10 +13697,10 @@ Object.assign(ACT, {
     <button class="sec" style="width:100%" data-act="progBlank">Programme vide</button><button class="ghost small" style="width:100%;margin-top:6px" data-act="closeSheet">Annuler</button>`),
   progGen: () => { closeSheet(); ACT.genOpen(); },
   progBlank: () => { closeSheet(); const id = progCreate("Nouveau programme", { "Séance A": { warmup: true, ex: [] } }, false); progEditStart(id); S.pe.fresh = true; render(); },
-  progRmOk: el => { const id = el.dataset.v, n = (progRecords()[id] || {}).name; S.pRm = null; if (progRemove(id)) progUndoBar(`${n} retiré de Mes programmes`, id); render(); },
+  progRmOk: el => { const id = el.dataset.v, n = (progRecords()[id] || {}).name; S.pRm = null; if (progRemove(id)) progUndoBar(`${progVu(n)} retiré de Mes programmes`, id); render(); },
   progRmNo: () => { S.pRm = null; render(); },
   progRmHard: () => { S.pRm.hard = true; render(); },
-  progDel: el => { const n = (progRecords()[el.dataset.v] || {}).name; S.pRm = null; if (progDelete(el.dataset.v)) toast(`${n} supprimé`); render(); },
+  progDel: el => { const n = (progRecords()[el.dataset.v] || {}).name; S.pRm = null; if (progDelete(el.dataset.v)) toast(`${progVu(n)} supprimé`); render(); },
   progUnrm: el => { progUnremove(el.dataset.v); render(); },
   progUndo: el => { progUnremove(el.dataset.v); document.querySelectorAll(".pundo").forEach(x => x.remove()); render(); },
   pCrea: () => { S.pCrea = !S.pCrea; setTimeout(render, 0); },
@@ -13775,7 +13787,7 @@ document.addEventListener("pointerdown", ev => {
     inn.style.transform = ""; delete row.dataset.sw; if (!on) return; S.dragging = false; S._swiped = Date.now();
     const id = row.dataset.id, R = progRecords()[id];
     if (dx > W * 0.3) { progActivate(id); render(); }
-    else if (dx < -W * 0.3 && R) { if (R.src === "perso") { S.pRm = { id }; render(); setTimeout(() => { const c = document.querySelector(".pconf"); if (c && c.scrollIntoView) c.scrollIntoView({ block: "center", behavior: "smooth" }); }, 30); } /* la question apparaît sous les yeux */ else if (progRemove(id)) { progUndoBar(`${R.name} retiré de Mes programmes`, id); render(); } }
+    else if (dx < -W * 0.3 && R) { if (R.src === "perso") { S.pRm = { id }; render(); setTimeout(() => { const c = document.querySelector(".pconf"); if (c && c.scrollIntoView) c.scrollIntoView({ block: "center", behavior: "smooth" }); }, 30); } /* la question apparaît sous les yeux */ else if (progRemove(id)) { progUndoBar(`${progVu(R.name)} retiré de Mes programmes`, id); render(); } }
     else if (pendingRender) render(); };
   document.addEventListener("pointermove", move); document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
 });
@@ -13995,7 +14007,7 @@ function ssSheet() {
   finishSheet = function () {
     const U = uncheckedInfo(); let h = fs0.apply(this, arguments); if (!U) return h;
     const c = S.finOpt || "keep", one = U.items.length === 1 ? U.items[0] : null;
-    const opts = [["done", "Les marquer faites", "avec les valeurs affichées"], ["rm", "Les retirer", "la séance garde tes séries faites"], ["keep", "Les garder pour la prochaine fois", "elles s'ajoutent à ta prochaine séance " + liveWorkout().name]];
+    const opts = [["done", "Les marquer faites", "avec les valeurs affichées"], ["rm", "Les retirer", "la séance garde tes séries faites"], ["keep", "Les garder pour la prochaine fois", "elles s'ajoutent à ta prochaine séance " + seaVu(liveWorkout().name)]];
     const block = `<div class="finbox"><div class="fint">${U.n} série${U.n > 1 ? "s" : ""} pas cochée${U.n > 1 ? "s" : ""}</div>${U.items.map(x => `<div class="finl xs">${esc(x.name)} : ${x.miss}${x.ok ? ` · ${esc(x.txt)}` : " · pas de valeur (non notée si « faites »)"}</div>`).join("")}
       <div class="finopts">${opts.map(([v, l, d]) => `<button class="finopt ${c === v ? "on" : ""}" data-act="finOpt" data-v="${v}" aria-pressed="${c === v}"><b>${l}</b><span class="xs">${esc(d)}</span></button>`).join("")}</div></div>`;
     return h.replace(/(<h2 style="margin:0">Terminer la séance \?<\/h2><div class="xs mut" style="margin-top:2px">[^<]*<\/div>)/, "$1" + block);
@@ -14003,7 +14015,7 @@ function ssSheet() {
 })();
 Object.assign(ACT, {
   finishAsk: () => { if (liveChanges() || uncheckedInfo()) { S.finOpt = "keep"; S.finOff = {}; openSheet(finishSheet); } else ACT.finishW(); },
-  finishKeep: () => { const w = liveWorkout(), K = w ? finKeys() : []; closeSheet(); if (w && finishLive(K, S.finOpt) && K.length) toast(`Séance enregistrée 💪 · prochaines séances ${w.name} mises à jour`); },
+  finishKeep: () => { const w = liveWorkout(), K = w ? finKeys() : []; closeSheet(); if (w && finishLive(K, S.finOpt) && K.length) toast(`Séance enregistrée 💪 · prochaines séances ${seaVu(w.name)} mises à jour`); },
   finishOnly: () => { closeSheet(); finishLive(false, S.finOpt); },
   finOpt: el => { S.finOpt = el.dataset.v; renderSheet(); },
   durMenu: () => { S.durFix = false; openSheet(durSheet); },
@@ -14028,7 +14040,7 @@ Object.assign(ACT, {
 // séance légère aujourd'hui (réglage de cette séance) : la décharge s'applique à la séance en cours
 (function () { if (typeof progDeloadNow !== "function") return; const d0 = progDeloadNow; progDeloadNow = function () { const w = liveWorkout(); if (w && w.light != null) return !!w.light; return d0.apply(this, arguments); }; })();
 // séance fermée toute seule : petite phrase sur l'onglet Séance, avec « Annuler » pour la reprendre
-function autoClosedHTML() { const w = autoClosedW(); if (!w) return ""; return `<div class="card pask"><b>Séance ${esc(w.name)} fermée toute seule</b><div class="xs mut">${autoCloseH()} h sans série · durée arrêtée à la dernière série (${fmtDurMin(wDurMs(w))})</div>
+function autoClosedHTML() { const w = autoClosedW(); if (!w) return ""; return `<div class="card pask"><b>Séance ${esc(seaVu(w.name))} fermée toute seule</b><div class="xs mut">${autoCloseH()} h sans série · durée arrêtée à la dernière série (${fmtDurMin(wDurMs(w))})</div>
   <div class="row" style="gap:8px;margin-top:8px"><button class="sec grow" data-act="autoUndo" data-v="${esc(w._id)}">Annuler</button><button class="grow" data-act="autoOk" data-v="${esc(w._id)}">OK</button></div></div>`; }
 
 // ===================== BLOC 2 · LIVRAISON D (01/12) : Profil › Réglages muscu (maquette reglages-experts, écran 3) =====================
@@ -14084,15 +14096,17 @@ const PG_BETTER = {
 };
 // la plus lourde (pour le classement entre amis à la charge max) ; à égalité, le plus de reps
 const pgHeavier = (a, b) => !b || PG_BETTER.charge(a, b) > 0;
+// o.ru : le même exercice sur deux lignes ne fait qu'un (exreunis.js) ; pgLog pour tous nos écrans, recordLog seul côté Amis
+const pgLog = ws => recordLog(ws, { ru: true });
 function recordLog(ws, o = {}) {
   const bw = o.bw != null ? o.bw : bwNow(), sets = o.sets || statSets, mtf = o.mt || mtOf, mts = {}, best = {}, ev = [];
   const prior = {}; // par exercice : les maxima des séances d'avant (recordPrior, measure.js)
-  const list = ws.slice().sort((a, b) => a.start - b.start);
+  const list = ws.slice().sort((a, b) => a.start - b.start), vu = o.ru ? hjVus(list) : id => id;
   list.forEach(w => {
     const top = {};
     (w.ex || []).forEach((e, pos) => {
-      const ss = sets(e); if (!ss.length) return; const mt = mts[e.id] || (mts[e.id] = mtf(e.id));
-      const t = top[e.id] || (top[e.id] = { sc: -Infinity, set: null, pos, all: [] });
+      const ss = sets(e); if (!ss.length) return; const id = vu(e.id), mt = mts[id] || (mts[id] = mtf(id));
+      const t = top[id] || (top[id] = { sc: -Infinity, set: null, pos, all: [] });
       ss.forEach(s => { t.all.push(s); const sc = setScore(s, mt, bw); if (sc > t.sc || (sc === t.sc && pgMoreReps(s, t.set))) { t.sc = sc; t.set = s; } });
     });
     Object.entries(top).forEach(([id, t]) => {
@@ -14112,12 +14126,12 @@ function recordLog(ws, o = {}) {
     // les maxima ne sont mis à jour qu'après la séance : on compare toujours aux séances d'avant
     Object.entries(top).forEach(([id, t]) => { prior[id] = recordPrior(t.all, prior[id]); });
   });
-  return { ev, best, lastWid: list.length ? list[list.length - 1]._id : null };
+  return { ev, best, vu, lastWid: list.length ? list[list.length - 1]._id : null };
 }
 // tous les records, du plus récent au plus ancien ; dans une séance : ordre des exercices, puis l'ordre des types (PG_PRI)
 const pgEvSort = (a, b) => b.date - a.date || a.pos - b.pos || a.pri - b.pri;
 // les n derniers records, un seul par exercice ; « nouveau » = record de la dernière séance terminée
-function recentRecords(n = 3, L = recordLog(pgDone())) {
+function recentRecords(n = 3, L = pgLog(pgDone())) {
   const seen = new Set(), out = [];
   L.ev.slice().sort(pgEvSort).forEach(e => {
     if (out.length >= n || seen.has(e.exId)) return; seen.add(e.exId); out.push(Object.assign({}, e, { isNew: e.wid === L.lastWid }));
@@ -14126,7 +14140,7 @@ function recentRecords(n = 3, L = recordLog(pgDone())) {
 }
 // écran Records (livraison B) : « Cette semaine » (depuis lundi), puis un groupe par mois (« Novembre » ; « Décembre 2025 »
 // pour une autre année), le plus récent en haut
-function recordGroups(L = recordLog(pgDone()), today = todayKey()) {
+function recordGroups(L = pgLog(pgDone()), today = todayKey()) {
   const mon = weekKey(parseKey(today)), y = parseKey(today).getFullYear(), out = [];
   L.ev.slice().sort(pgEvSort).forEach(e => {
     const d = new Date(e.date), wk = dateKey(d) >= mon, key = wk ? "week" : `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
@@ -14188,7 +14202,7 @@ function pgWeekRows(wk) {
 // « 12 séries », « 9,5 séries », « 1 série », « 0,5 série »
 const pgSeries = v => `${mNum(r1(v))} série${v >= 2 ? "s" : ""}`;
 // les exercices les plus faits (nombre de séances terminées, puis le plus récent) : meilleur score et 12 dernières séances
-function myExercises(limit, L = recordLog(pgDone())) {
+function myExercises(limit, L = pgLog(pgDone())) {
   const out = Object.entries(L.best).map(([id, b]) => ({ id, mt: mtOf(id), n: b.n, last: b.last, best: b.set, sc: b.sc, pts: b.pts.slice(-12) }))
     .sort((a, b) => b.n - a.n || b.last - a.last);
   return limit ? out.slice(0, limit) : out;
@@ -14281,7 +14295,7 @@ function friendRecordHTML() {
   return `<div class="pgrow pgfr"><span class="pgav" aria-hidden="true">${esc(pgInitial(f.who))}</span><span class="pgtwo"><span class="pgn">${esc(frMot(f.who))} · ${esc(frTitre(f.s))}</span><span class="pgkind xs">${k ? `${esc(k)} · ` : ""}ami</span></span><span class="pgval">${esc(pgFrVal(f))}</span></div>`;
 }
 function progExosHTML() {
-  const done = pgDone(), L = recordLog(done), rr = recentRecords(3, L), wk = pgWeekSummary(), me = myExercises(3, L), today = todayKey();
+  const done = pgDone(), L = pgLog(done), rr = recentRecords(3, L), wk = pgWeekSummary(), me = myExercises(3, L), today = todayKey();
   // maquette corrigée du 03/12 : sous le nom, le type en clair et « nouveau » (dernière séance) ou « il y a 5 j » ; la série à droite
   const rec = rr.map(r => { const n = getEx(r.exId).name, v = pgRecVal(r.set, r.mt), when = r.isNew ? "nouveau" : agoShort(daysBetween(dateKey(new Date(r.date)), today));
     return `<div class="pgrow" data-act="pgEx" data-v="${esc(r.exId)}" role="button" tabindex="0" aria-label="${esc(`${n} : ${v}, ${r.label}, ${when}`)}"><span class="pgtwo"><span class="pgn">${esc(n)}</span><span class="pgkind xs">${esc(r.label)} · ${when}</span></span><span class="pgval">${esc(v)}</span></div>`; }).join("");
@@ -14315,7 +14329,7 @@ function recordsHTML() {
   return pgHead("Records") + seg + (tab === "amis" ? recordsFriendsHTML(frs) : recordsMineHTML());
 }
 function recordsMineHTML() {
-  const done = pgDone(), L = recordLog(done), groups = recordGroups(L);
+  const done = pgDone(), L = pgLog(done), groups = recordGroups(L);
   const empty = done.length ? "Pas encore de record : bats une de tes séries pour le voir ici." : "Tes records apparaîtront ici après tes premières séances.";
   const list = groups.map(g => `<div class="card pgcard pgrecs"><h2>${g.label}</h2>${g.ev.map(e => recRowHTML(e, g.key !== "week")).join("")}</div>`).join("") || `<div class="card"><p class="mut sm">${empty}</p></div>`;
   // ancienne carte « Records » : la meilleure série de chaque exercice (séance en cours exclue, relecture du 03/12)
@@ -14341,7 +14355,7 @@ function recordsFriendsHTML(frs) {
   return `<div class="card pgcard"><h2>Derniers records de tes amis</h2>${rows}${ex ? "" : `<p class="xs mut pgpriv">${priv[0].toUpperCase() + priv.slice(1)}</p>`}</div>${rankCard}`;
 }
 // exercices des séances terminées (la séance en cours n'y est pas) ; id de la séance en cours, à exclure des historiques
-const pgExIds = () => [...new Set(pgDone().flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => e.id)))];
+const pgExIds = () => { const D = pgDone(), vu = hjVus(D); return [...new Set(D.flatMap(w => (w.ex || []).filter(e => workSets(e).length).map(e => vu(e.id))))]; };
 const pgLiveId = () => (workouts().find(w => w.live) || {})._id;
 function progSubHTML(sub) {
   if (sub === "records") return recordsHTML();
@@ -14377,7 +14391,7 @@ function pastSheet() {
   return `<h2>Noter une séance passée</h2>
     <label for="pastDay">Jour</label><input type="date" id="pastDay" value="${S.pastDay && S.pastDay <= tk ? S.pastDay : addDays(tk, -1)}" max="${tk}" style="width:auto;padding:8px 10px">
     <label style="margin-top:14px">Séance</label>
-    <div class="pastl">${names.map(n => `<button class="sec" data-act="pastGo" data-v="${esc(n)}"><span>${esc(n)}</span>${n === nx ? `<span class="xs pastnx">prochaine</span>` : ""}</button>`).join("")}</div>${close}`;
+    <div class="pastl">${names.map(n => `<button class="sec" data-act="pastGo" data-v="${esc(n)}"><span>${esc(seaVu(n))}</span>${n === nx ? `<span class="xs pastnx">prochaine</span>` : ""}</button>`).join("")}</div>${close}`;
 }
 function pastGo(n, k) {
   const tk = todayKey();
@@ -15797,9 +15811,9 @@ const svIsWork = s => !s.wu && ((+s.r || 0) > 0 || (+s.sec || 0) > 0 || (+s.km |
 const svSetOut = s => { const o = { w: +s.w || 0, r: +s.r || 0, wu: !!s.wu }; if (s.sec) o.sec = +s.sec; if (s.km) o.km = +s.km; if (s.k && SVR.kindOf(s) === s.k) o.k = s.k; if (Array.isArray(s.rp) && s.rp.length > 1) o.rp = s.rp.slice(); if (s.rir != null) o.rir = s.rir; return o; };
 // la dernière séance de cet exercice (même variante), toutes ses séries : colonne PRÉCÉDENT
 function svLastFull(all, exId, exclude, routine) {
-  let lg = null; // une séance légère ne sert de repère que s'il n'y a rien d'autre (legere.js)
+  const same = hjSame(exId); let lg = null; // une séance légère ne sert de repère que s'il n'y a rien d'autre (legere.js)
   for (const w of all) { if (w._id === exclude || w.live || (routine && wSes(w) !== routine)) continue;
-    const e = (w.ex || []).find(x => x.id === exId && (x.sets || []).some(svIsWork)); if (e) { const r = { date: w.start, sets: e.sets.map(svSetOut) }; if (!w.light) return r; lg = lg || r; } }
+    const e = hjIn(w, exId, same).find(x => (x.sets || []).some(svIsWork)); if (e) { const r = { date: w.start, sets: e.sets.map(svSetOut) }; if (!w.light) return r; lg = lg || r; } }
   return lg;
 }
 function svEqOf(id) {
@@ -15808,9 +15822,9 @@ function svEqOf(id) {
   if (/smith/i.test(t)) return "barre"; if (/machine|presse/i.test(t)) return "machine"; if (typeof barOf === "function" && barOf(id)) return "barre"; return e;
 }
 function svSibOf(all, exId, exclude) {
-  if (typeof varRoot !== "function") return null; const root = varRoot(exId);
+  if (typeof varRoot !== "function") return null; const root = varRoot(exId), same = hjSame(exId);
   for (const w of all) { if (w._id === exclude || w.live) continue;
-    const e = (w.ex || []).find(x => x.id !== exId && varRoot(x.id) === root && (x.sets || []).some(svIsWork));
+    const e = (w.ex || []).find(x => !same(x.id) && varRoot(x.id) === root && (x.sets || []).some(svIsWork));
     if (e) return { name: getEx(e.id).name, eq: svEqOf(e.id), date: w.start, sets: e.sets.map(svSetOut) }; }
   return null;
 }
@@ -15873,17 +15887,17 @@ function svChooseHTML() {
   const I = typeof progInfo === "function" ? progInfo() : null, nx = I && I.next, P = program(), names = Object.keys(P);
   const hab = typeof lieuHabituel === "function" ? lieuHabituel() : null, sl = S.svLieu && S.svLieu.day === todayKey() ? S.svLieu.lieu : hab;
   const lieuOn = !!hab && typeof lieuJourSet === "function", lieuN = k => (SALLE_LIEUX.find(x => x[0] === k) || [k, k])[1];
-  const pills = `<div class="svpills">${I ? `<button class="pchip svchip" data-act="tab" data-v="progs" aria-label="Programme actif : ${esc(I.name)}. Changer de programme">${esc(I.name)}${I.week ? ` · semaine ${I.week}` : ""} ${svChev()}</button>` : ""}
+  const pills = `<div class="svpills">${I ? `<button class="pchip svchip" data-act="tab" data-v="progs" aria-label="Programme actif : ${esc(progVu(I.name))}. Changer de programme">${esc(progVu(I.name))}${I.week ? ` · semaine ${I.week}` : ""} ${svChev()}</button>` : ""}
     ${lieuOn ? `<button class="svlieu" data-act="svLieuAsk" aria-haspopup="dialog" aria-label="Lieu de la prochaine séance : ${esc(lieuN(sl))}. Changer">${MS_EMO[sl] || ""} ${esc(lieuN(sl))} ▾</button>` : ""}</div>`;
-  const card = n => { const k = (P[n].ex || []).length; return `<div class="phero svcard" data-u="muscu"><div class="pname">${esc(n)}</div>
+  const card = n => { const k = (P[n].ex || []).length; return `<div class="phero svcard" data-u="muscu"><div class="pname">${esc(seaVu(n))}</div>
     ${k ? `<button class="svvoir" data-act="svPreview" data-v="${esc(n)}">${k} exercice${k > 1 ? "s" : ""} · <u>voir les exercices ›</u></button>` : `<div class="psub">0 exercice</div>`}
-    <button class="pgo" data-act="startW" data-v="${esc(n)}" aria-label="Commencer la séance ${esc(n)}">Commencer</button></div>`; };
+    <button class="pgo" data-act="startW" data-v="${esc(n)}" aria-label="Commencer la séance ${esc(seaVu(n))}">Commencer</button></div>`; };
   const when = nx && nx.rest ? `Repos aujourd'hui · prochaine séance ${nx.rest === 1 ? "demain" : `dans ${nx.rest} jours`}` : "Prochaine séance";
   const dur = nx ? pdDurHTML(nx.name, nx.min) : ""; // moins de temps (pendant.js)
-  const hero = I && nx ? `<div class="phero" data-u="muscu"><div class="psup">${when}</div><div class="pname">${esc(nx.name)}</div>
+  const hero = I && nx ? `<div class="phero" data-u="muscu"><div class="psup">${when}</div><div class="pname">${esc(seaVu(nx.name))}</div>
       <button class="svvoir" data-act="svPreview" data-v="${esc(nx.name)}">${nx.ex} exercice${nx.ex > 1 ? "s" : ""}${nx.min && !dur ? ` · ~${nx.min} min` : ""}${I.week ? ` · semaine ${I.week}` : ""} · <u>voir ›</u></button>${dur}
       ${I.deload ? `<div class="psub">Semaine légère : ${slWhat()}</div>` : ""}
-      <div class="svstart"><button class="pgo" data-act="startW" data-v="${esc(nx.name)}" aria-label="Commencer la séance ${esc(nx.name)}">Commencer</button>
+      <div class="svstart"><button class="pgo" data-act="startW" data-v="${esc(nx.name)}" aria-label="Commencer la séance ${esc(seaVu(nx.name))}">Commencer</button>
       <button class="svcal" data-act="pastOpen" aria-label="Noter une séance passée" title="Noter une séance passée"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>` : "";
   const others = nx ? names.filter(n => n !== nx.name) : [];
   const chg = I && nx ? `<button class="svline" data-act="pChg" aria-expanded="${!!S.pChg}" aria-label="Changer de séance, ${others.length} autre${others.length > 1 ? "s" : ""}"><b>⇄&nbsp; Changer de séance</b><span>${others.length ? `${others.length} autre${others.length > 1 ? "s" : ""} ` : ""}${S.pChg ? "▴" : "›"}</span></button>${S.pChg ? others.map(card).join("") : ""}`
@@ -15895,7 +15909,7 @@ function svChooseHTML() {
 // aperçu d'une séance sans la commencer (iPhone : /apercu)
 function svPreviewSheet() {
   const n = S.svPrev, t = program()[n] || { ex: [] };
-  return `<div data-u="muscu"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(n)}</h2><div class="xs mut">${t.ex.length} exercice${t.ex.length > 1 ? "s" : ""}${t.ex.length ? " · touche un exercice pour sa fiche" : ""}</div></div><button class="ghost" data-act="closeSheet">Fermer</button></div>
+  return `<div data-u="muscu"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0">${esc(seaVu(n))}</h2><div class="xs mut">${t.ex.length} exercice${t.ex.length > 1 ? "s" : ""}${t.ex.length ? " · touche un exercice pour sa fiche" : ""}</div></div><button class="ghost" data-act="closeSheet">Fermer</button></div>
     ${t.ex.length ? `<div class="svprevl">${t.ex.map(id => { const x = getEx(id), rr = repRange(id), img = exImgOf(id); return `<button class="svprow" data-act="ficheOpen" data-v="${esc(id)}"><span class="svth">${svThumb(id, img)}</span><span class="grow"><b>${esc(x.name)}</b><span class="xs mut">${rr[0]}-${rr[1]} reps · repos ${fmtRestFr(restDefault(id))}</span></span><span class="mut">›</span></button>`; }).join("")}</div>`
       : `<p class="sm mut">Pas encore d'exercice dans cette séance : ajoute-les pendant la séance.</p>`}
     <button style="width:100%;margin-top:12px" data-act="svPrevGo" data-v="${esc(n)}">Commencer</button></div>`;
@@ -15917,7 +15931,7 @@ const svRestTxt = s => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padSta
 function svLiveHTML(w) {
   const st = svSt(), now = Date.now(), dur = wDurMs(w), shown = w.ex.map((e, i) => ({ e, i })).filter(x => !x.e.hidden && !pdHide(w, x.i));
   const tot = SVR.liveTotals(shown.map(({ e }) => ({ sets: e.sets || [], mt: mtOf(e.id) }))), day = dateKey(new Date(w.start));
-  const hdr = `<div class="svhdr" data-u="muscu"><button class="svtitle" data-act="svMenu" aria-label="${esc(w.name)}, ${fmtDurMin(dur)}. Pause, durée, note, réglages"><b>${esc(w.name)} ▾</b><span id="svClock" class="${w.paused ? "paused" : ""}">${w.paused ? "❙❙ en pause" : svClock(dur)}</span></button>
+  const hdr = `<div class="svhdr" data-u="muscu"><button class="svtitle" data-act="svMenu" aria-label="${esc(seaVu(w.name))}, ${fmtDurMin(dur)}. Pause, durée, note, réglages"><b>${esc(seaVu(w.name))} ▾</b><span id="svClock" class="${w.paused ? "paused" : ""}">${w.paused ? "❙❙ en pause" : svClock(dur)}</span></button>
     <button class="svtimer" data-act="svTimer" aria-label="Minuteur de repos"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="svfin" data-act="svFinish">Terminer</button></div>`;
   const pills = `<div class="svpills">${day !== todayKey() ? `<button class="svlieu" data-act="svDate" aria-label="Date de la séance : ${esc(fmtDay(day))}. Changer">📅 ${esc(fmtDay(day))} ▾</button>` : ""}
@@ -16034,7 +16048,7 @@ function ssTourSheet() {
 function svRecs(w, i, mt) {
   const e = w.ex[i], cnt = x => typeof statSets === "function" ? statSets(x) : workSets(x), wuS = !!profile().wuStats;
   const h = exerciseHistory(e.id, w._id, undefined, true).filter(x => x.sets.length), prior = h.length ? recordPrior(h.flatMap(x => x.sets)) : null;
-  const today = w.ex.flatMap((o, k) => (k !== i && o.id === e.id ? cnt(o) : []));
+  const same = hjSame(e.id), today = w.ex.flatMap((o, k) => (k !== i && same(o.id) ? cnt(o) : []));
   return (e.sets || []).map(s => { const counts = !s.wu || wuS; const k = counts && prior && svIsWork(Object.assign({}, s, { wu: false })) ? recordKindLive(s, prior, today, mt) : null; if (counts) today.push(s); return k; });
 }
 function svBubbleHTML(X, row, rec) {
@@ -16146,7 +16160,7 @@ function svLog(i, at, pad) {
   updW(o => { o.ex[i].sets.push(full); o.ex[i].pend = pend; o.pendV = 2; });
   // record : même règle que logSet (message court) ; le numéro de la ligne devient 🏆
   const lw = liveWorkout(), cnt = x => typeof statSets === "function" ? statSets(x) : workSets(x), h = exerciseHistory(e.id, lw._id, undefined, true).filter(x => x.sets.length);
-  const today = lw.ex.flatMap((x, k) => x.id !== e.id ? [] : cnt(k === i ? Object.assign({}, x, { sets: (x.sets || []).slice(0, -1) }) : x));
+  const same = hjSame(e.id), today = lw.ex.flatMap((x, k) => !same(x.id) ? [] : cnt(k === i ? Object.assign({}, x, { sets: (x.sets || []).slice(0, -1) }) : x));
   const kind = !full.wu || !!profile().wuStats ? recordKindLive(full, h.length ? recordPrior(h.flatMap(x => x.sets)) : null, today, mt) : null;
   if (kind) { const ss = ssSkip ? ($(".toast") || {}).textContent || "" : ""; toast(`🏆 Nouveau record : ${recordLabel(kind, full)} !${ss ? ` · ${ss}` : ""}`); }
   // séries pas faites de l'exercice d'avant : demandées en passant à l'exercice suivant (une fois par exercice)
@@ -16156,7 +16170,7 @@ function svLog(i, at, pad) {
 }
 // maxima d'avant pour cet exercice (comme les records) + séries du jour de ce même exercice : « d'habitude »
 function svPrior(w, e) {
-  const h = exerciseHistory(e.id, w._id, undefined, true).filter(x => x.sets.length), today = w.ex.flatMap(x => (x.id === e.id ? (x.sets || []).filter(s => !s.wu) : [])); // sans l'échauffement du jour (relecture du 20/12)
+  const same = hjSame(e.id), h = exerciseHistory(e.id, w._id, undefined, true).filter(x => x.sets.length), today = w.ex.flatMap(x => (same(x.id) ? (x.sets || []).filter(s => !s.wu) : [])); // sans l'échauffement du jour (relecture du 20/12)
   const p = h.length ? recordPrior(h.flatMap(x => x.sets)) : null; return today.length ? recordPrior(today, p) : p;
 }
 const svBigSheet = () => { const b = S.svBig, w = svW(), e = b && w && w.ex[b.i]; if (!e) return "";
@@ -16271,7 +16285,7 @@ function svMenuOpen() {
   it.push(`<button data-act="svDurFix">Corriger la durée</button>`, `<button data-act="svDate">Changer la date</button>`, `<button data-act="wNote">Note de séance</button>`);
   if (typeof workoutKcal === "function") it.push(`<button data-act="energyInfo">Calories de la séance <span class="xs mut">· ≈ ${r0(workoutKcal(w))} kcal</span></button>`); // web : la ligne « 🔥 Séance : ≈ … kcal » rangée ici (à valider)
   it.push(`<button data-act="wMoreGo2" data-v="today">Réglages de cette séance</button>`, `<button data-act="svGym">Salle 3D</button>`, `<button class="dangertxt" data-act="cancelW">Abandonner la séance</button>`);
-  openSheet(svMenuSheet(`${w.name} · ${fmtDurMin(wDurMs(w))}`, it.filter(Boolean)));
+  openSheet(svMenuSheet(`${seaVu(w.name)} · ${fmtDurMin(wDurMs(w))}`, it.filter(Boolean)));
 }
 function svExMenuOpen(i) {
   const w = liveWorkout(), e = w && w.ex[i]; if (!e) return; const x = getEx(e.id), mt = mtOf(e.id), bk = typeof barOf === "function" ? barOf(e.id) : null, note = e.note || lastNote(e.id, w._id);
@@ -17940,7 +17954,7 @@ const donButtonsHTML = () => `<div class="row" style="gap:8px"><button class="se
   <p class="xs mut" style="margin:8px 0 0">« Sauvegarder » crée un fichier de tout ton compte, à remettre avec « Restaurer ». Il contient tes données de santé : garde-le pour toi. Les photos et les mots de tes séances n’y sont pas : ils restent sur cet appareil. <button class="linkbtn" data-act="exportData">Copier en texte</button></p>`;
 const DON_LAB = { profile: "ton profil", program: "ton programme", settings: "tes réglages" };
 function donLabel(k, v) {
-  if (k.startsWith("w-") && v) return `séance « ${v.name || "Séance"} » du ${new Date(v.start || 0).toLocaleDateString("fr-FR")}`;
+  if (k.startsWith("w-") && v) return `séance « ${seaVu(v.name || "Séance")} » du ${new Date(v.start || 0).toLocaleDateString("fr-FR")}`;
   if (k.startsWith("d-")) return `journal du ${k.slice(10, 12)}/${k.slice(7, 9)}/${k.slice(2, 6)}`;
   if (k.startsWith("card-")) return "une carte de séance";
   return DON_LAB[k] || k;
@@ -18909,7 +18923,7 @@ function viewRappel() {
       <select data-input="rpH" data-i="${i}" aria-label="Heure du ${DAYS_FR[i].toLowerCase()}" style="width:auto" ${on ? "" : "disabled"}>${(hours.includes(d.h) ? hours : [d.h, ...hours]).map(h => `<option ${h === d.h ? "selected" : ""}>${h}</option>`).join("")}</select>
       <button class="ptog ${on ? "on" : ""}" role="switch" aria-checked="${!!on}" aria-label="Rappel le ${DAYS_FR[i].toLowerCase()}" data-act="rpDay" data-i="${i}" ${prog ? "disabled" : ""}><i></i></button></div>`; };
   return `${statusBanner()}<div class="row" style="gap:6px;align-items:center"><button class="ghost amback" data-act="tab" data-v="notifs" aria-label="Retour aux notifications">‹</button><h1 style="margin:0">Rappel de séance</h1></div>
-    <div class="ntprev"><span class="xs mut">Le message</span><b>${nx && nx.name ? `${esc(nx.name)} aujourd'hui ?` : "Ta séance t'attend."}</b></div>
+    <div class="ntprev"><span class="xs mut">Le message</span><b>${nx && nx.name ? `${esc(seaVu(nx.name))} aujourd'hui ?` : "Ta séance t'attend."}</b></div>
     ${c.sel.rappel ? "" : `<div class="sndoff"><span class="sm">Rappel éteint.</span><button class="small" data-act="ntTog" data-k="rappel">Allumer</button></div>`}
     <div class="segtabs" role="tablist"><button role="tab" aria-selected="${prog}" class="${prog ? "on" : ""}" data-act="rpMode" data-v="prog">Les jours de mon programme</button><button role="tab" aria-selected="${!prog}" class="${prog ? "" : "on"}" data-act="rpMode" data-v="choix">Je choisis</button></div>
     <div class="plist">${r.days.map(row).join("")}</div>
@@ -19505,9 +19519,10 @@ function recupCommit() {
   doc.lots.push({ id: lot, at: now, n: ids.length, src: I.R.reader, ids, cx });
   recupPut(Object.assign({}, put, { imports: doc }));
   // records retrouvés : exercices dont la meilleure série (1RM estimé) vient de cet import
-  let rec = 0, recEx = "", recN = -1; [...new Set(Object.values(idOf).filter(Boolean))].forEach(id => { if (mtOf(id) !== "wr") return;
+  // deux lignes du même exercice réunies (exreunis.js) : un seul record, comme dans Progrès
+  const vusR = new Set(); let rec = 0, recEx = "", recN = -1; [...new Set(Object.values(idOf).filter(Boolean))].forEach(id => { const kR = hjKey(id); if (mtOf(id) !== "wr" || vusR.has(kR)) return; vusR.add(kR); const sameR = hjSame(id);
     let best = null, bw = null; exerciseHistory(id, null, null, true).forEach(h => h.sets.forEach(s => { const v = e1rm(s); if (!s.wu && v > 0 && (!best || v > best.v)) { best = { v, s }; bw = h.wid; } }));
-    if (best && put[bw]) { rec++; const n = ids.reduce((a, k) => a + (put[k].ex.some(e => e.id === id) ? 1 : 0), 0); if (n > recN) { recN = n; recEx = `${recupExName(id)} ${recupKg(best.s.w)}`; } } });
+    if (best && put[bw]) { rec++; const n = ids.reduce((a, k) => a + (put[k].ex.some(e => sameR(e.id)) ? 1 : 0), 0); if (n > recN) { recN = n; recEx = `${recupExName(id)} ${recupKg(best.s.w)}`; } } });
   S.impItems = null; I.done = { id: lot, n: ids.length, rec, recEx }; I.step = 4;
   return I.done;
 }
@@ -19690,7 +19705,7 @@ function mfReadHTML(id) {
   const doc = Store.get(id); if (!doc) return "";
   const w = mfPrep(doc, id), N = mfNums(doc), lb = svLb();
   const top = `<div class="mftop"><button class="mfback" data-act="mfBack">‹ ${S.hw && S.hw.from === "home" ? "Accueil" : "Historique"}</button><button class="mfgo" data-act="mfEdit" data-v="${esc(id)}">Modifier</button><button class="mfdots" data-act="mfMenu" data-v="${esc(id)}" aria-label="Autres actions" aria-haspopup="dialog">⋯</button></div>`;
-  return `${top}<div class="mf" data-u="muscu"><h1 class="mfh">${esc(doc.name || "Séance")}${doc.imp ? ' <span class="imptag">importée</span>' : ""}</h1><div class="mut sm mfwhen">${esc(mfWhen(w))}</div>
+  return `${top}<div class="mf" data-u="muscu"><h1 class="mfh">${esc(seaVu(doc.name || "Séance"))}${doc.imp ? ' <span class="imptag">importée</span>' : ""}</h1><div class="mut sm mfwhen">${esc(mfWhen(w))}</div>
     ${mfDraftHTML(id)}${svnHTML(id, S.snEdit === id)}${S.snEdit === id ? `<button class="finok snok" data-act="snOk">OK</button>` : ""}
     <div class="phero mfnums"><div><b>${N.sets}</b><span>série${N.sets > 1 ? "s" : ""}</span></div><div><b>${lb ? uWVol(N.vol).toLocaleString("fr-FR") : r0(N.vol).toLocaleString("fr-FR")}</b><span>${lb ? "lb soulevées" : "kg soulevés"}</span></div><div><b>≈ ${N.kcal}</b><span>kcal</span></div></div>
     ${w.ex.map((e, i) => `<div class="svblk ${e.ss ? "ss" : ""}">${mfSSTag(e)}<button class="mfname" data-act="ficheOpen" data-v="${esc(e.id)}" aria-label="${esc(mfName(e.id))} : ouvrir la fiche">${esc(mfName(e.id))}</button>${mfTable(w, i, false)}${e.note ? `<div class="svnoteex xs mut">✎ ${esc(e.note)}</div>` : ""}</div>`).join("")}
@@ -19744,7 +19759,7 @@ function viewModif() {
   try {
     const w = m.w, on = mfDirty();
     return `<div class="svhdr mfhdr" data-u="muscu"><button class="mflink" data-act="mfCancel">Annuler</button><b>Modifier la séance</b><button class="mflink mfsave" data-act="mfSave"${on ? "" : " disabled"}>Enregistrer</button></div>
-      <div class="mf mfedit" data-u="muscu"><button class="svline" data-act="mfNote" aria-haspopup="dialog"><b class="mfcut">${esc(w.name || "Séance")}</b><span>Nom et note ›</span></button>
+      <div class="mf mfedit" data-u="muscu"><button class="svline" data-act="mfNote" aria-haspopup="dialog"><b class="mfcut">${esc(seaVu(w.name || "Séance"))}</b><span>Nom et note ›</span></button>
       <button class="svline" data-act="mfWhen" aria-haspopup="dialog" aria-label="Date et durée : ${esc(mfWhen(w))}"><span class="grow mftxt">${esc(mfWhen(w))}</span><span>›</span></button>
       ${w.ex.map((e, i) => mfCard(w, i)).join("")}
       <button class="svaddex" data-act="mfAddEx">+ Ajouter un exercice</button>${m.sv.focus ? `<div style="height:400px" aria-hidden="true"></div>` : ""}</div>${mfPadHTML(w)}${svUndoHTML()}`;
@@ -19753,7 +19768,7 @@ function viewModif() {
 // « C'est bon ? » : même question que pendant la séance, pour la case qu'on vient de taper (comparée aux autres séances et aux autres séries)
 function mfBig(i, at, f) {
   const m = S.mf, e = m.w.ex[i], s = e && e.sets[at]; if (!s) return false; const mt = mtOf(e.id), key = `${i}:${at}:${f}:${s[f]}`; if (m.ok[key]) return false;
-  const others = m.w.ex.flatMap((x, k) => (x.id === e.id ? (x.sets || []).filter((z, j) => !z.wu && !(k === i && j === at)) : [])), h = exerciseHistory(e.id, m.id, undefined, true).filter(x => x.sets.length);
+  const same = hjSame(e.id), others = m.w.ex.flatMap((x, k) => (same(x.id) ? (x.sets || []).filter((z, j) => !z.wu && !(k === i && j === at)) : [])), h = exerciseHistory(e.id, m.id, undefined, true).filter(x => x.sets.length);
   const p = h.length ? recordPrior(h.flatMap(x => x.sets)) : null, v = { [f]: s[f] }; if (f === "r" && s.rp) v.rp = s.rp;
   const big = SVR.bigAsk(v, mt, others.length ? recordPrior(others, p) : p); if (!big || big.f !== f) return false;
   S.svBig = m.big[key] = { i, at, a: big, key, id: e.id, v: s[f] }; S.sheet = svBigSheet; render(); return true;
@@ -19850,7 +19865,7 @@ function mfWrite() {
   mfToast(mfSay(A, mfSnap(), [...new Set((old.ex || []).concat(o.ex).map(e => e.id))]));
 }
 const mfFresh = () => { if (typeof FAT !== "undefined") FAT.cache = null; }; // fatigue : seul calcul gardé en mémoire (60 s)
-function mfSnap() { let nx = null; try { nx = progNext(); } catch (e) { /* pas de programme */ } return { best: recordLog(pgDone()).best, next: nx && nx.name }; }
+function mfSnap() { let nx = null; try { nx = progNext(); } catch (e) { /* pas de programme */ } const L = pgLog(pgDone()); return { best: L.best, vu: L.vu, next: nx && nx.name }; }
 // « Séance corrigée. Ton record « … » passe de 800 à 80 kg. » : le record de charge s'il bouge, sinon la meilleure série
 function mfRecDiff(a, b, id) {
   if (!a || !a.set) return null; const mt = mtOf(id), n = `Ton record « ${mfName(id)} »`; if (!b || !b.set) return { p: 0, t: `${n} est retiré` };
@@ -19858,8 +19873,8 @@ function mfRecDiff(a, b, id) {
   const x = fmtSet(a.set, mt), y = fmtSet(b.set, mt); return x === y ? null : { p: 1, t: `${n} passe de ${x} à ${y}` };
 }
 function mfSay(A, B, ids) {
-  const L = ids.map(id => mfRecDiff(A.best[id], B.best[id], id)).filter(Boolean).sort((a, b) => a.p - b.p), k = L.length - 1;
-  return `Séance corrigée.${L.length ? ` ${L[0].t}${k > 0 ? ` (et ${mfPl(k, "autre record change", "autres records changent")})` : ""}.` : ""}${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${B.next} ».` : ""}`;
+  const L = [...new Map(ids.map(id => [hjKey(id), B.vu(id)])).values()].map(id => mfRecDiff(A.best[A.vu(id)], B.best[id], id)).filter(Boolean).sort((a, b) => a.p - b.p), k = L.length - 1;
+  return `Séance corrigée.${L.length ? ` ${L[0].t}${k > 0 ? ` (et ${mfPl(k, "autre record change", "autres records changent")})` : ""}.` : ""}${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${seaVu(B.next)} ».` : ""}`;
 }
 
 // ---------- supprimer (toujours confirmé, puis « Annuler » quelques secondes) ----------
@@ -19867,14 +19882,14 @@ const mfDelAsk = id => openSheet(mfAsk("Supprimer cette séance ?", "Elle sera r
 function mfDelete(id) {
   const doc = Store.get(id); if (!doc) return; const back = clone(doc), dr = mfAll()[id], hw = S.hw, A = mfSnap(); mfDrop(id); S.mf = null; S.svUndo = null; S.sheet = null;
   S.tab = (hw && hw.from) || "progress"; mfFresh(); Store.del(id); mfFresh(); render(); window.scrollTo(0, (hw && hw.y) || 0); const B = mfSnap();
-  mfToast(`Séance supprimée.${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${B.next} ».` : ""}`, () => { mfFresh(); Store.set(id, back); if (dr) { const o = mfAll(); o[id] = dr; mfPut(o); } mfFresh(); render(); toast("Séance remise"); });
+  mfToast(`Séance supprimée.${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${seaVu(B.next)} ».` : ""}`, () => { mfFresh(); Store.set(id, back); if (dr) { const o = mfAll(); o[id] = dr; mfPut(o); } mfFresh(); render(); toast("Séance remise"); });
 }
 
 Object.assign(ACT, {
   openHist: el => mfRead(el.dataset.v),
   delW: el => mfDelAsk(el.dataset.v),
   mfBack: () => mfLeave(),
-  mfMenu: el => openSheet(svMenuSheet((Store.get(el.dataset.v) || {}).name || "Séance", [...(mfCanShare(el.dataset.v) ? [`<button data-act="mfShare" data-v="${esc(el.dataset.v)}">Partager</button>`] : []), `<button data-act="snOpen" data-v="${esc(el.dataset.v)}">Photos et petit mot</button>`, `<button class="dangertxt" data-act="delW" data-v="${esc(el.dataset.v)}">Supprimer la séance</button>`])),
+  mfMenu: el => openSheet(svMenuSheet(seaVu((Store.get(el.dataset.v) || {}).name || "Séance"), [...(mfCanShare(el.dataset.v) ? [`<button data-act="mfShare" data-v="${esc(el.dataset.v)}">Partager</button>`] : []), `<button data-act="snOpen" data-v="${esc(el.dataset.v)}">Photos et petit mot</button>`, `<button class="dangertxt" data-act="delW" data-v="${esc(el.dataset.v)}">Supprimer la séance</button>`])),
   mfDelOk: el => mfDelete(el.dataset.v),
   mfUndo: () => { const f = mfUndoFn; mfUndoFn = null; clearTimeout(mfT); $$(".toast").forEach(x => x.remove()); if (f) f(); },
   mfEdit: el => mfOpen(el.dataset.v),
@@ -19917,7 +19932,7 @@ if (typeof NAV_OF !== "undefined") Object.assign(NAV_OF, { histw: "progress", mo
   const keep = ev => { const f = ev.target && F[ev.target.id]; if (f && S.mf && S.mf[f[0]]) S.mf[f[0]][f[1]] = ev.target.value; };
   document.addEventListener("input", keep, true); document.addEventListener("change", keep, true);
   // brouillons en attente : rappelés en haut de l'historique (l'app a pu se fermer au milieu)
-  mfWaitHTML = () => Object.keys(mfAll()).filter(mfDraft).map(id => `<button class="svline mfwaitl" data-act="mfEdit" data-v="${esc(id)}"><span class="grow"><b>Modification pas finie</b><span class="xs mut">${esc(Store.get(id).name || "Séance")} · ${esc(fmtDay(dateKey(new Date(Store.get(id).start))))}</span></span><span>Reprendre ›</span></button>`).join("");
+  mfWaitHTML = () => Object.keys(mfAll()).filter(mfDraft).map(id => `<button class="svline mfwaitl" data-act="mfEdit" data-v="${esc(id)}"><span class="grow"><b>Modification pas finie</b><span class="xs mut">${esc(seaVu(Store.get(id).name || "Séance"))} · ${esc(fmtDay(dateKey(new Date(Store.get(id).start))))}</span></span><span>Reprendre ›</span></button>`).join("");
 })();
 
 // ===================== CARTES À PARTAGER ET FIN DE SÉANCE : LES RÈGLES (24/12/2026) =====================
@@ -20398,7 +20413,7 @@ function crCouv(d, o= {}) {
   let a;
   if (R && d.n !== 1) { // le record : la vraie série et l'écart ; charges cachées : l'écart seulement
     const B = crRecCard(R, o, d.lb), gap = crGapTxt(R, d.lb), serie = c ? crPl(R.after.r, 'répétition') : `${B.big} ${B.unit}`; a = [R.name, B.old ? [serie, gap].filter(Boolean).join(', ') : serie];
-  } else { const M = ctMuscles(d).slice(0, 3).map(g => G[g.g]), s = M.length > 1 ? `${M.slice(0, -1).join(', ')} et ${M[M.length - 1]}` : M[0] || ''; a = [d.name || 'Séance', s ? s[0].toUpperCase() + s.slice(1) : T.ex > 1 ? crPl(T.ex, 'exercice') : d.ex.find(e => e.sets.length) .name]; }
+  } else { const M = ctMuscles(d).slice(0, 3).map(g => G[g.g]), s = M.length > 1 ? `${M.slice(0, -1).join(', ')} et ${M[M.length - 1]}` : M[0] || ''; a = [d.vu || d.name || 'Séance', s ? s[0].toUpperCase() + s.slice(1) : T.ex > 1 ? crPl(T.ex, 'exercice') : d.ex.find(e => e.sets.length) .name]; }
   const vu = tot && !(o.hide && tot.load) ? `${tot.v} ${tot.u}` : '', b= [[dur.endsWith(' min') ? `${dur.slice(0, -4)} minutes` : dur, crPl(T.sets, 'série')].filter(Boolean).join(', '), vu || (a[1] === crPl(T.ex, 'exercice') ? '' : crPl(T.ex, 'exercice'))];
   const tt = cvTr(title), A= [cvTr(a[0]), cvTr(a[1])], B= [cvTr(b[0]), cvTr(b[1])];
   return { k: 'couv', top: CARTE_NOM, star: false, gold: k === 'c' || k === 'r', big: '', unit: '', segs: null, name: tt.replace('|', ' '), l1: A.filter(Boolean).join(' : '), l2: B.filter(Boolean).join(' : '), old: '', day: d.day,
@@ -20645,19 +20660,19 @@ const crMus = id => { const x = getEx(id); return (x.focus || x.prim || []).map(
 // tout ce qu'il faut pour les cartes, lu dans la séance enregistrée et celles d'avant (jamais le poids du corps, la salle ni les calories)
 function crData(id) {
   const w = id && Store.get(id); if (!w || w.live) return null;
-  const old = pgDone().filter(x => x._id !== id && x.start < w.start), ids = new Set((w.ex || []).map(e => e.id)), P = {}, wk = weekKey(new Date(w.start));
-  old.forEach(x => (x.ex || []).forEach(e => { if (ids.has(e.id)) (P[e.id] = P[e.id] || []).push(...statSets(e).map(s => Object.assign({}, s, { d: x.start }))); }));
-  const nx = progNext();
-  return { id, name: w.name || "Séance", day: fmtDay(dateKey(new Date(w.start))), now: Date.now(), lb: finLb(), durMs: mfKnown(w) ? sxDurMs(w, w.end) : null, n: old.length + 1, last: old.length ? Math.max(...old.map(x => x.start)) : null, start: w.start,
+  const old = pgDone().filter(x => x._id !== id && x.start < w.start), ids = new Set((w.ex || []).map(e => hjKey(e.id))), P = {}, wk = weekKey(new Date(w.start));
+  old.forEach(x => (x.ex || []).forEach(e => { const k = hjKey(e.id); if (ids.has(k)) (P[k] = P[k] || []).push(...statSets(e).map(s => Object.assign({}, s, { d: x.start }))); }));
+  const nx = progNext(), un = id => (w.ex.find(e => hjKey(e.id) === hjKey(id)) || { id }).id; // les deux lignes dans la même séance : un seul exercice
+  return { id, name: w.name || "Séance", vu: seaVu(w.name || "Séance"), day: fmtDay(dateKey(new Date(w.start))), now: Date.now(), lb: finLb(), durMs: mfKnown(w) ? sxDurMs(w, w.end) : null, n: old.length + 1, last: old.length ? Math.max(...old.map(x => x.start)) : null, start: w.start,
     first: old.length ? Math.min(...old.map(x => x.start)) : w.start, week: old.filter(x => weekKey(new Date(x.start)) === wk).length + 1, next: nx ? { name: nx.name, rest: nx.rest == null ? null : nx.rest } : null,
-    ex: (w.ex || []).map(e => ({ id: e.id, name: getEx(e.id).name, mt: mtOf(e.id), mus: crMus(e.id), sets: statSets(e), all: P[e.id] ? crBests(P[e.id]) : null, year: P[e.id] ? crBests(P[e.id], w.start - 365 * 864e5) : null })) };
+    ex: (w.ex || []).map(e => ({ id: un(e.id), name: getEx(e.id).name, mt: mtOf(e.id), mus: crMus(e.id), sets: statSets(e), all: P[hjKey(e.id)] ? crBests(P[hjKey(e.id)]) : null, year: P[hjKey(e.id)] ? crBests(P[hjKey(e.id)], w.start - 365 * 864e5) : null })) };
 }
 // choix gardés dans le profil (suivent sur le téléphone et le web) : { m (modèle), sq, tr, bw, hide, show, who, np (« Couleur » : la carte sans ma photo, qui reste gardée) }
 const crOpts = () => { const c = profile().card || {}, o = { who: String(c.who || ""), m: String(c.m || "") }; ["sq", "tr", "bw", "hide", "show", "np"].forEach(k => { o[k] = !!c[k]; }); return o; }; // vrai ou faux, jamais un texte (sauvegarde piégée, 24/12)
 const crSetOpts = o => setProfileKeys({ card: Object.assign(crOpts(), o) });
 const crWho = o => (o.show ? String(o.who || "").trim().slice(0, 24) : "");
 // la carte dans la langue de l'appli : traduite avant le dessin (tailles, retours à la ligne et image partagée suivent) ; son nom d'appli ne se traduit pas
-if (typeof crLangue === "function") crLangue(s => (typeof I18N !== "undefined" && I18N.chain.length ? i18nTr(s, I18N.chain, I18N.lang) : s));
+if (typeof crLangue === "function") crLangue(s => (typeof I18N !== "undefined" && I18N.chain.length ? i18nTr(s, I18N.chain, I18N.lang).replace(/\u200c/g, "") : s)); // un nom tapé n'est pas traduit, et son signe invisible ne va pas sur l'image
 // la couverture porte toujours le personnage (kettleimg.js) : plus de photo dessus (31/12/2026), les photos sont avec la séance (souvenirs.js)
 const crDraw = (c, o) => cdCard(c, { m: o.m, sq: o.sq, tr: o.tr, bw: o.bw, who: crWho(o), photo: null, ill: typeof KETTLE === "object" ? KETTLE.seance : null });
 
@@ -20678,7 +20693,7 @@ const CK_BAG = '<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M12 14l8-
 const albumRowHTML = () => { const n = ckList().length; return n ? `<button class="card finmore" data-act="album">${finStar}<span class="grow">Mes cartes</span><span class="mut">${n} ›</span></button>` : ""; };
 function albumHTML() {
   const L = ckList().reverse(), N = S.albN || 12;
-  return `<div data-u="muscu">${pgHead("Mes cartes")}<div class="ckgrid">${L.slice(0, N).map(x => `<button class="ckit" data-act="ckTap" data-v="${esc(x.id)}">${x.c.o ? ckPic(x.id, { sq: false }) : `<span class="ckbag">${CK_BAG}<b>À ouvrir</b></span>`}<span class="xs mut">${esc(x.w.name || "Séance")} · ${fmtDay(dateKey(new Date(x.w.start)))}</span></button>`).join("")}</div>
+  return `<div data-u="muscu">${pgHead("Mes cartes")}<div class="ckgrid">${L.slice(0, N).map(x => `<button class="ckit" data-act="ckTap" data-v="${esc(x.id)}">${x.c.o ? ckPic(x.id, { sq: false }) : `<span class="ckbag">${CK_BAG}<b>À ouvrir</b></span>`}<span class="xs mut">${esc(seaVu(x.w.name || "Séance"))} · ${fmtDay(dateKey(new Date(x.w.start)))}</span></button>`).join("")}</div>
     ${L.length > N ? `<button class="ghost" style="width:100%" data-act="albMore">Voir les ${L.length - N} autres</button>` : ""}</div>`;
 }
 
@@ -20690,7 +20705,7 @@ const finStar = '<svg class="finstar" viewBox="0 0 24 24" aria-hidden="true"><pa
 // 1) « Ta séance » : ses photos, un petit mot, ses records, ce qu'il restait. Rien n'est obligatoire : « Continuer » suffit. La séance est déjà enregistrée.
 // « Qui peut voir » viendra ici quand Amis sera ouvert (lot D) : aujourd'hui, tout reste sur l'appareil.
 function finTaHTML(d, n, undo) {
-  const T = crTotals(d.ex), sub = [`<span>${esc(d.name)}</span>`, d.durMs ? `<span>${fmtDurMin(d.durMs)}</span>` : "", `<span>${T.sets} série${T.sets > 1 ? "s" : ""}</span>`].filter(Boolean).join(", ");
+  const T = crTotals(d.ex), sub = [`<span>${esc(d.vu)}</span>`, d.durMs ? `<span>${fmtDurMin(d.durMs)}</span>` : "", `<span>${T.sets} série${T.sets > 1 ? "s" : ""}</span>`].filter(Boolean).join(", ");
   const recs = n ? `<button class="frhead" data-act="finRecs"><b class="grow">Tes records</b><span class="frn">${n} ›</span></button>` : "", rest = fsRestHTML();
   return `<div class="finp finta" data-u="muscu"><h1 class="finh">Ta séance</h1><p class="finsous">${sub}</p>${svnHTML(S.fin.id, true)}${recs || rest ? `<div class="frest ${S.fin.open ? "open" : ""}">${recs}${rest}</div>` : ""}</div>
     ${undo}<div class="finbtns"><button class="finok" data-act="finNext">Continuer</button></div>`;
@@ -21039,7 +21054,7 @@ setTimeout(foCheck, 1200);
 function cfW() { const k = todayKey(); return workouts().find(w => !w.live && !w.imp && !w.fixSeen && w.end && dateKey(new Date(w.end)) === k && (w.ex || []).some(e => (e.sets || []).length)) || null; }
 function cfHTML() {
   const w = cfW(); if (!w) return ""; const N = mfNums(w);
-  return `<div class="cfait" data-u="muscu">${fsImg("content", "cfk")}<div class="grow"><b>${esc(w.name || "Séance")}, c'est fait !</b><span>${fsPl(N.sets, "série")}, ${fmtDurMin(sxDurMs(w, w.end))}</span><button class="cfgo" data-act="cfFix" data-v="${esc(w._id)}">Corriger</button></div>
+  return `<div class="cfait" data-u="muscu">${fsImg("content", "cfk")}<div class="grow"><b>${esc(seaVu(w.name || "Séance"))}, c'est fait !</b><span>${fsPl(N.sets, "série")}, ${fmtDurMin(sxDurMs(w, w.end))}</span><button class="cfgo" data-act="cfFix" data-v="${esc(w._id)}">Corriger</button></div>
     <button class="cfx" data-act="cfClose" data-v="${esc(w._id)}" aria-label="Fermer">✕</button></div>`;
 }
 
@@ -21581,7 +21596,7 @@ function mspAskHTML() {
 function mspSheet(k) {
   const p = profile(), P = iaProgramme(), opt = (l, d, v, on) => `<button class="mspopt ${on ? "on" : ""}" data-act="mspPick" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"><b>${esc(l)}</b>${d ? `<span class="xs mut">${esc(d)}</span>` : ""}</button>`;
   if (k === "level") return `<div data-u="muscu"><h2 style="margin:0 0 10px">Ton niveau en muscu</h2>${[1, 2, 3].map(n => opt(IA_NIV[n][0], IA_NIV[n][1], n, +p.level === n)).join("")}${opt("Je ne sais pas", "Estimé d'après ton nombre de séances", "", ![1, 2, 3].includes(+p.level))}</div>`;
-  if (k === "split") return `<div data-u="muscu"><h2 style="margin:0 0 10px">Mes séances</h2>${opt("Comme mon programme", P ? P.name : "Pas encore de programme choisi", "", !p.trSplit)}${MSP_SPLITS.map(l => opt(l, "", l, p.trSplit === l)).join("")}</div>`;
+  if (k === "split") return `<div data-u="muscu"><h2 style="margin:0 0 10px">Mes séances</h2>${opt("Comme mon programme", P ? progVu(P.name) : "Pas encore de programme choisi", "", !p.trSplit)}${MSP_SPLITS.map(l => opt(l, "", l, p.trSplit === l)).join("")}</div>`;
   return `<div data-u="muscu"><h2 style="margin:0 0 10px">Mes autres sports</h2>${mspChips()}<button class="mspgo" data-act="mspOk" ${mspOff()}>Enregistrer</button></div>`;
 }
 function mspAdd() {
@@ -23368,7 +23383,7 @@ function pfGoodNews(now = new Date()) {
   if (mode !== "nutri") {
     const wk = done.filter(w => w.start >= lun); let best = null;
     const liveIds = new Set(workouts().filter(w => w.live).map(w => w._id)); // la séance en cours ne compte pas avant « Terminer »
-    const ids = [...new Set(wk.flatMap(w => (w.ex || []).map(e => e.id)))].filter(id => mtOf(id) === "wr");
+    const ids = [...new Set(wk.flatMap(w => (w.ex || []).map(e => e.id)).map(hjVus(wk)))].filter(id => mtOf(id) === "wr");
     ids.forEach(id => {
       const top = (ss, f) => ss.filter(f).map(s => (typeof mRecView === "function" ? mRecView(s) : s)).filter(s => s && +s.w > 0 && +s.r > 0).reduce((b, s) => (!b || +s.w > +b.w || (+s.w === +b.w && +s.r > +b.r) ? s : b), null);
       const h = exerciseHistory(id).filter(x => !liveIds.has(x.wid)), cur = top(h.filter(x => x.date >= lun).flatMap(x => x.sets), s => +s.w > 0 && +s.r > 0 && !s.wu);
@@ -23442,7 +23457,7 @@ function pfMoisHTML() {
   if (S.pfDay && S.pfDay.startsWith(mk)) {
     const I = pfDayInfo(S.pfDay, rec), d = parseKey(S.pfDay);
     const rows = I.ses.map(w => { const n = rec[w._id] || 0;
-      return `<div class="entry" data-act="openHist" data-v="${esc(w._id)}"><span class="pfi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.workout}</svg></span><div class="grow"><div class="b">${esc(w.name)}</div><div class="xs mut">${w.imp && !(w.end > w.start) ? "" : fmtDurH(w.end ? sxDurMs(w, w.end) : 0)}${n ? `${w.imp && !(w.end > w.start) ? "" : " · "}${n} record${n > 1 ? "s" : ""}` : ""}</div></div><span class="mut">›</span></div>`; });
+      return `<div class="entry" data-act="openHist" data-v="${esc(w._id)}"><span class="pfi" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.workout}</svg></span><div class="grow"><div class="b">${esc(seaVu(w.name))}</div><div class="xs mut">${w.imp && !(w.end > w.start) ? "" : fmtDurH(w.end ? sxDurMs(w, w.end) : 0)}${n ? `${w.imp && !(w.end > w.start) ? "" : " · "}${n} record${n > 1 ? "s" : ""}` : ""}</div></div><span class="mut">›</span></div>`; });
     if (I.meals) rows.push(`<div class="entry" data-act="pfMeals" data-v="${S.pfDay}"><span class="pfi" aria-hidden="true">${PF_FORK}</span><div class="grow"><div class="b">${I.nMeals ? `${I.nMeals} repas` : `${I.meals} aliment${I.meals > 1 ? "s" : ""} noté${I.meals > 1 ? "s" : ""}`}</div><div class="xs mut">${I.kcal} kcal</div></div><span class="mut">›</span></div>`);
     sel = `<div class="pfsel"><h2>${capFr(JOURS_LONG[d.getDay()])} ${d.getDate()}</h2>${rows.join("") || `<p class="sm mut" style="margin:0">Rien de noté ce jour-là.</p>`}</div>`;
   }
@@ -23651,10 +23666,10 @@ let PP_C = null, PP_U = null;
 (function () { const r0 = render; render = function () { PP_C = PP_U = null; ppOrig(); return r0.apply(this, arguments); }; })();
 function ppData() {
   if (PP_C) return PP_C;
-  const bw = bwNow(), ex = {}, ws = pgDone().slice().sort((a, b) => a.start - b.start);
+  const bw = bwNow(), ex = {}, ws = pgDone().slice().sort((a, b) => a.start - b.start), vu = hjVus(ws);
   ws.forEach(w => (w.ex || []).forEach(e => {
     const ss = statSets(e); if (!ss.length) return;
-    const x = ex[e.id] || (ex[e.id] = { id: e.id, mt: mtOf(e.id), ss: [] }), mt = x.mt;
+    const id = vu(e.id), x = ex[id] || (ex[id] = { id, mt: mtOf(id), ss: [] }), mt = x.mt;
     let top = null, best = null, sc = -Infinity, vol = 0;
     // comme les records (mRecView, measure.js) : négatives et partielles ne comptent pas, « 6+3+2 » = sa plus longue mini-série ; le volume garde tout
     ss.forEach(s => { vol += (+s.w || 0) * (+s.r || 0); const y = mRecView(s); if (!y) return;
@@ -23665,7 +23680,7 @@ function ppData() {
     if (last && last.wid === w._id) { last.sets.push(...ss); if (best && (sc > last.sc || (sc === last.sc && pgMoreReps(mRecView(best), mRecView(last.best))))) { last.sc = sc; last.best = best; } if (top && (!last.top || +top.w > +last.top.w)) last.top = top; last.vol += vol; last.n += ss.length; }
     else x.ss.push({ date: w.start, wid: w._id, sets: ss.slice(), top, best, sc, vol, n: ss.length });
   }));
-  return (PP_C = { ex, ws });
+  return (PP_C = { ex, ws, vu });
 }
 const PP_PER = [["1m", "1 mois", 30], ["3m", "3 mois", 91], ["1a", "1 an", 365]];
 const ppPer = k => PP_PER.find(x => x[0] === k) || PP_PER[1];
@@ -23863,7 +23878,8 @@ const PP_OF = { force: PP_FORCE, corps: PP_CORPS, seances: PP_SEANCES };
 function ppProgresHTML() { const sec = ppSec(); S.progTab = sec; return `${statusBanner()}<div class="pppage ppprog">${ppProgHeadHTML()}${PP_OF[sec].map(f => f()).join("")}</div>`; }
 
 // ===================== UN EXERCICE [7] =====================
-const ppSubHead = (t, act = "ppUp") => `<div class="pphd pghd"><button class="ghost amback" data-act="${act}" aria-label="Retour">‹</button><h1>${esc(t)}</h1></div>`;
+const ppSubHead = (t, act = "ppUp", more = "") => `<div class="pphd pghd"><button class="ghost amback" data-act="${act}" aria-label="Retour">‹</button><h1>${esc(t)}</h1>${more}</div>`;
+const ppDotsHTML = id => (hjState(id) ? `<button class="svdots" data-act="hjMenu" data-v="${esc(id)}" aria-label="Options de ${esc(getEx(id).name)}">⋯</button>` : ""); // « Séparer » : seulement si l'exercice a deux lignes
 const ppDayTxt = t => { const d = new Date(t); return `${JOURS[d.getDay()]} ${hcDay(t, Date.now())}`; }; // « mar. 2 déc. », l'année si ce n'est pas celle-ci
 function ppLastHTML(x) {
   const s = x.ss[x.ss.length - 1], ws = s.sets.filter(y => !y.wu), sets = ws.length ? ws : s.sets, bi = sets.indexOf(s.top || s.best);
@@ -23875,13 +23891,14 @@ function ppCurveHTML(x) {
   return `<div class="card ppcurve"><div class="ppbig"><b class="ppfit">${esc(ppTxt(x, st.best))}</b> ${ppGapHTML(x, st.d)}</div>${ppEstHTML(x)}${st.pts.length > 1 ? ppSpark(st.pts, 320, 120).replace('class="ppspark"', 'class="ppspark big"') : `<p class="xs mut">Une seule séance : la courbe viendra avec la suivante.</p>`}
     <div class="ppchips" role="radiogroup" aria-label="Période">${PP_PER.map(([k, l]) => `<button role="radio" aria-checked="${k === per[0]}" class="${k === per[0] ? "on" : ""}" data-act="ppExPer" data-v="${k}">${l}</button>`).join("")}</div></div>`;
 }
-const ppExRecs = id => recordLog(pgDone()).ev.filter(e => e.exId === id).sort(pgEvSort);
+const ppX = id => { const D = ppData(); return D.ex[D.vu(id)]; }; // même exercice sur deux lignes (exreunis.js) : l'une ou l'autre y mène
+const ppExRecs = id => pgLog(pgDone()).ev.filter(e => hjKey(e.exId) === hjKey(id)).sort(pgEvSort);
 function ppLinksHTML(x) {
   const n = ppExRecs(x.id).length, row = (ic, l, v, act) => `<button class="pplink" data-act="${act}" data-v="${esc(x.id)}">${rgIc(ic)}<b>${l}</b><span class="mut">${v} ›</span></button>`;
   return `<div class="card pplinks">${n ? row("cup", "Mes records", n, "ppRecs") : ""}${row("cal", "Toutes les séances", x.ss.length, "ppSheet")}${row("chart", "Plus de détails", "", "ppPlus")}</div>`;
 }
 const PP_EX = [ppLastHTML, ppCurveHTML, ppLinksHTML];
-function ppExHTML() { const x = ppData().ex[S.ppExId]; if (!x) { S.progSub = null; return ppProgresHTML(); } return `${statusBanner()}<div class="pppage">${ppSubHead(getEx(x.id).name, "ppExBack")}${PP_EX.map(f => f(x)).join("")}</div>`; }
+function ppExHTML() { const x = ppX(S.ppExId); if (!x) { S.progSub = null; return ppProgresHTML(); } return `${statusBanner()}<div class="pppage">${ppSubHead(getEx(x.id).name, "ppExBack", ppDotsHTML(x.id))}${PP_EX.map(f => f(x)).join("")}</div>`; }
 function ppRecsHTML() {
   const id = S.ppExId, L = ppExRecs(id);
   return `${statusBanner()}<div class="pppage">${ppSubHead(`Mes records`)}<p class="sm mut ppsub">${esc(getEx(id).name)}</p><div class="card pgcard pgrecs">${L.map(e => `<div class="pgrow"><span class="pgtwo"><span class="pgn">${esc(e.label)}</span><span class="pgkind xs">${pgDay(e.date)}</span></span><span class="pgval">${esc(pgRecVal(e.set, e.mt))}</span></div>`).join("") || `<p class="mut sm">Pas encore de record.</p>`}</div></div>`;
@@ -23937,7 +23954,7 @@ function ppRadarHTML() {
     <svg viewBox="-14 -6 228 212" role="img" aria-label="${esc(PP_RADAR.map(([l], i) => `${l} ${mNum(r1(v[i]))}`).join(", "))}"><polygon points="${ring(1)}" class="pprg"/><polygon points="${ring(0.5)}" class="pprg"/><polygon points="${shape}" class="pprs"/>${labs}</svg></div>`;
 }
 const PP_PLUS = [ppMaxHTML, ppVolHTML, ppSetsHTML, ppRepsHTML, () => ppRadarHTML()];
-function ppPlusHTML() { const x = ppData().ex[S.ppExId]; if (!x) { S.progSub = null; return ppProgresHTML(); } return `${statusBanner()}<div class="pppage">${ppSubHead("Plus de détails")}<p class="sm mut ppsub">${esc(getEx(x.id).name)}</p>${PP_PLUS.map(f => f(x)).join("")}</div>`; }
+function ppPlusHTML() { const x = ppX(S.ppExId); if (!x) { S.progSub = null; return ppProgresHTML(); } return `${statusBanner()}<div class="pppage">${ppSubHead("Plus de détails")}<p class="sm mut ppsub">${esc(getEx(x.id).name)}</p>${PP_PLUS.map(f => f(x)).join("")}</div>`; }
 // la courbe d'avant (« Progression par exercice » : 1RM estimé + charge max, Chart.js) pour cet exercice
 function ppCourbeHTML() {
   S.progEx = S.ppExId; const mt = mtOf(S.progEx);
@@ -25534,7 +25551,7 @@ function pdFit(P, m) {
   for (const k of rank) while (L[k].n > 0 && L[k].n < L[k].was) { L[k].n++; if (!ok()) { L[k].n--; break; } } // ce qui rentre encore revient
   return L.map((x, k) => Object.assign(x, { top: k === top }));
 }
-function pdTimes(name) { const P = pdPlan(name); if (!P) return null; return { name, min: P.min, times: PD.times.filter(m => m <= P.min - 5) }; }
+function pdTimes(name) { const P = pdPlan(name); if (!P) return null; return { name, vu: seaVu(name), min: P.min, times: PD.times.filter(m => m <= P.min - 5) }; }
 // commencer avec ce qui est gardé : le reste est « reporté », pas retiré. L : [{ id, n }]
 function pdStart(name, L) {
   if (liveWorkout()) return false; ACT.startW({ dataset: { v: name } }); const w = liveWorkout(); if (!w || w.name !== name || !L) return !!w; const N = {}; L.forEach(x => { N[x.id] = x.n; });
@@ -25592,8 +25609,8 @@ function pdKeptNames(K) { const L = K.ex.map(x => pdCut(pdName(x.id))).map((n, k
 function pdKeptSes() { const w = liveWorkout(); if (w) return w.name; const s = homeSession(todayKey()); return s.kind === "next" ? s.name : null; }
 function pdKeptToday(id) {
   const name = pdKeptSes(), K = pdKept(); if (!K || K.id !== id) return null; const w = liveWorkout();
-  if (w) { const wid = w._id, back = pdKeptSet(id, { day: null, later: null }); pdKeptAdd(); const n = K.name; return { t: `Ajoutés à la fin de ${name}`, undo: () => { const x = liveWorkout(); if (!x || x._id !== wid || x.ex.some(e => e.kept === n && (e.sets || []).length)) return false; updW(o => { o.ex = o.ex.filter(e => e.kept !== n); }); livePlacesChanged(); return back(); } }; }
-  return { t: name ? `Ajoutés à la fin de ${name}` : "Ajoutés à ta séance d'aujourd'hui", undo: pdKeptSet(id, { day: todayKey(), later: null }) };
+  if (w) { const wid = w._id, back = pdKeptSet(id, { day: null, later: null }); pdKeptAdd(); const n = K.name; return { t: `Ajoutés à la fin de ${seaVu(name)}`, undo: () => { const x = liveWorkout(); if (!x || x._id !== wid || x.ex.some(e => e.kept === n && (e.sets || []).length)) return false; updW(o => { o.ex = o.ex.filter(e => e.kept !== n); }); livePlacesChanged(); return back(); } }; }
+  return { t: name ? `Ajoutés à la fin de ${seaVu(name)}` : "Ajoutés à ta séance d'aujourd'hui", undo: pdKeptSet(id, { day: todayKey(), later: null }) };
 }
 // au départ de la séance (ou tout de suite si elle est en cours) : les exercices gardés arrivent à la fin, avec leurs séries
 function pdKeptAdd() {
@@ -25605,7 +25622,7 @@ function pdKeptAdd() {
 // ---------- dessin ----------
 const PD_BOOK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5v17M12.5 8.5h3.5M12.5 12h3.5"/></svg>';
 const PD_I = d => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const PD_LATER = PD_I('<path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/>'), PD_SWAP = PD_I('<path d="M4 9h14M14 5l4 4-4 4M20 15H6M10 11l-4 4 4 4"/>'), PD_FIND = PD_I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'), PD_ORD = PD_I('<path d="M4 7h16M4 12h16M4 17h16"/>'), PD_X = PD_I('<path d="M6 6l12 12M18 6L6 18"/>'), PD_CHEV = PD_I('<path d="M9 5l7 7-7 7"/>'), PD_BACKI = PD_I('<path d="M15 5l-7 7 7 7"/>');
+const PD_LATER = PD_I('<path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/>'), PD_SWAP = PD_I('<path d="M4 9h14M14 5l4 4-4 4M20 15H6M10 11l-4 4 4 4"/>'), PD_FIND = PD_I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'), PD_ORD = PD_I('<path d="M4 7h16M4 12h16M4 17h16"/>'), PD_X = PD_I('<path d="M6 6l12 12M18 6L6 18"/>'), PD_SPLIT = PD_I('<path d="M12 20v-7M12 13L6 6M12 13l6-7M6 10V6h4M14 6h4v4"/>'), PD_JOIN = PD_I('<path d="M6 4l6 7 6-7M12 11v9M8.5 16.5L12 20l3.5-3.5"/>'), PD_CHEV = PD_I('<path d="M9 5l7 7-7 7"/>'), PD_BACKI = PD_I('<path d="M15 5l-7 7 7 7"/>');
 const pdTh = id => `<span class="svth">${svThumb(id, exImgOf(id))}</span>`;
 const pdHead = t => `<div class="pdtop"><button class="pdback" data-act="closeSheet" aria-label="Retour">${PD_BACKI}</button><h2>${esc(t)}</h2></div>`;
 // message avec « Annuler », sur n'importe quel écran ; un seul à la fois
@@ -25616,10 +25633,10 @@ function pdToast(t, undo) {
 }
 // menu ⋯ d'un exercice : « C'est pris ? » en haut, puis le reste en peu de lignes (tout ce qui existait est dans « Ordre, repos, superset »)
 function pdMenuSheet() {
-  const i = S.pdI, w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; const L = pdLaterInfo(i), D = pdDb(i), M = mtMenu(w, i);
-  const row = (act, ico, t, s, cl) => `<button class="pdli ${cl || ""}" data-act="${act}" data-i="${i}" ${act === "pdDb" ? `data-v="${esc(D.id)}"` : ""}><i>${ico}</i><span class="grow"><b>${t}</b>${s ? `<span>${esc(s)}</span>` : ""}</span></button>`;
+  const i = S.pdI, w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; const L = pdLaterInfo(i), D = pdDb(i), M = mtMenu(w, i), H = hjInfo(e.id);
+  const row = (act, ico, t, s, cl) => `<button class="pdli ${cl || ""}" data-act="${act}" data-i="${i}" ${act === "pdDb" ? `data-v="${esc(D.id)}"` : act === "hjSwap" ? `data-v="${esc(e.id)}"` : ""}><i>${ico}</i><span class="grow"><b>${t}</b>${s ? `<span>${esc(s)}</span>` : ""}</span></button>`;
   return `<div class="pdm pdmenu" data-u="muscu"><h2>${esc(pdName(e.id))}</h2>${M ? `<div class="pdpris">${row("mtBack", MT_UP, M.t, M.s)}</div>` : ""}${L || D ? `<div class="pdpris"><h3>C'est pris ?</h3>${L ? row("pdLater", PD_LATER, "Faire plus tard", `Après ${L.nextName}`) : ""}${D ? row("pdDb", PD_SWAP, "Prendre des haltères", D.t) : ""}</div>` : ""}
-    ${row("pdOther", PD_FIND, "Autre exercice")}${row("pdBookPage", PD_BOOK, "Note et réglage")}${row("pdMore", PD_ORD, "Ordre, repos, superset")}${row("svRmEx", PD_X, "Retirer de la séance", "", "pddel")}</div>`;
+    ${row("pdOther", PD_FIND, "Autre exercice")}${row("pdBookPage", PD_BOOK, "Note et réglage")}${row("pdMore", PD_ORD, "Ordre, repos, superset")}${H ? row("hjSwap", H.k === "sep" ? PD_SPLIT : PD_JOIN, H.t, H.s) : ""}${row("svRmEx", PD_X, "Retirer de la séance", "", "pddel")}</div>`;
 }
 function pdMoreSheet() {
   const i = S.pdI, w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; const bk = barOf(e.id), row = (act, t) => `<button class="pdli" data-act="${act}" data-i="${i}"><span class="grow"><b>${t}</b></span></button>`;
@@ -25667,7 +25684,7 @@ function pdRestSheet() {
 }
 function pdTimeSheet() {
   const T = S.pdT, X = T && pdTimes(T.name); if (!X) return ""; const c = (v, a, b) => `<button role="radio" aria-checked="${T.m === v}" class="${T.m === v ? "on" : ""}" data-act="pdTimeSet" data-v="${v}"><b>${a}</b><span>${b}</span></button>`;
-  return `<div class="pdm pdlow" data-u="muscu"><h2>Combien de temps ?</h2><p>${esc(X.name)} dure environ ${X.min} min.</p><div class="pdtimes" role="radiogroup" aria-label="Combien de temps ?">${X.times.map(m => c(m, pdMinTxt(m), m === 30 ? "l'essentiel" : "un peu moins")).join("")}${c(0, pdMinTxt(X.min), "tout")}</div>
+  return `<div class="pdm pdlow" data-u="muscu"><h2>Combien de temps ?</h2><p>${esc(seaVu(X.name))} dure environ ${X.min} min.</p><div class="pdtimes" role="radiogroup" aria-label="Combien de temps ?">${X.times.map(m => c(m, pdMinTxt(m), m === 30 ? "l'essentiel" : "un peu moins")).join("")}${c(0, pdMinTxt(X.min), "tout")}</div>
     <button class="pdgo" data-act="pdTimeGo">Commencer</button></div>`;
 }
 function pdCutSheet() {
@@ -25680,13 +25697,13 @@ function pdCutSheet() {
 function pdWhenSheet() {
   const K = pdKept(); if (!K) return ""; const n = pdKeptSes();
   return `<div class="pdm pdlow" data-u="muscu"><h2>Tu les fais quand ?</h2><p>${pdKeptNames(K)}</p><div class="pdimgs">${K.ex.slice(0, 4).map(x => pdTh(x.id)).join("")}</div>
-    ${n ? `<button class="pdgo" data-act="pdWhen" data-v="today">Aujourd'hui, après ${esc(n)}</button>` : ""}<button class="${n ? "pdsec" : "pdgo"}" data-act="pdWhen" data-v="later">Un autre jour</button><button class="pdlink" data-act="pdWhen" data-v="no">Laisser tomber</button></div>`;
+    ${n ? `<button class="pdgo" data-act="pdWhen" data-v="today">Aujourd'hui, après ${esc(seaVu(n))}</button>` : ""}<button class="${n ? "pdsec" : "pdgo"}" data-act="pdWhen" data-v="later">Un autre jour</button><button class="pdlink" data-act="pdWhen" data-v="no">Laisser tomber</button></div>`;
 }
 // dans la séance : la carte du haut (finir en 10 minutes), la carte des reportés, le petit titre avant les exercices gardés
 const pdTopHTML = w => (w.ten ? `<div class="pdten"><span class="grow" role="timer"><span id="pdTenL">${pdTenLeft(w) > 0 ? "Fin dans" : "Temps écoulé"}</span><b id="pdTen">${pdTenTxt(w)}</b></span><span class="pdtr"><span>${pdTenSub(w)}</span><button data-act="pdTenOff">Annuler</button></span></div>` : "");
 function pdPutHTML(w) { const L = pdPuts(w); if (!L.length) return ""; return `<div class="pdputs"><span class="grow"><b>${fsPl(L.length, "exercice")} ${L.length > 1 ? "reportés" : "reporté"}</b><span class="pdnm">${L.map(e => `<u>${esc(pdCut(pdName(e.id)))}</u>`).join(", ")}</span></span><button data-act="pdPutBack">Remettre</button></div>`; }
 function pdSepHTML(w, i) { const e = w.ex[i]; if (!e.kept) return ""; const L = w.ex.filter(x => x.kept === e.kept && fsVis(x)); if (L[0] !== e) return "";
-  return `<div class="pdsep"><b>Restés de ${esc(e.kept)}</b><span>${pdMinTxt(Math.max(1, Math.round(L.reduce((s, x) => s + pdSecs((x.pend || []).filter(p => p.k !== "w").length + fsWork(x), restDefault(x.id)), 0) / 60)))}</span></div>`; }
+  return `<div class="pdsep"><b>Restés de ${esc(seaVu(e.kept))}</b><span>${pdMinTxt(Math.max(1, Math.round(L.reduce((s, x) => s + pdSecs((x.pend || []).filter(p => p.k !== "w").length + fsWork(x), restDefault(x.id)), 0) / 60)))}</span></div>`; }
 // en-tête d'une carte : le carnet, « Juste aujourd'hui », « Reporté » ; sous les séries : « La prochaine fois »
 const pdBookBtn = i => { const h = pdHas(pdBook(i)); return `<button class="pdbook" data-act="pdBook" data-i="${i}" aria-label="Mon carnet${h ? "" : ", vide"}">${PD_BOOK}${h ? `<i></i>` : ""}</button>`; };
 const pdTags = (w, i) => { const l = pdLaterTag(w, i); return `${pdDay(w, w.ex[i]) ? `<button class="pdtag" data-act="pdDay" data-i="${i}">Juste aujourd'hui ${svChev()}</button>` : ""}${l ? `<span class="pdlt">${l}</span>` : ""}`; };
@@ -25694,8 +25711,8 @@ const pdNextHTML = (w, i, rows) => { const N = pdNext(w, i, rows); return N ? `<
 // l'accueil : le soir, une ligne dans la carte ; le lendemain, le personnage ; après « Un autre jour », une ligne discrète
 function pdHomeHTML() {
   const K = liveWorkout() ? null : pdKept(); if (!K || K.day || K.eve) return ""; const n = fsPl(K.n, "exercice"), x = `<button class="cfx" data-act="pdWhen" data-v="no" aria-label="Oublier ces exercices">✕</button>`;
-  if (K.later) return `<div class="pdwait" data-u="muscu"><span class="grow"><b>${n} ${K.n > 1 ? "t'attendent" : "t'attend"}</b><span>${K.min} min, de ${esc(K.name)}</span></span><button class="pdsee" data-act="pdWhenAsk">Voir</button>${x}</div>`;
-  return `<div class="cfait pdk" data-u="muscu">${fsImg("content", "cfk")}<div class="grow"><b>On finit ${esc(K.name)} ?</b><span>${n}, ${K.min} min</span><button class="cfgo" data-act="pdWhenAsk">${K.n > 1 ? "On les fait" : "On le fait"}</button></div>${x}</div>`;
+  if (K.later) return `<div class="pdwait" data-u="muscu"><span class="grow"><b>${n} ${K.n > 1 ? "t'attendent" : "t'attend"}</b><span>${K.min} min, de ${esc(seaVu(K.name))}</span></span><button class="pdsee" data-act="pdWhenAsk">Voir</button>${x}</div>`;
+  return `<div class="cfait pdk" data-u="muscu">${fsImg("content", "cfk")}<div class="grow"><b>On finit ${esc(seaVu(K.name))} ?</b><span>${n}, ${K.min} min</span><button class="cfgo" data-act="pdWhenAsk">${K.n > 1 ? "On les fait" : "On le fait"}</button></div>${x}</div>`;
 }
 const pdEveHTML = () => { const K = pdKept(); return K && K.eve && !K.day && !liveWorkout() ? `<button class="pdeve" data-act="pdWhenAsk">${fsPl(K.n, "exercice")} ${K.n > 1 ? "gardés" : "gardé"} pour plus tard ›</button>` : ""; };
 // la durée, avant de partir : un bouton seulement s'il y a plus court à proposer
@@ -25760,7 +25777,8 @@ let pdX = null;
 const pdRun = (r, t) => { pdX = r && r.undo ? r.undo : null; render(); return r ? { t: t || r.t || "", undo: !!pdX } : null; };
 const PDX = {
   undo() { const u = pdX; pdX = null; const ok = u ? u() !== false : false; render(); return ok; },
-  menu(i) { const L = pdLaterInfo(i), D = pdDb(i); return { later: L ? L.nextName : null, db: D, ru: MTX.menu(i) }; },
+  menu(i) { const L = pdLaterInfo(i), D = pdDb(i); const w = liveWorkout(), e = w && w.ex[i]; return { later: L ? L.nextName : null, db: D, ru: MTX.menu(i), hj: e ? hjInfo(e.id) : null }; },
+  hj(i) { const w = liveWorkout(), e = w && w.ex[i], r = e ? hjSwap(e.id) : null; if (r) render(); return r ? r.said : null; }, // « Séparer » ou « Réunir les historiques » (exreunis.js)
   later(i) { const r = pdLater(i); return pdRun(r, r && `${r.name} passe après ${r.next}`); },
   ideas(i) { const v = pdIdeas(i); return v ? Object.assign(v, { rows: v.rows.map(r => Object.assign(r, { img: r.img ? exImg(r.img, 0) : null })) }) : null; },
   take(i, id) { const r = pdTake(i, id); return pdRun(r, r && (r.added ? `${r.name} ajouté sous ${r.old}` : `Remplacé par ${r.name}`)); },
@@ -25780,7 +25798,7 @@ const PDX = {
   putBack() { const ok = pdRemettre(); render(); return ok; },
   // ce que l'écran de séance montre en plus (ajouté à la séance envoyée à l'appli)
   live(w) { return { ten: w.ten ? { end: w.ten.end } : null, puts: pdPuts(w).map(e => pdCut(pdName(e.id))) }; },
-  ex(w, i) { const e = w.ex[i], s = pdSepHTML(w, i), N = fsVis(e) ? pdNext(w, i) : null; return { put: pdHide(w, i), tag: !!pdDay(w, e), later: pdLaterTag(w, i), book: pdHas(pdBook(i)), next: N ? { txt: N.txt, why: N.why } : null, sep: s ? { name: e.kept, min: +(s.match(/<span>(\d+)/) || [])[1] || 0 } : null }; },
+  ex(w, i) { const e = w.ex[i], s = pdSepHTML(w, i), N = fsVis(e) ? pdNext(w, i) : null; return { put: pdHide(w, i), tag: !!pdDay(w, e), later: pdLaterTag(w, i), book: pdHas(pdBook(i)), next: N ? { txt: N.txt, why: N.why } : null, sep: s ? { name: e.kept, vu: seaVu(e.kept), min: +(s.match(/<span>(\d+)/) || [])[1] || 0 } : null }; },
   dur(name) { const T = pdTimes(name); return T && T.times.length ? T.min : null; }
 };
 
@@ -25820,6 +25838,49 @@ const PDX = {
   document.addEventListener("pointerup", end); document.addEventListener("pointercancel", () => { if (d) d.dx = 0; end(); });
   document.addEventListener("click", ev => { if (window._pdNoClick && performance.now() - window._pdNoClick < 300 && ev.target.closest && ev.target.closest(".svexh")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 })();
+
+// ===================== LE MÊME EXERCICE SUR DEUX LIGNES : UN SEUL HISTORIQUE (option A, Vuthy, 01/01/2027) =====================
+// Deux identifiants du catalogue pour le même exercice (EX_MEME, exnoms.js) : historique, records, courbe et charge proposée sont
+// réunis À L'AFFICHAGE. Aucune séance n'est jamais modifiée : chaque série garde son identifiant d'origine.
+// « Séparer » (menu ⋯) est gardé dans le programme synchronisé (program.sep : { premier identifiant du groupe: 1 }) ; « Réunir » l'enlève.
+// Réunis seulement si le nom affiché ET la mesure sont les mêmes : une charge n'est jamais mélangée à une aide, à un lest ou à des reps seules,
+// et un exercice renommé par la personne garde sa propre ligne.
+// Le côté Amis (friends.js, friendsview.js, classement) garde son calcul d'avant : recordLog sans « ru ».
+const hjGroup = id => (Object.prototype.hasOwnProperty.call(EX_JUM, id) ? EX_JUM[id] : null);
+const hjSep = g => { const s = Store.get("program", {}).sep || {}; return g.some(k => s[k]); };
+const hjBase = id => { const g = hjGroup(id); return g ? `${g[0]}|${mtOf(id)}|${getEx(id).name}` : id; };
+const hjKey = id => { const g = hjGroup(id); return !g || hjSep(g) ? id : hjBase(id); };
+// les identifiants lus ensemble avec celui-ci (lui d'abord)
+const hjIds = id => { const g = hjGroup(id); if (!g || hjSep(g)) return [id]; const b = hjBase(id); return [id].concat(g.filter(k => k !== id && hjBase(k) === b)); };
+const hjSame = id => { const L = hjIds(id); return L.length < 2 ? x => x === id : x => L.includes(x); };
+// les passages de l'exercice dans une séance : le même identifiant d'abord (un programme peut contenir les deux lignes)
+const hjIn = (w, id, same = hjSame(id)) => { const L = (w.ex || []).filter(e => same(e.id)); return L.length < 2 ? L : L.filter(e => e.id === id).concat(L.filter(e => e.id !== id)); };
+// la ligne montrée pour chaque groupe : l'identifiant fait le plus récemment
+function hjVus(ws) {
+  const K = {}, at = {}, vu = {}, key = id => (Object.prototype.hasOwnProperty.call(K, id) ? K[id] : (K[id] = hjKey(id)));
+  ws.forEach(w => (w.ex || []).forEach(e => { if (!hjGroup(e.id) || !(e.sets || []).length) return; const k = key(e.id); if (k !== e.id && !(at[k] > (w.start || 0))) { at[k] = w.start || 0; vu[k] = e.id; } }));
+  return id => (hjGroup(id) && vu[key(id)]) || id;
+}
+// « sep » : deux lignes faites et réunies, on peut les séparer ; « join » : séparées, on peut toujours les réunir, depuis l'une ou l'autre ;
+// null : rien à séparer, une seule a été faite
+function hjState(id) {
+  const g = hjGroup(id); if (!g) return null; const b = hjBase(id), L = g.filter(k => hjBase(k) === b); if (L.length < 2) return null; if (hjSep(g)) return "join";
+  const fait = new Set(); workouts().forEach(w => (w.ex || []).forEach(e => { if (L.includes(e.id) && workSets(e).length) fait.add(e.id); }));
+  return fait.size < 2 ? null : "sep";
+}
+function hjSet(id, sep) {
+  const g = hjGroup(id); if (!g) return false; const doc = clone(Store.get("program", {})), s = Object.assign({}, doc.sep); g.forEach(k => { delete s[k]; }); if (sep) s[g[0]] = 1;
+  if (Object.keys(s).length) doc.sep = s; else delete doc.sep; Store.set("program", doc); S.exItems = null; if (typeof FAT !== "undefined") FAT.cache = null; return true;
+}
+const HJ_TXT = { sep: ["Séparer les historiques", "Deux lignes du même exercice, montrées ensemble"], join: ["Réunir les historiques", "Deux lignes du même exercice, montrées à part"] };
+const HJ_SAID = { sep: "Historiques séparés. Tes séances n'ont pas changé.", join: "Historiques réunis. Tes séances n'ont pas changé." };
+// bouton du menu ⋯ (rien si l'exercice n'a qu'une ligne)
+const hjInfo = id => { const k = hjState(id); return k ? { k, t: HJ_TXT[k][0], s: HJ_TXT[k][1] } : null; };
+function hjSwap(id) { const k = hjState(id); if (!k) return null; hjSet(id, k === "sep"); return { k, said: HJ_SAID[k] }; }
+Object.assign(ACT, {
+  hjSwap: el => { const id = el.dataset.v, r = hjSwap(id); if (S.sheet) closeSheet(); if (!r) return; render(); pdToast(r.said, () => { hjSet(id, r.k === "join"); render(); }); },
+  hjMenu: el => { const id = el.dataset.v, h = hjInfo(id); if (h) openSheet(svMenuSheet(getEx(id).name, [`<button data-act="hjSwap" data-v="${esc(id)}">${h.t}</button>`], h.s)); }
+});
 
 // ===================== L'ÉCHAUFFEMENT (lot 5 du cahier « la séance et les réglages », 31/12/2026) =====================
 // Une ligne en haut de la séance, « Échauffement, 5 min » : Voir (la liste), une croix (caché aujourd'hui). « Lancer » : un mouvement à la fois.
@@ -26312,8 +26373,8 @@ function cdHist(H, w) {
 // la plus longue pause depuis la séance de référence, sans l'exercice ni une de ses variantes (les séances légères comptent : on n'a pas arrêté) ;
 // une pause déjà finie compte aussi : reprise lundi dans la séance A, la séance B de mercredi part de sa charge à elle, baissée pareil ; finie depuis plus de 4 semaines, elle ne compte plus
 function cdPause(exId, last, now) {
-  const D = (a, b) => cdDay(b) - cdDay(a); if (D(last, now) < 14) return D(last, now); const root = varRoot(exId); let to = now, gap = 0;
-  for (const w of workouts()) { if (w.live || w.start >= now) continue; if (w.start <= last) break; if ((w.ex || []).some(e => (e.id === exId || varRoot(e.id) === root) && workSets(e).length)) { if (D(to, now) <= 28) gap = Math.max(gap, D(w.start, to)); to = w.start; } }
+  const D = (a, b) => cdDay(b) - cdDay(a); if (D(last, now) < 14) return D(last, now); const root = varRoot(exId), same = hjSame(exId); let to = now, gap = 0;
+  for (const w of workouts()) { if (w.live || w.start >= now) continue; if (w.start <= last) break; if ((w.ex || []).some(e => (same(e.id) || varRoot(e.id) === root) && workSets(e).length)) { if (D(to, now) <= 28) gap = Math.max(gap, D(w.start, to)); to = w.start; } }
   return D(to, now) <= 28 ? Math.max(gap, D(last, to)) : gap;
 }
 // séries d'une séance → ce que lisent les règles ; dégressives, partielles et négatives ne servent pas de référence
@@ -26349,7 +26410,7 @@ function cdSug(exId, wid, rr) {
   if (!cdOn()) { const R = cdRef(h.sets); return put({ w: null, kind: "off", top: R.top, lo, hi, reps: R.all }); }
   const A = cdFrais(exId, cdAdvise(exId, h.sets, rr, cdPause(exId, h.date, now), w), all, h, now), old = all[0].wid !== h.wid && cdDay(now) - cdDay(h.date) > CD_OLD, e = w && w.live ? (w.ex || []).find(x => x.id === exId && x.cdL && x.cdL.id === exId) : null;
   if (e) return put({ kind: "less", w: e.cdL.w, reps: A.reps.map(() => e.cdL.r), r: e.cdL.r, top: A.top, lo, hi });
-  if (A.kind === "up" && A.n > 1) { const o = (Store.get(h.wid) || { ex: [] }).ex.find(x => x.id === exId && x.nx > 0); if (o && Math.abs(o.nx - A.w) < 0.05) A.said = true; } // déjà dit par « La prochaine fois » : la petite flèche suffit
+  if (A.kind === "up" && A.n > 1) { const o = hjIn(Store.get(h.wid) || {}, exId).find(x => x.nx > 0); if (o && Math.abs(o.nx - A.w) < 0.05) A.said = true; } // déjà dit par « La prochaine fois » : la petite flèche suffit
   if (w && w.live && !w.past && !old && (A.kind === "keep" || A.kind === "under" || A.kind === "more") && !isDeload() && !cdQuiet(exId, H, w) && cdStalled(exId, H)) A.stag = true; // jamais en semaine légère
   return put(A);
 }

@@ -1207,7 +1207,7 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **À corriger plus tard** (déjà en ligne avant ce lot) : `IMP.norm` efface les lettres d'un autre alphabet. « Присед 2 » est pris pour un exercice créé « Жим 2 ». `recupCle` garde ces lettres, mais la recherche par nom exact (`I.idx`) devrait changer aussi.
 - **Ouvert** : pas essayé sur un vrai téléphone. Sur l'iPhone, rien à changer pour la ligne qui saute ni pour la rotation (app en portrait).
 
-## 66. Le même exercice sur deux lignes : un seul historique (01/01/2027, branche `claude/exercices-reunis`, prête, pas en ligne)
+## 66. Le même exercice sur deux lignes : un seul historique (01/01/2027, branche `claude/exercices-reunis`, en ligne le 02/01, version `1798897207`)
 - **Décision de Vuthy** (01/01) : option A. Réuni tout seul, à l'affichage ; « Séparer » dans ⋯.
 - **Code** : `src/exreunis.js` (`hjSame`, `hjIn`, `hjVus`, `hjState`, `hjSet`). Groupes : `EX_MEME` (`exnoms.js`).
 - **Règle** : réunis seulement si le **nom affiché** et la **mesure** (`mtOf`) sont les mêmes. Restent donc à part : tractions lestées (lest contre charge), leg curl sur ballon (reps contre charge), les deux presses Svend (deux noms), et un exercice renommé par la personne.
