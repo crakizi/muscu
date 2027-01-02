@@ -39,16 +39,18 @@ const crNom = () => CARTE_NOM;
 let cvT = (s)=> s;
 const crLangue = (f) => { cvT = f; };
 const cvTr = (s) => (s ? cvT(s) : s);
+// un muscle ou « et », mot par mot : la clé « jambes [carte] » ne peut pas être un nom tapé par la personne ; sans traduction, le mot français
+const cvMot = (s) => cvT(`${s} [carte]`).replace(' [carte]', '');
 // la carte. Stable : la même séance redonne le même titre ; il change d'une séance à l'autre (numéro de séance). Aucune série = pas de couverture
 function crCouv(d, o= {}) {
   const T = crTotals(d.ex); if (!T.sets) return null; const { k, c } = cvCas(d, o), F = CV_TITRES[k], R = crRecords(d)[0], dur = crDur(d.durMs), x = new Date(crN(d.start) || d.now), m = CR_MOIS[x.getMonth()];
   const title = F[d.n % F.length].replace('{c}', c).replace('{n}', String(d.n)).replace('{d}', dur), tot = crTotal(T, d.lb), G= { pecs: 'pectoraux', dos: 'dos', epaules: 'épaules', biceps: 'biceps', triceps: 'triceps', abdos: 'abdos', jambes: 'jambes' };
-  let a;
+  let a, mus = false;
   if (R && d.n !== 1) { // le record : la vraie série et l'écart ; charges cachées : l'écart seulement
     const B = crRecCard(R, o, d.lb), gap = crGapTxt(R, d.lb), serie = c ? crPl(R.after.r, 'répétition') : `${B.big} ${B.unit}`; a = [R.name, B.old ? [serie, gap].filter(Boolean).join(', ') : serie];
-  } else { const M = ctMuscles(d).slice(0, 3).map(g => G[g.g]), s = M.length > 1 ? `${M.slice(0, -1).join(', ')} et ${M[M.length - 1]}` : M[0] || ''; a = [d.vu || d.name || 'Séance', s ? s[0].toUpperCase() + s.slice(1) : T.ex > 1 ? crPl(T.ex, 'exercice') : d.ex.find(e => e.sets.length) .name]; }
+  } else { const M = ctMuscles(d).slice(0, 3).map(g => cvMot(G[g.g])), s = M.length > 1 ? `${M.slice(0, -1).join(', ')} ${cvMot('et')} ${M[M.length - 1]}` : M[0] || ''; mus = !!s; a = [d.vu || d.name || 'Séance', s ? s[0].toUpperCase() + s.slice(1) : T.ex > 1 ? crPl(T.ex, 'exercice') : d.ex.find(e => e.sets.length) .name]; }
   const vu = tot && !(o.hide && tot.load) ? `${tot.v} ${tot.u}` : '', b= [[dur.endsWith(' min') ? `${dur.slice(0, -4)} minutes` : dur, crPl(T.sets, 'série')].filter(Boolean).join(', '), vu || (a[1] === crPl(T.ex, 'exercice') ? '' : crPl(T.ex, 'exercice'))];
-  const tt = cvTr(title), A= [cvTr(a[0]), cvTr(a[1])], B= [cvTr(b[0]), cvTr(b[1])];
+  const tt = cvTr(title), A= [cvTr(a[0]), mus ? a[1] : cvTr(a[1])], B= [cvTr(b[0]), cvTr(b[1])];
   return { k: 'couv', top: CARTE_NOM, star: false, gold: k === 'c' || k === 'r', big: '', unit: '', segs: null, name: tt.replace('|', ' '), l1: A.filter(Boolean).join(' : '), l2: B.filter(Boolean).join(' : '), old: '', day: d.day,
     couv: { left: cvTr(m[0].toUpperCase() + m.slice(1) + ' ' + x.getFullYear()), right: cvTr(`Séance n° ${d.n}`), title: tt.split('|'), a: A, b: B } };
 }

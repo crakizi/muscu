@@ -461,6 +461,23 @@ def _vides():
     for r in (" est retiré", " passe de 800 à 80 kg", " passe de 80 kg × 8 à 82,5 kg × 8"): L += [sc + rec + r + fin, sc + rec + r + fin + nx]
   L += [sc, sc + nx]
   return L + ["Tu dépenses ≈ 2 640 kcal par jour d'après 14 j de repas et 9 pesées" + a + "." + c for a in ("", ", − 15 % pour ton objectif", ", + 10 % pour ton objectif") for c in ("", " C'est ta moyenne : les jours d'entraînement et de repos gardent leur écart.")]
+# Quatre restes relevés à la relecture (02/01) : rappel iPhone, muscles sur la carte, « créé par moi », « retiré »
+RESTES = """()=>{const K=[],tr=x=>i18nTr(x,I18N.chain,I18N.lang),net=x=>x.replace(/\\u200c/g,'').replace(/\\s+/g,' '),T=()=>({warmup:true,ex:['bench_press','squat']});
+  const pr=(a,S)=>Store.set('program',{only:true,templates:S,active:a,progs:{p1:{name:'Force',src:'perso',days:1,sessions:S,adv:{},added:1},p2:{name:'Favori',src:'perso',days:1,sessions:{Jambes:T()},adv:{},added:2},p3:{name:'Jambes',src:'perso',days:1,sessions:{Jambes:T()},adv:{},added:3,removed:true}}});
+  const rap=n=>{pr('p1',{[n]:T()});const x=notifData().next;if(net(String(x))!==n)K.push('1. séance suivante : '+x);return net(tr(x+' aujourd’hui ?'))};
+  const a=rap('Force'),b=rap('Jambes');if(!a.includes('Force')||a.includes('aujourd'))K.push('1. nom tapé : '+a);if(!b.includes(tr('Jambes'))||b.includes('aujourd'))K.push('1. nom de l’app : '+b);
+  const c=net(tr('\\u200csaumon\\u200c, pour demain'));if(!c.includes('saumon')||c.includes('demain'))K.push('1. congélateur : '+c);
+  const ex=ids=>ids.map(i=>({id:i,name:exName(i),mt:'wr',g:null,sets:[{w:60,r:8}]})),W=(id,ids)=>{Store.set(id,{name:'Force',start:Date.now()-36e5,end:Date.now(),warm:{},notes:'',ex:ids.map(i=>({id:i,sets:[{w:60,r:8,t:Date.now()},{w:60,r:8,t:Date.now()}]}))});return Object.assign(crData(id),{n:3})};
+  const vus=[];for(const [n,ids] of [[1,['squat']],[2,['squat','bench_press']]]){const d=W('w-r'+n,ids),s=Object.assign({},d,{ex:d.ex.map(e=>Object.assign({},e,{all:null,year:null}))}),l=crCouv(s,{}).couv.a[1];vus.push(l);
+    if(/pectoraux|jambes|\\bet\\b|épaules|\\[carte\\]/i.test(l)||!l)K.push('2. carte : '+l)}
+  for(const m of ['pectoraux','dos','épaules','biceps','triceps','abdos','jambes','et'])if(tr(m+' [carte]').includes('['))K.push('2. muscle sans traduction : '+m);
+  closeSheet();S.tab='progs';S.pv={v:'list'};S.pCrea=true;S.pRm=null;render();const e=document.querySelector('#app');i18nTree(e);const x=net([...e.querySelectorAll('.plist .xs')].map(q=>q.textContent).join(' | ')),y=net([...e.querySelectorAll('.pcr .xs')].map(q=>q.textContent).join(' | '));
+  if(!x||/moi|créé/.test(x))K.push('3. créé par moi : '+x);if(!y||/retiré/.test(y))K.push('4. retiré : '+y);return [K,[a,b,c,...vus,x,y]]}"""
+async def part_restes(b):
+  from i18n_page import open_app
+  for lang in ready_langs():
+    cx, pg = await open_app(b, lang, 375, 667, page="dist/index.html"); K, vu = await pg.evaluate(RESTES); await cx.close()
+    check(f"{lang} : rappel de séance, muscles de la carte, « créé par moi » et « retiré » traduits", not K, K); print("     ", vu)
 async def part_vides(b):
   from i18n_page import open_app; import glob
   L = _vides()
@@ -508,11 +525,12 @@ async def part23():
         return cuts, m, errs
     if "--plats" in sys.argv: await part_plats(b); await b.close(); return
     if "--seances" in sys.argv: await part_seances(b); await b.close(); return
+    if "--restes" in sys.argv: await part_restes(b); await b.close(); return
     if "--vides" in sys.argv: await part_vides(b); await b.close(); return
     if "--frigo" not in sys.argv: await part_amis(b, CUT)
     if "--amis" in sys.argv: await b.close(); return
     await part_signes(b); await part_formes(b) if "--frigo" in sys.argv else await asyncio.sleep(0)
-    if "--frigo" not in sys.argv: await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b); await part_plats(b); await part_seances(b); await part_vides(b)
+    if "--frigo" not in sys.argv: await part_echecs(b); await part_cherche(b); await part_service(b); await part_formes(b); await part_plats(b); await part_seances(b); await part_vides(b); await part_restes(b)
     for i, lang in enumerate([] if "--frigo" in sys.argv else ["en-US", "de-DE"]):  # dates en chiffres, puis le nom tapé par la personne sur le vrai écran Progrès › Séances
       cx, pg = await open_app(b, lang, 375, 667); faux = []
       for c in DATES:

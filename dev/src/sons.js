@@ -50,7 +50,7 @@ function rappelProgDays() {
 function notifData() {
   const c = notifCfg(), W = workouts().filter(w => !w.live && w.start), last = W.length ? Math.max(...W.map(w => w.end || w.start)) : 0;
   const tk = todayKey(), doneToday = W.some(w => dateKey(new Date(w.start)) === tk) || !!(typeof liveWorkout === "function" && liveWorkout());
-  let next = null; try { const nx = typeof progNext === "function" ? progNext() : null; next = nx && nx.name ? nx.name : null; } catch (e) {}
+  let next = null; try { const nx = typeof progNext === "function" ? progNext() : null; next = nx && nx.name ? seaVu(nx.name) : null; } catch (e) {}
   return { off: c.off, sel: c.sel, rappel: c.rappel, prog: rappelProgDays(), last, doneToday, next, today: tk, frigo: typeof fgNotifData === "function" ? fgNotifData() : null };
 }
 

@@ -60,6 +60,8 @@ export const RELANCES_MOIS = ['Quand tu veux, ta séance est prête.', 'Envie de
 const plusMois = (t: number, n: number) => { const d = new Date(t), j = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(j, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return at(d, 0, '18:00'); }; // 31 janvier + 1 mois = 28 février
 // Cahier du 10/12 § 4.2-4.3, changé le 28/12 : les relances partent de la dernière séance, à 18 h (une séance faite les remet à zéro) ; les rappels sur les
 // 7 prochains jours, jamais un jour où la séance est déjà faite, et plus aucun après une semaine sans séance (la relance suffit).
+// Texte prêt pour l'iPhone : traduit, puis sans le signe invisible qui protège un nom tapé par la personne (seaVu, dev/src/progs.js)
+export const notifTxt = (tr: (s: string) => string, s: string) => tr(s).replace(/\u200c/g, '');
 export function planNotifs(d: NotifData | null, now: number): Planned[] {
   if (!d || d.off) return [];
   const out: Planned[] = [], base = new Date(now);

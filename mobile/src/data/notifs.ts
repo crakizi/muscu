@@ -8,7 +8,7 @@ import * as Notifications from 'expo-notifications';
 import { Linking } from 'react-native';
 
 import { curLang, tr } from './i18n';
-import { NOTIF_IDS as IDS, type NotifData, planNotifs } from './sons';
+import { NOTIF_IDS as IDS, type NotifData, notifTxt, planNotifs } from './sons';
 
 // « Arrêter ces messages » : bouton de l'appui long sur une relance (lot 3 des réglages, 28/12). L'app s'ouvre et éteint la relance.
 // Le choix est gardé sur l'iPhone jusqu'à ce que l'app web l'ait enregistré : il ne se perd pas si elle n'est pas encore prête.
@@ -26,7 +26,7 @@ async function doSync() {
     for (const id of IDS) { try { await Notifications.cancelScheduledNotificationAsync(id); } catch {} }
     try { await Notifications.setNotificationCategoryAsync(CAT, [{ identifier: STOP, buttonTitle: tr('Arrêter ces messages'), options: { opensAppToForeground: true } }]); } catch {}
     for (const n of plan) {
-      await Notifications.scheduleNotificationAsync({ identifier: n.id, content: { title: tr(n.title), body: tr(n.body), sound: true, data: { kind: n.kind }, ...(n.kind === 'relance' ? { categoryIdentifier: CAT } : {}) },
+      await Notifications.scheduleNotificationAsync({ identifier: n.id, content: { title: notifTxt(tr, n.title), body: notifTxt(tr, n.body), sound: true, data: { kind: n.kind }, ...(n.kind === 'relance' ? { categoryIdentifier: CAT } : {}) },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(n.at) } });
     }
     last = key;

@@ -3,6 +3,12 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
+## 02/01/2027 — Langues : quatre petits restes en français (branche `claude/langues-petits-defauts`)
+- **App iPhone, rappel de séance** : « Jambes aujourd’hui ? » est traduit ; une séance nommée par la personne garde son nom. « …, pour demain » (à sortir du congélateur) aussi.
+- **Carte à partager** : les muscles du jour sont traduits (« Jambes et pectoraux »).
+- **Mes programmes** : « créé par moi » et, dans Mes créations, « retiré » sont traduits.
+- Textes français et données inchangés. **Test** : `tools/i18n_test.py --restes`, et un test dans `mobile/src/data/sons.test.ts`.
+
 ## 01/01/2027 — Langues : les noms de séances et de programmes restent comme tapés (branche `claude/langues-seances`, **en ligne (02/01)**, version `1798897207`)
 - **Une séance ou un programme nommé par la personne, importé ou reçu d'un ami n'est plus jamais traduit** : Séance, Accueil, Mes programmes, historique, correction, fin de séance, messages, et la carte à partager.
 - Les noms écrits par l'app restent traduits : « Jambes », « Mon programme », « Séance A », le catalogue, « Fait pour moi », et la fin « (ma version) » seule.

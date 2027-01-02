@@ -1,9 +1,10 @@
 /// <reference types="node" />
 // Sons et vibrations, notifications, voix (19/12, Q62). Lancer depuis mobile/ : node --test src/data/sons.test.ts
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { countBeat, countShown, NOTIF_IDS, planNotifs, RELANCES, RELANCES_MOIS, restNotif, restSpeech, SND0, sndFrom, type NotifData } from './sons.ts';
+import { countBeat, countShown, NOTIF_IDS, notifTxt, planNotifs, RELANCES, RELANCES_MOIS, restNotif, restSpeech, SND0, sndFrom, type NotifData } from './sons.ts';
 
 test('réglages : valeurs de départ (décompte et voix éteints, vibration de série allumée)', () => {
   assert.deepEqual(sndFrom({}), SND0);
@@ -74,6 +75,12 @@ test('rappels « jours du programme » : suivent le programme ; nom de la séanc
   const p = planNotifs(D({ sel: { rest: true, relance: false, rappel: true }, rappel: { mode: 'prog', days: Array.from({ length: 7 }, () => ({ on: false, h: '18:30' })) }, prog, next: 'Pecs / Dos' }), NOW);
   assert.deepEqual(p.map(x => new Date(x.at).getDay()), [3, 5, 1]);
   assert.equal(p[0].title, 'Pecs / Dos aujourd’hui ?');
+});
+test('rappel traduit : un nom tapé par la personne reste comme tapé, sans signe invisible ; un nom de l\'app est traduit', async () => {
+  const dicts = JSON.parse(readFileSync(new URL('./i18n-dicts.json', import.meta.url), 'utf8')), core = await import('./i18n-core.ts');
+  const titre = (next: string, l: string) => notifTxt(s => core.i18nTr0(s, core.i18nChain(l, dicts), l, 0) ?? s, planNotifs(D({ sel: { rest: true, relance: false, rappel: true }, rappel: { mode: 'prog', days: [] }, prog: Array(7).fill(true), next }), NOW)[0].title);
+  assert.equal(titre('\u200cForce\u200c', 'en-US'), 'Force today?'); assert.equal(titre('Jambes', 'en-US'), 'Legs today?');
+  assert.equal(titre('\u200cForce\u200c', 'fr-FR'), 'Force aujourd’hui ?'); assert.equal(titre('Jambes', 'de-DE'), 'Heute Beine?');
 });
 test('rappels : plus aucun après une semaine sans séance (les relances suffisent)', () => {
   const days = Array.from({ length: 7 }, () => ({ on: true, h: '18:00' }));
