@@ -86,6 +86,11 @@ Captures du nouveau frigo : `dev/shots/frigo2/` date du début de nuit, certaine
 - `testessai.py` : Amis sur liste, faux serveur ; page compilée avec `AMIS_ESSAI=1`, variables `PGLITE` et `NORMAL_DIST`.
 - `testcharge7.py` : conseil de charge (écrans, petits formats, huit langues) ; les règles sont dans `mobile/src/data/charge.test.ts`.
 
+## Tests ajoutés le 01/01/2027
+- `testscanner.py` : on peut toujours sortir du scanner, quel que soit le chemin ; page compilée avec `build.py --local`.
+- `tools/i18n_test.py --amis` : écrans d'Amis dans chaque langue ; `--plats` : noms de plats jamais traduits. Lancer d'abord `build.py --pwa`.
+- `testamis.py`, `testcommunaute.py` : donner `PGLITE`, puis lire le nombre de vérifications. Le code de sortie est 0 même en échec (à corriger).
+
 ## Vieux tests à remettre à jour (vérifié le 25/12/2026)
 Ils échouent aussi sur la version d'avant le nouveau frigo (`50cb6f6`) : l'écran a changé, pas de défaut trouvé dans l'app.
 - `testmuscu.py`, `testsaisie.py`, `testprog2.py` : cherchent « Changer de séance » (`.plink`), qui n'apparaît qu'avec un programme actif.

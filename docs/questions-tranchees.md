@@ -1,6 +1,6 @@
 # Questions tranchées — ne jamais reposer
 
-_Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
+_Relevé du 02/01/2027 : **358 décisions** de Vuthy. Fichier public : aucune donnée personnelle, aucun nom d'appli concurrente._
 
 **Mode d'emploi**
 - Lire le bloc de son domaine, plus « Produit » et « Design », avant de proposer ou de demander quelque chose.
@@ -9,7 +9,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - « Refusé : … » = idée écartée, ne pas la reproposer.
 - Décidé ne veut pas dire codé : pour savoir ce qui est en ligne, lire `ETAT.md`.
 
-## Produit (24)
+## Produit (29)
 
 - (date inconnue) — Refusé : roue de réduction, compte à rebours, écran de paiement avant d'avoir essayé, demande de note trop tôt, « IMC surpoids »
 - 17/11 — L'app marche hors ligne, se synchronise avec Supabase, et la clé IA (Gemini) est saisie par la personne dans l'app
@@ -138,7 +138,7 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Ordre de construction : 1) suivi de base (journal, base France + États-Unis, code-barres, profil, bilan du lundi) ; 2) recettes ; 3) courses + frigo + prix « ≈ » ; 4) diètes ; 5) IA en Pro (ticket, photo, carte du restaurant, adaptation, coach) ; 6) plus tard : drive, frigo dessiné, mascotte
 - 28/12 — « Crème de sésame » toute seule = sésame broyé, sans lait : pas d'alerte lait, l'alerte sésame reste ; dans un plat, ou si l'étiquette du produit dit lait, l'alerte lait reste
 
-## Cuisine (22)
+## Cuisine (23)
 
 - 21/11 — Photos des plats créées avec Pollinations ; la clé se saisit dans le Profil
 - 22/11 — « Copier hier » retire aussi les aliments du frigo
@@ -160,10 +160,11 @@ _Relevé du 24/12/2026 : **299 décisions** de Vuthy. Fichier public : aucune do
 - 18/12 — Images des diètes et recettes (ferme Q47) : **vraies photos réalistes** faites par IA, jamais de dessins ; on **alterne au hasard** les vues (de dessus, de 3/4, de côté) et on **change le décor** (tables, nappes, planches, couverts, assiettes, petits objets ou ingrédients derrière), parfois très épuré ; jamais de personnes, de mains, de texte ni de logo ; aucune image n'entre dans l'app sans le choix de Vuthy, poids annoncé (≈ 45 à 65 Ko par photo sur iPhone)
 - 24/12 — Diètes santé (précise le 18/12) : au lancement, **aucun nom de maladie** : « Index glycémique bas », « Pauvre en sel (type DASH) », « Riche en fibres, peu de graisses saturées » ; « Sans gluten », « Sans lactose » et « Pauvre en FODMAP » gardent leur nom ; source affichée et phrase « à faire avec ton médecin… » gardées ; diètes **fixes**, l'IA ne les adapte jamais à une maladie ; **grossesse retirée du lancement** ; noms de maladies seulement plus tard, après relecture par une diététicienne
 - 25/12 — Nouveau frigo : les 12 écrans choisis tels quels ; deux sortes de dates ; messages seulement dans l'onglet Frigo sauf choix de la personne ; « Activer / Plus tard » ; gestes montrés une fois ; frigo 3D derrière une icône (détail : `decisions.md`, 25/12)
-- 25/12 — Onglets de la Cuisine : Frigo · Ma semaine · Courses ; les recettes vont dans Explorer, avec une seule fiche recette partout (remplace « Frigo · Recettes · Plan · Courses »)
+- 25/12 — Onglets de la Cuisine : Frigo · Ma semaine · Courses ; les recettes vont dans Explorer, avec une seule fiche recette partout (remplace « Frigo · Recettes · Plan · Courses ») **L'ordre est remplacé le 31/12, ligne suivante.**
+- 31/12 — Onglets de la Cuisine, dans cet ordre : Ma semaine · Frigo · Courses (remplace l'ordre du 25/12 ; en ligne le 02/01/2027, version `1798845546`)
 - 25/12 — Tout agit sur tout dans les deux sens (diète, courses, budget, habitudes, séance, frigo), budget → diète et habitudes → diète compris
 
-## Muscu (171)
+## Muscu (173)
 
 - 19/12 — Salles connues dans Ma salle : choix de l'enseigne en haut de Profil › Ma salle (Q59 A), matériel annoncé par le site coché avec « Vérifie dans ta salle » (Q60 A), pour tous les pays grâce au type de salle (remplace Q61)
 - 19/12 — Voix du coach : éteinte au départ, proposée une fois à la fin de la 1re séance ; musique jamais en pause, baissée 2 s ; jamais plus forte que la musique

@@ -113,7 +113,7 @@ _Choix faits sur maquettes, avec Claude. Codés la nuit même sur `claude/frigo-
 | 8 | Tout agit sur tout, dans les deux sens | Diète, courses, budget, habitudes, séance, frigo : un changement met le reste à jour, protéines et calories du jour gardées |
 | 9 | Budget → diète | Demander moins de dépense remplace des aliments de la semaine, montrés un par un, « Garder » ou « Annuler » |
 | 10 | Habitudes → diète | « Créer ma diète » part de ce que la personne mange déjà |
-| 11 | Onglets de la Cuisine | **Frigo · Ma semaine · Courses** (remplace les 4 onglets de novembre) |
+| 11 | Onglets de la Cuisine | **Frigo · Ma semaine · Courses** (remplace les 4 onglets de novembre). Ordre remplacé le 31/12 : **Ma semaine · Frigo · Courses** |
 | 12 | Explorer | Tout ce qu'on découvre et choisit (diètes, recettes, programmes, favoris) ; Nutrition › Cuisine = la vie de tous les jours. Une seule fiche recette partout. Version simple pour l'instant |
 | 13 | Plus tard | Petite animation d'explication à la 1re ouverture de chaque nouvel onglet ou fonction ; agencement complet d'Explorer refait par Vuthy |
 
