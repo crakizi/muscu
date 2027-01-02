@@ -3,14 +3,15 @@
 _Les entrées les plus récentes en haut. Chaque publication (Coordination) et chaque changement important d'organisation ajoute une entrée. Les sessions lisent les 3 premières au démarrage. L'historique détaillé V1 → V1.8 (17-21/11) est dans le contexte privé `.private/projet/journal-developpement.md`._
 
 
-## 01/01/2027 — Langues : les noms de recettes et de repas favoris restent comme tapés (branche `claude/langues-noms`)
+## 01/01/2027 — Langues : les noms de recettes et de repas favoris restent comme tapés (branche `claude/langues-noms`, **en ligne**, version `1798845546`)
 - **Une recette, une préparation ou un repas favori nommé par la personne n'est plus jamais traduit** (« Force » restait « Strength » en anglais) : journal, recettes, fiche, Ma semaine, frigo, courses, Explorer, Accueil, messages.
 - Ce que l'app écrit reste traduit : « Favori », les aliments proposés comme nom d'un favori, les repas de Ma semaine, les idées gardées.
 - Affichage seulement : rien ne change dans les données, et aucun texte français ne change.
 - **Test** : `tools/i18n_test.py --plats` ouvre ces écrans dans chaque langue.
 - **Après relecture** : aussi la bulle d'un jour à venir sur l'Accueil, la question « Déjà noté depuis le frigo ? », et une portion mangée dont la préparation a été supprimée. Un nom de favori très long ne ralentit plus l'écran.
 - **Limite** : un nom tapé identique à un aliment de l'app reste traduit quand rien ne dit qui l'a écrit (repas favori, aliment récent).
-- **Limite** : un plat noté une deuxième fois depuis les aliments récents, puis dont la recette ou la préparation est supprimée, peut de nouveau être traduit : sa ligne ne dit plus d'où il vient.
+- **Limite** : un plat noté une deuxième fois depuis les aliments récents ou un favori, puis dont la recette ou la préparation est supprimée ou renommée, peut de nouveau être traduit : sa ligne ne dit plus d'où il vient. Pareil pour une recette perso préparée pour Ma semaine. À l'inverse, une idée gardée par l'app, mangée depuis le frigo puis supprimée, peut ne plus être traduite. Affichage seulement, hors français.
+- **Aussi dans cette publication** : « répartir l'écart d'hier » traduit en entier (une partie restait en français) ; Cuisine, onglets dans l'ordre Ma semaine · Frigo · Courses (demande du 31/12), la page ouverte par défaut reste le Frigo (`claude/cuisine-ordre-onglets`, `eeccaac`).
 - **Reste** : les noms de séances et de programmes.
 
 ## 01/01/2027 — Muscu : petit lot séance et import (branche `claude/seance-import-7`, **en ligne**, version `1798838476`)
