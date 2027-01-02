@@ -1227,5 +1227,6 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Corrigé** : DB, BB, KB et EZ sont lus comme le mot entier (haltères, barre, kettlebell, barre EZ), devant, derrière ou entre parenthèses ; « OHP » à côté d'un matériel = développé épaules.
 - **Prudence** : certain seulement si le mot entier l'était déjà et si l'exercice est du bon matériel. « DB » seul, ou deux matériels (« DB Bench (Smith) ») : rien n'est deviné.
 - **Code** : `recupCourt` dans `src/recupvue.js`. L'iPhone affiche la même page d'import, rien à changer dans `mobile/`.
-- **Test** : `testimport.py`, « matériel en deux lettres ».
+- **Pendlay** : « Pendlay Row (Barbell) » et « BB Pendlay Row » donnent la fiche Rowing Pendlay (avant : rowing barre). Une personne qui avait déjà importé garde son exercice ; si l'app l'avait choisi seule, la ligne revient « à vérifier » avec le Pendlay proposé. Séances enregistrées inchangées.
+- **Test** : `testimport.py`, « matériel en deux lettres » et « Pendlay ».
 - **Reste à vérifier par la personne** : « DB Press », « DB Close Grip Bench Press ».

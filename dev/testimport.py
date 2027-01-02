@@ -703,6 +703,18 @@ async def main():
         const vieux = (n, id) => { Store.docs.imports = { map: { [recupCle(n)]: id }, moi: {}, lots: [] }; const y = recupMatch(n); return [y.id, y.sure, y.neuf]; };
         r.faux = vieux('Remo (Barra)', 'squat'); r.faux2 = vieux('Levantamento terra', 'f_Bicycling'); r.perso = vieux('Bench Press (Larsen)', 'leg_press'); r.proche = vieux('Bench Press (Larsen)', 'bench_press');
         Object.keys(Store.docs).forEach(k => delete Store.docs[k]); Object.assign(Store.docs, d0); S.imp = null; S.impItems = null; return r; })()""" % (json.dumps(csv3), json.dumps(csv3)))
+      # Pendlay (02/01/2027) : « Pendlay Row (Barbell) » allait sur le rowing barre alors que la fiche Pendlay existe
+      pen = "Date,Workout Name,Exercise Name,Set Order,Weight,Reps\n2021-04-06 18:00:00,Dos,Pendlay Row (Barbell),1,60,8"
+      q = await J(r"""(() => { const d0 = clone(Store.docs), P = 'f_cat_rowing_pendlay_barre', B = 'v_row_neutral_close_rowing_barre_penche', C = %s, k = recupCle('Pendlay Row (Barbell)'), r = {};
+        Store.docs.imports = { map: {}, moi: {}, lots: [] }; r.neufs = ['Pendlay Row (Barbell)', 'Barbell Pendlay Row', 'BB Pendlay Row', 'Pendlay Row'].map(x => recupMatchNeuf(x)).every(m => m.id === P && m.sure); r.barre = ['Barbell Row', 'Bent Over Row (Barbell)', 'Rowing barre'].every(x => recupMatchNeuf(x).id === B);
+        S.imp = null; S.tab = 'recup'; recupText(C, 'x.csv'); S.imp.map['Pendlay Row (Barbell)'] = { id: B, sure: true }; recupCommit(); // l'ancien import : rowing barre
+        const s = () => JSON.stringify(Object.values(Store.docs).filter(w => w && w.imp)), av = s(); r.garde = av.includes(B) && !av.includes(P);
+        const m = () => { const y = recupMatch('Pendlay Row (Barbell)'); return [y.id, y.sure, y.neuf || null]; }; r.moi = m(); Store.docs.imports = Object.assign(clone(Store.docs.imports), { moi: {}, map: { [k]: B } }); r.appli = m();
+        S.imp = null; recupText(C, 'x.csv'); r.dup = [S.imp.plan.dup.length, S.imp.plan.add.length]; r.pareil = s() === av;
+        Object.keys(Store.docs).forEach(x => delete Store.docs[x]); Object.assign(Store.docs, d0); S.imp = null; S.impItems = null; return r; })()""" % json.dumps(pen))
+      B, P = "v_row_neutral_close_rowing_barre_penche", "f_cat_rowing_pendlay_barre"
+      check("« Pendlay Row » et ses 4 écritures : la fiche Pendlay ; le rowing barre reste le rowing barre", isinstance(q, dict) and q["neufs"] and q["barre"], q)
+      check("… déjà importé sur le rowing barre : choix gardé, 2e import vu comme doublon, séance pas modifiée", isinstance(q, dict) and q["garde"] and q["moi"] == [B, True, None] and q["appli"] == [B, False, P] and q["dup"] == [1, 0] and q["pareil"], q)
       check("2e import : une proposition jamais touchée reste à vérifier ; deux émojis gardent chacun leur exercice", isinstance(o, dict) and o["intact"] == [["bench_press", False], ["lunges", False]] and o["emoji"] == [["squat", True], ["dips", True]], o)
       check("… touchée : son choix, certaine ; l'autre reste à vérifier", isinstance(o, dict) and o["touche"] == ["lunges", True] and o["encore"] == ["bench_press", False] and "afundo" not in o["nt2"] and "bench press larsen" in o["nt2"], o)
       check("… import d'avant : une proposition fausse de l'appli repasse à vérifier, avec le bon exercice ; sans note, aucun ancien exercice n'est tenu pour sûr", isinstance(o, dict) and o["faux"][1:] == [False, "v_row_neutral_close_rowing_barre_penche"] and o["faux2"][1:] == [False, "f_Barbell_Deadlift"] and o["perso"] == ["leg_press", False, None] and o["proche"][:2] == ["bench_press", False], o)

@@ -5,6 +5,7 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 
 ## 02/01/2027 — Import : « DB », « BB », « KB » et « EZ » compris (branche `claude/import-noms-courts`, pas encore en ligne)
 - **« DB Curl » devient un curl aux haltères** (avant : un curl au pupitre). Pareil pour la barre, la kettlebell et la barre EZ.
+- **« Pendlay Row » va sur la fiche Rowing Pendlay**, même avec « (Barbell) ». Les anciens imports ne bougent pas.
 - Un nom reste « à vérifier » dès qu'il y a un doute. Web et iPhone (même page). `docs/domaines/muscu.md` § 67.
 
 ## 01/01/2027 — Langues : les noms de séances et de programmes restent comme tapés (branche `claude/langues-seances`, **en ligne (02/01)**, version `1798897207`)
