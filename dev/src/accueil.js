@@ -176,8 +176,8 @@ function homeWeight(k = todayKey()) {
 // « Records de la semaine » : les mêmes lignes que l'écran Records (« Cette semaine »), les plus récentes d'abord ;
 // before = le meilleur du MÊME type avant cette séance (séances d'avant seulement, comme recordLog).
 function homeRecBefore(e, done) {
-  let p = null; done.filter(w => w.start < e.date).sort((a, b) => a.start - b.start)
-    .forEach(w => (w.ex || []).forEach(x => { if (x.id === e.exId) p = recordPrior(statSets(x), p); }));
+  let p = null; const same = hjSame(e.exId); done.filter(w => w.start < e.date).sort((a, b) => a.start - b.start)
+    .forEach(w => (w.ex || []).forEach(x => { if (same(x.id)) p = recordPrior(statSets(x), p); }));
   if (!p) return "";
   const t = e.type;
   if (t === "charge" || t === "one") return e.mt === "lest" ? `+${mKg(p.maxW)}` : mKg(p.maxW);
@@ -191,7 +191,7 @@ function homeRecBefore(e, done) {
 function homeWeekRecords(k = todayKey(), n = 3) {
   let done = [], ev = [];
   let all = 0;
-  try { done = pgDone(); const m = weekKey(parseKey(k)), L = recordLog(done).ev; all = L.length; ev = L.filter(e => dateKey(new Date(e.date)) >= m).sort(pgEvSort); } catch (e) { return { total: 0, all: 0, list: [] }; }
+  try { done = pgDone(); const m = weekKey(parseKey(k)), L = pgLog(done).ev; all = L.length; ev = L.filter(e => dateKey(new Date(e.date)) >= m).sort(pgEvSort); } catch (e) { return { total: 0, all: 0, list: [] }; }
   return { total: ev.length, all, list: ev.slice(0, n).map(e => ({ exId: e.exId, name: getEx(e.exId).name, type: e.type, label: e.label,
     k: dateKey(new Date(e.date)), setTxt: pgRecVal(e.set, e.mt), before: homeRecBefore(e, done) })) };
 }
@@ -297,8 +297,8 @@ function homeWeekHTML(W, M) {
 const HS_CHEV = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // « 4 × 10 » : séries et répétitions de la dernière fois qu'on a fait l'exercice (rien d'inventé : jamais fait = juste le nom)
 function homeExLast(id) {
-  const w = workouts().find(x => !x.live && (x.ex || []).some(e => e.id === id && workSets(e).length)); if (!w) return "";
-  const s = workSets(w.ex.find(e => e.id === id && workSets(e).length)), r = s.map(x => +x.r || 0).filter(Boolean);
+  const same = hjSame(id), w = workouts().find(x => !x.live && (x.ex || []).some(e => same(e.id) && workSets(e).length)); if (!w) return "";
+  const s = workSets(hjIn(w, id, same).find(e => workSets(e).length)), r = s.map(x => +x.r || 0).filter(Boolean);
   return r.length ? `${s.length} × ${Math.max(...r)}` : `${s.length} série${s.length > 1 ? "s" : ""}`;
 }
 function homeSeaList(name) {
@@ -322,7 +322,7 @@ function homeSeaHTML(s, M) {
   if (s.kind === "fait") {
     const w = workouts().find(x => !x.live && x._id === s.id);
     try { if (typeof cfW === "function" && w && cfW() && cfW()._id === w._id) return ""; } catch (e) {} // la carte « c'est fait ! » est déjà là
-    let rec = 0; try { rec = recordLog(pgDone()).ev.filter(e => e.wid === s.id).length; } catch (e) {}
+    let rec = 0; try { rec = pgLog(pgDone()).ev.filter(e => e.wid === s.id).length; } catch (e) {}
     const sub = [w && w.end > w.start ? fmtDurH(sxDurMs(w, w.end)) : "", rec ? `${rec} record${rec > 1 ? "s" : ""}` : ""];
     const share = ACT.mfShare ? `<button class="hs2-go" data-act="mfShare" data-v="${esc(s.id)}">Partager</button>` : "";
     const fix = ACT.cfFix ? `<button class="hs2-sec" data-act="cfFix" data-v="${esc(s.id)}">Corriger</button>` : "";
@@ -398,8 +398,8 @@ setInterval(() => {
 // d'utilité, avec seulement les phrases des maquettes. Le message se choisit à l'ouverture, au retour sur l'Accueil et après une action
 // (S.homeKDirty), jamais pendant qu'on regarde. Toucher Kettle ouvre le coach ; tant qu'il est là, l'icône du coach du haut disparaît.
 function homeTopSet(id) { // la meilleure série de la dernière fois (charge puis répétitions)
-  const w = workouts().find(x => !x.live && (x.ex || []).some(e => e.id === id && workSets(e).length)); if (!w) return null;
-  return workSets(w.ex.find(e => e.id === id && workSets(e).length)).reduce((b, x) => (!b || (+x.w || 0) > (+b.w || 0) || ((+x.w || 0) === (+b.w || 0) && (+x.r || 0) > (+b.r || 0)) ? x : b), null);
+  const same = hjSame(id), w = workouts().find(x => !x.live && (x.ex || []).some(e => same(e.id) && workSets(e).length)); if (!w) return null;
+  return workSets(hjIn(w, id, same).find(e => workSets(e).length)).reduce((b, x) => (!b || (+x.w || 0) > (+b.w || 0) || ((+x.w || 0) === (+b.w || 0) && (+x.r || 0) > (+b.r || 0)) ? x : b), null);
 }
 function homeKCands(H, M) {
   const out = [], s = H.sea, w = liveWorkout();
@@ -409,7 +409,7 @@ function homeKCands(H, M) {
     if (L && !L.all && L.n) out.push({ k: "live", at: "sea", img: "seance", txt: [`Je te suis. Série ${L.n} !`] });
   }
   if (M !== "nutri" && s.kind === "fait" && !(typeof cfW === "function" && cfW())) {
-    const fw = workouts().find(x => !x.live && x._id === s.id); let rec = 0; try { rec = recordLog(pgDone()).ev.filter(e => e.wid === s.id).length; } catch (e) {}
+    const fw = workouts().find(x => !x.live && x._id === s.id); let rec = 0; try { rec = pgLog(pgDone()).ev.filter(e => e.wid === s.id).length; } catch (e) {}
     const min = fw && fw.end > fw.start ? Math.round(sxDurMs(fw, fw.end) / 60000) : 0;
     if (min > 0) out.push({ k: "fait", at: "sea", img: "content", txt: [rec ? `${min} minutes et ${rec} record${rec > 1 ? "s" : ""}. Bien joué !` : `${min} minutes. Bien joué !`] });
   }
@@ -898,7 +898,7 @@ function homeMoveDays(k, W) { // les jours où cette séance peut aller : { ok :
 function homeDayRows(k, M) {
   const R = [], tk = todayKey();
   if (M !== "nutri") {
-    let rl = []; try { rl = recordLog(pgDone()).ev; } catch (e) {}
+    let rl = []; try { rl = pgLog(pgDone()).ev; } catch (e) {}
     (homeIdx().by[k] || []).forEach(id => { const w = Store.get(id); if (!w) return;
       const sets = (w.ex || []).reduce((n, e) => n + workSets(e).length, 0), rec = rl.filter(e => e.wid === id).length;
       const min = w.end > w.start ? Math.round(sxDurMs(w, w.end) / 60000) : 0;

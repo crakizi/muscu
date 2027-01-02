@@ -14,6 +14,12 @@ _Les entrées les plus récentes en haut. Chaque publication (Coordination) et c
 - **Aussi dans cette publication** : « répartir l'écart d'hier » traduit en entier (une partie restait en français) ; Cuisine, onglets dans l'ordre Ma semaine · Frigo · Courses (demande du 31/12), la page ouverte par défaut reste le Frigo (`claude/cuisine-ordre-onglets`, `eeccaac`).
 - **Reste** : les noms de séances et de programmes.
 
+## 01/01/2027 — Muscu : le même exercice sur deux lignes, un seul historique (branche `claude/exercices-reunis`, prête, pas en ligne)
+- Option A choisie par Vuthy : historique, record et charge proposée réunis à l'affichage ; ⋯ › « Séparer les historiques » pour revenir en arrière.
+- Les séances enregistrées ne changent pas. Jamais deux mesures ni deux noms différents réunis. Amis : rien ne change.
+- Détails : `docs/domaines/muscu.md` § 66.
+
+
 ## 01/01/2027 — Muscu : petit lot séance et import (branche `claude/seance-import-7`, **en ligne**, version `1798838476`)
 - Import : « Lecture du fichier… » s'affiche avant la lecture ; « sans disques », « Hammer Strength » et « Leg Press Plate Loaded » mènent au bon exercice.
 - Séance, petit écran : la ligne ne saute plus d'une série à l'autre ; elle reste visible quand on tourne le téléphone ; un repos de 10 minutes ou plus ne touche plus les boutons ; boutons des reps en réserve plus hauts ; « Cocher » part dès que tout est coché.

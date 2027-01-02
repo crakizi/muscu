@@ -162,7 +162,7 @@ function viewModif() {
 // « C'est bon ? » : même question que pendant la séance, pour la case qu'on vient de taper (comparée aux autres séances et aux autres séries)
 function mfBig(i, at, f) {
   const m = S.mf, e = m.w.ex[i], s = e && e.sets[at]; if (!s) return false; const mt = mtOf(e.id), key = `${i}:${at}:${f}:${s[f]}`; if (m.ok[key]) return false;
-  const others = m.w.ex.flatMap((x, k) => (x.id === e.id ? (x.sets || []).filter((z, j) => !z.wu && !(k === i && j === at)) : [])), h = exerciseHistory(e.id, m.id, undefined, true).filter(x => x.sets.length);
+  const same = hjSame(e.id), others = m.w.ex.flatMap((x, k) => (same(x.id) ? (x.sets || []).filter((z, j) => !z.wu && !(k === i && j === at)) : [])), h = exerciseHistory(e.id, m.id, undefined, true).filter(x => x.sets.length);
   const p = h.length ? recordPrior(h.flatMap(x => x.sets)) : null, v = { [f]: s[f] }; if (f === "r" && s.rp) v.rp = s.rp;
   const big = SVR.bigAsk(v, mt, others.length ? recordPrior(others, p) : p); if (!big || big.f !== f) return false;
   S.svBig = m.big[key] = { i, at, a: big, key, id: e.id, v: s[f] }; S.sheet = svBigSheet; render(); return true;
@@ -259,7 +259,7 @@ function mfWrite() {
   mfToast(mfSay(A, mfSnap(), [...new Set((old.ex || []).concat(o.ex).map(e => e.id))]));
 }
 const mfFresh = () => { if (typeof FAT !== "undefined") FAT.cache = null; }; // fatigue : seul calcul gardé en mémoire (60 s)
-function mfSnap() { let nx = null; try { nx = progNext(); } catch (e) { /* pas de programme */ } return { best: recordLog(pgDone()).best, next: nx && nx.name }; }
+function mfSnap() { let nx = null; try { nx = progNext(); } catch (e) { /* pas de programme */ } const L = pgLog(pgDone()); return { best: L.best, vu: L.vu, next: nx && nx.name }; }
 // « Séance corrigée. Ton record « … » passe de 800 à 80 kg. » : le record de charge s'il bouge, sinon la meilleure série
 function mfRecDiff(a, b, id) {
   if (!a || !a.set) return null; const mt = mtOf(id), n = `Ton record « ${mfName(id)} »`; if (!b || !b.set) return { p: 0, t: `${n} est retiré` };
@@ -267,7 +267,7 @@ function mfRecDiff(a, b, id) {
   const x = fmtSet(a.set, mt), y = fmtSet(b.set, mt); return x === y ? null : { p: 1, t: `${n} passe de ${x} à ${y}` };
 }
 function mfSay(A, B, ids) {
-  const L = ids.map(id => mfRecDiff(A.best[id], B.best[id], id)).filter(Boolean).sort((a, b) => a.p - b.p), k = L.length - 1;
+  const L = [...new Set(ids.map(B.vu))].map(id => mfRecDiff(A.best[A.vu(id)], B.best[id], id)).filter(Boolean).sort((a, b) => a.p - b.p), k = L.length - 1;
   return `Séance corrigée.${L.length ? ` ${L[0].t}${k > 0 ? ` (et ${mfPl(k, "autre record change", "autres records changent")})` : ""}.` : ""}${B.next && A.next !== B.next ? ` Ta prochaine séance devient « ${B.next} ».` : ""}`;
 }
 

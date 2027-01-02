@@ -7820,5 +7820,11 @@
 "Déjeuner : {s}": "Comida: {s}",
 "Collation : {s}": "Snack: {s}",
 "Dîner : {s}": "Cena: {s}",
-"{0} aliments": "{0} {0|one:alimento|other:alimentos}"
+"{0} aliments": "{0} {0|one:alimento|other:alimentos}",
+"Séparer les historiques": "Separar los historiales",
+"Réunir les historiques": "Unir los historiales",
+"Deux lignes du même exercice, montrées ensemble": "Dos entradas del mismo ejercicio, mostradas juntas",
+"Deux lignes du même exercice, montrées à part": "Dos entradas del mismo ejercicio, mostradas por separado",
+"Historiques séparés. Tes séances n'ont pas changé.": "Historiales separados. Tus sesiones no han cambiado.",
+"Historiques réunis. Tes séances n'ont pas changé.": "Historiales unidos. Tus sesiones no han cambiado."
 }

@@ -142,9 +142,9 @@ const ACT = {
     // même règle que les records de Progrès (maquette corrigée du 03/12 au soir, choix de Vuthy : le message suit les nouveaux
     // records et dit lequel, « 🏆 Nouveau record : charge max ! ») : mieux que les séances d'avant ET que les séries déjà notées
     // aujourd'hui (un seul message par record), égalité exclue, jamais la 1re fois, échauffement selon le réglage (statSets).
-    const lw = liveWorkout(), id = lw.ex[i].id, cnt = e => typeof statSets === "function" ? statSets(e) : workSets(e);
+    const lw = liveWorkout(), id = lw.ex[i].id, same = hjSame(id), cnt = e => typeof statSets === "function" ? statSets(e) : workSets(e);
     const h = exerciseHistory(id, lw._id, undefined, true).filter(x => x.sets.length);
-    const today = lw.ex.flatMap((e, k) => e.id !== id ? [] : cnt(k === i ? Object.assign({}, e, { sets: (e.sets || []).slice(0, -1) }) : e));
+    const today = lw.ex.flatMap((e, k) => !same(e.id) ? [] : cnt(k === i ? Object.assign({}, e, { sets: (e.sets || []).slice(0, -1) }) : e));
     // recordKindLive : « jamais la 1re fois » se lit sur les séances d'avant seulement (comme l'écran Records ; relecture du 03/12 au soir)
     const kind = !wasWu || !!profile().wuStats ? recordKindLive(v, h.length ? recordPrior(h.flatMap(x => x.sets)) : null, today, mt) : null;
     // superset : le message « enchaîne … » vient d'être affiché ; on garde les deux dans un seul message (un toast remplace l'autre)

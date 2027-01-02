@@ -187,7 +187,8 @@ const routineOf = w => lastScope() === "routine" && w ? wSes(w) : undefined;
 const wSes = w => (w ? w.ses || w.name : undefined);
 function exerciseHistory(exId, excludeId, routine, forStats) {
   const out = [], ws = e => (forStats && typeof statSets === "function" ? statSets(e) : workSets(e)); /* forStats : records / courbes (échauffement dans les stats, bloc 2) */
-  workouts().forEach(w => { if (w._id === excludeId || (routine && wSes(w) !== routine)) return; (w.ex || []).forEach(e => { if (e.id === exId && ws(e).length) out.push({ date: w.start, sets: ws(e), wid: w._id }); }); });
+  const same = hjSame(exId); // le même exercice sur deux lignes : un seul historique (exreunis.js)
+  workouts().forEach(w => { if (w._id === excludeId || (routine && wSes(w) !== routine)) return; hjIn(w, exId, same).forEach(e => { if (ws(e).length) out.push({ date: w.start, sets: ws(e), wid: w._id }); }); });
   return out; // plus récent d'abord
 }
 // Historique d'un exercice (point 4, décidé avec Vuthy le 29/11) : record (meilleure série au 1RM estimé), courbe du 1RM
@@ -214,7 +215,7 @@ function exHistInfo(exId, excludeId) {
 function workoutRecords() {
   const done = workouts().filter(w => !w.live), out = {};
   done.forEach(w => { out[w._id] = 0; });
-  recordLog(done).ev.forEach(e => { out[e.wid] = (out[e.wid] || 0) + 1; });
+  pgLog(done).ev.forEach(e => { out[e.wid] = (out[e.wid] || 0) + 1; });
   return out;
 }
 const fmtDurH = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : `${m} min`; };
@@ -268,7 +269,7 @@ function exHistHTML(exId, excludeId) {
       ${!st.all && H.rows.length > 2 ? `<button class="ghost hlink pglink" data-act="hcAll">Toutes les séances (${H.rows.length}) ›</button>` : ""}</div>`;
 }
 // note d'exercice qui revient à la séance suivante (manque chez d'autres applis, analyse du 28/11)
-function lastNote(exId, excludeId) { for (const w of workouts()) { if (w._id === excludeId) continue; const e = (w.ex || []).find(x => x.id === exId && x.note); if (e) return e.note; } return ""; }
+function lastNote(exId, excludeId) { const same = hjSame(exId); for (const w of workouts()) { if (w._id === excludeId) continue; const e = hjIn(w, exId, same).find(x => x.note); if (e) return e.note; } return ""; }
 function suggestion(exId, excludeId, routine) {
   const mt = mtOf(exId), rr = repRange(exId); if (mt === "wr") return cdSug(exId, excludeId, rr); // en kilos : les règles du conseil de charge (charge.js)
   // reps seules, lesté, assisté, durée, distance (30/11) : règles de measure.js ; « mt » dit à sugPill quelles phrases écrire

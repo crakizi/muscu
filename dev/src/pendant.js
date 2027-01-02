@@ -208,7 +208,7 @@ function pdKeptAdd() {
 // ---------- dessin ----------
 const PD_BOOK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 3.5v17M12.5 8.5h3.5M12.5 12h3.5"/></svg>';
 const PD_I = d => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const PD_LATER = PD_I('<path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/>'), PD_SWAP = PD_I('<path d="M4 9h14M14 5l4 4-4 4M20 15H6M10 11l-4 4 4 4"/>'), PD_FIND = PD_I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'), PD_ORD = PD_I('<path d="M4 7h16M4 12h16M4 17h16"/>'), PD_X = PD_I('<path d="M6 6l12 12M18 6L6 18"/>'), PD_CHEV = PD_I('<path d="M9 5l7 7-7 7"/>'), PD_BACKI = PD_I('<path d="M15 5l-7 7 7 7"/>');
+const PD_LATER = PD_I('<path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/>'), PD_SWAP = PD_I('<path d="M4 9h14M14 5l4 4-4 4M20 15H6M10 11l-4 4 4 4"/>'), PD_FIND = PD_I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'), PD_ORD = PD_I('<path d="M4 7h16M4 12h16M4 17h16"/>'), PD_X = PD_I('<path d="M6 6l12 12M18 6L6 18"/>'), PD_SPLIT = PD_I('<path d="M12 20v-7M12 13L6 6M12 13l6-7M6 10V6h4M14 6h4v4"/>'), PD_JOIN = PD_I('<path d="M6 4l6 7 6-7M12 11v9M8.5 16.5L12 20l3.5-3.5"/>'), PD_CHEV = PD_I('<path d="M9 5l7 7-7 7"/>'), PD_BACKI = PD_I('<path d="M15 5l-7 7 7 7"/>');
 const pdTh = id => `<span class="svth">${svThumb(id, exImgOf(id))}</span>`;
 const pdHead = t => `<div class="pdtop"><button class="pdback" data-act="closeSheet" aria-label="Retour">${PD_BACKI}</button><h2>${esc(t)}</h2></div>`;
 // message avec « Annuler », sur n'importe quel écran ; un seul à la fois
@@ -219,10 +219,10 @@ function pdToast(t, undo) {
 }
 // menu ⋯ d'un exercice : « C'est pris ? » en haut, puis le reste en peu de lignes (tout ce qui existait est dans « Ordre, repos, superset »)
 function pdMenuSheet() {
-  const i = S.pdI, w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; const L = pdLaterInfo(i), D = pdDb(i), M = mtMenu(w, i);
-  const row = (act, ico, t, s, cl) => `<button class="pdli ${cl || ""}" data-act="${act}" data-i="${i}" ${act === "pdDb" ? `data-v="${esc(D.id)}"` : ""}><i>${ico}</i><span class="grow"><b>${t}</b>${s ? `<span>${esc(s)}</span>` : ""}</span></button>`;
+  const i = S.pdI, w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; const L = pdLaterInfo(i), D = pdDb(i), M = mtMenu(w, i), H = hjInfo(e.id);
+  const row = (act, ico, t, s, cl) => `<button class="pdli ${cl || ""}" data-act="${act}" data-i="${i}" ${act === "pdDb" ? `data-v="${esc(D.id)}"` : act === "hjSwap" ? `data-v="${esc(e.id)}"` : ""}><i>${ico}</i><span class="grow"><b>${t}</b>${s ? `<span>${esc(s)}</span>` : ""}</span></button>`;
   return `<div class="pdm pdmenu" data-u="muscu"><h2>${esc(pdName(e.id))}</h2>${M ? `<div class="pdpris">${row("mtBack", MT_UP, M.t, M.s)}</div>` : ""}${L || D ? `<div class="pdpris"><h3>C'est pris ?</h3>${L ? row("pdLater", PD_LATER, "Faire plus tard", `Après ${L.nextName}`) : ""}${D ? row("pdDb", PD_SWAP, "Prendre des haltères", D.t) : ""}</div>` : ""}
-    ${row("pdOther", PD_FIND, "Autre exercice")}${row("pdBookPage", PD_BOOK, "Note et réglage")}${row("pdMore", PD_ORD, "Ordre, repos, superset")}${row("svRmEx", PD_X, "Retirer de la séance", "", "pddel")}</div>`;
+    ${row("pdOther", PD_FIND, "Autre exercice")}${row("pdBookPage", PD_BOOK, "Note et réglage")}${row("pdMore", PD_ORD, "Ordre, repos, superset")}${H ? row("hjSwap", H.k === "sep" ? PD_SPLIT : PD_JOIN, H.t, H.s) : ""}${row("svRmEx", PD_X, "Retirer de la séance", "", "pddel")}</div>`;
 }
 function pdMoreSheet() {
   const i = S.pdI, w = liveWorkout(), e = w && w.ex[i]; if (!e) return ""; const bk = barOf(e.id), row = (act, t) => `<button class="pdli" data-act="${act}" data-i="${i}"><span class="grow"><b>${t}</b></span></button>`;
@@ -363,7 +363,8 @@ let pdX = null;
 const pdRun = (r, t) => { pdX = r && r.undo ? r.undo : null; render(); return r ? { t: t || r.t || "", undo: !!pdX } : null; };
 const PDX = {
   undo() { const u = pdX; pdX = null; const ok = u ? u() !== false : false; render(); return ok; },
-  menu(i) { const L = pdLaterInfo(i), D = pdDb(i); return { later: L ? L.nextName : null, db: D, ru: MTX.menu(i) }; },
+  menu(i) { const L = pdLaterInfo(i), D = pdDb(i); const w = liveWorkout(), e = w && w.ex[i]; return { later: L ? L.nextName : null, db: D, ru: MTX.menu(i), hj: e ? hjInfo(e.id) : null }; },
+  hj(i) { const w = liveWorkout(), e = w && w.ex[i], r = e ? hjSwap(e.id) : null; if (r) render(); return r ? r.said : null; }, // « Séparer » ou « Réunir les historiques » (exreunis.js)
   later(i) { const r = pdLater(i); return pdRun(r, r && `${r.name} passe après ${r.next}`); },
   ideas(i) { const v = pdIdeas(i); return v ? Object.assign(v, { rows: v.rows.map(r => Object.assign(r, { img: r.img ? exImg(r.img, 0) : null })) }) : null; },
   take(i, id) { const r = pdTake(i, id); return pdRun(r, r && (r.added ? `${r.name} ajouté sous ${r.old}` : `Remplacé par ${r.name}`)); },

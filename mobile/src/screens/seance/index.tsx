@@ -680,7 +680,7 @@ function Live({ t, L }: { t: Tokens; L: Look }) {
   // « Annuler » rend aussi le rappel que le geste avait fait partir ; relu par le moteur, une fois le geste défait
   const koRevient = () => { const c = RappelParti.reprend(); if (c) setTimeout(() => { call<typeof ko>('fsAgain', c).then(m => { if (m) setKo(x => x || m); }).catch(() => {}); }, 400); };
   useEffect(() => { koRevient(); }, [live.id]); // eslint-disable-line react-hooks/exhaustive-deps -- « Terminer » puis « Annuler » : l'écran se rouvre
-  const onRemoved = (text: string) => setUndo({ text, run: () => { call('unremoveEx').catch(() => {}); } });
+  const onRemoved = (text: string, run?: () => void) => setUndo({ text, run: run ?? (() => { call('unremoveEx').catch(() => {}); }) });
 
   return (
     <Reanimated.View onLayout={e => setVueH(Math.round(e.nativeEvent.layout.height))} style={[StyleSheet.absoluteFill, s.sheet, { backgroundColor: L.page, shadowColor: L.bulleOmbre }, sheetSt]} onAccessibilityEscape={reduce}>

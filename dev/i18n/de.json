@@ -7820,5 +7820,11 @@
 "Déjeuner : {s}": "Mittagessen: {s}",
 "Collation : {s}": "Snack: {s}",
 "Dîner : {s}": "Abendessen: {s}",
-"{0} aliments": "{0} Lebensmittel"
+"{0} aliments": "{0} Lebensmittel",
+"Séparer les historiques": "Verläufe trennen",
+"Réunir les historiques": "Verläufe zusammenführen",
+"Deux lignes du même exercice, montrées ensemble": "Zwei Einträge derselben Übung, zusammen angezeigt",
+"Deux lignes du même exercice, montrées à part": "Zwei Einträge derselben Übung, getrennt angezeigt",
+"Historiques séparés. Tes séances n'ont pas changé.": "Verläufe getrennt. Deine Trainings sind unverändert.",
+"Historiques réunis. Tes séances n'ont pas changé.": "Verläufe zusammengeführt. Deine Trainings sind unverändert."
 }

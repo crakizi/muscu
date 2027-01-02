@@ -1206,3 +1206,16 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Contrôles** : sur 14 686 noms, en trois langues, par rapport à la version en ligne : un seul n'est plus reconnu d'office, « Hammer Strength » seul (voulu) ; aucun nom reconnu ne change d'exercice. Import 202/202, séance 111/111, parcours 84/84, langues 87/87, règles iPhone 705/705.
 - **À corriger plus tard** (déjà en ligne avant ce lot) : `IMP.norm` efface les lettres d'un autre alphabet. « Присед 2 » est pris pour un exercice créé « Жим 2 ». `recupCle` garde ces lettres, mais la recherche par nom exact (`I.idx`) devrait changer aussi.
 - **Ouvert** : pas essayé sur un vrai téléphone. Sur l'iPhone, rien à changer pour la ligne qui saute ni pour la rotation (app en portrait).
+
+## 66. Le même exercice sur deux lignes : un seul historique (01/01/2027, branche `claude/exercices-reunis`, prête, pas en ligne)
+- **Décision de Vuthy** (01/01) : option A. Réuni tout seul, à l'affichage ; « Séparer » dans ⋯.
+- **Code** : `src/exreunis.js` (`hjSame`, `hjIn`, `hjVus`, `hjState`, `hjSet`). Groupes : `EX_MEME` (`exnoms.js`).
+- **Règle** : réunis seulement si le **nom affiché** et la **mesure** (`mtOf`) sont les mêmes. Restent donc à part : tractions lestées (lest contre charge), leg curl sur ballon (reps contre charge), les deux presses Svend (deux noms), et un exercice renommé par la personne.
+- **Ce qui est réuni** : historique, courbe, records, charge proposée, colonne « Précédent », note, 🏆 pendant la séance, « C'est bon ? », carte de fin, liste des exercices de Progrès, recherche (une ligne, total des séances), Accueil.
+- **Ligne montrée** : celle faite le plus récemment. Les deux lignes dans la même séance : une seule séance, et chaque ligne reprend d'abord sa propre charge.
+- **Rien n'est modifié dans les séances.** « Séparer » est gardé dans le programme synchronisé (`program.sep`), donc après fermeture et sur l'autre appareil. Une séance faite pendant la réunion reste sur l'exercice présent ce jour-là.
+- **Où** : menu ⋯ de l'exercice en séance (web et iPhone), et ⋯ sur la page de l'exercice. Visible seulement si les deux lignes ont été faites. « Annuler » après le geste.
+- **Volume par muscle** : inchangé, chaque série compte avec les muscles de sa propre fiche.
+- **Amis : rien n'a changé.** `recordLog` sans option garde l'ancien calcul, `pgLog` réunit. Une publication peut donc annoncer un record de la seconde ligne (26 kg) alors que Progrès montre 30 kg. Réunir aussi là publierait ou retirerait d'anciens records : à décider avec Amis.
+- **Test** : `dev/testreunis.py`.
+- **Ouvert** : pas essayé sur un vrai iPhone.
