@@ -418,6 +418,18 @@ check("désactiver : plus de demande possible vers lui", !!(await rpc("ines", "f
   check("lot 3 : comparer avec un ami", (await r3("alex", "fr_compare", `'${U.lucas}', '${mon}'`)).rows.length === 2);
   check("O1 : comparer seulement depuis le 1er du mois ou un lundi (jamais jour par jour)", !(await r3("alex", "fr_compare", `'${U.lucas}', date_trunc('month', current_date)::date`)).err
     && !!(await r3("alex", "fr_compare", `'${U.lucas}', (select d::date from generate_series(current_date - 6, current_date, interval '1 day') d where extract(isodow from d) <> 1 and extract(day from d) <> 1 limit 1)`)).err);
+  { // 02/01/2027 : le 1er du mois (ou le lundi) de l'appareil peut être « demain » pour le serveur (UTC) : accepté jusqu'à demain, pas après
+    const q = k => `(select d::date from generate_series(current_date + ${k}, current_date + 40, interval '1 day') d where extract(isodow from d) = 1 or extract(day from d) = 1 limit 1)`;
+    const dem = (await L.query("select (extract(isodow from current_date + 1) = 1 or extract(day from current_date + 1) = 1) ok")).rows[0].ok;
+    const c1 = await r3("alex", "fr_compare", `'${U.lucas}', current_date + 1`), c2 = await r3("alex", "fr_compare", `'${U.lucas}', ${q(2)}`);
+    check("comparer : demain accepté s'il est un 1er ou un lundi (jour de l'appareil en avance sur le serveur), plus tard refusé",
+      (dem ? !c1.err : !!c1.err) && !!c2.err && /période refusée/.test(c2.err), { dem, c1: c1.err, c2: c2.err });
+    check("comparer : la règle « jusqu'à demain » est bien dans la fonction", (await L.query("select pg_get_functiondef('fr_priv.fr_compare(uuid, date)'::regprocedure) d")).rows[0].d.includes("p_from > current_date + 1"));
+    const mig = readFileSync(here + "migrations/2027-01-02-amis-compare-jour.sql", "utf8");
+    check("comparer : la migration du 02/01 passe deux fois de suite et la porte publique reste gardée", await L.exec(mig).then(() => L.exec(mig)).then(() => true, () => false)
+      && (await L.query("select pg_get_functiondef('public.fr_compare(uuid, date)'::regprocedure) d")).rows[0].d.includes("fr_priv.acces_gate()")
+      && !(await r3("alex", "fr_compare", `'${U.lucas}', date_trunc('month', current_date)::date`)).err);
+  }
   check("lot 3 : comparer avec quelqu'un qui n'est pas ami refusé", !!(await r3("alex", "fr_compare", `'${U.karim}', '${mon}'`)).err && !!(await r3("alex", "fr_compare", `'${U.lucas}', current_date - 40`)).err);
 
   // défis

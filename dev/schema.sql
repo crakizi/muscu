@@ -1102,7 +1102,8 @@ language plpgsql stable security definer set search_path = '' as $$
 declare u uuid := auth.uid();
 begin
   if u is null or not fr_priv.friends(u, p_user) then raise exception 'introuvable'; end if;
-  if p_from < current_date - 31 or p_from > current_date then raise exception 'période refusée'; end if;
+  -- current_date + 1 : le serveur compte en UTC, l'appareil en heure locale (le 1er du mois y arrive plus tôt en Europe et en Asie)
+  if p_from < current_date - 31 or p_from > current_date + 1 then raise exception 'période refusée'; end if;
   -- seulement depuis le 1er du mois ou un lundi : jamais de détail jour par jour
   if extract(day from p_from) <> 1 and extract(isodow from p_from) <> 1 then raise exception 'période refusée'; end if;
   if not fr_priv.board_on(u) then return; end if;
