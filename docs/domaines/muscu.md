@@ -1223,16 +1223,19 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Ouvert** : pas essayé sur un vrai iPhone.
 
 ## 67. Import : le matériel écrit en deux lettres (02/01/2027, branche `claude/import-noms-courts`, pas encore en ligne)
-- **Défaut trouvé en essayant un vrai fichier** : « DB Curl » (haltères) proposait un curl au pupitre.
+- **Défaut** : « DB Row », « BB Row », « DB OHP », « DB Bicep Curl » n'étaient pas certains, ou proposaient un autre exercice. « DB Curl » était déjà juste en ligne (`47ea0d2`) : le défaut noté d'abord venait d'un essai sur une version locale plus ancienne.
 - **Corrigé** : DB, BB, KB et EZ sont lus comme le mot entier (haltères, barre, kettlebell, barre EZ), devant, derrière ou entre parenthèses ; « OHP » à côté d'un matériel = développé épaules.
 - **Prudence** : certain seulement si le mot entier l'était déjà et si l'exercice est du bon matériel. « DB » seul, ou deux matériels (« DB Bench (Smith) ») : rien n'est deviné.
+- **Pas certain : jamais un autre mouvement pour trouver le bon matériel.** L'ancienne proposition reste (vide si elle était vide), sauf la même fiche avec le bon matériel (`recupMemeFiche`) ou un nom écrit dans `MOUV`. Avant cette règle, « DB Standing OHP » allait sur une extension triceps et « DB Bench Row » sur un développé. Maintenant : développé debout aux haltères, et rowing sur banc.
 - **Code** : `recupCourt` dans `src/recupvue.js`. L'iPhone affiche la même page d'import, rien à changer dans `mobile/`.
 - **Pendlay** : « Pendlay Row (Barbell) » et « BB Pendlay Row » donnent la fiche Rowing Pendlay (avant : rowing barre). Une personne qui avait déjà importé garde son exercice ; si l'app l'avait choisi seule, la ligne revient « à vérifier » avec le Pendlay proposé. Séances enregistrées inchangées.
 - **Test** : `testimport.py`, « matériel en deux lettres » et « Pendlay ».
 - **Reste à vérifier par la personne** : « DB Press », « DB Close Grip Bench Press ».
 
-## 68. Import : quatre noms plus justes (02/01/2027, branche `claude/import-alias-2`, pas encore en ligne)
+## 68. Import : cinq noms plus justes (02/01/2027, branche `claude/import-alias-2`, pas encore en ligne)
 - « Stiff Leg Deadlift (Dumbbell) » : soulevé de terre jambes tendues aux haltères (avant : roumain). « Back Extension (Machine) » : extension lombaire à la machine (avant : banc à 45°).
 - « Walking Lunge » sans matériel et « Seated Chest Press (Machine) » : même proposition, mais **à vérifier** au lieu de certain.
+- « Split Squat » aux haltères : toujours la fente bulgare, mais **à vérifier** (souvent fait sans pied surélevé, et nous n'avons pas cette fiche aux haltères). « Bulgarian Split Squat » reste certain.
+- **Comparé à la version en ligne sur 8 253 noms** (et 1 473 en anglais, allemand, espagnol) : 726 deviennent certains ; seuls les trois noms « à vérifier » de ce paragraphe perdent la certitude ; 4 propositions changent, même mouvement.
 - Anciens imports : mêmes règles que le Pendlay (§ 67). Table `TABLE` et liste `MOUV` de `src/recuperer.js`.
 - **Test** : `testimport.py`, « Stiff Leg Deadlift ».

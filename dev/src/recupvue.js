@@ -138,19 +138,25 @@ function recupPasCardio(m, disques) {
 // les machines à disques qu'on reconnaît d'office quand « plate loaded » est écrit sans parenthèses ; les autres sont proposées, à vérifier
 const RECUP_DISQUES_SURS = ["leg_press", "hack_squat", "calf_seated", ...Object.values(RECUP_A_DISQUES)];
 const recupAMoi = name => Object.values(customEx()).find(x => x && !x.deleted && recupSien(x.id) && IMP.norm(name) && IMP.norm(x.name) === IMP.norm(name));
-// le matériel en deux lettres (« DB Curl ») : lu comme le mot entier, devant puis entre parenthèses. Certain si l'un des deux l'est. Sinon la proposition
-// d'avant reste, sauf si elle est d'un autre matériel et que les deux écritures s'accordent sur un exercice du bon
+// le matériel en deux lettres (« DB Curl ») : lu comme le mot entier, devant puis entre parenthèses. Certain si l'un des deux l'est. Sinon, la proposition
+// d'avant reste (vide si elle était vide) : le bon matériel ne vaut jamais un autre mouvement. Seule exception, la même fiche avec le bon matériel, ou le nom écrit dans notre liste
 const RECUP_LETTRES = { db: ["Dumbbell", "halteres"], bb: ["Barbell", "barre"], kb: ["Kettlebell", "kettlebell"], ez: ["EZ Bar", "ez"] };
 function recupCourt(t) {
   const L = t.match(/\b(?:DB|BB|KB|EZ)\b(?![ -]?(?:bar|barre|barra|curl bar|stange)\b)/gi); if (!L || L.length > 1) return null;
   const [mot, mat] = RECUP_LETTRES[L[0].toLowerCase()], reste = t.replace(L[0], " ").replace(/\(\s*\)/g, " ").replace(/\bOHP\b/gi, "Overhead Press").replace(/\s+/g, " ").trim();
   if (!recupMots(IMP.norm(reste)) || recupMat(IMP.norm(reste))) return null; // un autre matériel est écrit : rien à deviner
   const deux = [`${mot} ${reste}`, /[()]/.test(reste) ? null : `${reste} (${mot})`].filter(Boolean).map(recupMatchNeuf), bon = m => m.id && recupMemeMat(m.id, mat), sur = deux.find(m => m.sure && bon(m)); if (sur) return sur;
-  return deux.length > 1 && bon(deux[0]) && deux[0].id === deux[1].id ? { mat, m: deux[0] } : null;
+  return { mat, m: deux.find(m => m.liste && bon(m)) || null };
+}
+// la même fiche, avec un autre matériel : « Curl concentré (poulie) » et « Curl concentré (haltère) »
+function recupMemeFiche(id, mat) {
+  const nom = x => IMP.norm(x.name.replace(/\([^)]*\)/g, " ")), s = recupItems().byId[id]; if (!s) return null;
+  const x = recupItems().items.find(x => nom(x) === nom(s) && recupMemeMat(x.id, mat) && !recupAideDe(x.id).length); return x ? x.id : null;
 }
 function recupMatchNeuf(name) {
   const t = String(name), a = recupAMoi(t); if (a) return { id: a.id, sure: true }; // un exercice créé par la personne, avant toute lecture du nom
-  const c = recupCourt(t); if (c && c.sure) return c; const m0 = recupMatchLong(t); return c && !m0.sure && !(m0.id && recupMemeMat(m0.id, c.mat)) ? c.m : m0;
+  const c = recupCourt(t); if (c && c.sure) return c; const m0 = recupMatchLong(t); if (!c || m0.sure || !m0.id || recupMemeMat(m0.id, c.mat)) return m0;
+  const f = recupMemeFiche(m0.id, c.mat); return c.m || (f ? { id: f, sure: false } : m0);
 }
 function recupMatchLong(t) {
   const sans = t.replace(RECUP_SANS_DISQUES, " "); if (sans !== t) { const m = recupPasCardio(recupMatchNeuf(sans), false), s = recupMatDit(t) === "machine" && Object.keys(RECUP_A_DISQUES).find(k => RECUP_A_DISQUES[k] === m.id); return { id: s || m.id, sure: false, doute: m.doute }; }

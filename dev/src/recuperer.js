@@ -357,7 +357,7 @@ var IMP = (() => {
     lunges: ["lunge dumbbell", "lunges", "dumbbell lunge", "lunge", "fentes", "fentes halteres", "zancadas"],
     v_lunges_fentes_marchees: ["walking lunge barbell", "fentes marchees"],
     f_cat_fentes_marchees_halteres: ["walking lunge dumbbell", "dumbbell walking lunge"],
-    bulgarian: ["bulgarian split squat", "bulgarian split squat dumbbell", "split squat dumbbell", "fente bulgare", "sentadilla bulgara"],
+    bulgarian: ["bulgarian split squat", "bulgarian split squat dumbbell", "fente bulgare", "sentadilla bulgara"],
     calf_standing: ["standing calf raise machine", "standing calf raise", "calf raise standing", "mollets debout", "elevacion de talones de pie"],
     calf_seated: ["seated calf raise", "seated calf raise machine", "seated calf raise plate loaded", "mollets assis"],
     v_calf_standing_presse_a_cuisses: ["calf press machine", "calf press on leg press", "calf press"],
@@ -540,6 +540,8 @@ var IMP = (() => {
     ["rompecraneos|stirnbrecher|triceps testa|stirndrucken|skull crushers|skullcrushers|rompe craneos", { "": "v_tri_oh_cable_barre_ez_couche_skull_crusher", barre: "?f_cat_barre_au_front_barre_droite", ez: "v_tri_oh_cable_barre_ez_couche_skull_crusher", halteres: "f_cat_extension_couche_halteres" }],
     // « Barbell » : la barre droite, que nous avons à part de la barre EZ ; beaucoup de gens disent pourtant « barre » pour la EZ : toujours à vérifier
     ["walking lunge", { "": "!v_lunges_fentes_marchees" }], // barre, haltères ou sans rien : à vérifier
+    ["split squat", { halteres: "!bulgarian" }], // souvent sans pied surélevé : nous n'avons que la bulgare aux haltères
+    ["standing overhead press|standing shoulder press|standing press", { halteres: "?f_Standing_Dumbbell_Press" }],
     ["seated chest press machine", { "": "!chest_press" }], // nous avons aussi « Chest press assis (machine guidée) »
     ["skull crusher|skullcrusher", { barre: "!f_cat_barre_au_front_barre_droite" }],
     ["preacher curl", { barre: "!f_cat_curl_pupitre_barre_droite" }],
