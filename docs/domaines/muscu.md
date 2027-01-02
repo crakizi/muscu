@@ -1214,7 +1214,9 @@ _Règle du lot 1 (§ 48). La § 54 est la partie 2 du lot 8, sur `claude/widgets
 - **Ce qui est réuni** : historique, courbe, records, charge proposée, colonne « Précédent », note, 🏆 pendant la séance, « C'est bon ? », carte de fin, liste des exercices de Progrès, recherche (une ligne, total des séances), Accueil.
 - **Ligne montrée** : celle faite le plus récemment. Les deux lignes dans la même séance : une seule séance, et chaque ligne reprend d'abord sa propre charge.
 - **Rien n'est modifié dans les séances.** « Séparer » est gardé dans le programme synchronisé (`program.sep`), donc après fermeture et sur l'autre appareil. Une séance faite pendant la réunion reste sur l'exercice présent ce jour-là.
-- **Où** : menu ⋯ de l'exercice en séance (web et iPhone), et ⋯ sur la page de l'exercice. Visible seulement si les deux lignes ont été faites. « Annuler » après le geste.
+- **Où** : menu ⋯ de l'exercice en séance (web et iPhone), et ⋯ sur la page de l'exercice. « Séparer » est visible seulement si les deux lignes ont été faites ; une fois séparées, « Réunir » reste proposé des deux côtés. « Annuler » après le geste.
+- **Coach et import** : la stagnation se compte par séance (deux lignes le même jour = un passage) ; le bilan d'import compte un seul record pour deux lignes réunies.
+- **Propre à chaque ligne** : la pause et la fourchette de reps. La charge proposée peut donc différer un peu d'une ligne à l'autre (32,5 et 35 kg dans l'essai).
 - **Volume par muscle** : inchangé, chaque série compte avec les muscles de sa propre fiche.
 - **Amis : rien n'a changé.** `recordLog` sans option garde l'ancien calcul, `pgLog` réunit. Une publication peut donc annoncer un record de la seconde ligne (26 kg) alors que Progrès montre 30 kg. Réunir aussi là publierait ou retirerait d'anciens records : à décider avec Amis.
 - **Test** : `dev/testreunis.py`.

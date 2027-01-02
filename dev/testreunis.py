@@ -92,6 +92,15 @@ async def main():
       check("exercice renommé par la personne : garde sa propre ligne", o[:3] == [2, 3, None], o)
       o = await E(r"""() => { seed(); Store.del(K[2]); Store.del(K[3]); Store.del(K[4]); return [hjState(A), exerciseHistory(B).length, pgExIds()]; }""")
       check("une seule ligne faite : rien au menu, et l'autre profite de l'historique", o == [None, 2, [A]], o)
+      o = await E(r"""() => { seed(); [K[2], K[3], K[4]].forEach(k => Store.del(k)); const r = [hjState(A), hjState(B)]; hjSet(B, true); r.push(hjState(A), hjState(B)); hjSet(B, false); return r; }""")
+      check("« Séparer » jamais proposé depuis la ligne pas faite ; une fois séparées, « Réunir » reste des deux côtés", o == [None, None, "join", "join"], o)
+      # coach : deux lignes dans la même séance = un seul passage. 2 séances ne font pas une stagnation ; 4 séances au même poids, si
+      o = await E(r"""() => { const deux = d => put(d, [{ id: A, sets: S1(30, 9, 9) }, { id: B, sets: S1(30, 9, 9) }]); vide(); [9, 2].forEach(deux); const r = [stalled(A), stalled(B)]; vide(); [23, 16, 9, 2].forEach(deux); return r.concat(stalled(A), stalled(B)); }""")
+      check("stagnation : comptée par séance, pas par ligne", o == [False, False, True, True], o)
+      # import : deux noms du fichier, chacun sur une ligne = un seul record retrouvé ; séparées = deux
+      csv = "title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_kg,reps,distance_km,duration_seconds,rpe\n" + "".join(f'"Haut","{j} Dec 2026, 18:00","{j} Dec 2026, 19:00","","{n}","","",0,"normal",{w},8,,,\n' for j, n, w in ((1, "Ligne un", 30), (8, "Ligne deux", 34)))
+      o = await E(r"""c => { const imp = sep => { vide(); Store.del('imports'); hjSet(A, sep); S.imp = null; S.tab = 'recup'; recupText(c, 'x.csv'); S.imp.map['Ligne un'] = { id: A, sure: true }; S.imp.map['Ligne deux'] = { id: B, sure: true }; const d = recupCommit(); return [d.n, d.rec, d.recEx]; }; const r = [imp(false), imp(true)]; hjSet(A, false); S.imp = null; vide(); return r; }""", csv)
+      check("import : un seul record retrouvé pour deux lignes réunies, deux si elles sont séparées", o[0][:2] == [2, 1] and "34" in o[0][2] and o[1][:2] == [2, 2], o)
       o = await E(r"""() => { seed(); const id = K[4], x = mfSnap(); const w = clone(Store.get(id)); w.ex[0].sets.forEach(s => { s.w = 24; }); Store.set(id, w); return mfSay(x, mfSnap(), [A, B]); }""")
       check("séance corrigée : le record est annoncé une fois", "de 30 à 28 kg" in o and "autre" not in o, o)
       o = await E(r"""() => { vide(); for (let i = 0; i < 1500; i++) put(i + 1, [A, B, C, 'bench_press', 'squat'].map(id => ({ id, sets: S1(20 + i % 10, 8, 8, 8) }))); const t = performance.now(); pgLog(pgDone()); const a = performance.now(); recordLog(pgDone()); return [a - t, performance.now() - a]; }""")

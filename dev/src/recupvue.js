@@ -474,9 +474,10 @@ function recupCommit() {
   doc.lots.push({ id: lot, at: now, n: ids.length, src: I.R.reader, ids, cx });
   recupPut(Object.assign({}, put, { imports: doc }));
   // records retrouvés : exercices dont la meilleure série (1RM estimé) vient de cet import
-  let rec = 0, recEx = "", recN = -1; [...new Set(Object.values(idOf).filter(Boolean))].forEach(id => { if (mtOf(id) !== "wr") return;
+  // deux lignes du même exercice réunies (exreunis.js) : un seul record, comme dans Progrès
+  const vusR = new Set(); let rec = 0, recEx = "", recN = -1; [...new Set(Object.values(idOf).filter(Boolean))].forEach(id => { const kR = hjKey(id); if (mtOf(id) !== "wr" || vusR.has(kR)) return; vusR.add(kR); const sameR = hjSame(id);
     let best = null, bw = null; exerciseHistory(id, null, null, true).forEach(h => h.sets.forEach(s => { const v = e1rm(s); if (!s.wu && v > 0 && (!best || v > best.v)) { best = { v, s }; bw = h.wid; } }));
-    if (best && put[bw]) { rec++; const n = ids.reduce((a, k) => a + (put[k].ex.some(e => e.id === id) ? 1 : 0), 0); if (n > recN) { recN = n; recEx = `${recupExName(id)} ${recupKg(best.s.w)}`; } } });
+    if (best && put[bw]) { rec++; const n = ids.reduce((a, k) => a + (put[k].ex.some(e => sameR(e.id)) ? 1 : 0), 0); if (n > recN) { recN = n; recEx = `${recupExName(id)} ${recupKg(best.s.w)}`; } } });
   S.impItems = null; I.done = { id: lot, n: ids.length, rec, recEx }; I.step = 4;
   return I.done;
 }

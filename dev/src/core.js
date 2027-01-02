@@ -296,7 +296,7 @@ function sugPill(s) {
   return { up: false, goal: `Trouve une charge pour ${s.lo}-${s.hi} reps`, why: "Première fois : choisis une charge qui te laisse 1 à 2 reps en réserve." };
 }
 function stalled(exId) {
-  const h = exerciseHistory(exId); if (h.length < 4) return false; const mt = mtOf(exId), bw = bwNow();
+  const h = hcMerge(exerciseHistory(exId)); if (h.length < 4) return false; /* 4 séances, pas 4 lignes : deux lignes du même exercice le même jour comptent une fois */ const mt = mtOf(exId), bw = bwNow();
   const best = h.map(x => Math.max(...x.sets.map(s => setScore(s, mt, bw))));
   return Math.max(best[0], best[1], best[2]) <= best[3] * 1.005;
 }

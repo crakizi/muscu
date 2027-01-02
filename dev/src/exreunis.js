@@ -20,11 +20,12 @@ function hjVus(ws) {
   ws.forEach(w => (w.ex || []).forEach(e => { if (!hjGroup(e.id) || !(e.sets || []).length) return; const k = key(e.id); if (k !== e.id && !(at[k] > (w.start || 0))) { at[k] = w.start || 0; vu[k] = e.id; } }));
   return id => (hjGroup(id) && vu[key(id)]) || id;
 }
-// « sep » : deux lignes réunies, on peut les séparer ; « join » : séparées, on peut les réunir ; null : une seule a été faite
+// « sep » : deux lignes faites et réunies, on peut les séparer ; « join » : séparées, on peut toujours les réunir, depuis l'une ou l'autre ;
+// null : rien à séparer, une seule a été faite
 function hjState(id) {
-  const g = hjGroup(id); if (!g) return null; const b = hjBase(id), L = g.filter(k => hjBase(k) === b); if (L.length < 2) return null;
+  const g = hjGroup(id); if (!g) return null; const b = hjBase(id), L = g.filter(k => hjBase(k) === b); if (L.length < 2) return null; if (hjSep(g)) return "join";
   const fait = new Set(); workouts().forEach(w => (w.ex || []).forEach(e => { if (L.includes(e.id) && workSets(e).length) fait.add(e.id); }));
-  fait.add(id); return fait.size < 2 ? null : hjSep(g) ? "join" : "sep";
+  return fait.size < 2 ? null : "sep";
 }
 function hjSet(id, sep) {
   const g = hjGroup(id); if (!g) return false; const doc = clone(Store.get("program", {})), s = Object.assign({}, doc.sep); g.forEach(k => { delete s[k]; }); if (sep) s[g[0]] = 1;
